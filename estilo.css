@@ -398,3 +398,10 @@ a.btn{text-decoration:none;display:inline-block}
 .top .logo-pfc .lineas{width:18px;height:36px;margin-right:4px}
 .marca:hover .logo-pfc .o .ball-g{animation:giro-ball .6s ease-out;transform-origin:92px 70px}
 @media (max-width:640px){.top .marca{position:static;transform:none}.top .logo-pfc{font-size:26px}.top .logo-pfc .lineas{width:12px;height:26px}}
+/* Inicio a todo el ancho, sin franjas blancas */
+main.ancho{max-width:none;padding:0}
+main.ancho .estadio{border-radius:0;margin:0;min-height:calc(100vh - 64px)}
+main.ancho .estadio>.titulo,main.ancho .estadio>.escena,main.ancho .estadio>.vidrio{max-width:1100px;margin-left:auto;margin-right:auto}
+body.en-inicio{background:#3d9a3e}
+body.en-inicio .pie{color:#e6f4e4;max-width:none;width:100%;background:#2f7d32}
+body.en-inicio .pie a{color:#fff}

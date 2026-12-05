@@ -1,17 +1,17 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052019";
-import { Azar, derivar } from "./azar.js?v=202612052019";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052020";
+import { Azar, derivar } from "./azar.js?v=202612052020";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052019";
-import * as COL from "./coleccion.js?v=202612052019";
+  autoAsignar, mejorar } from "./base.js?v=202612052020";
+import * as COL from "./coleccion.js?v=202612052020";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052019";
-import { filtrar, simular } from "./partido.js?v=202612052019";
-import * as NUBE from "./nube.js?v=202612052019";
-import { compartir } from "./compartir.js?v=202612052019";
-import { AVATARES } from "./avatares.js?v=202612052019";
-import * as MUS from "./musica.js?v=202612052019";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052019";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052020";
+import { filtrar, simular } from "./partido.js?v=202612052020";
+import * as NUBE from "./nube.js?v=202612052020";
+import { compartir } from "./compartir.js?v=202612052020";
+import { AVATARES } from "./avatares.js?v=202612052020";
+import * as MUS from "./musica.js?v=202612052020";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052020";
 
 const app = document.getElementById("app");
 
@@ -99,7 +99,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (sel, raiz = app) => raiz.querySelector(sel);
 const $$ = (sel, raiz = app) => [...raiz.querySelectorAll(sel)];
-function pantalla(html) { app.innerHTML = html; window.scrollTo({ top: 0 }); }
+function pantalla(html) { app.innerHTML = html; app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
 
 const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -1267,7 +1267,7 @@ document.getElementById("ir-inicio").onclick = () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052019")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052020")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
