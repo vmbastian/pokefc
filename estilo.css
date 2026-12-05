@@ -367,7 +367,7 @@ a.btn{text-decoration:none;display:inline-block}
 
 /* Identidad: logo, balls y pantalla de carga */
 .logo-pfc{display:inline-flex;align-items:center;font-family:"Lilita One",var(--titulo),sans-serif;font-size:64px;line-height:1;color:#ffcb05;transform:skewX(-10deg);margin:0 0 4px}
-.logo-pfc span{-webkit-text-stroke:10px #2a2a2a;paint-order:stroke fill;text-shadow:3px 5px 0 #2a2a2a;letter-spacing:1px}
+.logo-pfc span{text-shadow:4px 0px 0 #2a2a2a,-4px 0px 0 #2a2a2a,0px 4px 0 #2a2a2a,0px -4px 0 #2a2a2a,4px 4px 0 #2a2a2a,-4px 4px 0 #2a2a2a,4px -4px 0 #2a2a2a,-4px -4px 0 #2a2a2a,2.0px 4px 0 #2a2a2a,-2.0px 4px 0 #2a2a2a,4px 2.0px 0 #2a2a2a,-4px 2.0px 0 #2a2a2a,2.0px -4px 0 #2a2a2a,-2.0px -4px 0 #2a2a2a,4px -2.0px 0 #2a2a2a,-4px -2.0px 0 #2a2a2a,4px 6px 0 #2a2a2a;letter-spacing:2px}
 .logo-pfc .lineas{width:34px;height:68px;margin-right:6px;transform:skewX(10deg)}
 .logo-pfc .o{width:.84em;height:.84em;margin:0 .02em 0 .04em;transform:skewX(10deg) translateY(.03em)}
 .estadio .titulo .logo-pfc{text-shadow:none}
@@ -392,3 +392,9 @@ a.btn{text-decoration:none;display:inline-block}
 @keyframes bota{0%,10%,30%,50%,100%{transform:translateY(0)}20%{transform:translateY(-28px)}40%{transform:translateY(-12px)}}
 @keyframes polvo{0%,8%{opacity:0;transform:scale(.4)}12%{opacity:.8}32%,100%{opacity:0;transform:scale(1.8) translateX(-22px)}}
 @keyframes brilla{0%,76%{opacity:0;transform:translate(-50%,0) scale(.5)}84%{opacity:1;transform:translate(-50%,-10px) scale(1.2)}96%,100%{opacity:0;transform:translate(-50%,-18px)}}
+.top .marca{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
+.top .logo-pfc{font-size:34px;margin:0}
+.top .logo-pfc span{text-shadow:2.5px 0px 0 #2a2a2a,-2.5px 0px 0 #2a2a2a,0px 2.5px 0 #2a2a2a,0px -2.5px 0 #2a2a2a,2.5px 2.5px 0 #2a2a2a,-2.5px 2.5px 0 #2a2a2a,2.5px -2.5px 0 #2a2a2a,-2.5px -2.5px 0 #2a2a2a,1.25px 2.5px 0 #2a2a2a,-1.25px 2.5px 0 #2a2a2a,2.5px 1.25px 0 #2a2a2a,-2.5px 1.25px 0 #2a2a2a,1.25px -2.5px 0 #2a2a2a,-1.25px -2.5px 0 #2a2a2a,2.5px -1.25px 0 #2a2a2a,-2.5px -1.25px 0 #2a2a2a,2.5px 4px 0 #2a2a2a;letter-spacing:1.5px}
+.top .logo-pfc .lineas{width:18px;height:36px;margin-right:4px}
+.marca:hover .logo-pfc .o .ball-g{animation:giro-ball .6s ease-out;transform-origin:92px 70px}
+@media (max-width:640px){.top .marca{position:static;transform:none}.top .logo-pfc{font-size:26px}.top .logo-pfc .lineas{width:12px;height:26px}}

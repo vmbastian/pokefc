@@ -47,8 +47,8 @@ export function ballAlAzar() {
 }
 
 // Logo del menú, P(ball)KÉFC
-export const logoHTML = () => `<div class="logo-pfc" role="img" aria-label="Poké FC">
-  <svg class="lineas" viewBox="0 30 40 80" aria-hidden="true">${LINEAS}</svg><span>P</span>${ball("poke", { lineas: false, clase: "o" })}<span>KÉFC</span></div>`;
+export const logoHTML = (k = "poke") => `<div class="logo-pfc" role="img" aria-label="Poké FC">
+  <svg class="lineas" viewBox="0 30 40 80" aria-hidden="true">${LINEAS}</svg><span>P</span>${ball(k, { lineas: false, clase: "o" })}<span>KÉFC</span></div>`;
 
 // Pantalla de carga con la ball rodando por el pasto. Se cierra sola o con un clic.
 const FRASES = ["Inflando la pelota…", "Marcando la cancha…", "Atando los botines…", "Calentando en la banca…", "Revisando el VAR…", "Cortando el pasto…", "Leyendo la alineación…"];
