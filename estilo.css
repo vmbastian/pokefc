@@ -346,3 +346,15 @@ a.btn{text-decoration:none;display:inline-block}
 @media (max-width:480px){.vol-head input{width:60px}}
 .credito{margin-top:12px}.cred-sprites{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .cred-sprites figure{margin:0;width:96px;text-align:center;font-size:11px}.cred-sprites img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
+.ico-btn{border:0;background:#eef1ec;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;color:#1d3a26;transition:transform .1s,background .15s}
+.ico-btn:active{transform:scale(.92)}
+.ico-btn svg{width:22px;height:22px;fill:currentColor;stroke:currentColor}
+.ico-btn svg[fill=none]{fill:none}
+.ico-btn.grande{width:54px;height:54px;background:#f2b400;color:#231a00}
+.ico-btn.grande svg{width:26px;height:26px}
+.ico-btn.on{background:#1d3a26;color:#f2b400}
+.ico-btn.chico{width:34px;height:34px;flex:none}.ico-btn.chico svg{width:20px;height:20px}
+.ico-btn.chico.off{background:#ffe3e3;color:#b3261e}
+.rep-botones{align-items:center}
+#ir-sonido svg{fill:#fff;stroke:#fff}
+#ir-sonido svg path[fill=none],.ico-btn svg path[fill=none]{fill:none}
