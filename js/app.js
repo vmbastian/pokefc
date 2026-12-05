@@ -1,16 +1,16 @@
 // Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
-import { Azar, derivar } from "./azar.js?v=202612051935";
+import { Azar, derivar } from "./azar.js?v=202612051936";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612051935";
-import * as COL from "./coleccion.js?v=202612051935";
+  autoAsignar, mejorar } from "./base.js?v=202612051936";
+import * as COL from "./coleccion.js?v=202612051936";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051935";
-import { filtrar, simular } from "./partido.js?v=202612051935";
-import * as NUBE from "./nube.js?v=202612051935";
-import { compartir } from "./compartir.js?v=202612051935";
-import { AVATARES } from "./avatares.js?v=202612051935";
-import * as MUS from "./musica.js?v=202612051935";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051935";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051936";
+import { filtrar, simular } from "./partido.js?v=202612051936";
+import * as NUBE from "./nube.js?v=202612051936";
+import { compartir } from "./compartir.js?v=202612051936";
+import { AVATARES } from "./avatares.js?v=202612051936";
+import * as MUS from "./musica.js?v=202612051936";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051936";
 
 const app = document.getElementById("app");
 
@@ -36,7 +36,21 @@ function miEntrenador(eq) {
   return eq;
 }
 const SILUETA = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='24' r='14' fill='%23889'/><path d='M14 76c2-22 14-32 26-32s24 10 26 32z' fill='%23889'/></svg>`).replace(/%2523/g, "%23").replace(/'/g, "%27");
-const imgEntrenador = (s, extra = "") => `<img src="${urlEntrenador(s)}" alt="" ${extra} onerror="this.onerror=null;this.src='${SILUETA}'">`;
+const imgEntrenador = (s, extra = "") => { const a = artistaDe(s); return `<img src="${urlEntrenador(s)}" alt="" ${a ? `data-by="${esc(a)}"` : ""} ${extra} onerror="this.onerror=null;this.src='${SILUETA}'">`; };
+// Al pasar el mouse sobre un sprite hecho por un artista aparece "by Artista" al instante
+{
+  let tip = null;
+  document.addEventListener("mouseover", (e) => {
+    const img = e.target.closest && e.target.closest("img[data-by]");
+    if (!img) { if (tip) { tip.remove(); tip = null; } return; }
+    if (!tip) { tip = document.createElement("div"); tip.className = "tip-by"; document.body.appendChild(tip); }
+    tip.textContent = `by ${img.dataset.by}`;
+    const r = img.getBoundingClientRect();
+    tip.style.left = `${Math.max(4, r.left + r.width / 2 - tip.offsetWidth / 2)}px`;
+    tip.style.top = `${r.top - tip.offsetHeight - 6 < 0 ? r.bottom + 6 : r.top - tip.offsetHeight - 6}px`;
+  });
+  document.addEventListener("scroll", () => { if (tip) { tip.remove(); tip = null; } }, true);
+}
 let POOL = [], POR_ID = new Map(), ESTILOS = [];
 let enJuego = false;   // para avisar antes de abandonar una partida
 
@@ -149,7 +163,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } 
   }).join("");
   return `<div class="cancha">${lineas}${slots}</div>`;
 }
-const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt" title="${esc(eq.dt || "")}${artistaDe(eq.entrenador) ? ` · sprite de ${artistaDe(eq.entrenador)}` : ""}">${imgEntrenador(eq.entrenador)}<span>DT ${esc(eq.dt || "")}</span></div>` : ""}
+const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt" title="${esc(eq.dt || "")}">${imgEntrenador(eq.entrenador)}<span>DT ${esc(eq.dt || "")}</span></div>` : ""}
   <b style="font-size:14px">Banca</b>${Array.from({ length: TAM_BANCA }, (_, i) => {
   const b = eq.banca[i];
   return `<div class="s" title="${b ? esc(b.p.n) : "Libre"}">${b ? img(b.p) : ""}</div>`;
@@ -1247,7 +1261,7 @@ document.getElementById("ir-inicio").onclick = () => {
 (async () => {
   pantalla(`<p class="sub">Cargando Pokémon...</p>`);
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612051935")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612051936")).json();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));

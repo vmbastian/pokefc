@@ -232,9 +232,9 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .ver-cancha{margin-left:auto}
 
 .banca .dt{display:flex;flex-direction:column;align-items:center;margin-right:6px}
-.banca .dt img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
+.banca .dt img{width:80px;height:80px;object-fit:contain;image-rendering:pixelated}
 .banca .dt span{font-size:11px;font-weight:600;color:var(--suave);max-width:90px;text-align:center;line-height:1.1}
-.estilo .muestras img[src*="trainers"]{width:64px;height:64px}
+.estilo .muestras img[src*="trainers"]{width:80px;height:80px;image-rendering:pixelated}
 .variantes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .var-btn{border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--linea);padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .var-btn.on{background:var(--acento);color:#231a00;box-shadow:none}
@@ -250,11 +250,11 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .btn-red.x{background:#000;color:#fff}
 .btn-red.discord{background:#5865f2;color:#fff}
 .compartir{margin-top:10px}
-.avatar-btn{border:0;padding:0;width:40px;height:40px;border-radius:50%;background:transparent;overflow:hidden;cursor:pointer;box-shadow:0 0 0 2px var(--acento)}
-.avatar-btn img{width:100%;height:100%;object-fit:cover;object-position:top;image-rendering:pixelated}
+.avatar-btn{border:0;padding:0;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.18);overflow:hidden;cursor:pointer;box-shadow:0 0 0 2px var(--acento)}
+.avatar-btn img{width:100%;height:100%;object-fit:none;object-position:50% 12%;image-rendering:pixelated}
 .cuenta-carta{max-width:640px}
 .cuenta-cabeza{display:flex;gap:16px;align-items:center}
-.avatar-grande{width:96px;height:96px;border-radius:50%;background:#f3f1e8;object-fit:cover;object-position:top;image-rendering:pixelated;box-shadow:0 0 0 3px var(--acento);flex:none}
+.avatar-grande{width:160px;height:160px;object-fit:contain;image-rendering:pixelated;flex:none}
 .enlace{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linea)}
 .logo-red{font-weight:700;padding:6px 12px;border-radius:10px;min-width:96px;text-align:center}
 .logo-red.google{background:#fff;color:#1f1f1f;box-shadow:0 0 0 1px #c9cfc9}
@@ -336,7 +336,7 @@ a.btn{text-decoration:none;display:inline-block}
 .perfil{min-width:270px}
 .perfil-cabeza{display:flex;gap:10px;align-items:center}
 .perfil-cabeza div{display:flex;flex-direction:column}.perfil-cabeza small{color:#666}
-.avatar-medio{width:52px;height:52px;border-radius:50%;background:#f3f1e8;object-fit:cover;object-position:top;image-rendering:pixelated;box-shadow:0 0 0 2px #f2b400}
+.avatar-medio{width:80px;height:80px;object-fit:contain;image-rendering:pixelated;flex:none}
 .perfil .enlace{padding:6px 0}.perfil .logo-red{min-width:80px;padding:5px 10px;font-size:14px}
 .vol-fila{display:flex;align-items:center;gap:8px}.vol-fila input{flex:1;accent-color:#f2b400}.vol-fila span:last-child{width:40px;text-align:right;font-weight:700;font-size:13px}
 .reproductor .rep-ahora b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -345,7 +345,7 @@ a.btn{text-decoration:none;display:inline-block}
 .vol-head input{width:90px;accent-color:#f2b400;cursor:pointer}
 @media (max-width:480px){.vol-head input{width:60px}}
 .credito{margin-top:12px}.cred-sprites{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.cred-sprites figure{margin:0;width:96px;text-align:center;font-size:11px}.cred-sprites img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
+.cred-sprites figure{margin:0;width:96px;text-align:center;font-size:11px}.cred-sprites img{width:80px;height:80px;object-fit:contain;image-rendering:pixelated}
 .ico-btn{border:0;background:#eef1ec;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;color:#1d3a26;transition:transform .1s,background .15s}
 .ico-btn:active{transform:scale(.92)}
 .ico-btn svg{width:22px;height:22px;fill:currentColor;stroke:currentColor}
@@ -358,3 +358,5 @@ a.btn{text-decoration:none;display:inline-block}
 .rep-botones{align-items:center}
 #ir-sonido svg{fill:#fff;stroke:#fff}
 #ir-sonido svg path[fill=none],.ico-btn svg path[fill=none]{fill:none}
+
+.tip-by{position:fixed;z-index:9999;pointer-events:none;background:#1c1c1c;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
