@@ -8,6 +8,7 @@ import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompl
 import { filtrar, simular } from "./partido.js";
 import * as NUBE from "./nube.js";
 import { compartir } from "./compartir.js";
+import * as MUS from "./musica.js";
 import { ENTRENADORES, REGIONES, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js";
 
 const app = document.getElementById("app");
@@ -42,6 +43,7 @@ let enJuego = false;   // para avisar antes de abandonar una partida
 const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: "es" },
   (() => { try { return JSON.parse(localStorage.getItem("p11_config")) || {}; } catch (e) { return {}; } })());
 if (!CONFIG.v2) { CONFIG.detalle = "resumen"; CONFIG.v2 = 1; }  // el resumen pasa a ser el relato por defecto
+if (CONFIG.vol === undefined) CONFIG.vol = 0.5;
 const guardarConfig = () => { try { localStorage.setItem("p11_config", JSON.stringify(CONFIG)); } catch (e) { /* nada */ } };
 
 // ---------- Sprites ----------
@@ -164,6 +166,7 @@ function overlay(titulo, texto, boton = "Estoy listo") {
 
 // ---------- Armar equipo ----------
 function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
+  MUS.tocar(/Bebé/.test(titulo) ? ["liga-bebe", "draft"] : /del día/.test(titulo) ? ["copa-dia", "draft"] : "draft");
   return new Promise((res) => {
     let form = CONFIG.formacion && FORMACIONES[CONFIG.formacion] ? CONFIG.formacion : "4-3-3 Contención";
     const render = () => {
@@ -261,6 +264,7 @@ const sinergiaEevee = (eq) => { const n = eq.casillas.filter((c) => c.jug && esE
 
 function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null } = {}) {
   capitanPorDefecto(A); capitanPorDefecto(B);
+  MUS.tocar([MUS.pistaPueblo(B.ciudad), "previa"]);
   return new Promise((res) => {
     const vA = valoracion(A), vB = valoracion(B);
     const mio = !A.ciudad;
@@ -334,6 +338,8 @@ function animador(res, A, B) {
 }
 
 async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" } = {}) {
+  const esFinal = /^Final/.test(titulo);
+  MUS.tocar(esFinal ? ["final", "partido"] : B.lider ? ["partido-lider", "partido"] : "partido");
   const lineas = filtrar(res.lineas, CONFIG.detalle);
   pantalla(`${titulo ? `<h3>${titulo}</h3>` : ""}
     <div class="tablero"><div class="marcador"><div class="eq marca-a">${esc(A.nombre)}</div>
@@ -389,6 +395,8 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
   }
   resEl.textContent = `${res.goles[0]} - ${res.goles[1]}` + (res.penales ? ` (${res.penales[0]}-${res.penales[1]} p)` : "");
   reloj.textContent = "Final";
+  const gano = res.ganador === lado;
+  MUS.tocar(gano ? (esFinal ? ["campeon", "victoria"] : "victoria") : res.ganador ? "derrota" : "menu", { loop: !gano });
   $$(".controles [data-v], #saltar").forEach((b) => b.remove());
   const [ladoFig, fig] = res.figura;
   const tabla = (L) => `<table class="notas">${res.jugadores.filter(([x]) => x === L).map(([, j]) =>
@@ -902,6 +910,7 @@ const PORTADA = [25, 445, 448, 6, 658, 94, 143, 150, 384, 257, 815, 812, 818, 13
 const arte = (p) => `<img src="${BASE}other/official-artwork/${p.id}.png" alt="${esc(p.n)}" loading="lazy">`;
 
 function inicio() {
+  MUS.tocar("menu");
   enJuego = false;
   const r = new Azar();
   const ids = r.sample([...new Set(PORTADA)].filter((i) => POR_ID.has(i) && i !== 25), 4);
@@ -1046,9 +1055,11 @@ document.getElementById("ir-ajustes").onclick = (ev) => {
   const opc = (id, valor, ops) => `<select id="${id}">${ops.map(([k, t]) => `<option value="${k}" ${String(valor) === String(k) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
   m.innerHTML = `<label>Relato</label>${opc("m-detalle", CONFIG.detalle, [["resumen", "Resumen"], ["completo", "Completo, minuto a minuto"], ["goles", "Solo goles"]])}
     <label>Velocidad</label>${opc("m-vel", CONFIG.velocidad, [[1, "Normal"], [2, "Rápida"], [4, "Muy rápida"]])}
+    <label for="m-volumen">Música</label><input type="range" id="m-volumen" min="0" max="1" step="0.05" value="${CONFIG.vol}">
     <button class="btn sec" id="m-mas">Más ajustes</button>`;
   document.body.appendChild(m);
   m.onclick = (e) => e.stopPropagation();
+  m.querySelector("#m-volumen").oninput = (e) => { CONFIG.vol = +e.target.value; guardarConfig(); MUS.volumen(CONFIG.vol); };
   m.querySelector("#m-detalle").onchange = (e) => { CONFIG.detalle = e.target.value; guardarConfig(); };
   m.querySelector("#m-vel").onchange = (e) => { CONFIG.velocidad = +e.target.value; guardarConfig(); $$("[data-v]").forEach((x) => x.classList.toggle("on", +x.dataset.v === CONFIG.velocidad)); };
   m.querySelector("#m-mas").onclick = () => {
@@ -1079,6 +1090,21 @@ document.getElementById("ir-idioma").onclick = (ev) => {
   m.onclick = (e) => e.stopPropagation();
   m.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { CONFIG.idioma = b.dataset.l; guardarConfig(); pintarBandera(); m.remove(); }));
 };
+// Botón de música en el encabezado
+const ICONO_SON = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${on
+  ? `<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`
+  : `<path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}</svg>`;
+function pintarSonido() {
+  const b = document.getElementById("ir-sonido");
+  b.innerHTML = ICONO_SON(!CONFIG.mudo);
+  b.title = CONFIG.mudo ? "Activar música" : "Silenciar música";
+}
+document.getElementById("ir-sonido").onclick = (ev) => {
+  ev.stopPropagation();
+  CONFIG.mudo = !CONFIG.mudo; guardarConfig(); MUS.silenciar(CONFIG.mudo); pintarSonido();
+};
+MUS.configurar({ volumen: CONFIG.vol, silencio: !!CONFIG.mudo });
+pintarSonido();
 function cerrarMenus() { document.querySelectorAll(".menu-flot").forEach((x) => x.remove()); }
 document.addEventListener("click", cerrarMenus);
 pintarBandera();

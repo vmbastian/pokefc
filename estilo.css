@@ -325,3 +325,5 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .comp-img{width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .compartir{margin-top:10px}
 a.btn{text-decoration:none;display:inline-block}
+.menu-flot input[type=range]{width:100%;accent-color:#f2b400}
+#ir-sonido svg{width:24px;height:24px}
