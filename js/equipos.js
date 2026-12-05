@@ -263,12 +263,12 @@ export const CLUB_INFO = {
 
 export const infoClub = (ciudad) => CLUB_INFO[ciudad] || {};
 
-// Protagonistas de los juegos para elegir como entrenador propio (sprites de Showdown)
+// Protagonistas de los juegos para elegir como entrenador propio (sprites de Showdown).
+// Solo los que vienen de los juegos. Los de Kalos en adelante son dibujos de artistas de la comunidad y no se usan sin permiso.
 export const ENTRENADORES = [
-  ["red", "Rojo"], ["leaf", "Hoja"], ["ethan", "Eco"], ["lyra", "Lira"], ["brendan", "Bruno"], ["may", "Aura"],
+  ["red", "Rojo"], ["leaf-gen3", "Hoja"], ["ethan", "Eco"], ["lyra", "Lira"], ["kris-gen2", "Kris"], ["brendan-gen3", "Bruno"], ["may-gen3", "Aura"],
   ["lucas", "León"], ["dawn", "Maya"], ["hilbert", "Lucho"], ["hilda", "Liza"], ["nate", "Rizzo"], ["rosa", "Nanci"],
-  ["calem", "Kalm"], ["serena", "Serena"], ["elio", "Elio"], ["selene", "Selene"], ["victor", "Victor"],
-  ["gloria", "Gloria"], ["florian", "Florian"], ["juliana", "Juliana"],
+  ["blue", "Azul"], ["silver", "Plata"], ["barry", "Benito"], ["cheren", "Cheren"], ["n", "N"],
   ["acetrainer", "Entrenador Guay"], ["acetrainerf", "Entrenadora Guay"], ["youngster", "Joven"], ["lass", "Chica"],
   ["hiker", "Montañero"], ["scientist", "Científico"], ["blackbelt", "Karateka"], ["swimmer", "Nadador"],
 ];

@@ -3,17 +3,23 @@
 const CARPETA = "https://musica.pokefc.com/";
 let actual = null, audio = null, sinte = null, vol = 0.5, mudo = false, listo = false, pendiente = null;
 let manual = null, sonando = "", alCambiar = () => {};
+let aleatorio = false, bucle = true;   // modos del reproductor (para canciones elegidas a mano)
 // Lista para el reproductor: [grupo, archivo, título]
 export const PISTAS = [["General", "menu", "Menú · Pueblo Paleta"], ["General", "draft", "Draft · Centro Pokémon"], ["General", "previa", "Previa · Liga Pokémon"], ["General", "partido", "Partido · Combate de Entrenador"], ["General", "partido-lider", "Partido · Líder de Gimnasio"], ["General", "final", "Final · Campeón"], ["General", "victoria", "Victoria"], ["General", "campeon", "Hall de la Fama"], ["General", "derrota", "Derrota"], ["General", "liga-bebe", "Liga Bebé"], ["General", "copa-dia", "Copa del día"], ["Kanto", "ciudad-verde", "Ciudad Verde"], ["Kanto", "ciudad-plateada", "Ciudad Plateada"], ["Kanto", "ciudad-celeste", "Ciudad Celeste"], ["Kanto", "ciudad-carmin", "Ciudad Carmín"], ["Kanto", "ciudad-azulona", "Ciudad Azulona"], ["Kanto", "ciudad-fucsia", "Ciudad Fucsia"], ["Kanto", "ciudad-azafran", "Ciudad Azafrán"], ["Kanto", "isla-canela", "Isla Canela"], ["Johto", "ciudad-malva", "Ciudad Malva"], ["Johto", "pueblo-azalea", "Pueblo Azalea"], ["Johto", "ciudad-trigal", "Ciudad Trigal"], ["Johto", "ciudad-iris", "Ciudad Iris"], ["Johto", "ciudad-olivo", "Ciudad Olivo"], ["Johto", "ciudad-orquidea", "Ciudad Orquídea"], ["Johto", "pueblo-caoba", "Pueblo Caoba"], ["Johto", "ciudad-endrino", "Ciudad Endrino"], ["Hoenn", "ciudad-petalia", "Ciudad Petalia"], ["Hoenn", "ciudad-ferrica", "Ciudad Férrica"], ["Hoenn", "pueblo-azuliza", "Pueblo Azuliza"], ["Hoenn", "ciudad-malvalona", "Ciudad Malvalona"], ["Hoenn", "pueblo-lavacalda", "Pueblo Lavacalda"], ["Hoenn", "ciudad-arborada", "Ciudad Arborada"], ["Hoenn", "ciudad-algaria", "Ciudad Algaria"], ["Hoenn", "arrecipolis", "Arrecípolis"], ["Hoenn", "ciudad-colosalia", "Ciudad Colosalia"], ["Sinnoh", "ciudad-pirita", "Ciudad Pirita"], ["Sinnoh", "ciudad-vetusta", "Ciudad Vetusta"], ["Sinnoh", "ciudad-corazon", "Ciudad Corazón"], ["Sinnoh", "ciudad-rocavelo", "Ciudad Rocavelo"], ["Sinnoh", "ciudad-pradera", "Ciudad Pradera"], ["Sinnoh", "pueblo-caelestis", "Pueblo Caelestis"], ["Sinnoh", "ciudad-canal", "Ciudad Canal"], ["Sinnoh", "ciudad-puntaneva", "Ciudad Puntaneva"], ["Sinnoh", "ciudad-marina", "Ciudad Marina"], ["Teselia", "ciudad-gres", "Ciudad Gres"], ["Teselia", "ciudad-esmalte", "Ciudad Esmalte"], ["Teselia", "ciudad-porcelana", "Ciudad Porcelana"], ["Teselia", "ciudad-mayolica", "Ciudad Mayólica"], ["Teselia", "ciudad-fayenza", "Ciudad Fayenza"], ["Teselia", "ciudad-loza", "Ciudad Loza"], ["Teselia", "ciudad-teja", "Ciudad Teja"], ["Teselia", "ciudad-caolin", "Ciudad Caolín"], ["Teselia", "ciudad-engobe", "Ciudad Engobe"], ["Teselia", "ciudad-hormigon", "Ciudad Hormigón"], ["Teselia", "ciudad-marga", "Ciudad Marga"], ["Kalos", "ciudad-novarte", "Ciudad Novarte"], ["Kalos", "ciudad-luminalia", "Ciudad Luminalia"], ["Kalos", "ciudad-relieve", "Ciudad Relieve"], ["Kalos", "ciudad-yantra", "Ciudad Yantra"], ["Kalos", "ciudad-tempera", "Ciudad Témpera"], ["Kalos", "ciudad-romantis", "Ciudad Romantis"], ["Kalos", "ciudad-fluxus", "Ciudad Fluxus"], ["Kalos", "ciudad-fractal", "Ciudad Fractal"], ["Alola", "pueblo-lilii", "Pueblo Lilii"], ["Alola", "ciudad-konikoni", "Ciudad Konikoni"], ["Alola", "pueblo-po", "Pueblo Po"], ["Galar", "ciudad-piston", "Ciudad Pistón"], ["Galar", "pueblo-hoyuelo", "Pueblo Hoyuelo"], ["Galar", "pueblo-amura", "Pueblo Amura"], ["Galar", "ciudad-artejo", "Ciudad Artejo"], ["Galar", "pueblo-ladera", "Pueblo Ladera"], ["Galar", "pueblo-plie", "Pueblo Plié"], ["Galar", "pueblo-auriga", "Pueblo Auriga"], ["Galar", "pueblo-crampon", "Pueblo Crampón"], ["Galar", "ciudad-puntera", "Ciudad Puntera"], ["Paldea", "pueblo-pirotin", "Pueblo Pirotín"], ["Paldea", "pueblo-altamia", "Pueblo Altamía"], ["Paldea", "ciudad-leudal", "Ciudad Leudal"], ["Paldea", "ciudad-cantara", "Ciudad Cántara"], ["Paldea", "pueblo-mestura", "Pueblo Mestura"], ["Paldea", "pueblo-hozkailu", "Pueblo Hozkailu"], ["Paldea", "pueblo-alforno", "Pueblo Alforno"]];
 const TITULO = Object.fromEntries(PISTAS.map(([, n, t]) => [n, t]));
+export const modos = () => ({ aleatorio, bucle });
+export function modoAleatorio(v) { aleatorio = v; if (v) siguiente(0, true); alCambiar(); }
+export function modoBucle(v) { bucle = v; if (audio && manual) audio.loop = bucle; alCambiar(); }
+const alAzar = () => { let n; do n = PISTAS[Math.floor(Math.random() * PISTAS.length)][1]; while (n === sonando && PISTAS.length > 1); return n; };
 export const estado = () => ({ sonando, titulo: !listo ? "Toca cualquier parte para empezar" : TITULO[sonando] || "Música original de respaldo", manual: !!manual, pausado: mudo });
 export const enCambio = (f) => { alCambiar = f; };
 // Elegir una pista a mano. Queda fija hasta volver al modo automático.
 export function elegir(nombre) { manual = nombre; actual = null; tocar(nombre, { forzar: true }); }
 export function automatico() { manual = null; const p = pendiente; actual = null; if (p) tocar(p); }
-export function siguiente(delta = 1) {
+export function siguiente(delta = 1, azar = aleatorio) {
+  if (azar) { elegir(alAzar()); return; }
   const i = PISTAS.findIndex(([, n]) => n === sonando);
-  elegir(PISTAS[(i + delta + PISTAS.length) % PISTAS.length][1]);
+  elegir(PISTAS[(i + (delta || 1) + PISTAS.length) % PISTAS.length][1]);
 }
 const existe = new Map();   // nombre -> true/false (para no reintentar)
 
@@ -59,7 +65,8 @@ export async function tocar(nombres, { loop = true, forzar = false } = {}) {
   for (const n of lista) {
     if (existe.get(n) === false) continue;
     const a = new Audio(`${CARPETA}${n}.mp3`);
-    a.loop = loop; a.volume = vol;
+    a.loop = manual ? bucle : loop; a.volume = vol;
+    a.onended = () => { if (manual && !bucle) siguiente(1); };
     const ok = await new Promise((r) => { a.oncanplay = () => r(true); a.onerror = () => r(false); a.load(); });
     existe.set(n, ok);
     if (!ok) continue;

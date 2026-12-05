@@ -1,15 +1,16 @@
 // Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
-import { Azar, derivar } from "./azar.js?v=202612051911";
+import { Azar, derivar } from "./azar.js?v=202612051915";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612051911";
-import * as COL from "./coleccion.js?v=202612051911";
+  autoAsignar, mejorar } from "./base.js?v=202612051915";
+import * as COL from "./coleccion.js?v=202612051915";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051911";
-import { filtrar, simular } from "./partido.js?v=202612051911";
-import * as NUBE from "./nube.js?v=202612051911";
-import { compartir } from "./compartir.js?v=202612051911";
-import * as MUS from "./musica.js?v=202612051911";
-import { ENTRENADORES, REGIONES, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051911";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051915";
+import { filtrar, simular } from "./partido.js?v=202612051915";
+import * as NUBE from "./nube.js?v=202612051915";
+import { compartir } from "./compartir.js?v=202612051915";
+import { AVATARES } from "./avatares.js?v=202612051915";
+import * as MUS from "./musica.js?v=202612051915";
+import { ENTRENADORES, REGIONES, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051915";
 
 const app = document.getElementById("app");
 
@@ -30,8 +31,8 @@ let PREVIA = new Map();
 function baseDe(id) { let x = id; while (PREVIA.has(x)) x = PREVIA.get(x); return x; }
 // Tu entrenador
 function miEntrenador(eq) {
-  const [s, n] = ENTRENADORES.find(([k]) => k === CONFIG.entrenador) || ENTRENADORES[0];
-  eq.entrenador = s; eq.dt = n;
+  const s = CONFIG.entrenador || "red";
+  eq.entrenador = s; eq.dt = nombreAvatar(s);
   return eq;
 }
 const SILUETA = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='24' r='14' fill='%23889'/><path d='M14 76c2-22 14-32 26-32s24 10 26 32z' fill='%23889'/></svg>`).replace(/%2523/g, "%23").replace(/'/g, "%27");
@@ -43,7 +44,7 @@ let enJuego = false;   // para avisar antes de abandonar una partida
 const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: "es" },
   (() => { try { return JSON.parse(localStorage.getItem("p11_config")) || {}; } catch (e) { return {}; } })());
 if (!CONFIG.v2) { CONFIG.detalle = "resumen"; CONFIG.v2 = 1; }  // el resumen pasa a ser el relato por defecto
-if (CONFIG.vol === undefined) CONFIG.vol = 0.5;
+if (!CONFIG.v3) { CONFIG.vol = 0.3; CONFIG.mudo = false; CONFIG.v3 = 1; }  // volumen moderado por defecto
 const guardarConfig = () => { try { localStorage.setItem("p11_config", JSON.stringify(CONFIG)); } catch (e) { /* nada */ } };
 
 // ---------- Sprites ----------
@@ -885,18 +886,13 @@ function ajustes() {
     <div class="estilos">${Object.entries(RUTAS).map(([k, r]) => `<button class="estilo ${CONFIG.estilo === k ? "on" : ""}" data-e="${k}">
       <div class="muestras">${muestra.map((p) => img(p, "", k)).join("")}</div><span>${r[3]}</span></button>`).join("")}</div>
     <h3 style="margin-top:18px">Tu entrenador</h3><p class="sub">Aparece en tu banca como director técnico.</p>
-    <div class="estilos">${ENTRENADORES.map(([k, n]) => `<button class="estilo ${(CONFIG.entrenador || "red") === k ? "on" : ""}" data-t="${k}">
-      <div class="muestras">${imgEntrenador(k)}</div><span>${n}</span></button>`).join("")}</div>
+    ${selectorAvatarHTML(CONFIG.entrenador || "red")}
     <h3 style="margin-top:18px">Relato</h3>
     <div class="fila">${[["completo", "Completo, minuto a minuto"], ["resumen", "Resumen"], ["goles", "Solo goles"]].map(([k, t]) => `<button class="btn ${CONFIG.detalle === k ? "acento" : "sec"}" data-d="${k}">${t}</button>`).join("")}</div>
     <h3 style="margin-top:18px">Velocidad del relato</h3>
     <div class="fila">${[[1, "Normal"], [2, "Rápida"], [4, "Muy rápida"]].map(([k, t]) => `<button class="btn ${CONFIG.velocidad === k ? "acento" : "sec"}" data-v="${k}">${t}</button>`).join("")}</div>`);
   $$("[data-e]").forEach((b) => (b.onclick = () => { CONFIG.estilo = b.dataset.e; guardarConfig(); ajustes(); }));
-  $$("[data-t]").forEach((b) => (b.onclick = () => {
-    CONFIG.entrenador = b.dataset.t; guardarConfig(); pintarAvatar();
-    if (NUBE.usuario()) NUBE.guardarPerfil({ avatar: b.dataset.t }).catch(() => {});
-    ajustes();
-  }));
+  activarSelectorAvatar();
   $$("[data-d]").forEach((b) => (b.onclick = () => { CONFIG.detalle = b.dataset.d; guardarConfig(); ajustes(); }));
   $$("[data-v]").forEach((b) => (b.onclick = () => { CONFIG.velocidad = +b.dataset.v; guardarConfig(); ajustes(); }));
 }
@@ -964,6 +960,26 @@ function menuEntrar() {
   o.querySelector("#e-cerrar").onclick = cerrar;
   o.querySelectorAll("[data-prov]").forEach((b) => (b.onclick = () => NUBE.entrarCon(b.dataset.prov)));
   o.querySelector("#e-google").onclick = () => { cerrar(); NUBE.entrar().catch(() => alert("No se pudo iniciar sesión.")); };
+}
+
+// Selector de avatar: los destacados y, abajo, todos los de Showdown con buscador
+const nombreAvatar = (k) => (ENTRENADORES.find(([x]) => x === k) || [, k.split("-")[0].replace(/^./, (c) => c.toUpperCase())])[1];
+function selectorAvatarHTML(av) {
+  const caja = (k) => `<button class="estilo ${av === k ? "on" : ""}" data-t="${k}" title="${esc(k)}"><div class="muestras">${imgEntrenador(k, 'loading="lazy"')}</div><span>${esc(nombreAvatar(k))}</span></button>`;
+  return `<div class="estilos">${ENTRENADORES.map(([k]) => caja(k)).join("")}</div>
+    <h3 style="margin-top:18px">Todos los entrenadores <small class="sub">(${AVATARES.length})</small></h3>
+    <input type="search" id="buscar-av" placeholder="Buscar, por ejemplo cynthia, misty o scientist" style="margin-bottom:10px">
+    <div class="estilos todos-av">${AVATARES.map((k) => caja(k)).join("")}</div>`;
+}
+function activarSelectorAvatar(alElegir) {
+  $$("[data-t]").forEach((b) => (b.onclick = () => {
+    CONFIG.entrenador = b.dataset.t; guardarConfig(); pintarAvatar();
+    if (NUBE.usuario()) NUBE.guardarPerfil({ avatar: b.dataset.t }).catch(() => {});
+    $$("[data-t]").forEach((x) => x.classList.toggle("on", x.dataset.t === b.dataset.t));
+    if (alElegir) alElegir();
+  }));
+  const q = $("#buscar-av");
+  if (q) q.oninput = () => { const t = q.value.trim().toLowerCase(); $$(".todos-av [data-t]").forEach((b) => (b.style.display = !t || b.dataset.t.includes(t) ? "" : "none")); };
 }
 
 // ---------- Mi cuenta ----------
@@ -1034,19 +1050,14 @@ async function miCuenta() {
       ${fila("discord", "Discord", discord, "discord", !NUBE.PROVEEDORES_LISTOS.discord)}
     </div>
     <h3 style="margin-top:18px">Tu avatar</h3><p class="sub">Sale arriba, en tu banca como DT y en el ranking.</p>
-    <div class="estilos">${ENTRENADORES.map(([k, n]) => `<button class="estilo ${av === k ? "on" : ""}" data-t="${k}">
-      <div class="muestras">${imgEntrenador(k)}</div><span>${n}</span></button>`).join("")}</div>
+    ${selectorAvatarHTML(av)}
     <div class="fila" style="margin-top:18px"><button class="btn sec" id="salir">Cerrar sesión</button></div>`);
   $("#guardar-nom").onclick = async () => {
     const n = $("#nom-ent").value.trim().slice(0, 30);
     if (!n) return;
     try { await NUBE.cambiarNombre(n); $("#guardar-nom").textContent = "✓ Guardado"; } catch (e) { alert("No se pudo guardar el nombre."); }
   };
-  $$("[data-t]").forEach((b) => (b.onclick = () => {
-    CONFIG.entrenador = b.dataset.t; guardarConfig(); pintarAvatar();
-    NUBE.guardarPerfil({ avatar: b.dataset.t }).catch(() => {});
-    miCuenta();
-  }));
+  activarSelectorAvatar(() => { const g = $(".avatar-grande"); if (g) g.src = urlEntrenador(CONFIG.entrenador); });
   $$("[data-enlazar]").forEach((b) => (b.onclick = async () => {
     const p = b.dataset.enlazar;
     if (p === "google") {
@@ -1141,17 +1152,21 @@ document.getElementById("ir-sonido").onclick = (ev) => {
   const grupos = [...new Set(MUS.PISTAS.map(([g]) => g))];
   const pintar = () => {
     const e = MUS.estado();
-    m.innerHTML = `<div class="rep-ahora"><small>${CONFIG.mudo ? "En pausa" : "Sonando"}${e.manual ? " · elegida por ti" : " · automático"}</small><b>${esc(e.titulo)}</b></div>
-      <div class="rep-botones"><button id="r-ant" aria-label="Anterior">⏮</button>
-        <button id="r-play" class="grande" aria-label="${CONFIG.mudo ? "Reproducir" : "Pausar"}">${CONFIG.mudo ? "▶" : "⏸"}</button>
-        <button id="r-sig" aria-label="Siguiente">⏭</button></div>
-      <label for="r-vol">Volumen</label><input type="range" id="r-vol" min="0" max="1" step="0.05" value="${CONFIG.vol}">
-      <label for="r-lista">Elegir canción</label><select id="r-lista"><option value="">Automática según el juego</option>
+    m.innerHTML = `<div class="vol-fila"><span aria-hidden="true">🔈</span><input type="range" id="r-vol" min="0" max="1" step="0.05" value="${CONFIG.mudo ? 0 : CONFIG.vol}" aria-label="Volumen"><span id="r-pct">${Math.round((CONFIG.mudo ? 0 : CONFIG.vol) * 100)}%</span></div>
+      <div class="rep-ahora"><small>${e.manual ? "Elegida por ti" : "Automática según el juego"}</small><b>${esc(e.titulo)}</b></div>
+      <div class="rep-botones"><button id="r-azar" class="${MUS.modos().aleatorio ? "on" : ""}" aria-label="Aleatorio" title="Aleatorio">🔀</button>
+        <button id="r-ant" aria-label="Anterior">⏮</button><button id="r-sig" aria-label="Siguiente">⏭</button>
+        <button id="r-bucle" class="${MUS.modos().bucle ? "on" : ""}" aria-label="Repetir canción" title="Repetir canción">🔁</button></div>
+      <select id="r-lista" aria-label="Elegir canción"><option value="">Automática según el juego</option>
         ${grupos.map((g) => `<optgroup label="${g}">${MUS.PISTAS.filter(([x]) => x === g).map(([, n, t]) => `<option value="${n}" ${e.manual && e.sonando === n ? "selected" : ""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select>`;
-    m.querySelector("#r-play").onclick = () => { CONFIG.mudo = !CONFIG.mudo; guardarConfig(); MUS.silenciar(CONFIG.mudo); pintarSonido(); pintar(); };
-    m.querySelector("#r-sig").onclick = () => { if (CONFIG.mudo) { CONFIG.mudo = false; guardarConfig(); MUS.silenciar(false); pintarSonido(); } MUS.siguiente(1); };
-    m.querySelector("#r-ant").onclick = () => { if (CONFIG.mudo) { CONFIG.mudo = false; guardarConfig(); MUS.silenciar(false); pintarSonido(); } MUS.siguiente(-1); };
-    m.querySelector("#r-vol").oninput = (e2) => { CONFIG.vol = +e2.target.value; guardarConfig(); MUS.volumen(CONFIG.vol); };
+    m.querySelector("#r-vol").oninput = (e2) => {
+      const v = +e2.target.value; CONFIG.vol = v; CONFIG.mudo = v === 0; guardarConfig();
+      MUS.volumen(v); MUS.silenciar(CONFIG.mudo); pintarSonido(); m.querySelector("#r-pct").textContent = `${Math.round(v * 100)}%`;
+    };
+    m.querySelector("#r-sig").onclick = () => MUS.siguiente(1);
+    m.querySelector("#r-azar").onclick = () => MUS.modoAleatorio(!MUS.modos().aleatorio);
+    m.querySelector("#r-bucle").onclick = () => MUS.modoBucle(!MUS.modos().bucle);
+    m.querySelector("#r-ant").onclick = () => MUS.siguiente(-1);
     m.querySelector("#r-lista").onchange = (e2) => { if (e2.target.value) MUS.elegir(e2.target.value); else MUS.automatico(); };
   };
   pintar();
@@ -1171,7 +1186,7 @@ document.getElementById("ir-inicio").onclick = () => {
 (async () => {
   pantalla(`<p class="sub">Cargando Pokémon...</p>`);
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612051911")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612051915")).json();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));

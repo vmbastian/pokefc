@@ -338,3 +338,6 @@ a.btn{text-decoration:none;display:inline-block}
 .perfil-cabeza div{display:flex;flex-direction:column}.perfil-cabeza small{color:#666}
 .avatar-medio{width:52px;height:52px;border-radius:50%;background:#f3f1e8;object-fit:cover;object-position:top;image-rendering:pixelated;box-shadow:0 0 0 2px #f2b400}
 .perfil .enlace{padding:6px 0}.perfil .logo-red{min-width:80px;padding:5px 10px;font-size:14px}
+.vol-fila{display:flex;align-items:center;gap:8px}.vol-fila input{flex:1;accent-color:#f2b400}.vol-fila span:last-child{width:40px;text-align:right;font-weight:700;font-size:13px}
+.reproductor .rep-ahora b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep-botones button.on{background:#f2b400;box-shadow:0 0 0 2px #231a00 inset}
