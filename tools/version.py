@@ -1,5 +1,5 @@
 """Pone una versión nueva en todos los enlaces internos (css, js y data) para que nadie quede con archivos viejos en caché.
-Uso   python tools/version.py   antes de cada publicación."""
+Uso: python tools/version.py antes de cada publicación."""
 import re, time, pathlib
 v = time.strftime("%Y%m%d%H%M")
 raiz = pathlib.Path(__file__).resolve().parent.parent
