@@ -1,16 +1,16 @@
 // Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
-import { Azar, derivar } from "./azar.js?v=202612051936";
+import { Azar, derivar } from "./azar.js?v=202612051939";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612051936";
-import * as COL from "./coleccion.js?v=202612051936";
+  autoAsignar, mejorar } from "./base.js?v=202612051939";
+import * as COL from "./coleccion.js?v=202612051939";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051936";
-import { filtrar, simular } from "./partido.js?v=202612051936";
-import * as NUBE from "./nube.js?v=202612051936";
-import { compartir } from "./compartir.js?v=202612051936";
-import { AVATARES } from "./avatares.js?v=202612051936";
-import * as MUS from "./musica.js?v=202612051936";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051936";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051939";
+import { filtrar, simular } from "./partido.js?v=202612051939";
+import * as NUBE from "./nube.js?v=202612051939";
+import { compartir } from "./compartir.js?v=202612051939";
+import { AVATARES } from "./avatares.js?v=202612051939";
+import * as MUS from "./musica.js?v=202612051939";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051939";
 
 const app = document.getElementById("app");
 
@@ -163,7 +163,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } 
   }).join("");
   return `<div class="cancha">${lineas}${slots}</div>`;
 }
-const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt" title="${esc(eq.dt || "")}">${imgEntrenador(eq.entrenador)}<span>DT ${esc(eq.dt || "")}</span></div>` : ""}
+const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt" title="${esc(eq.dt || "")}">${imgEntrenador(eq.entrenador)}<span>DT ${esc(eq.dt || "")}</span>${artistaDe(eq.entrenador) ? `<small class="by">by ${esc(artistaDe(eq.entrenador))}</small>` : ""}</div>` : ""}
   <b style="font-size:14px">Banca</b>${Array.from({ length: TAM_BANCA }, (_, i) => {
   const b = eq.banca[i];
   return `<div class="s" title="${b ? esc(b.p.n) : "Libre"}">${b ? img(b.p) : ""}</div>`;
@@ -1261,7 +1261,7 @@ document.getElementById("ir-inicio").onclick = () => {
 (async () => {
   pantalla(`<p class="sub">Cargando Pokémon...</p>`);
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612051936")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612051939")).json();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));
