@@ -1,10 +1,10 @@
-// Configuración de la app web "pokechampionship" dentro del proyecto de Firebase geoquiz-ucm2026.
+// Configuración de la app web "pokefc-web" en el proyecto de Firebase pokefc-37e0d.
 // Estos valores no son secretos: identifican el proyecto. La seguridad la dan las reglas de Firestore.
 export const firebaseConfig = {
-  apiKey: "AIzaSyBEZ-4J3wsyy7lKUnkw_FFtCimn3d1RDT8",
-  authDomain: "geoquiz-ucm2026.firebaseapp.com",
-  projectId: "geoquiz-ucm2026",
-  storageBucket: "geoquiz-ucm2026.firebasestorage.app",
-  messagingSenderId: "595104316907",
-  appId: "1:595104316907:web:29ff33b2130d41277b2dae",
+  apiKey: "AIzaSyCyk64LefL04t33cWAI2_HuVqhhyLmFxqA",
+  authDomain: "pokefc-37e0d.firebaseapp.com",
+  projectId: "pokefc-37e0d",
+  storageBucket: "pokefc-37e0d.firebasestorage.app",
+  messagingSenderId: "531359237861",
+  appId: "1:531359237861:web:308a87732e2d4eaadaf60c",
 };
