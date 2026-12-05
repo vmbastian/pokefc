@@ -1,6 +1,6 @@
 # Firebase de Poké FC
 
-El juego usa el proyecto **pokefc-37e0d** para las cuentas y el ranking de la Copa del día. El plan gratuito (Spark) alcanza de sobra.
+Poké FC usa el proyecto **pokefc-37e0d** para las cuentas y el ranking de la Copa del día. El plan gratuito (Spark) alcanza de sobra.
 
 ## Qué está activado
 
