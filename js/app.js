@@ -1,4 +1,4 @@
-// Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
+// Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
 import { Azar, derivar } from "./azar.js?v=202612051939";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
   autoAsignar, mejorar } from "./base.js?v=202612051939";
