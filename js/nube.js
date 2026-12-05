@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612052020";
+import { firebaseConfig } from "./firebase-config.js?v=202612052033";
 
 const V = "13.4.0";
 let fb = null;
@@ -23,7 +23,7 @@ export async function entrar() {
   await fb.A.signInWithPopup(fb.auth, proveedor);
 }
 // X y Discord. El Worker hace el intercambio OAuth y devuelve un token de Firebase.
-export const AUTH = "https://pokefc-auth.bastian-valenzuela-molina.workers.dev";
+export const AUTH = "https://auth.pokefc.com";
 export const PROVEEDORES_LISTOS = { x: true, discord: false };
 export function entrarCon(prov) { location.href = `${AUTH}/${prov}/entrar`; }
 // Enlazar X o Discord al perfil actual. El token de sesión va por POST, no en la dirección.
