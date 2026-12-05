@@ -1,1 +1,0 @@
-Pon aquí los mp3 de música (menu.mp3, partido.mp3, etc.). Si falta alguno, el juego toca una pista original de respaldo.

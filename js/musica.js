@@ -1,5 +1,6 @@
 // Música de Poké FC. Busca archivos en musica/<nombre>.mp3 y, si no existen, toca una pista original de 8 bits.
-const CARPETA = "musica/";
+// La música vive aparte, en Cloudflare R2, separada del código del juego
+const CARPETA = "https://musica.pokefc.com/";
 let actual = null, audio = null, sinte = null, vol = 0.5, mudo = false, listo = false, pendiente = null;
 const existe = new Map();   // nombre -> true/false (para no reintentar)
 
