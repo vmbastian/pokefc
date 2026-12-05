@@ -95,6 +95,7 @@ const hoyUTC = (d = 0) => new Date(Date.now() + d * 864e5).toISOString().slice(0
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 const COMANDOS = [
+  { name: "nivel", description: "Actualiza tu rango de jugador según tus partidos en pokefc.com" },
   { name: "ranking", description: "Top 10 de la Copa del día", options: [{ type: 3, name: "fecha", description: "AAAA-MM-DD (por defecto hoy)", required: false }] },
   { name: "copa", description: "Cómo va la Copa del día de hoy" },
   { name: "jugar", description: "Link para jugar Poké FC" },
@@ -136,6 +137,15 @@ async function interaccion(req, env) {
   const responder = (data) => json({ type: 4, data });
   const cmd = i.data?.name;
   try {
+    if (cmd === "nivel") {
+      const id = i.member?.user?.id || i.user?.id;
+      const r = await actualizarRango(env, id, await uidDe(env, id));
+      if (!r) return responder({ content: "Los rangos no están activos todavía.", flags: 64 });
+      const txt = r.rango
+        ? `Eres **${r.rango}** 🏅 con ${r.partidos} partidos y ${r.copas} copas.`
+        : "Todavía no tienes partidos guardados. Entra a https://pokefc.com con Discord, juega y vuelve a usar `/nivel`.";
+      return responder({ content: txt, flags: 64 });
+    }
     if (cmd === "jugar") return responder({ content: "⚽ Arma tu once y juega en **https://pokefc.com**" });
     if (cmd === "ranking") {
       const fecha = i.data.options?.find((o) => o.name === "fecha")?.value || hoyUTC();
@@ -170,6 +180,62 @@ async function publicarCampeon(env) {
   const embed = embedRanking(fecha, filas, filas.length ? `👑 ${filas[0].nombre} ganó la Copa del ${fecha}` : `Copa del ${fecha}`);
   await bot(env, `/channels/${env.DISCORD_CANAL_COPA}/messages`, { method: "POST", body: JSON.stringify({ content: "¡Terminó la Copa del día! Ya está la de hoy en https://pokefc.com", embeds: [embed] }) });
 }
+
+// ----- Rangos por jugar (según la colección guardada en Firestore) -----
+const RANGOS = [
+  { n: "Campeón de Liga", c: 0xffcb05, ok: (x) => x.copas >= 10 },
+  { n: "Líder de Gimnasio", c: 0x9b59b6, ok: (x) => x.copas >= 3 },
+  { n: "As del Balón", c: 0x3498db, ok: (x) => x.partidos >= 30 || x.copas >= 1 },
+  { n: "Entrenador", c: 0x2ecc71, ok: (x) => x.partidos >= 10 },
+  { n: "Novato", c: 0x95a5a6, ok: (x) => x.partidos >= 1 },
+];
+
+async function firmarJWT(sa, carga) {
+  const cabeza = b64uTexto(JSON.stringify({ alg: "RS256", typ: "JWT" })), cuerpo = b64uTexto(JSON.stringify(carga));
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const llave = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  return `${cabeza}.${cuerpo}.${b64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", llave, new TextEncoder().encode(`${cabeza}.${cuerpo}`)))}`;
+}
+async function accesoGoogle(env) {
+  const sa = JSON.parse(env.FIREBASE_SA), ahora = Math.floor(Date.now() / 1000);
+  const jwt = await firmarJWT(sa, { iss: sa.client_email, scope: "https://www.googleapis.com/auth/datastore", aud: "https://oauth2.googleapis.com/token", iat: ahora, exp: ahora + 3600 });
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: jwt }) });
+  if (!r.ok) throw new Error(`google ${r.status}`);
+  return (await r.json()).access_token;
+}
+async function estadisticas(env, uid) {
+  const r = await fetch(`${FIRESTORE}/usuarios/${encodeURIComponent(uid)}`, { headers: { Authorization: `Bearer ${await accesoGoogle(env)}` } });
+  if (r.status === 404) return { partidos: 0, copas: 0 };
+  if (!r.ok) throw new Error(`usuario ${r.status}`);
+  const c = (await r.json()).fields?.coleccion?.mapValue?.fields || {};
+  const n = (k) => +(c[k]?.integerValue || c[k]?.doubleValue || 0);
+  return { partidos: n("partidos"), copas: n("copas"), victorias: n("victorias") };
+}
+// Crea los roles de rango si faltan y guarda sus ids en KV
+async function rolesRango(env) {
+  const guardado = env.ENLACES ? await env.ENLACES.get("roles-rango", "json") : null;
+  if (guardado && RANGOS.every((r) => guardado[r.n])) return guardado;
+  const existentes = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`)).json();
+  const ids = {};
+  for (const r of [...RANGOS].reverse()) {
+    const ya = existentes.find((x) => x.name === r.n);
+    ids[r.n] = ya ? ya.id : (await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`, { method: "POST", body: JSON.stringify({ name: r.n, color: r.c, hoist: true }) })).json()).id;
+  }
+  if (env.ENLACES) await env.ENLACES.put("roles-rango", JSON.stringify(ids));
+  return ids;
+}
+async function actualizarRango(env, discordId, uid) {
+  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID || !env.FIREBASE_SA) return null;
+  const st = await estadisticas(env, uid), rango = RANGOS.find((r) => r.ok(st)) || null;
+  const ids = await rolesRango(env);
+  for (const r of RANGOS) {
+    const metodo = rango && r.n === rango.n ? "PUT" : "DELETE";
+    await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${discordId}/roles/${ids[r.n]}`, { method: metodo });
+  }
+  return { rango: rango?.n || null, ...st };
+}
+const uidDe = async (env, discordId) => (env.ENLACES ? await env.ENLACES.get(`discord:${discordId}`) : null) || `discord:${discordId}`;
 
 // Da el rol de jugador a quien enlaza o entra con Discord, si ya está en el servidor
 async function darRol(env, discordId) {
@@ -229,7 +295,7 @@ export default {
           if (env.ENLACES) await env.ENLACES.put(clave, dueño);
           uid = dueño;
         }
-        if (prov === "discord") await darRol(env, perfil.id);
+        if (prov === "discord") { await darRol(env, perfil.id); try { await actualizarRango(env, perfil.id, uid); } catch (e) { console.log(String(e)); } }
         const t = await tokenFirebase(env, uid);
         return volver({ t, n: String(perfil.nombre || "").slice(0, 40), f: perfil.foto, p: prov, enl: dueño ? 1 : 0 });
       } catch (e) {
