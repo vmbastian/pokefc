@@ -1,6 +1,6 @@
 // Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
 import { Azar, derivar } from "./azar.js";
-import { ATRIBUTOS, ATRIB_ES, FORMACIONES, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
+import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
   autoAsignar, mejorar } from "./base.js";
 import * as COL from "./coleccion.js";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
@@ -17,7 +17,7 @@ function equipoClub(club, rng, usados, calidad = 1, opts = {}) {
   const info = infoClub(club.c);
   const emblemas = (info.e || []).map((id) => POR_ID.get(opts.soloBebes ? baseDe(id) : id)).filter(Boolean);
   const cal = info.l ? Math.max(2, calidad + 1) : calidad;
-  const eq = autoDraft(POOL, club.n, rng.choice(Object.keys(FORMACIONES)), rng, usados, cal,
+  const eq = autoDraft(POOL, club.n, rng.choice(VARIANTES[rng.choice(Object.keys(VARIANTES))]), rng, usados, cal,
     { ...opts, emblemas, tipoPref: info.l ? info.l.t : null });
   eq.ciudad = club.c; eq.region = club.r;
   if (info.l) { eq.entrenador = info.l.s; eq.dt = info.l.n; eq.lider = info.l; }
@@ -87,12 +87,21 @@ const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", elect
 const tipoHTML = (t) => `<span class="tipo" style="background:${COLOR_TIPO[t] || "#888"}">${TIPOS_ES[t] || t}</span>`;
 const colorAt = (v) => (v >= 85 ? "#1e9e4a" : v >= 70 ? "#7cb342" : v >= 55 ? "#e0a800" : "#d9534f");
 
+// Dos huellas. Se pinta de amarillo el pie hábil (o los dos si es ambidiestro).
+const HUELLA = `<path d="M9.5 10.5c3.6-1 7.6.6 8.4 5 .8 4.2-.6 6.8-1.6 9.6-.9 2.6-.2 4.6-2.6 5.6-2.6 1-5-.6-5.4-3.6-.4-2.6.8-4.4.2-7-.6-2.8-2.6-8.4 1-9.6z"/><ellipse cx="8.6" cy="6.4" rx="2.6" ry="3.2"/><ellipse cx="12.8" cy="4.6" rx="1.9" ry="2.3"/><ellipse cx="16.2" cy="5.4" rx="1.6" ry="2"/><ellipse cx="18.8" cy="7.6" rx="1.4" ry="1.7"/><ellipse cx="20.4" cy="10.6" rx="1.2" ry="1.5"/>`;
+function piesHTML(perfil) {
+  const izq = perfil === "Z" || perfil === "A", der = perfil === "D" || perfil === "A";
+  const pieSVG = (on, espejo) => `<svg viewBox="0 0 24 32" class="huella ${on ? "on" : ""}"${espejo ? ' style="transform:scaleX(-1)"' : ""} aria-hidden="true">${HUELLA}</svg>`;
+  const t = PIES[perfil][0].toUpperCase() + PIES[perfil].slice(1);
+  return `<span class="pies" title="${t}" role="img" aria-label="${t}">${pieSVG(izq, true)}${pieSVG(der, false)}</span>`;
+}
+
 function fichaHTML(p, { botones = "", nota = "" } = {}) {
   const chips = [];
   if (p.shiny) chips.push(`<span class="chip shiny">✦ Shiny</span>`);
   if (p.leg) chips.push(`<span class="chip leg">Legendario</span>`);
   if (!esFinal(p)) chips.push(`<span class="chip cant">Canterano · evoluciona a ${(p.evo || []).map((i) => esc(POR_ID.get(i)?.n || "?")).join(" o ")}</span>`);
-  chips.push(`<span class="chip">${PIES[pie(p)]}</span>`);
+  chips.push(piesHTML(pie(p)));
   if (p.entrenado) chips.push(`<span class="chip">Entrenado ${"+".repeat(p.entrenado)}</span>`);
   const attrs = ATRIBUTOS.map((k) => `<div class="at" title="${ATRIB_ES[k]}"><b>${k}</b><div class="barra"><i style="width:${p.a[k]}%;background:${colorAt(p.a[k])}"></i></div><span>${p.a[k]}</span></div>`).join("");
   let forma = "";
@@ -152,20 +161,22 @@ function overlay(titulo, texto, boton = "Estoy listo") {
 }
 
 // ---------- Armar equipo ----------
-function armarEquipo(titulo, nombreDefecto = "Deportes Maule") {
+function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
   return new Promise((res) => {
-    let form = "4-3-3";
+    let form = CONFIG.formacion && FORMACIONES[CONFIG.formacion] ? CONFIG.formacion : "4-3-3 Contención";
     const render = () => {
       pantalla(`<h2>${titulo}</h2>
         <div class="carta" style="max-width:640px">
           <label for="nom">Nombre del equipo</label><input type="text" id="nom" maxlength="22" value="${esc(nombreDefecto)}">
           <label style="margin-top:14px">Formación</label>
-          <div class="form-grid">${Object.keys(FORMACIONES).map((f) => `<button class="form-btn ${f === form ? "on" : ""}" data-f="${f}">${f}</button>`).join("")}</div>
+          <div class="form-grid">${Object.keys(VARIANTES).map((b) => `<button class="form-btn ${b === baseFormacion(form) ? "on" : ""}" data-f="${VARIANTES[b][0]}">${b}</button>`).join("")}</div>
+          ${VARIANTES[baseFormacion(form)].length > 1 ? `<div class="variantes">${VARIANTES[baseFormacion(form)].map((v) => `<button class="var-btn ${v === form ? "on" : ""}" data-f="${v}">${v.slice(baseFormacion(v).length + 1)}</button>`).join("")}</div>` : ""}
+          <p class="sub" style="margin:8px 0 0">${DESC_VARIANTE[form] || ""}</p>
           <div style="margin-top:16px">${canchaHTML(nuevoEquipo("", form))}</div>
           <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Empezar el draft</button></div>
         </div>`);
       $$("[data-f]").forEach((b) => (b.onclick = () => { nombreDefecto = $("#nom").value; form = b.dataset.f; render(); }));
-      $("#ok").onclick = () => res({ nombre: ($("#nom").value.trim() || "Deportes Maule").slice(0, 22), formacion: form });
+      $("#ok").onclick = () => { CONFIG.formacion = form; guardarConfig(); res({ nombre: ($("#nom").value.trim() || "Atlético Paleta").slice(0, 22), formacion: form }); };
     };
     render();
   });
@@ -311,16 +322,16 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
   pantalla(`${titulo ? `<h3>${titulo}</h3>` : ""}
     <div class="tablero"><div class="marcador"><div class="eq marca-a">${esc(A.nombre)}</div>
       <div><div class="res" id="res">0 - 0</div><div class="reloj" id="reloj">0'</div></div>
-      <div class="eq b marca-b">${esc(B.nombre)}</div></div>${miniCancha(A, B)}</div>
+      <div class="eq b marca-b">${esc(B.nombre)}</div></div>${miniCancha(A, B)}
     <div class="controles">${[1, 2, 4].map((v) => `<button class="btn sec ${CONFIG.velocidad === v ? "on" : ""}" data-v="${v}">x${v}</button>`).join("")}
-      <button class="btn sec" id="saltar">Saltar al final</button>
-      <button class="btn sec ver-cancha" id="vercancha">${CONFIG.sinCancha ? "Mostrar cancha" : "Ocultar cancha"}</button></div>
+      <button class="btn sec" id="saltar" title="Saltar al final">Saltar ⏭</button>
+      <button class="btn sec ver-cancha" id="vercancha">${CONFIG.sinCancha ? "Ver cancha" : "Sin cancha"}</button></div></div>
     <div class="relato" id="relato"></div><div id="fin"></div>`);
   if (CONFIG.sinCancha) $("#mini").classList.add("oculta");
   $("#vercancha").onclick = () => {
     CONFIG.sinCancha = !CONFIG.sinCancha; guardarConfig();
     $("#mini").classList.toggle("oculta", CONFIG.sinCancha);
-    $("#vercancha").textContent = CONFIG.sinCancha ? "Mostrar cancha" : "Ocultar cancha";
+    $("#vercancha").textContent = CONFIG.sinCancha ? "Ver cancha" : "Sin cancha";
   };
   const animar = animador(res, A, B);
   const ctl = { saltar: false };
@@ -469,8 +480,10 @@ async function copa(delDia = false) {
       const nv = [];
       COL.dar(col, "campeon", nv);
       if (!huboPenales) COL.dar(col, "copa_perfecta", nv);
-      extra += `<div class="aviso">🏆 ¡${esc(eq.nombre)} es campeón de la Copa!</div>` + insigniasHTML(nv);
-    } else if (!gane) extra += `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`;
+      extra += `<div class="aviso">🏆 ¡${esc(eq.nombre)} es campeón de la Copa!</div>` + insigniasHTML(nv)
+        + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? `Copa del día (${fecha})` : "Copa"} en Poké FC! ⚽`);
+    } else if (!gane) extra += `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`
+      + enlaceX(`${eq.nombre} llegó hasta ${ronda.toLowerCase()} en la ${delDia ? `Copa del día (${fecha})` : "Copa"} de Poké FC ⚽`);
     COL.guardar(col);
     await verPartido(res, eq, rival, { titulo: ronda, extraFinal: extra });
     if (!gane || n === RONDAS.length) break;
@@ -641,7 +654,7 @@ async function copaVivo() {
         <div class="form-grid">${[2, 3, 4, 5, 6, 7, 8].map((k) => `<button class="form-btn ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div>
         <div style="margin-top:12px" class="grid">${Array.from({ length: n }, (_, i) => `<div class="fila" style="flex-wrap:nowrap">
           <input type="text" id="n${i}" maxlength="22" value="Equipo ${i + 1}" aria-label="Nombre del equipo ${i + 1}">
-          <select id="f${i}" style="width:120px" aria-label="Formación del equipo ${i + 1}">${Object.keys(FORMACIONES).map((f) => `<option>${f}</option>`).join("")}</select></div>`).join("")}</div>
+          <select id="f${i}" style="width:170px" aria-label="Formación del equipo ${i + 1}">${Object.keys(FORMACIONES).map((f) => `<option>${f}</option>`).join("")}</select></div>`).join("")}</div>
         <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Empezar el draft</button></div></div>`);
       $$("[data-n]").forEach((b) => (b.onclick = () => { n = +b.dataset.n; render(); }));
       $("#ok").onclick = () => ok(Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || `Equipo ${i + 1}`).slice(0, 22), formacion: $(`#f${i}`).value })));
@@ -811,7 +824,31 @@ function inicio() {
   $$("[data-m]").forEach((b) => (b.onclick = () => { enJuego = juegos.includes(b.dataset.m); acciones[b.dataset.m](); }));
 }
 
+// ---------- Iniciar sesión ----------
+function menuEntrar() {
+  const o = document.createElement("div");
+  o.className = "modal";
+  o.innerHTML = `<div class="carta entrar-caja" role="dialog" aria-label="Iniciar sesión"><h3>Iniciar sesión</h3>
+    <p class="sub">Guarda tu colección en la nube y entra al ranking de la Copa del día.</p>
+    <button class="btn-red google" id="e-google">Continuar con Google</button>
+    <button class="btn-red x" disabled>Continuar con X <small>pronto</small></button>
+    <button class="btn-red discord" disabled>Continuar con Discord <small>pronto</small></button>
+    <button class="btn sec" id="e-cerrar" style="margin-top:6px">Cancelar</button></div>`;
+  document.body.appendChild(o);
+  const cerrar = () => o.remove();
+  o.onclick = (e) => { if (e.target === o) cerrar(); };
+  o.querySelector("#e-cerrar").onclick = cerrar;
+  o.querySelector("#e-google").onclick = () => { cerrar(); NUBE.entrar().catch(() => alert("No se pudo iniciar sesión.")); };
+}
+
+// Compartir en X. Abre la ventana de publicar con el texto listo, la persona decide si lo publica.
+const enlaceX = (texto) => `<a class="btn-red x compartir" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(texto)}&url=${encodeURIComponent("https://pokefc.com")}">Compartir en X</a>`;
+
 // ---------- Arranque ----------
+document.getElementById("ir-ajustes").onclick = () => {
+  if (enJuego && !confirm("¿Ir a ajustes? Se pierde la partida en curso.")) return;
+  enJuego = false; ajustes();
+};
 document.getElementById("ir-inicio").onclick = () => {
   if (enJuego && !confirm("¿Salir al inicio? Se pierde la partida en curso.")) return;
   inicio();
@@ -841,8 +878,8 @@ document.getElementById("ir-inicio").onclick = () => {
   try {
     await NUBE.iniciarNube(async (u) => {
       if (!u) {
-        cuenta.innerHTML = `<button class="btn acento" id="entrar">Entrar con Google</button>`;
-        cuenta.querySelector("#entrar").onclick = () => NUBE.entrar().catch(() => alert("No se pudo iniciar sesión."));
+        cuenta.innerHTML = `<button class="btn acento" id="entrar">Iniciar sesión</button>`;
+        cuenta.querySelector("#entrar").onclick = menuEntrar;
         return;
       }
       cuenta.innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : ""}

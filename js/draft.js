@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, volverShiny } from "./base.js";
+import { FORMACIONES, SHINY_PROB, formacionValida, volverShiny } from "./base.js";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -21,6 +21,7 @@ export function nombreCorto(p) {
 }
 
 export function nuevoEquipo(nombre, formacion) {
+  formacion = formacionValida(formacion);
   return { nombre, formacion, casillas: FORMACIONES[formacion].map((c) => ({ ...c, jug: null })), banca: [],
     rerolls: REROLLS, nOferta: 0 };
 }

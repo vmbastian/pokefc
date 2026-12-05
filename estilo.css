@@ -11,6 +11,10 @@ button{font:inherit;cursor:pointer}
 a{color:var(--azul)}
 .top{background:var(--oscuro);color:#fff;padding:10px 16px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px}
 .cuenta{margin-left:auto;display:flex;align-items:center;gap:8px}
+.cuenta-in{display:flex;align-items:center;gap:8px}
+.rueda{border:0;background:transparent;padding:4px;cursor:pointer;display:flex}
+.rueda svg{width:26px;height:26px;fill:#fff;opacity:.9}
+.rueda:hover svg{transform:rotate(40deg);transition:transform .3s}
 .cuenta img{width:32px;height:32px;border-radius:50%}
 .cuenta .btn{padding:7px 12px;font-size:13px}
 .ranking td{padding:8px 6px;border-bottom:1px solid var(--linea)}
@@ -79,6 +83,9 @@ label{font-size:14px;color:var(--suave);display:block;margin:0 0 6px}
 .tipo{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 8px;text-transform:uppercase;letter-spacing:.3px}
 .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#eef1ec;color:var(--tinta);margin:2px 4px 2px 0}
 .chip.shiny{background:#fff4c2;color:#7a5a00}
+.pies{display:inline-flex;gap:2px;vertical-align:middle;margin:2px 6px 2px 0;padding:3px 7px;border-radius:999px;background:#eef1ec}
+.huella{width:17px;height:22px;fill:#b9c0b8}
+.huella.on{fill:#f2b400}
 .chip.cant{background:#e3f4e1;color:#1c5a24}
 .chip.leg{background:#efe7ff;color:#4a2e9a}
 .attrs{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:10px 0}
@@ -111,6 +118,9 @@ label{font-size:14px;color:var(--suave);display:block;margin:0 0 6px}
 .lin.penal{background:#fff}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .controles{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tablero .controles{margin:0;padding:6px 8px;flex-wrap:nowrap;gap:6px;background:rgba(10,30,18,.92);border-radius:0 0 16px 16px;backdrop-filter:blur(6px)}
+.tablero .mini{border-radius:0}
+.tablero .mini.oculta+.controles,.tablero .marcador+.controles{border-radius:0 0 16px 16px}
 .controles .btn{padding:8px 12px;font-size:14px}
 .controles .btn.on{background:var(--acento);color:#231a00}
 table.notas{width:100%;border-collapse:collapse;font-size:14px}
@@ -225,3 +235,18 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .banca .dt img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
 .banca .dt span{font-size:11px;font-weight:600;color:var(--suave);max-width:90px;text-align:center;line-height:1.1}
 .estilo .muestras img[src*="trainers"]{width:64px;height:64px}
+.variantes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.var-btn{border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--linea);padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.var-btn.on{background:var(--acento);color:#231a00;box-shadow:none}
+.tablero .controles .btn{padding:6px 10px;font-size:13px;white-space:nowrap}
+.tablero .controles .ver-cancha{margin-left:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.entrar-caja{max-width:360px;width:100%;display:flex;flex-direction:column;gap:10px}
+.entrar-caja h3{margin:0}
+.btn-red{border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block}
+.btn-red small{font-weight:600;opacity:.75;margin-left:6px}
+.btn-red:disabled{opacity:.55;cursor:not-allowed}
+.btn-red.google{background:#fff;color:#1f1f1f;box-shadow:0 0 0 1px #c9cfc9}
+.btn-red.x{background:#000;color:#fff}
+.btn-red.discord{background:#5865f2;color:#fff}
+.compartir{margin-top:10px}

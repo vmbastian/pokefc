@@ -108,27 +108,61 @@ export function mejorar(p, cuanto, attrs) {
 
 // Formaciones. x e y en porcentaje de la cancha (y = 0 arco propio, 100 arco rival)
 const s = (etq, rol, lado, linea, x, y) => ({ etq, rol, lado, linea, x, y });
+// Formaciones. Cada base tiene variantes, como en el FIFA. La clave es "base variante".
+const POR_ = () => s("POR", "POR", "C", "POR", 50, 5);
+const cuatro = () => [s("LI", "LAT", "I", "DEF", 12, 25), s("DFC", "DFC", "I", "DEF", 37, 20), s("DFC", "DFC", "D", "DEF", 63, 20), s("LD", "LAT", "D", "DEF", 88, 25)];
+const tres = () => [s("DFC", "DFC", "I", "DEF", 28, 22), s("DFC", "DFC", "C", "DEF", 50, 19), s("DFC", "DFC", "D", "DEF", 72, 22)];
+const cinco = () => [s("CAI", "LAT", "I", "DEF", 8, 30), s("DFC", "DFC", "I", "DEF", 30, 21), s("DFC", "DFC", "C", "DEF", 50, 18), s("DFC", "DFC", "D", "DEF", 70, 21), s("CAD", "LAT", "D", "DEF", 92, 30)];
+const tridente = (y = 75) => [s("EI", "EXT", "I", "ATA", 15, y), s("DC", "DC", "C", "ATA", 50, 82), s("ED", "EXT", "D", "ATA", 85, y)];
+const dupla = () => [s("DC", "DC", "I", "ATA", 38, 80), s("DC", "DC", "D", "ATA", 62, 80)];
 export const FORMACIONES = {
-  "4-3-3": [s("POR", "POR", "C", "POR", 50, 5), s("LI", "LAT", "I", "DEF", 12, 25), s("DFC", "DFC", "I", "DEF", 37, 20),
-    s("DFC", "DFC", "D", "DEF", 63, 20), s("LD", "LAT", "D", "DEF", 88, 25), s("MC", "MC", "I", "MED", 28, 48),
-    s("MCD", "MCD", "C", "MED", 50, 40), s("MC", "MC", "D", "MED", 72, 48), s("EI", "EXT", "I", "ATA", 15, 75),
-    s("DC", "DC", "C", "ATA", 50, 82), s("ED", "EXT", "D", "ATA", 85, 75)],
-  "4-4-2": [s("POR", "POR", "C", "POR", 50, 5), s("LI", "LAT", "I", "DEF", 12, 25), s("DFC", "DFC", "I", "DEF", 37, 20),
-    s("DFC", "DFC", "D", "DEF", 63, 20), s("LD", "LAT", "D", "DEF", 88, 25), s("MI", "MB", "I", "MED", 12, 52),
-    s("MC", "MC", "I", "MED", 38, 47), s("MC", "MCD", "D", "MED", 62, 45), s("MD", "MB", "D", "MED", 88, 52),
-    s("DC", "DC", "I", "ATA", 38, 80), s("DC", "DC", "D", "ATA", 62, 80)],
-  "4-2-3-1": [s("POR", "POR", "C", "POR", 50, 5), s("LI", "LAT", "I", "DEF", 12, 25), s("DFC", "DFC", "I", "DEF", 37, 20),
-    s("DFC", "DFC", "D", "DEF", 63, 20), s("LD", "LAT", "D", "DEF", 88, 25), s("MCD", "MCD", "I", "MED", 38, 40),
-    s("MCD", "MCD", "D", "MED", 62, 40), s("EI", "EXT", "I", "ATA", 15, 65), s("MCO", "MCO", "C", "MED", 50, 62),
-    s("ED", "EXT", "D", "ATA", 85, 65), s("DC", "DC", "C", "ATA", 50, 84)],
-  "3-5-2": [s("POR", "POR", "C", "POR", 50, 5), s("DFC", "DFC", "I", "DEF", 28, 22), s("DFC", "DFC", "C", "DEF", 50, 19),
-    s("DFC", "DFC", "D", "DEF", 72, 22), s("CI", "MB", "I", "MED", 10, 48), s("MC", "MC", "I", "MED", 33, 50),
-    s("MCD", "MCD", "C", "MED", 50, 40), s("MC", "MC", "D", "MED", 67, 50), s("CD", "MB", "D", "MED", 90, 48),
-    s("DC", "DC", "I", "ATA", 38, 80), s("DC", "DC", "D", "ATA", 62, 80)],
-  "5-3-2": [s("POR", "POR", "C", "POR", 50, 5), s("LI", "LAT", "I", "DEF", 8, 30), s("DFC", "DFC", "I", "DEF", 30, 21),
-    s("DFC", "DFC", "C", "DEF", 50, 18), s("DFC", "DFC", "D", "DEF", 70, 21), s("LD", "LAT", "D", "DEF", 92, 30),
-    s("MC", "MC", "I", "MED", 30, 50), s("MCD", "MCD", "C", "MED", 50, 44), s("MC", "MC", "D", "MED", 70, 50),
-    s("DC", "DC", "I", "ATA", 38, 80), s("DC", "DC", "D", "ATA", 62, 80)],
+  "4-3-3 Contención": [POR_(), ...cuatro(), s("MC", "MC", "I", "MED", 28, 48), s("MCD", "MCD", "C", "MED", 50, 40), s("MC", "MC", "D", "MED", 72, 48), ...tridente()],
+  "4-3-3 Ofensivo": [POR_(), ...cuatro(), s("MC", "MC", "I", "MED", 30, 45), s("MCO", "MCO", "C", "MED", 50, 60), s("MC", "MC", "D", "MED", 70, 45), ...tridente(77)],
+  "4-3-3 Defensivo": [POR_(), ...cuatro(), s("MCD", "MCD", "I", "MED", 35, 40), s("MC", "MC", "C", "MED", 50, 52), s("MCD", "MCD", "D", "MED", 65, 40), ...tridente(70)],
+  "4-3-3 Falso 9": [POR_(), ...cuatro(), s("MC", "MC", "I", "MED", 28, 47), s("MCD", "MCD", "C", "MED", 50, 40), s("MC", "MC", "D", "MED", 72, 47),
+    s("EI", "EXT", "I", "ATA", 15, 78), s("F9", "MCO", "C", "ATA", 50, 72), s("ED", "EXT", "D", "ATA", 85, 78)],
+  "4-4-2 Plano": [POR_(), ...cuatro(), s("MI", "MB", "I", "MED", 12, 52), s("MC", "MC", "I", "MED", 38, 47), s("MC", "MC", "D", "MED", 62, 47), s("MD", "MB", "D", "MED", 88, 52), ...dupla()],
+  "4-4-2 Contención": [POR_(), ...cuatro(), s("MI", "MB", "I", "MED", 12, 52), s("MCD", "MCD", "I", "MED", 38, 42), s("MCD", "MCD", "D", "MED", 62, 42), s("MD", "MB", "D", "MED", 88, 52), ...dupla()],
+  "4-4-2 Rombo": [POR_(), ...cuatro(), s("MCD", "MCD", "C", "MED", 50, 38), s("MC", "MC", "I", "MED", 28, 50), s("MC", "MC", "D", "MED", 72, 50), s("MCO", "MCO", "C", "MED", 50, 62), ...dupla()],
+  "4-2-3-1 Amplio": [POR_(), ...cuatro(), s("MCD", "MCD", "I", "MED", 38, 40), s("MCD", "MCD", "D", "MED", 62, 40),
+    s("EI", "EXT", "I", "ATA", 15, 65), s("MCO", "MCO", "C", "MED", 50, 62), s("ED", "EXT", "D", "ATA", 85, 65), s("DC", "DC", "C", "ATA", 50, 84)],
+  "4-2-3-1 Cerrado": [POR_(), ...cuatro(), s("MCD", "MCD", "I", "MED", 38, 40), s("MCD", "MCD", "D", "MED", 62, 40),
+    s("MCO", "MCO", "I", "MED", 28, 62), s("MCO", "MCO", "C", "MED", 50, 64), s("MCO", "MCO", "D", "MED", 72, 62), s("DC", "DC", "C", "ATA", 50, 84)],
+  "4-1-4-1": [POR_(), ...cuatro(), s("MCD", "MCD", "C", "MED", 50, 38), s("MI", "MB", "I", "MED", 12, 56), s("MC", "MC", "I", "MED", 37, 54),
+    s("MC", "MC", "D", "MED", 63, 54), s("MD", "MB", "D", "MED", 88, 56), s("DC", "DC", "C", "ATA", 50, 84)],
+  "4-3-2-1": [POR_(), ...cuatro(), s("MC", "MC", "I", "MED", 28, 46), s("MCD", "MCD", "C", "MED", 50, 40), s("MC", "MC", "D", "MED", 72, 46),
+    s("SD", "MCO", "I", "ATA", 35, 68), s("SD", "MCO", "D", "ATA", 65, 68), s("DC", "DC", "C", "ATA", 50, 84)],
+  "3-5-2 Contención": [POR_(), ...tres(), s("CI", "MB", "I", "MED", 10, 48), s("MC", "MC", "I", "MED", 33, 50), s("MCD", "MCD", "C", "MED", 50, 40),
+    s("MC", "MC", "D", "MED", 67, 50), s("CD", "MB", "D", "MED", 90, 48), ...dupla()],
+  "3-5-2 Ofensivo": [POR_(), ...tres(), s("CI", "MB", "I", "MED", 10, 52), s("MC", "MC", "I", "MED", 33, 46), s("MCO", "MCO", "C", "MED", 50, 62),
+    s("MC", "MC", "D", "MED", 67, 46), s("CD", "MB", "D", "MED", 90, 52), ...dupla()],
+  "3-4-3": [POR_(), ...tres(), s("CI", "MB", "I", "MED", 12, 50), s("MC", "MC", "I", "MED", 38, 46), s("MC", "MC", "D", "MED", 62, 46), s("CD", "MB", "D", "MED", 88, 50), ...tridente()],
+  "5-3-2": [POR_(), ...cinco(), s("MC", "MC", "I", "MED", 30, 50), s("MCD", "MCD", "C", "MED", 50, 44), s("MC", "MC", "D", "MED", 70, 50), ...dupla()],
+  "5-4-1": [POR_(), ...cinco(), s("MI", "MB", "I", "MED", 14, 54), s("MC", "MC", "I", "MED", 38, 48), s("MC", "MC", "D", "MED", 62, 48), s("MD", "MB", "D", "MED", 86, 54), s("DC", "DC", "C", "ATA", 50, 82)],
+};
+// Nombres de antes (equipos guardados con la versión anterior)
+export const ALIAS_FORMACION = { "4-3-3": "4-3-3 Contención", "4-4-2": "4-4-2 Plano", "4-2-3-1": "4-2-3-1 Amplio", "3-5-2": "3-5-2 Contención", "5-3-2": "5-3-2" };
+export const formacionValida = (f) => (FORMACIONES[f] ? f : ALIAS_FORMACION[f] || "4-3-3 Contención");
+export const baseFormacion = (f) => f.split(" ")[0];
+export const VARIANTES = {};
+for (const f of Object.keys(FORMACIONES)) (VARIANTES[baseFormacion(f)] ||= []).push(f);
+export const DESC_VARIANTE = {
+  "4-3-3 Contención": "Un volante de contención cubre a la defensa. Equilibrado.",
+  "4-3-3 Ofensivo": "Un enganche detrás del 9. Más llegada, menos marca.",
+  "4-3-3 Defensivo": "Dos de contención. Sólido atrás, extremos más retrasados.",
+  "4-3-3 Falso 9": "Sin 9 fijo. Un creador baja a armar el juego entre líneas.",
+  "4-4-2 Plano": "Dos líneas de cuatro. El clásico.",
+  "4-4-2 Contención": "Doble pivote defensivo en el medio.",
+  "4-4-2 Rombo": "Medio en rombo, sin volantes por banda. Mucho juego por dentro.",
+  "4-2-3-1 Amplio": "Doble pivote, enganche y dos extremos abiertos.",
+  "4-2-3-1 Cerrado": "Tres enganches por dentro detrás del 9.",
+  "4-1-4-1": "Un ancla y cuatro volantes. Mucho control del medio.",
+  "4-3-2-1": "El árbol de Navidad. Dos mediapuntas detrás del 9.",
+  "3-5-2 Contención": "Tres centrales, carrileros y un volante de marca.",
+  "3-5-2 Ofensivo": "Tres centrales, carrileros y un enganche.",
+  "3-4-3": "Tres centrales y tridente arriba. Muy ofensivo.",
+  "5-3-2": "Línea de cinco con carrileros. Para cerrar partidos.",
+  "5-4-1": "El autobús. Cinco atrás, cuatro al medio y un 9 solo.",
 };
 
 // Objetos
