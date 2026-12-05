@@ -1,16 +1,17 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { Azar, derivar } from "./azar.js?v=202612051959";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052017";
+import { Azar, derivar } from "./azar.js?v=202612052017";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612051959";
-import * as COL from "./coleccion.js?v=202612051959";
+  autoAsignar, mejorar } from "./base.js?v=202612052017";
+import * as COL from "./coleccion.js?v=202612052017";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051959";
-import { filtrar, simular } from "./partido.js?v=202612051959";
-import * as NUBE from "./nube.js?v=202612051959";
-import { compartir } from "./compartir.js?v=202612051959";
-import { AVATARES } from "./avatares.js?v=202612051959";
-import * as MUS from "./musica.js?v=202612051959";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051959";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052017";
+import { filtrar, simular } from "./partido.js?v=202612052017";
+import * as NUBE from "./nube.js?v=202612052017";
+import { compartir } from "./compartir.js?v=202612052017";
+import { AVATARES } from "./avatares.js?v=202612052017";
+import * as MUS from "./musica.js?v=202612052017";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052017";
 
 const app = document.getElementById("app");
 
@@ -356,6 +357,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
   const esFinal = /^Final/.test(titulo);
   MUS.tocar(esFinal ? ["final", "partido"] : B.lider ? ["partido-lider", "partido"] : "partido");
   const lineas = filtrar(res.lineas, CONFIG.detalle);
+  await cargando({ ms: 1700, texto: B.lider ? `Entrando al gimnasio de ${B.ciudad || "la ciudad"}…` : null }).fin;
   pantalla(`${titulo ? `<h3>${titulo}</h3>` : ""}
     <div class="tablero"><div class="marcador"><div class="eq marca-a">${esc(A.nombre)}</div>
       <div><div class="res" id="res">0 - 0</div><div class="reloj" id="reloj">0'</div></div>
@@ -932,7 +934,7 @@ function inicio() {
   pantalla(`<section class="estadio">
       <div class="capa" style="top:0;height:150px">${nubes}</div>
       <div class="capa techo"></div><div class="capa gradas"></div><div class="capa pasto"></div>
-      <div class="titulo"><h1>Poké FC</h1>
+      <div class="titulo"><h1>${logoHTML()}</h1>
         <p>Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.</p></div>
       <div class="escena">
         <div class="pk fondo" style="left:14%">${arte(p3)}</div><div class="pk fondo" style="left:86%">${arte(p4)}</div>
@@ -1259,9 +1261,14 @@ document.getElementById("ir-inicio").onclick = () => {
   inicio();
 };
 (async () => {
-  pantalla(`<p class="sub">Cargando Pokémon...</p>`);
+  favicon();
+  document.getElementById("ball-head").innerHTML = ball(ballAlAzar());
+  pantalla("");
+  const pantallaCarga = cargando({ ms: 60000, k: "poke" });
+  const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612051959")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052017")).json();
+    await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));
@@ -1269,6 +1276,7 @@ document.getElementById("ir-inicio").onclick = () => {
     for (const p of POOL) p.bebe = !!p.evo && !destinos.has(p.id);   // primera etapa evolutiva
     inicio();
   } catch (e) {
+    pantallaCarga.cerrar();
     pantalla(`<div class="aviso">No se pudieron cargar los datos. Recarga la página.</div>`);
     return;
   }

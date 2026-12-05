@@ -23,8 +23,8 @@ a{color:var(--azul)}
 .marca{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:0;text-align:left}
 .marca b{font-family:var(--titulo);font-size:24px;letter-spacing:.5px;display:block;line-height:1}
 .marca small{font-size:12px;opacity:.7}
-.balon{width:30px;height:30px;border-radius:50%;background:#fff;position:relative;flex:none;box-shadow:inset 0 0 0 2px #111}
-.balon:after{content:"";position:absolute;left:9px;top:8px;width:12px;height:12px;background:#111;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.balon{width:52px;height:39px;flex:none;display:block}.balon .ball{width:100%;height:100%;display:block}
+.marca:hover .balon .ball-g{animation:giro-ball .6s ease-out;transform-origin:92px 70px}
 main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:18px 14px 40px}
 .pie{font-size:12px;color:var(--suave);text-align:center;padding:16px;max-width:760px;margin:0 auto;line-height:1.5}
 h1,h2,h3{font-family:var(--titulo);letter-spacing:.3px;margin:0 0 10px}
@@ -364,3 +364,31 @@ a.btn{text-decoration:none;display:inline-block}
 
 .tip-by{position:fixed;z-index:9999;pointer-events:none;background:#1c1c1c;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .banca .dt .by{font-size:10px;color:var(--suave);opacity:.8;margin-top:1px}
+
+/* Identidad: logo, balls y pantalla de carga */
+.logo-pfc{display:inline-flex;align-items:center;font-family:"Lilita One",var(--titulo),sans-serif;font-size:64px;line-height:1;color:#ffcb05;transform:skewX(-10deg);margin:0 0 4px}
+.logo-pfc span{-webkit-text-stroke:10px #2a2a2a;paint-order:stroke fill;text-shadow:3px 5px 0 #2a2a2a;letter-spacing:1px}
+.logo-pfc .lineas{width:34px;height:68px;margin-right:6px;transform:skewX(10deg)}
+.logo-pfc .o{width:.84em;height:.84em;margin:0 .02em 0 .04em;transform:skewX(10deg) translateY(.03em)}
+.estadio .titulo .logo-pfc{text-shadow:none}
+@media (max-width:640px){.logo-pfc{font-size:46px}.logo-pfc .lineas{width:24px;height:48px}}
+@keyframes giro-ball{to{transform:rotate(360deg)}}
+.carga{position:fixed;inset:0;z-index:200;background:rgba(10,28,18,.82);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .25s}
+.carga.fuera{opacity:0}
+.carga-in{width:min(560px,92vw)}
+.carga p{color:#fff;text-align:center;font:500 16px var(--texto,Inter),sans-serif;margin:0 0 10px;opacity:.9}
+.carga .pista{position:relative;height:170px;overflow:hidden;border-radius:16px;background:linear-gradient(#8fd3ff,#cdeeff 70%)}
+.carga .cesped{position:absolute;left:0;right:0;bottom:0;height:40px;border-top:3px solid #fff;background:repeating-linear-gradient(90deg,#3f9a3c 0 46px,#358a33 46px 92px)}
+@keyframes cesped{to{background-position:-184px 0}}
+.carga .rueda{position:absolute;bottom:40px;left:-130px;width:120px;animation:avanza 2.4s cubic-bezier(.35,.1,.25,1) infinite}
+.carga .rueda .ball{width:100%;height:auto;display:block;overflow:visible}
+.carga .salto{animation:bota 2.4s infinite}
+.carga .ball-g{transform-origin:92px 70px;animation:gira 2.4s cubic-bezier(.35,.1,.25,1) infinite}
+.carga .polvo{position:absolute;bottom:38px;left:20%;width:16px;height:16px;border-radius:50%;background:#e9e2cf;opacity:0;animation:polvo 2.4s infinite}
+.carga .polvo.p2{left:32%;animation-delay:.3s}
+.carga .estrellas{position:absolute;bottom:128px;left:50%;font:500 20px sans-serif;color:#ffcb05;-webkit-text-stroke:1px #2a2a2a;opacity:0;animation:brilla 2.4s infinite}
+@keyframes avanza{0%{left:-130px}55%,100%{left:calc(50% - 60px)}}
+@keyframes gira{0%{transform:rotate(0)}55%{transform:rotate(1080deg)}61%{transform:rotate(1098deg)}66%{transform:rotate(1064deg)}71%{transform:rotate(1090deg)}76%,100%{transform:rotate(1080deg)}}
+@keyframes bota{0%,10%,30%,50%,100%{transform:translateY(0)}20%{transform:translateY(-28px)}40%{transform:translateY(-12px)}}
+@keyframes polvo{0%,8%{opacity:0;transform:scale(.4)}12%{opacity:.8}32%,100%{opacity:0;transform:scale(1.8) translateX(-22px)}}
+@keyframes brilla{0%,76%{opacity:0;transform:translate(-50%,0) scale(.5)}84%{opacity:1;transform:translate(-50%,-10px) scale(1.2)}96%,100%{opacity:0;transform:translate(-50%,-18px)}}
