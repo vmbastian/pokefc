@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, formacionValida, volverShiny } from "./base.js";
+import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, volverShiny } from "./base.js";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -17,7 +17,7 @@ export const esFinal = (p) => !p.evo;
 export const pie = (p) => p.pie || "D";
 
 export function nombreCorto(p) {
-  return (p.shiny ? "✦" : "") + p.n + "+".repeat(p.entrenado || 0) + (esFinal(p) ? "" : " (c)");
+  return (p.shiny ? "✦" : "") + p.n + "+".repeat(p.entrenado || 0);
 }
 
 export function nuevoEquipo(nombre, formacion) {
@@ -54,7 +54,8 @@ export function ofrecer(pool, eq, usados, rng, { rol = null, excluir = [], cante
     base = pool.filter((p) => !fuera.has(p.id) && esFinal(p) !== canterano);
     if (!base.length) base = pool.filter((p) => !fuera.has(p.id) && esFinal(p));
     if (rol === "POR") {
-      cand = base.filter((p) => p.pp >= PCT_ARQUERO);
+      // Solo los que tienen el arco entre sus dos roles naturales (nada de Garchomp o Hydreigon al arco)
+      cand = base.filter((p) => p.pp >= PCT_ARQUERO && p.r.includes("POR"));
       if (!cand.length) cand = base.filter((p) => p.r.includes("POR"));
     } else if (rol) cand = base.filter((p) => p.r.includes(rol));
     else cand = base;
@@ -64,7 +65,9 @@ export function ofrecer(pool, eq, usados, rng, { rol = null, excluir = [], cante
   const yaLegendario = [...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p), ...eq.banca.map((b) => b.p)].some((p) => p.leg);
   if (yaLegendario) { const sin = cand.filter((p) => !p.leg); if (sin.length) cand = sin; }
   // los clubes con líder prefieren Pokémon de su tipo
-  const peso = (x) => (x.leg ? PESO_LEGENDARIO : 1) * (eq.tipoPref && x.t.includes(eq.tipoPref) ? 5 : 1);
+  // Si ya tienes una eeveelución, las demás salen mucho más seguido (easter egg)
+  const tieneEevee = [...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p), ...eq.banca.map((b) => b.p)].some(esEevee);
+  const peso = (x) => (x.leg ? PESO_LEGENDARIO : 1) * (eq.tipoPref && x.t.includes(eq.tipoPref) ? 5 : 1) * (tieneEevee && esEevee(x) ? 12 : 1);
   let p = { ...rng.choices(cand, cand.map(peso)) };
   if (rng.random() < SHINY_PROB) p = volverShiny(p);
   const x = rng.random();

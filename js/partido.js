@@ -1,5 +1,5 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, factorDuelo } from "./base.js";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js";
 import { nombreCorto, ratingEn } from "./draft.js";
 import { R, formato } from "./relato.js";
 
@@ -24,6 +24,7 @@ class Jug {
     this.focusUsada = false; this.bayaUsada = false;
     this.forma = false; this.regla = p.alt ? p.alt.r : null;
     this.goles = 0; this.asist = 0; this.golesCriticos = 0; this.minEntrada = 0;
+    this.bono = 0;  // capitán y sinergia Eevee
   }
   get n() { return nombreCorto(this.p); }
   get rol() { return this.c.rol; }
@@ -31,7 +32,7 @@ class Jug {
   get nombreForma() { return this.p.alt ? this.p.alt.n : ""; }
   at(k) {
     const base = this.forma && this.p.alt ? this.p.alt.a : this.p.a;
-    const v = (base[k] + bonoObj(this.obj, k)) * (0.8 + 0.2 * this.aguante);
+    const v = (base[k] + bonoObj(this.obj, k) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
     return this.tocado ? v * 0.88 : v;
   }
   gastar() {
@@ -53,6 +54,16 @@ class Equipo {
     this.cancha = eq.casillas.map((c) => new Jug(c.jug.p, c, c.jug.perfil, true, c.jug.obj || null));
     this.banca = eq.banca.map((b) => new Jug(b.p, null, b.perfil, false, b.obj || null));
     this.salieron = []; this.cambios = 0; this.goles = 0; this.peorDiferencia = 0; this.penales = null;
+    // Capitán: +3 a todo. Si no eligieron, lo es el que mejor rinde en su puesto.
+    if (eq.capitan == null || !this.cancha[eq.capitan]) {
+      let mejor = -1, r = -1;
+      this.cancha.forEach((j, i) => { if (j.rol !== "POR" && j.p.aj[j.rol] > r) { r = j.p.aj[j.rol]; mejor = i; } });
+      eq.capitan = mejor;
+    }
+    if (eq.capitan != null && this.cancha[eq.capitan]) { this.cancha[eq.capitan].bono += 3; this.cancha[eq.capitan].capitan = true; }
+    // Sinergia Eevee: cada eeveelución en cancha suma +2 a todas las eeveeluciones (tope +8)
+    const nEevee = this.cancha.filter((j) => esEevee(j.p)).length;
+    for (const j of [...this.cancha, ...this.banca]) if (esEevee(j.p)) j.bono += Math.min(8, 2 * Math.max(1, nEevee + (j.titular ? 0 : 1)));
   }
   portero() { return this.cancha.find((j) => j.rol === "POR"); }
   medio() {
@@ -313,8 +324,8 @@ export class Partido {
       for (const [eq, riv] of [[this.A, this.B], [this.B, this.A]]) {
         const j = pat[eq.lado][ronda % pat[eq.lado].length], g = riv.portero();
         const p = Math.max(.55, Math.min(.92, .76 + (j.at("TIR") - g.at("POR")) / 150));
-        if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado }); }
-        else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado });
+        if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, ok: 1 }); }
+        else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, ok: 0 });
       }
       ronda++;
       const rest = Math.max(0, 5 - ronda);

@@ -52,7 +52,7 @@ export const ATRIB_ES = {
 
 export const PESOS = {
   POR: { POR: .90, AER: .10 },
-  DFC: { DEF: .45, FIS: .25, AER: .20, PAS: .10 },
+  DFC: { DEF: .40, FIS: .22, AER: .18, PAS: .10, RIT: .10 },
   LAT: { DEF: .30, RIT: .35, PAS: .20, FIS: .15 },
   MCD: { DEF: .35, PAS: .30, FIS: .25, RIT: .10 },
   MC: { PAS: .40, REG: .20, DEF: .15, TIR: .10, FIS: .15 },
@@ -198,3 +198,7 @@ export function autoAsignar(eq, disponibles) {
     }
   }
 }
+
+// Familia Eevee (easter egg): se potencian entre ellas y se atraen en el draft
+export const EEVEE = new Set([133, 134, 135, 136, 196, 197, 470, 471, 700]);
+export const esEevee = (p) => EEVEE.has(p.id);

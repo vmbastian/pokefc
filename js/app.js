@@ -1,12 +1,13 @@
 // Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
 import { Azar, derivar } from "./azar.js";
-import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
+import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
   autoAsignar, mejorar } from "./base.js";
 import * as COL from "./coleccion.js";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
   nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js";
 import { filtrar, simular } from "./partido.js";
 import * as NUBE from "./nube.js";
+import { compartir } from "./compartir.js";
 import { ENTRENADORES, REGIONES, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js";
 
 const app = document.getElementById("app");
@@ -135,7 +136,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } 
     if (c.jug) {
       const r = ratingEn(c.jug.p, c, c.jug.perfil);
       const obj = c.jug.obj ? ` · ${OBJETOS[c.jug.obj].n}` : "";
-      return `<div class="slot" style="${pos}" title="${esc(c.jug.p.n)}${obj}">${img(c.jug.p)}<div class="base" style="background:${colorBase}"></div>
+      return `<div class="slot" style="${pos}" title="${esc(c.jug.p.n)}${obj}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, 'class="item-slot"') : ""}<div class="base" style="background:${colorBase}"></div>
         <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num">${c.etq} ${r}</span></div>`;
     }
     const puede = clic && oferta && c.rol !== "POR";
@@ -205,7 +206,8 @@ function turnoDraft(eq, usados, rngDe, encabezado = "") {
       const botones = titular
         ? `${eq.banca.length < TAM_BANCA ? `<button class="btn sec" id="banca">A la banca (${eq.banca.length}/${TAM_BANCA})</button>` : ""}
            <button class="btn sec" id="cambiar" ${eq.rerolls > 0 ? "" : "disabled"}>Cambiar (${eq.rerolls})</button>`
-        : `<button class="btn acento" id="banca">Agregar a la banca</button>`;
+        : `<button class="btn acento" id="banca">Agregar a la banca</button>
+           <button class="btn sec" id="cambiar" ${eq.rerolls > 0 ? "" : "disabled"}>Cambiar (${eq.rerolls})</button>`;
       const instr = titular ? "Toca una casilla de la cancha para ponerlo ahí. El número de cada casilla es lo que rendiría en ese puesto."
         : `Ahora la banca. Suplente ${eq.banca.length + 1} de ${TAM_BANCA}.`;
       pantalla(`${encabezado}<div class="draft"><div>${canchaHTML(eq, { oferta, clic: titular })}${bancaHTML(eq)}</div>
@@ -231,7 +233,7 @@ function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
       const usadosObj = new Map(eq.casillas.filter((c) => c.jug.obj).map((c) => [c.jug.obj, c]));
       pantalla(`<h2>${titulo}</h2><p class="sub">Un objeto por jugador. Cada objeto se puede usar una vez.</p>
         <div class="carta"><div class="lista-j">${eq.casillas.map((c, i) => `<div class="it">${img(c.jug.p)}
-          <div><b>${c.etq}</b> ${esc(nombreCorto(c.jug.p))}<div class="nota">${c.jug.obj ? esc(OBJETOS[c.jug.obj].efecto) : ""}</div></div>
+          <div><b>${c.etq}</b> ${esc(nombreCorto(c.jug.p))}<div class="nota">${c.jug.obj ? `${iconoObjeto(c.jug.obj)} ${esc(OBJETOS[c.jug.obj].efecto)}` : ""}</div></div>
           <select data-i="${i}" aria-label="Objeto de ${esc(c.jug.p.n)}"><option value="">Sin objeto</option>
           ${inventario.map((o) => `<option value="${o}" ${c.jug.obj === o ? "selected" : ""}>${OBJETOS[o].n}${usadosObj.has(o) && usadosObj.get(o) !== c ? " (en uso)" : ""}</option>`).join("")}</select></div>`).join("")}</div>
         <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Listo</button></div></div>`);
@@ -248,14 +250,27 @@ function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
 }
 
 // ---------- Previa y partido ----------
+// Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
+function capitanPorDefecto(eq) {
+  if (eq.capitan != null && eq.casillas[eq.capitan]?.jug) return;
+  let mejor = -1, r = -1;
+  eq.casillas.forEach((c, i) => { if (c.jug && c.rol !== "POR") { const v = ratingEn(c.jug.p, c, c.jug.perfil); if (v > r) { r = v; mejor = i; } } });
+  eq.capitan = mejor;
+}
+const sinergiaEevee = (eq) => { const n = eq.casillas.filter((c) => c.jug && esEevee(c.jug.p)).length; return n ? `<span class="chip eevee">✨ Sinergia Eevee ×${n} · +${Math.min(8, 2 * n)} a cada una</span>` : ""; };
+
 function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null } = {}) {
+  capitanPorDefecto(A); capitanPorDefecto(B);
   return new Promise((res) => {
     const vA = valoracion(A), vB = valoracion(B);
+    const mio = !A.ciudad;
+    const selCap = mio ? `<label for="cap" style="margin-top:8px">Capitán <small>(+3 a todo)</small></label><select id="cap">${A.casillas.map((c, i) => c.jug && c.rol !== "POR" ? `<option value="${i}" ${A.capitan === i ? "selected" : ""}>${c.etq} · ${esc(c.jug.p.n)}</option>` : "").join("")}</select>` : "";
     pantalla(`<h2>${titulo}</h2>${extra}
-      <div class="vs"><div><h3 class="marca-a">${esc(A.nombre)} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub">${A.ciudad ? procedencia(A) : "Tu club"}</p>${canchaHTML(A)}${bancaHTML(A)}</div>
-      <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub">${B.ciudad ? procedencia(B) : "Tu club"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""}</p>${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
+      <div class="vs"><div><h3 class="marca-a">${esc(A.nombre)} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub">${A.ciudad ? procedencia(A) : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
+      <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub">${B.ciudad ? procedencia(B) : "Tu club"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""}</p>${sinergiaEevee(B)}${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     $("#ok").onclick = () => res();
+    if (mio) $("#cap").onchange = (e) => { A.capitan = +e.target.value; res(prePartido(A, B, { titulo, boton, extra, onObjetos })); };
     if (onObjetos) $("#obj").onclick = async () => { await onObjetos(); res(await prePartido(A, B, { titulo, boton, extra, onObjetos })); };
   });
 }
@@ -269,7 +284,7 @@ function miniCancha(A, B) {
   const jug = (eq, lado) => eq.casillas.map((c, i) => {
     const [x, y] = posMini(lado, c);
     return `<div class="mj ${lado}" data-l="${lado}" data-i="${i}" style="left:${x}%;top:${y}%" data-x="${x}" data-y="${y}">
-      ${img(c.jug.p)}<div class="sb" style="background:var(--${lado.toLowerCase()})"></div></div>`;
+      ${img(c.jug.p)}${eq.capitan === i ? `<span class="cap">C</span>` : ""}<div class="sb" style="background:var(--${lado.toLowerCase()})"></div></div>`;
   }).join("");
   return `<div class="mini" id="mini">
     <div class="l" style="left:50%;top:-2px;bottom:-2px;width:0"></div>
@@ -341,6 +356,17 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
   const cont = $("#relato"), resEl = $("#res"), reloj = $("#reloj");
   const goles = { A: 0, B: 0 };
   let relojMin = 0;
+  // Panel de la tanda de penales: un punto verde por gol y uno rojo por fallo
+  const penal = (lado, ok) => {
+    let p = $("#tanda");
+    if (!p) {
+      p = document.createElement("div"); p.id = "tanda"; p.className = "tanda";
+      p.innerHTML = `<div class="fila-p"><b>${esc(A.nombre)}</b><span data-l="A"></span></div><div class="fila-p"><b>${esc(B.nombre)}</b><span data-l="B"></span></div>`;
+      $(".tablero .marcador").after(p);
+    }
+    const punto = document.createElement("i"); punto.className = ok ? "si" : "no";
+    p.querySelector(`[data-l="${lado}"]`).appendChild(punto);
+  };
   const esperar = async (seg) => {
     let t = seg * 1000;
     while (t > 0 && !ctl.saltar) { await dormir(Math.min(60, t)); t -= 60 * CONFIG.velocidad; }
@@ -354,8 +380,10 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
     const d = document.createElement("div");
     const clase = l.tipo === "marcador" ? "marcador-l" : l.tipo;
     d.className = `lin ${l.lado || ""} ${clase}`;
-    d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${esc(l.t)}</span>`;
+    const deco = l.tipo === "atajada" ? "🧤✨ " : "";
+    d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(l.t)}</span>`;
     cont.appendChild(d);
+    if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
     if (!ctl.saltar) { animar(l); d.scrollIntoView({ block: "end", behavior: "smooth" }); }
     await esperar(0.5 + l.t.length / 40);
   }
@@ -379,7 +407,21 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
   });
 }
 
-const insigniasHTML = (nuevas) => nuevas.map((k) => `<div class="aviso">★ Nueva insignia. ${COL.INSIGNIAS[k][0]}. ${COL.INSIGNIAS[k][1]}</div>`).join("");
+// Las insignias nuevas salen como aviso emergente abajo a la derecha cuando su marcador aparece en pantalla
+const insigniasHTML = (nuevas) => nuevas.map((k) => `<i class="logro-x" hidden data-t="${esc(COL.INSIGNIAS[k][0])}" data-d="${esc(COL.INSIGNIAS[k][1])}"></i>`).join("");
+let colaLogros = Promise.resolve();
+function popLogro(t, d) {
+  colaLogros = colaLogros.then(() => new Promise((ok) => {
+    const el = document.createElement("div");
+    el.className = "logro-pop"; el.setAttribute("role", "status");
+    el.innerHTML = `<span class="estrella">★</span><div><b>Nueva insignia</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.classList.add("fuera"), 3600);
+    setTimeout(() => { el.remove(); ok(); }, 4100);
+  }));
+}
+new MutationObserver(() => document.querySelectorAll("#app .logro-x").forEach((x) => { popLogro(x.dataset.t, x.dataset.d); x.remove(); }))
+  .observe(document.getElementById("app"), { childList: true, subtree: true });
 
 // ---------- Amistoso ----------
 async function amistoso() {
@@ -402,20 +444,52 @@ async function amistoso() {
 const RONDAS = [["Primera ronda", 1, 0], ["Octavos de final", 1, 2], ["Cuartos de final", 2, 4], ["Semifinal", 2, 6], ["Final", 3, 9]];
 const ENTRENO = 3;
 
+// Recompensas con rareza: común 50, rara 30, épica 10 (en peso)
+const RAREZA = { comun: ["Común", "#8a948c"], raro: ["Rara", "#2f7de1"], epico: ["Épica", "#9b4dde"] };
+const RAREZA_OBJ = { restos: "comun", chaleco_asalto: "comun", cinta_fuerte: "comun", baya_zidra: "comun", panuelo_eleccion: "comun", gafas_eleccion: "comun",
+  cinta_eleccion: "raro", vidasfera: "raro", lupa: "raro", garra_rapida: "raro", casco_dentado: "raro",
+  banda_focus: "epico", polvo_brillo: "epico", cinturon_experto: "epico" };
+// Íconos de objetos (sprites de PokéAPI)
+const ITEM_SPRITE = { restos: "leftovers", cinta_eleccion: "choice-band", gafas_eleccion: "choice-specs", panuelo_eleccion: "choice-scarf",
+  vidasfera: "life-orb", chaleco_asalto: "assault-vest", banda_focus: "focus-sash", lupa: "wide-lens", polvo_brillo: "bright-powder",
+  casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band" };
+const iconoObjeto = (o, extra = "") => `<img class="item-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${ITEM_SPRITE[o]}.png" alt="" ${extra}>`;
+const ICONO = {
+  entreno: `<span class="rec-ico">🏋️</span>`,
+  global: `<span class="rec-ico">📣</span>`,
+  fichaje: `<svg class="rec-ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="22" rx="4" fill="#fff" stroke="#1d3a26" stroke-width="2.5"/><circle cx="15" cy="18" r="4" fill="#1d3a26"/><path d="M8 28c1-4 4-6 7-6s6 2 7 6" fill="#1d3a26"/><path d="M24 16h8M24 21h8M24 26h5" stroke="#1d3a26" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+};
+
 function opcionesRecompensa(rng, inventario) {
   const sinUsar = Object.keys(OBJETOS).filter((o) => !inventario.includes(o));
-  const tipos = rng.shuffle(["entreno", "fichaje", "objeto", "objeto"]);
   const ops = [];
-  for (const t of tipos) {
-    if (ops.length === 3) break;
-    if (t === "objeto") { if (!sinUsar.length) continue; const o = rng.choice(sinUsar); sinUsar.splice(sinUsar.indexOf(o), 1); ops.push(["objeto", o]); }
-    else ops.push([t, null]);
+  for (let intento = 0; ops.length < 3 && intento < 30; intento++) {
+    const rz = rng.choices(["comun", "raro", "epico"], [50, 30, 10]);
+    const tipos = { comun: ["entreno", "fichaje", "objeto"], raro: ["entreno", "global", "fichaje", "objeto"], epico: ["global", "fichaje", "objeto"] }[rz];
+    const t = rng.choice(tipos);
+    let o = null;
+    if (t === "objeto") {
+      const deRareza = sinUsar.filter((x) => RAREZA_OBJ[x] === rz);
+      if (!deRareza.length) continue;
+      o = rng.choice(deRareza); sinUsar.splice(sinUsar.indexOf(o), 1);
+    }
+    if (t !== "objeto" && ops.some(([t2, , r2]) => t2 === t && r2 === rz)) continue;
+    ops.push([t, o, rz]);
   }
   return ops;
 }
-const textoRec = ([t, o]) => t === "objeto" ? [`Objeto · ${OBJETOS[o].n}`, OBJETOS[o].efecto]
-  : t === "entreno" ? ["Entrenamiento", `+${ENTRENO} en los dos atributos clave del puesto de un jugador.`]
-    : ["Fichaje", "Te ofrecen un Pokémon nuevo para reemplazar a alguien."];
+const ENTRENO_RZ = { comun: ENTRENO, raro: ENTRENO + 2, epico: ENTRENO + 4 };
+const GLOBAL_RZ = { raro: 1, epico: 2 };
+const FICHAJE_RZ = { comun: [1, "Te ofrecen un Pokémon para reemplazar a alguien."], raro: [4, "Un buen fichaje. Elige a quién reemplaza."], epico: [10, "¡Fichaje estrella! Elige a quién reemplaza."] };
+const textoRec = ([t, o, rz = "comun"]) => t === "objeto" ? [OBJETOS[o].n, OBJETOS[o].efecto]
+  : t === "entreno" ? ["Entrenamiento", `+${ENTRENO_RZ[rz]} en los dos atributos clave del puesto de un jugador.`]
+    : t === "global" ? ["Entrenamiento global", `+${GLOBAL_RZ[rz]} a todos los atributos de todo el plantel.`]
+      : ["Agente libre", FICHAJE_RZ[rz][1]];
+const tarjetaRec = (rec, i) => {
+  const [t, o, rz = "comun"] = rec, [titulo, desc] = textoRec(rec), [nRz, color] = RAREZA[rz];
+  const ico = t === "objeto" ? iconoObjeto(o) : ICONO[t];
+  return `<button class="recompensa rz-${rz}" data-i="${i}" style="--rz:${color}"><span class="rz">${nRz}</span>${ico}<b>${titulo}</b>${desc}</button>`;
+};
 
 function elegirJugador(eq, titulo, { banca = false, extra = "", cancelar = "" } = {}) {
   return new Promise((res) => {
@@ -431,17 +505,43 @@ function elegirJugador(eq, titulo, { banca = false, extra = "", cancelar = "" } 
 
 async function aplicarRecompensa(rec, eq, inventario, usados, rng) {
   const [t, o] = rec;
+  const rz = rec[2] || "comun";
   if (t === "objeto") { inventario.push(o); await asignarObjetos(eq, inventario, `Ganaste ${OBJETOS[o].n}. Reparte tus objetos`); }
   else if (t === "entreno") {
-    const [c, j] = await elegirJugador(eq, "Entrenamiento", { extra: `<p class="sub">El jugador que elijas suma +${ENTRENO} en los dos atributos clave de su puesto.</p>` });
+    const [c, j] = await elegirJugador(eq, "Entrenamiento", { extra: `<p class="sub">El jugador que elijas suma +${ENTRENO_RZ[rz]} en los dos atributos clave de su puesto.</p>` });
     const claves = Object.entries(PESOS[c.rol]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k]) => k);
-    j.p = mejorar(j.p, ENTRENO, claves);
+    j.p = mejorar(j.p, ENTRENO_RZ[rz], claves);
+  } else if (t === "global") {
+    const sube = (p) => ({ ...mejorar(p, GLOBAL_RZ[rz], ATRIBUTOS), entrenado: p.entrenado || 0 });
+    for (const c of eq.casillas) c.jug.p = sube(c.jug.p);
+    for (const b of eq.banca) b.p = sube(b.p);
   } else {
-    const p = ofrecer(POOL, { casillas: [], banca: [] }, usados, rng);
+    // Mejor de N ofertas según la rareza
+    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng));
+    const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
     const sel = await elegirJugador(eq, "Fichaje", { banca: true, cancelar: "No fichar",
       extra: `<p class="sub">Llega este Pokémon al club. Elige a quién reemplaza.</p><div style="max-width:520px;margin-bottom:12px">${fichaHTML(p)}</div>` });
     if (sel) { usados.add(p.id); sel[1].p = p; sel[1].perfil = pie(p); }
   }
+}
+
+const resumenCopa = (rs) => {
+  const g = rs.filter((r) => r.gano).length, gf = rs.reduce((a, r) => a + r.gf, 0), gc = rs.reduce((a, r) => a + r.gc, 0);
+  return [`${g} ${g === 1 ? "victoria" : "victorias"}`, `${gf} goles a favor`, `${gc} en contra`];
+};
+// Llave de la copa: tu camino ronda por ronda, con el rival de cada una y los resultados ya jugados
+function llaveHTML(eq, rivales, resultados, actual, avanza = false) {
+  const filas = RONDAS.map(([ronda], i) => {
+    const club = rivales[i], info = infoClub(club.c), em = (info.e || []).map((id) => POR_ID.get(id)).find(Boolean);
+    const r = resultados[i];
+    const estado = r ? (r.gano ? "gano" : "perdio") : i + 1 === actual ? "actual" : "futuro";
+    const marcador = r ? `<span class="ll-res">${r.gf}-${r.gc}${r.pen ? " (p)" : ""}</span>` : i + 1 === actual ? `<span class="ll-res">Ahora</span>` : "";
+    return `<div class="ll-fila ${estado} ${avanza && i + 1 === actual ? "llega" : ""}" style="--d:${i * 0.12}s">
+      <span class="ll-ronda">${ronda}</span>
+      <div class="ll-caja"><span class="vs-mini">vs</span>
+        <span class="ll-rival">${em ? img(em) : ""}<b>${esc(club.n)}</b></span>${marcador}</div></div>`;
+  }).reverse().join("");
+  return `<div class="llave"><div class="ll-copa">🏆</div>${filas}</div>`;
 }
 
 async function copa(delDia = false) {
@@ -458,6 +558,13 @@ async function copa(delDia = false) {
   const rivales = sortearClubes(delDia ? derivar(semilla, "nombres") : rng, RONDAS.length);
   const col = COL.cargar();
   let huboPenales = false, rondaFinal = 0, difTotal = 0;
+  const resultadosLlave = [];
+  await new Promise((ok) => {
+    pantalla(`<h2>${delDia ? "Copa del día" : "Copa roguelike"} · la llave</h2><p class="sub">Cinco partidos hasta el trofeo. Si pierdes una vez, quedas fuera.</p>
+      ${llaveHTML(eq, rivales, resultadosLlave, 1, true)}
+      <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Al primer partido</button></div>`);
+    $("#ok").onclick = ok;
+  });
   for (let n = 1; n <= RONDAS.length; n++) {
     const [ronda, calidad, nObj] = RONDAS[n - 1];
     const nuevas = COL.registrarEquipo(col, eq);
@@ -475,24 +582,27 @@ async function copa(delDia = false) {
     if (evos.length) COL.dar(col, "evolucion", nuevas2);
     col.mejorCopa = Math.max(col.mejorCopa, n);
     const gane = res.ganador === "A";
-    let extra = evos.map((e) => `<div class="aviso">${img(e.despues, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas2);
+    resultadosLlave.push({ gano: gane, gf: res.goles[0], gc: res.goles[1], pen: !!res.penales });
+    let extra = evos.map((e) => `<div class="aviso evo">${img(e.despues, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas2);
     if (gane && n === RONDAS.length) {
       col.copas++;
       const nv = [];
       COL.dar(col, "campeon", nv);
       if (!huboPenales) COL.dar(col, "copa_perfecta", nv);
       extra += `<div class="aviso">🏆 ¡${esc(eq.nombre)} es campeón de la Copa!</div>` + insigniasHTML(nv)
-        + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? `Copa del día (${fecha})` : "Copa"} en Poké FC! ⚽`);
+        + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? `Copa del día (${fecha})` : "Copa"} en Poké FC! ⚽`, eq,
+          `🏆 Campeón de la ${delDia ? "Copa del día" : "Copa"}`, resumenCopa(resultadosLlave));
     } else if (!gane) extra += `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`
-      + enlaceX(`${eq.nombre} llegó hasta ${ronda.toLowerCase()} en la ${delDia ? `Copa del día (${fecha})` : "Copa"} de Poké FC ⚽`);
+      + enlaceX(`${eq.nombre} llegó hasta ${ronda.toLowerCase()} en la ${delDia ? `Copa del día (${fecha})` : "Copa"} de Poké FC ⚽`, eq,
+        `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave));
     COL.guardar(col);
     await verPartido(res, eq, rival, { titulo: ronda, extraFinal: extra });
     if (!gane || n === RONDAS.length) break;
     const r2 = delDia ? derivar(semilla, "recompensa", n) : rng;
     const ops = opcionesRecompensa(r2, inventario);
     const elegida = await new Promise((ok) => {
-      pantalla(`<h2>¡Pasaste de ronda!</h2><p class="sub">Elige tu recompensa.</p><div class="recompensas">${ops.map((o, i) => {
-        const [t, d] = textoRec(o); return `<button class="recompensa" data-i="${i}"><b>${t}</b>${d}</button>`;
+      pantalla(`<h2>¡Pasaste de ronda!</h2>${llaveHTML(eq, rivales, resultadosLlave, n + 1, true)}<p class="sub" style="margin-top:14px">Elige tu recompensa.</p><div class="recompensas">${ops.map((o, i) => {
+        return tarjetaRec(o, i);
       }).join("")}</div>`);
       $$("[data-i]").forEach((b) => (b.onclick = () => ok(ops[+b.dataset.i])));
     });
@@ -611,7 +721,7 @@ async function ligaBebe() {
         const propias = evos.filter((e) => e.eq === eq);
         if (propias.length) COL.dar(col, "evolucion", nuevas);
         COL.guardar(col);
-        const extra = propias.map((e) => `<div class="aviso">${img(e.despues, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas);
+        const extra = propias.map((e) => `<div class="aviso evo">${img(e.despues, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas);
         await verPartido(res, equipos[a], equipos[b], { titulo: `Fecha ${f + 1}`, extraFinal: extra });
       }
     }
@@ -730,7 +840,7 @@ async function copaVivo() {
       const ops = opcionesRecompensa(rng, j.inv);
       const el = await new Promise((ok) => {
         pantalla(`<h2>${esc(j.eq.nombre)} · recompensa</h2><div class="recompensas">${ops.map((o, i) => {
-          const [t, d] = textoRec(o); return `<button class="recompensa" data-i="${i}"><b>${t}</b>${d}</button>`;
+          return tarjetaRec(o, i);
         }).join("")}</div>`);
         $$("[data-i]").forEach((b) => (b.onclick = () => ok(ops[+b.dataset.i])));
       });
@@ -909,7 +1019,20 @@ async function miCuenta() {
 }
 
 // Compartir en X. Abre la ventana de publicar con el texto listo, la persona decide si lo publica.
-const enlaceX = (texto) => `<a class="btn-red x compartir" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(texto)}&url=${encodeURIComponent("https://pokefc.com")}">Compartir en X</a>`;
+// Botón de compartir. Guarda el equipo y el resumen, y al tocarlo arma la imagen.
+const PARA_COMPARTIR = new Map();
+const enlaceX = (texto, eq = null, titulo = "", lineas = []) => {
+  const id = `c${PARA_COMPARTIR.size}`;
+  PARA_COMPARTIR.set(id, { eq: eq && JSON.parse(JSON.stringify(eq)), texto, titulo, lineas });
+  return `<button class="btn acento compartir" data-compartir="${id}">📸 Compartir</button>`;
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-compartir]");
+  if (!b) return;
+  const d = PARA_COMPARTIR.get(b.dataset.compartir);
+  if (d.eq) compartir(d.eq, d);
+  else window.open(`https://x.com/intent/post?text=${encodeURIComponent(d.texto)}&url=${encodeURIComponent("https://pokefc.com")}`, "_blank", "noopener");
+});
 
 // ---------- Arranque ----------
 // Ajustes rápidos en un desplegable bajo la ruedita. Lo demás (sprites, avatar) sigue en la página de Ajustes.
