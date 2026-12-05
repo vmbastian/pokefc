@@ -341,3 +341,8 @@ a.btn{text-decoration:none;display:inline-block}
 .vol-fila{display:flex;align-items:center;gap:8px}.vol-fila input{flex:1;accent-color:#f2b400}.vol-fila span:last-child{width:40px;text-align:right;font-weight:700;font-size:13px}
 .reproductor .rep-ahora b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rep-botones button.on{background:#f2b400;box-shadow:0 0 0 2px #231a00 inset}
+.vol-head{display:flex;align-items:center;gap:2px}
+.vol-head input{width:90px;accent-color:#f2b400;cursor:pointer}
+@media (max-width:480px){.vol-head input{width:60px}}
+.credito{margin-top:12px}.cred-sprites{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cred-sprites figure{margin:0;width:96px;text-align:center;font-size:11px}.cred-sprites img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}

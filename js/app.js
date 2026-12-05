@@ -1,16 +1,16 @@
 // Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
-import { Azar, derivar } from "./azar.js?v=202612051917";
+import { Azar, derivar } from "./azar.js?v=202612051921";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612051917";
-import * as COL from "./coleccion.js?v=202612051917";
+  autoAsignar, mejorar } from "./base.js?v=202612051921";
+import * as COL from "./coleccion.js?v=202612051921";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051917";
-import { filtrar, simular } from "./partido.js?v=202612051917";
-import * as NUBE from "./nube.js?v=202612051917";
-import { compartir } from "./compartir.js?v=202612051917";
-import { AVATARES } from "./avatares.js?v=202612051917";
-import * as MUS from "./musica.js?v=202612051917";
-import { ENTRENADORES, REGIONES, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051917";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051921";
+import { filtrar, simular } from "./partido.js?v=202612051921";
+import * as NUBE from "./nube.js?v=202612051921";
+import { compartir } from "./compartir.js?v=202612051921";
+import { AVATARES } from "./avatares.js?v=202612051921";
+import * as MUS from "./musica.js?v=202612051921";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051921";
 
 const app = document.getElementById("app");
 
@@ -149,7 +149,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } 
   }).join("");
   return `<div class="cancha">${lineas}${slots}</div>`;
 }
-const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt" title="${esc(eq.dt || "")}">${imgEntrenador(eq.entrenador)}<span>DT ${esc(eq.dt || "")}</span></div>` : ""}
+const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt" title="${esc(eq.dt || "")}${artistaDe(eq.entrenador) ? ` · sprite de ${artistaDe(eq.entrenador)}` : ""}">${imgEntrenador(eq.entrenador)}<span>DT ${esc(eq.dt || "")}</span></div>` : ""}
   <b style="font-size:14px">Banca</b>${Array.from({ length: TAM_BANCA }, (_, i) => {
   const b = eq.banca[i];
   return `<div class="s" title="${b ? esc(b.p.n) : "Libre"}">${b ? img(b.p) : ""}</div>`;
@@ -982,6 +982,30 @@ function activarSelectorAvatar(alElegir) {
   if (q) q.oninput = () => { const t = q.value.trim().toLowerCase(); $$(".todos-av [data-t]").forEach((b) => (b.style.display = !t || b.dataset.t.includes(t) ? "" : "none")); };
 }
 
+// ---------- Créditos ----------
+function creditos() {
+  enJuego = false;
+  const lider = (k) => { for (const [c, i] of Object.entries(CLUB_INFO)) if (i.l && i.l.s === k) return `${i.l.n} (${c})`; return k; };
+  pantalla(`<h2>Créditos</h2>
+    <div class="carta" style="max-width:760px">
+      <h3>Hecho con IA, contado con transparencia</h3>
+      <p>Poké FC es un fan game gratuito y sin fines de lucro. La idea, el diseño del juego y cada decisión son de Bastián. El código se escribió con la ayuda de Claude, la IA de Anthropic.</p>
+      <p><b>Si eres artista</b> de alguno de los sprites de esta página y no quieres que tu trabajo aparezca en un juego hecho con IA, avísanos y lo quitamos, sin preguntas. Puedes escribirnos abriendo un aviso en <a href="https://github.com/vmbastian/pokefc/issues" target="_blank" rel="noopener">github.com/vmbastian/pokefc/issues</a>.</p>
+      <h3 style="margin-top:18px">Artistas de sprites de entrenador</h3>
+      <p class="sub">Dibujos hechos por artistas de la comunidad de <a href="https://play.pokemonshowdown.com/sprites/trainers/?filter=credited" target="_blank" rel="noopener">Pokémon Showdown</a>. Aparecen como DT de los clubes de gimnasio de Kalos, Alola, Galar y Paldea.</p>
+      ${Object.entries(ARTISTAS).map(([a, l]) => `<div class="credito"><b>${esc(a)}</b><div class="cred-sprites">${l.map((k) => `<figure>${imgEntrenador(k, 'loading="lazy"')}<figcaption>${esc(lider(k))}</figcaption></figure>`).join("")}</div></div>`).join("")}
+      <h3 style="margin-top:18px">Además</h3>
+      <ul>
+        <li>Los demás sprites de entrenador vienen de los juegos de Pokémon, recopilados por <a href="https://play.pokemonshowdown.com/sprites/trainers/" target="_blank" rel="noopener">Pokémon Showdown</a>.</li>
+        <li>Datos y sprites de Pokémon de <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a>.</li>
+        <li>Íconos de objetos de PokéAPI.</li>
+        <li>Pokémon y sus nombres, imágenes, sprites y música pertenecen a Nintendo, Game Freak y The Pokémon Company. Este proyecto no está afiliado a ellos.</li>
+      </ul>
+    </div>
+    <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Volver al inicio</button></div>`);
+  $("#ok").onclick = inicio;
+}
+
 // ---------- Mi cuenta ----------
 function pintarAvatar() {
   const c = document.getElementById("cuenta"), u = NUBE.usuario();
@@ -1136,6 +1160,14 @@ document.getElementById("ir-idioma").onclick = (ev) => {
 const ICONO_SON = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${on
   ? `<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`
   : `<path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}</svg>`;
+// Barra de volumen siempre visible al lado del parlante
+const volHead = document.getElementById("vol-head");
+volHead.value = CONFIG.vol;
+volHead.oninput = () => {
+  const v = +volHead.value; CONFIG.vol = v; guardarConfig(); MUS.volumen(v);
+  if (CONFIG.mudo && v > 0) { CONFIG.mudo = false; guardarConfig(); MUS.silenciar(false); pintarSonido(); }
+  const r = document.getElementById("r-vol"); if (r) { r.value = v; document.getElementById("r-pct").textContent = `${Math.round(v * 100)}%`; }
+};
 function pintarSonido() {
   const b = document.getElementById("ir-sonido");
   b.innerHTML = ICONO_SON(!CONFIG.mudo);
@@ -1163,7 +1195,7 @@ document.getElementById("ir-sonido").onclick = (ev) => {
         ${grupos.map((g) => `<optgroup label="${g}">${MUS.PISTAS.filter(([x]) => x === g).map(([, n, t]) => `<option value="${n}" ${e.manual && e.sonando === n ? "selected" : ""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select>`;
     m.querySelector("#r-vol").oninput = (e2) => {
       const v = +e2.target.value; CONFIG.vol = v; guardarConfig();
-      MUS.volumen(v); m.querySelector("#r-pct").textContent = `${Math.round(v * 100)}%`;
+      MUS.volumen(v); m.querySelector("#r-pct").textContent = `${Math.round(v * 100)}%`; volHead.value = v;
     };
     m.querySelector("#r-sig").onclick = () => MUS.siguiente(1);
     m.querySelector("#r-play").onclick = () => {
@@ -1186,6 +1218,11 @@ pintarSonido();
 function cerrarMenus() { document.querySelectorAll(".menu-flot").forEach((x) => x.remove()); }
 document.addEventListener("click", cerrarMenus);
 pintarBandera();
+document.getElementById("ver-creditos").onclick = (e) => {
+  e.preventDefault();
+  if (enJuego && !confirm("¿Ver los créditos? Se pierde la partida en curso.")) return;
+  creditos(); scrollTo(0, 0);
+};
 document.getElementById("ir-inicio").onclick = () => {
   if (enJuego && !confirm("¿Salir al inicio? Se pierde la partida en curso.")) return;
   inicio();
@@ -1193,7 +1230,7 @@ document.getElementById("ir-inicio").onclick = () => {
 (async () => {
   pantalla(`<p class="sub">Cargando Pokémon...</p>`);
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612051917")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612051921")).json();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));

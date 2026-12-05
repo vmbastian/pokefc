@@ -273,3 +273,12 @@ export const ENTRENADORES = [
   ["hiker", "Montañero"], ["scientist", "Científico"], ["blackbelt", "Karateka"], ["swimmer", "Nadador"],
 ];
 export const urlEntrenador = (s) => `https://play.pokemonshowdown.com/sprites/trainers/${s}.png`;
+
+// Sprites dibujados por artistas de la comunidad de Pokémon Showdown que usamos (líderes de Kalos en adelante)
+export const ARTISTAS = {
+  Gnomowladny: ["viola", "korrina", "ramos", "valerie", "olympia", "wulfric", "hala", "guzma"],
+  Brumirage: ["kabu", "milo", "nessa", "raihan", "bea", "opal", "gordie", "piers", "leon"],
+  kyledove: ["grant", "katy", "brassius", "iono", "kofu", "larry", "ryme", "tulip"],
+  Beliot419: ["olivia"],
+};
+export const artistaDe = (k) => Object.keys(ARTISTAS).find((a) => ARTISTAS[a].includes(k)) || null;
