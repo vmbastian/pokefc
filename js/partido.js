@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612052046";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612052046";
-import { R, formato } from "./relato.js?v=202612052046";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612052054";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612052054";
+import { R, formato } from "./relato.js?v=202612052054";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -77,6 +77,8 @@ class Equipo {
 export class Partido {
   constructor(eqA, eqB, rng, { eliminatoria = false } = {}) {
     this.A = new Equipo(eqA, "A"); this.B = new Equipo(eqB, "B");
+    // Plantel completo en orden fijo, para mostrar las notas en vivo durante el relato
+    this.plantel = [this.A, this.B].flatMap((eq) => [...eq.cancha, ...eq.banca].map((j) => [eq, j]));
     this.rng = rng; this.eliminatoria = eliminatoria;
     this.lineas = []; this.eventos = []; this._jugada = null; this._nivel = 0; this._previa = true;
     this.stats = { criticos: 0, golesCriticos: 0, evasiones: 0, remates: 0, cambios: 0, golesSuplentes: 0, golesShiny: 0, objetos: 0 };
@@ -85,9 +87,13 @@ export class Partido {
   decir(m, plantilla, kw = {}, { nivel = 2, tipo = "normal", lado = null, extra = null } = {}) {
     const texto = formato(Array.isArray(plantilla) ? this.rng.choice(plantilla) : plantilla, kw);
     // ev y f conectan la línea con la jugada y su fase, para animar la cancha
-    const linea = { m, t: texto, tipo, lado, ev: this._jugada ? this._evIdx : null, f: this._jugada ? this._fase : null, ...(extra || {}) };
+    const linea = { m, t: texto, tipo, lado, s: this.foto(), ev: this._jugada ? this._evIdx : null, f: this._jugada ? this._fase : null, ...(extra || {}) };
     if (this._jugada) this._jugada.push({ ...linea, prev: this._previa });
     else this.lineas.push({ ...linea, n: nivel, prev: false });
+  }
+  // Estado de cada jugador en este momento: nota×10, goles, asistencias y si está en cancha (1), en la banca (0) o ya salió (2)
+  foto() {
+    return this.plantel.map(([eq, j]) => Math.round(Math.max(1, Math.min(10, j.nota)) * 10) * 64 + Math.min(3, j.goles) * 16 + Math.min(3, j.asist) * 4 + (eq.cancha.includes(j) ? 1 : eq.salieron.includes(j) ? 2 : 0));
   }
   subir(n) { this._nivel = Math.max(this._nivel, n); }
   elegir(js, pesos, excluir = null) {
@@ -354,6 +360,7 @@ export class Partido {
       remontada: { A: this.A.peorDiferencia <= -1, B: this.B.peorDiferencia <= -1 },
       figura: fig, jugadores: todos, stats: this.stats,
       lineas: this.lineas, eventos: this.eventos,
+      plantel: this.plantel.map(([eq, j]) => ({ lado: eq.lado, p: j.p, etq: j.titular ? j.c.etq : "", titular: j.titular })),
     };
   }
 }

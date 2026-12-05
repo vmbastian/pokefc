@@ -409,3 +409,27 @@ body.en-inicio .pie a{color:#fff}
 .discord-link:hover{background:#4752c4;transform:translateY(-1px)}
 .discord-link svg{width:20px;height:16px}
 @media (max-width:640px){.discord-link{padding:7px 9px}.discord-link span{display:none}}
+/* Partido con paneles laterales de alineaciones en vivo */
+.partido-grid{display:block}
+.panel-eq{display:none}
+@media (min-width:1380px){
+  main.partido-ancho{max-width:1640px}
+  .partido-grid{display:grid;grid-template-columns:250px minmax(0,1fr) 250px;gap:18px;align-items:start}
+  .panel-eq{display:block;position:sticky;top:76px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);max-height:calc(100vh - 92px);overflow:auto}
+}
+.panel-eq h4{margin:0 0 8px;padding-left:8px;border-left:5px solid;font-family:var(--titulo);font-size:19px;line-height:1.1}
+.pj{display:grid;grid-template-columns:32px 1fr 14px 38px;align-items:center;gap:6px;padding:3px 4px;border-radius:8px;font-size:13px;transition:background .3s}
+.pj img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+.pj-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-n small{color:var(--suave);font-size:10px;font-weight:600}
+.pj-nota{font-family:var(--titulo);font-size:16px;text-align:right}
+.pj-nota.alta{color:#1f8a3a}.pj-nota.baja{color:#c33}
+.pj-f{font-style:normal;font-size:10px;text-align:center}
+.pj.salio{opacity:.45}.pj.salio .pj-f{color:#c33}
+.pj.en .pj-f{color:#1f8a3a}
+.banca-v .pj.en-banca{opacity:.55}
+.pj-sub{margin:10px 0 4px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--suave)}
+.pj.sube{animation:flash-sube 1.2s}.pj.baja-n{animation:flash-baja 1.2s}
+@keyframes flash-sube{0%{background:#c9f2cf}100%{background:transparent}}
+@keyframes flash-baja{0%{background:#f8cccc}100%{background:transparent}}
+.pj-g{font-size:11px;margin-left:4px}.pj-g small{color:var(--suave);font-size:10px}

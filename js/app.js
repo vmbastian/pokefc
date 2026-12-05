@@ -1,17 +1,17 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052046";
-import { Azar, derivar } from "./azar.js?v=202612052046";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052054";
+import { Azar, derivar } from "./azar.js?v=202612052054";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052046";
-import * as COL from "./coleccion.js?v=202612052046";
+  autoAsignar, mejorar } from "./base.js?v=202612052054";
+import * as COL from "./coleccion.js?v=202612052054";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052046";
-import { filtrar, simular } from "./partido.js?v=202612052046";
-import * as NUBE from "./nube.js?v=202612052046";
-import { compartir } from "./compartir.js?v=202612052046";
-import { AVATARES } from "./avatares.js?v=202612052046";
-import * as MUS from "./musica.js?v=202612052046";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052046";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052054";
+import { filtrar, simular } from "./partido.js?v=202612052054";
+import * as NUBE from "./nube.js?v=202612052054";
+import { compartir } from "./compartir.js?v=202612052054";
+import { AVATARES } from "./avatares.js?v=202612052054";
+import * as MUS from "./musica.js?v=202612052054";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052054";
 
 const app = document.getElementById("app");
 
@@ -99,7 +99,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (sel, raiz = app) => raiz.querySelector(sel);
 const $$ = (sel, raiz = app) => [...raiz.querySelectorAll(sel)];
-function pantalla(html) { app.innerHTML = html; app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
+function pantalla(html) { app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
 
 const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -353,19 +353,61 @@ function animador(res, A, B) {
   };
 }
 
+// Paneles laterales con las alineaciones y las notas cambiando en vivo (solo en pantallas anchas)
+function panelesEnVivo(res, A, B) {
+  const pl = res.plantel || [];
+  if (!pl.length) return () => {};
+  const filas = (L) => pl.map((j, i) => [j, i]).filter(([j]) => j.lado === L);
+  for (const [L, eq] of [["A", A], ["B", B]]) {
+    const el = document.getElementById(`panel-${L}`);
+    if (!el) continue;
+    const fila = ([j, i]) => `<div class="pj" data-i="${i}">${img(j.p)}<span class="pj-n">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nombreCorto(j.p))}<span class="pj-g"></span></span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
+    el.innerHTML = `<h4 style="border-color:var(--${L.toLowerCase()})">${esc(eq.nombre)}</h4>
+      <div class="pj-lista">${filas(L).filter(([j]) => j.titular).map(fila).join("")}</div>
+      <div class="pj-sub">Banca</div><div class="pj-lista banca-v">${filas(L).filter(([j]) => !j.titular).map(fila).join("")}</div>`;
+  }
+  const previo = [];
+  return (s) => {
+    s.forEach((v, i) => {
+      if (previo[i] === v) return;
+      const el = document.querySelector(`.pj[data-i="${i}"]`);
+      if (!el) return;
+      const nota = Math.floor(v / 64) / 10, goles = Math.floor(v / 16) % 4, asist = Math.floor(v / 4) % 4, estado = v % 4, antes = previo[i];
+      el.querySelector(".pj-g").innerHTML = `${"⚽".repeat(goles)}${asist ? ` <small>${asist}A</small>` : ""}`;
+      const notaEl = el.querySelector(".pj-nota");
+      notaEl.textContent = nota.toFixed(1);
+      notaEl.className = `pj-nota ${nota >= 7 ? "alta" : nota < 5.5 ? "baja" : ""}`;
+      if (antes !== undefined && Math.floor(antes / 64) !== Math.floor(v / 64)) {
+        el.classList.remove("sube", "baja-n"); void el.offsetWidth;
+        el.classList.add(Math.floor(v / 64) > Math.floor(antes / 64) ? "sube" : "baja-n");
+      }
+      const est = estado === 1 ? "en" : estado === 2 ? "salio" : "en-banca";
+      if (!el.classList.contains(est)) {
+        el.classList.remove("en", "salio", "en-banca"); el.classList.add(est);
+        const f = el.querySelector(".pj-f");
+        const titular = pl[i].titular;
+        f.textContent = est === "salio" ? "▼" : est === "en" && !titular ? "▲" : "";
+      }
+      previo[i] = v;
+    });
+  };
+}
+
 async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" } = {}) {
   const esFinal = /^Final/.test(titulo);
   MUS.tocar(esFinal ? ["final", "partido"] : B.lider ? ["partido-lider", "partido"] : "partido");
   const lineas = filtrar(res.lineas, CONFIG.detalle);
   await cargando({ ms: 1700, texto: B.lider ? `Entrando al gimnasio de ${B.ciudad || "la ciudad"}…` : null }).fin;
-  pantalla(`${titulo ? `<h3>${titulo}</h3>` : ""}
+  pantalla(`<div class="partido-grid"><aside class="panel-eq" id="panel-A"></aside><div class="partido-centro">${titulo ? `<h3>${titulo}</h3>` : ""}
     <div class="tablero"><div class="marcador"><div class="eq marca-a">${esc(A.nombre)}</div>
       <div><div class="res" id="res">0 - 0</div><div class="reloj" id="reloj">0'</div></div>
       <div class="eq b marca-b">${esc(B.nombre)}</div></div>${miniCancha(A, B)}
     <div class="controles">${[1, 2, 4].map((v) => `<button class="btn sec ${CONFIG.velocidad === v ? "on" : ""}" data-v="${v}">x${v}</button>`).join("")}
       <button class="btn sec" id="saltar" title="Saltar al final">Saltar ⏭</button>
       <button class="btn sec ver-cancha" id="vercancha">${CONFIG.sinCancha ? "Ver cancha" : "Sin cancha"}</button></div></div>
-    <div class="relato" id="relato"></div><div id="fin"></div>`);
+    <div class="relato" id="relato"></div><div id="fin"></div></div><aside class="panel-eq" id="panel-B"></aside></div>`);
+  app.classList.add("partido-ancho");
+  const panel = panelesEnVivo(res, A, B);
   if (CONFIG.sinCancha) $("#mini").classList.add("oculta");
   $("#vercancha").onclick = () => {
     CONFIG.sinCancha = !CONFIG.sinCancha; guardarConfig();
@@ -406,6 +448,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
     const deco = l.tipo === "atajada" ? "🧤✨ " : "";
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(l.t)}</span>`;
     cont.appendChild(d);
+    if (l.s) panel(l.s);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
     if (!ctl.saltar) { animar(l); d.scrollIntoView({ block: "end", behavior: "smooth" }); }
     await esperar(0.5 + l.t.length / 40);
@@ -1267,7 +1310,7 @@ document.getElementById("ir-inicio").onclick = () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052046")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052054")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
