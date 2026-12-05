@@ -1,4 +1,4 @@
-// Poké FC · inicio de sesión con X y Discord.
+// Poké FC · Worker de Cloudflare para entrar con X y Discord.
 // Hace el intercambio OAuth (que necesita el secreto de cada app) y devuelve a pokefc.com
 // un token personalizado de Firebase. El navegador entra con ese token.
 //
