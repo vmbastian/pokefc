@@ -1,16 +1,16 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { Azar, derivar } from "./azar.js?v=202612051958";
+import { Azar, derivar } from "./azar.js?v=202612051959";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612051958";
-import * as COL from "./coleccion.js?v=202612051958";
+  autoAsignar, mejorar } from "./base.js?v=202612051959";
+import * as COL from "./coleccion.js?v=202612051959";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051958";
-import { filtrar, simular } from "./partido.js?v=202612051958";
-import * as NUBE from "./nube.js?v=202612051958";
-import { compartir } from "./compartir.js?v=202612051958";
-import { AVATARES } from "./avatares.js?v=202612051958";
-import * as MUS from "./musica.js?v=202612051958";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051958";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051959";
+import { filtrar, simular } from "./partido.js?v=202612051959";
+import * as NUBE from "./nube.js?v=202612051959";
+import { compartir } from "./compartir.js?v=202612051959";
+import { AVATARES } from "./avatares.js?v=202612051959";
+import * as MUS from "./musica.js?v=202612051959";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051959";
 
 const app = document.getElementById("app");
 
@@ -1024,7 +1024,7 @@ function creditos() {
 function pintarAvatar() {
   const c = document.getElementById("cuenta"), u = NUBE.usuario();
   if (!u) return;
-  c.innerHTML = `<button class="avatar-btn" id="mi-cuenta" title="Mi cuenta" aria-label="Mi cuenta">${imgEntrenador(CONFIG.entrenador || "red")}</button>`;
+  c.innerHTML = `<button class="avatar-btn" id="mi-cuenta" title="Mi cuenta" aria-label="Mi cuenta">${imgEntrenador(CONFIG.entrenador || "red", `style="${encuadre(CONFIG.entrenador || "red")}"`)}</button>`;
   c.querySelector("#mi-cuenta").onclick = (ev) => { ev.stopPropagation(); menuPerfil(); };
 }
 
@@ -1261,7 +1261,7 @@ document.getElementById("ir-inicio").onclick = () => {
 (async () => {
   pantalla(`<p class="sub">Cargando Pokémon...</p>`);
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612051958")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612051959")).json();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));
