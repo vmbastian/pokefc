@@ -1,17 +1,17 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052033";
-import { Azar, derivar } from "./azar.js?v=202612052033";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052046";
+import { Azar, derivar } from "./azar.js?v=202612052046";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052033";
-import * as COL from "./coleccion.js?v=202612052033";
+  autoAsignar, mejorar } from "./base.js?v=202612052046";
+import * as COL from "./coleccion.js?v=202612052046";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052033";
-import { filtrar, simular } from "./partido.js?v=202612052033";
-import * as NUBE from "./nube.js?v=202612052033";
-import { compartir } from "./compartir.js?v=202612052033";
-import { AVATARES } from "./avatares.js?v=202612052033";
-import * as MUS from "./musica.js?v=202612052033";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052033";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052046";
+import { filtrar, simular } from "./partido.js?v=202612052046";
+import * as NUBE from "./nube.js?v=202612052046";
+import { compartir } from "./compartir.js?v=202612052046";
+import { AVATARES } from "./avatares.js?v=202612052046";
+import * as MUS from "./musica.js?v=202612052046";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052046";
 
 const app = document.getElementById("app");
 
@@ -284,7 +284,7 @@ function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el par
   return new Promise((res) => {
     const vA = valoracion(A), vB = valoracion(B);
     const mio = !A.ciudad;
-    const selCap = mio ? `<label for="cap" style="margin-top:8px">Capitán <small>(+3 a todo)</small></label><select id="cap">${A.casillas.map((c, i) => c.jug && c.rol !== "POR" ? `<option value="${i}" ${A.capitan === i ? "selected" : ""}>${c.etq} · ${esc(c.jug.p.n)}</option>` : "").join("")}</select>` : "";
+    const selCap = mio ? `<label for="cap" style="margin-top:8px">Capitán <small>(+3 a todo)</small></label><select id="cap">${A.casillas.map((c, i) => c.jug ? `<option value="${i}" ${A.capitan === i ? "selected" : ""}>${c.etq} · ${esc(c.jug.p.n)}</option>` : "").join("")}</select>` : "";
     pantalla(`<h2>${titulo}</h2>${extra}
       <div class="vs"><div><h3 class="marca-a">${esc(A.nombre)} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub">${A.ciudad ? procedencia(A) : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub">${B.ciudad ? procedencia(B) : "Tu club"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""}</p>${sinergiaEevee(B)}${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
@@ -1267,7 +1267,7 @@ document.getElementById("ir-inicio").onclick = () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052033")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052046")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));

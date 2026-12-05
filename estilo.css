@@ -405,3 +405,7 @@ main.ancho .estadio>.titulo,main.ancho .estadio>.escena,main.ancho .estadio>.vid
 body.en-inicio{background:#3d9a3e}
 body.en-inicio .pie{color:#e6f4e4;max-width:none;width:100%;background:#2f7d32}
 body.en-inicio .pie a{color:#fff}
+.discord-link{display:inline-flex;align-items:center;gap:7px;background:#5865f2;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:7px 13px;border-radius:999px;flex:none;transition:transform .15s,background .15s}
+.discord-link:hover{background:#4752c4;transform:translateY(-1px)}
+.discord-link svg{width:20px;height:16px}
+@media (max-width:640px){.discord-link{padding:7px 9px}.discord-link span{display:none}}
