@@ -1,16 +1,16 @@
 // Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
-import { Azar, derivar } from "./azar.js?v=202612051930";
+import { Azar, derivar } from "./azar.js?v=202612051935";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612051930";
-import * as COL from "./coleccion.js?v=202612051930";
+  autoAsignar, mejorar } from "./base.js?v=202612051935";
+import * as COL from "./coleccion.js?v=202612051935";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051930";
-import { filtrar, simular } from "./partido.js?v=202612051930";
-import * as NUBE from "./nube.js?v=202612051930";
-import { compartir } from "./compartir.js?v=202612051930";
-import { AVATARES } from "./avatares.js?v=202612051930";
-import * as MUS from "./musica.js?v=202612051930";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051930";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051935";
+import { filtrar, simular } from "./partido.js?v=202612051935";
+import * as NUBE from "./nube.js?v=202612051935";
+import { compartir } from "./compartir.js?v=202612051935";
+import { AVATARES } from "./avatares.js?v=202612051935";
+import * as MUS from "./musica.js?v=202612051935";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051935";
 
 const app = document.getElementById("app");
 
@@ -1163,15 +1163,22 @@ const ICONO_SON = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="
 // Barra de volumen siempre visible al lado del parlante
 const volHead = document.getElementById("vol-head");
 volHead.value = CONFIG.vol;
-volHead.oninput = () => {
-  const v = +volHead.value; CONFIG.vol = v; guardarConfig(); MUS.volumen(v);
-  if (CONFIG.mudo && v > 0) { CONFIG.mudo = false; guardarConfig(); MUS.silenciar(false); pintarSonido(); }
+// Mover la barra a 0 cuenta como silencio, subirla de nuevo vuelve a sonar
+function ponerVolumen(v) {
+  CONFIG.vol = v; MUS.volumen(v);
+  if (CONFIG.mudo && v > 0) { CONFIG.mudo = false; MUS.silenciar(false); }
+  guardarConfig(); volHead.value = v;
   const r = document.getElementById("r-vol"); if (r) { r.value = v; document.getElementById("r-pct").textContent = `${Math.round(v * 100)}%`; }
-};
+  pintarSonido();
+}
+volHead.oninput = () => ponerVolumen(+volHead.value);
 function pintarSonido() {
   const b = document.getElementById("ir-sonido");
-  b.innerHTML = ICO.son(!CONFIG.mudo);
-  b.title = CONFIG.mudo ? "Activar música" : "Silenciar música";
+  const on = !CONFIG.mudo && CONFIG.vol > 0;
+  b.innerHTML = ICO.son(on);
+  b.title = on ? "Silenciar música" : "Activar música";
+  const r = document.getElementById("r-mute");
+  if (r) { r.innerHTML = ICO.son(on); r.classList.toggle("off", !on); }
 }
 // Íconos del reproductor (dibujados a mano en SVG, todos del mismo estilo)
 const ICO = {
@@ -1195,7 +1202,7 @@ document.getElementById("ir-sonido").onclick = (ev) => {
   const grupos = [...new Set(MUS.PISTAS.map(([g]) => g))];
   const pintar = () => {
     const e = MUS.estado();
-    m.innerHTML = `<div class="vol-fila"><button id="r-mute" class="ico-btn chico ${CONFIG.mudo ? "off" : ""}" aria-label="${CONFIG.mudo ? "Activar sonido" : "Silenciar"}">${ICO.son(!CONFIG.mudo)}</button><input type="range" id="r-vol" min="0" max="1" step="0.05" value="${CONFIG.vol}" aria-label="Volumen"><span id="r-pct">${Math.round(CONFIG.vol * 100)}%</span></div>
+    m.innerHTML = `<div class="vol-fila"><button id="r-mute" class="ico-btn chico ${CONFIG.mudo || !CONFIG.vol ? "off" : ""}" aria-label="Silenciar">${ICO.son(!CONFIG.mudo && CONFIG.vol > 0)}</button><input type="range" id="r-vol" min="0" max="1" step="0.05" value="${CONFIG.vol}" aria-label="Volumen"><span id="r-pct">${Math.round(CONFIG.vol * 100)}%</span></div>
       <div class="rep-ahora"><small>${CONFIG.mudo ? "En pausa · " : ""}${e.manual ? "Elegida por ti" : "Automática según el juego"}</small><b>${esc(e.titulo)}</b></div>
       <div class="rep-botones"><button id="r-azar" class="ico-btn ${MUS.modos().aleatorio ? "on" : ""}" aria-label="Aleatorio" title="Aleatorio">${ICO.azar}</button>
         <button id="r-ant" class="ico-btn" aria-label="Anterior">${ICO.ant}</button>
@@ -1204,14 +1211,11 @@ document.getElementById("ir-sonido").onclick = (ev) => {
         <button id="r-bucle" class="ico-btn ${MUS.modos().bucle ? "on" : ""}" aria-label="Repetir canción" title="Repetir canción">${ICO.bucle}</button></div>
       <select id="r-lista" aria-label="Elegir canción"><option value="">Automática según el juego</option>
         ${grupos.map((g) => `<optgroup label="${g}">${MUS.PISTAS.filter(([x]) => x === g).map(([, n, t]) => `<option value="${n}" ${e.manual && e.sonando === n ? "selected" : ""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select>`;
-    m.querySelector("#r-vol").oninput = (e2) => {
-      const v = +e2.target.value; CONFIG.vol = v; guardarConfig();
-      MUS.volumen(v); m.querySelector("#r-pct").textContent = `${Math.round(v * 100)}%`; volHead.value = v;
-    };
+    m.querySelector("#r-vol").oninput = (e2) => ponerVolumen(+e2.target.value);
     m.querySelector("#r-sig").onclick = () => MUS.siguiente(1);
     const alternar = () => {
       CONFIG.mudo = !CONFIG.mudo;
-      if (!CONFIG.mudo && CONFIG.vol === 0) { CONFIG.vol = 0.3; MUS.volumen(0.3); }
+      if (!CONFIG.mudo && CONFIG.vol === 0) { CONFIG.vol = 0.3; MUS.volumen(0.3); volHead.value = 0.3; const r = document.getElementById("r-vol"); if (r) { r.value = 0.3; document.getElementById("r-pct").textContent = "30%"; } }
       guardarConfig(); MUS.silenciar(CONFIG.mudo); pintarSonido(); pintar();
     };
     m.querySelector("#r-play").onclick = alternar;
@@ -1243,7 +1247,7 @@ document.getElementById("ir-inicio").onclick = () => {
 (async () => {
   pantalla(`<p class="sub">Cargando Pokémon...</p>`);
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612051930")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612051935")).json();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));

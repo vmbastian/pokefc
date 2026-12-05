@@ -11,10 +11,12 @@ const NIVEL = {"menu": -27, "draft": -14, "previa": -10, "partido": -11, "partid
 const OBJETIVO = -23;
 const ganancia = (n) => (NIVEL[n] == null ? 1 : Math.pow(10, (OBJETIVO - NIVEL[n]) / 20));
 const volDe = (n) => Math.min(1, vol * ganancia(n));
+// Segundos a saltar al inicio (menu trae la cola de la ruta antes del tema)
+const INICIO = { menu: 1.15 };
 const TITULO = Object.fromEntries(PISTAS.map(([, n, t]) => [n, t]));
 export const modos = () => ({ aleatorio, bucle });
 export function modoAleatorio(v) { aleatorio = v; if (v) siguiente(0, true); alCambiar(); }
-export function modoBucle(v) { bucle = v; if (audio && manual) audio.loop = bucle; alCambiar(); }
+export function modoBucle(v) { bucle = v; if (audio && manual) { audio.rep = bucle; audio.loop = bucle && !INICIO[sonando]; } alCambiar(); }
 const alAzar = () => { let n; do n = PISTAS[Math.floor(Math.random() * PISTAS.length)][1]; while (n === sonando && PISTAS.length > 1); return n; };
 export const estado = () => ({ sonando, titulo: !listo ? "Toca cualquier parte para empezar" : TITULO[sonando] || "Música original de respaldo", manual: !!manual, pausado: mudo });
 export const enCambio = (f) => { alCambiar = f; };
@@ -70,8 +72,13 @@ export async function tocar(nombres, { loop = true, forzar = false } = {}) {
   for (const n of lista) {
     if (existe.get(n) === false) continue;
     const a = new Audio(`${CARPETA}${n}.mp3`);
-    a.loop = manual ? bucle : loop; a.volume = volDe(n);
-    a.onended = () => { if (manual && !bucle) siguiente(1); };
+    const repetir = manual ? bucle : loop, t0 = INICIO[n] || 0;
+    a.rep = repetir; a.loop = repetir && !t0; a.volume = volDe(n);
+    if (t0) a.currentTime = t0;
+    a.onended = () => {
+      if (a.rep) { a.currentTime = t0; a.play().catch(() => {}); }
+      else if (manual) siguiente(1);
+    };
     const ok = await new Promise((r) => { a.oncanplay = () => r(true); a.onerror = () => r(false); a.load(); });
     existe.set(n, ok);
     if (!ok) continue;
