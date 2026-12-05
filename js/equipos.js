@@ -267,7 +267,7 @@ export const infoClub = (ciudad) => CLUB_INFO[ciudad] || {};
 // Solo los que vienen de los juegos. Los de Kalos en adelante son dibujos de artistas de la comunidad y no se usan sin permiso.
 export const ENTRENADORES = [
   ["red", "Rojo"], ["leaf-gen3", "Hoja"], ["ethan", "Eco"], ["lyra", "Lira"], ["kris-gen2", "Kris"], ["brendan-gen3", "Bruno"], ["may-gen3", "Aura"],
-  ["lucas", "León"], ["dawn", "Maya"], ["hilbert", "Lucho"], ["hilda", "Liza"], ["nate", "Rizzo"], ["rosa", "Nanci"],
+  ["lucas", "León"], ["dawn", "Maya"], ["hilbert", "Lucho"], ["hilda", "Liza"], ["nate", "Rizzo"], ["rosa", "Nanci"], ["serena", "Serena"],
   ["blue", "Azul"], ["silver", "Plata"], ["barry", "Benito"], ["cheren", "Cheren"], ["n", "N"],
   ["acetrainer", "Entrenador Guay"], ["acetrainerf", "Entrenadora Guay"], ["youngster", "Joven"], ["lass", "Chica"],
   ["hiker", "Montañero"], ["scientist", "Científico"], ["blackbelt", "Karateka"], ["swimmer", "Nadador"],
@@ -278,7 +278,7 @@ export const urlEntrenador = (s) => `https://play.pokemonshowdown.com/sprites/tr
 export const ARTISTAS = {
   Gnomowladny: ["viola", "korrina", "ramos", "valerie", "olympia", "wulfric", "hala", "guzma"],
   Brumirage: ["kabu", "milo", "nessa", "raihan", "bea", "opal", "gordie", "piers", "leon"],
-  kyledove: ["grant", "katy", "brassius", "iono", "kofu", "larry", "ryme", "tulip"],
+  kyledove: ["serena", "grant", "katy", "brassius", "iono", "kofu", "larry", "ryme", "tulip"],
   Beliot419: ["olivia"],
 };
 export const artistaDe = (k) => Object.keys(ARTISTAS).find((a) => ARTISTAS[a].includes(k)) || null;

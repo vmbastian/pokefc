@@ -1,16 +1,16 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { Azar, derivar } from "./azar.js?v=202612051953";
+import { Azar, derivar } from "./azar.js?v=202612051955";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612051953";
-import * as COL from "./coleccion.js?v=202612051953";
+  autoAsignar, mejorar } from "./base.js?v=202612051955";
+import * as COL from "./coleccion.js?v=202612051955";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051953";
-import { filtrar, simular } from "./partido.js?v=202612051953";
-import * as NUBE from "./nube.js?v=202612051953";
-import { compartir } from "./compartir.js?v=202612051953";
-import { AVATARES } from "./avatares.js?v=202612051953";
-import * as MUS from "./musica.js?v=202612051953";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051953";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051955";
+import { filtrar, simular } from "./partido.js?v=202612051955";
+import * as NUBE from "./nube.js?v=202612051955";
+import { compartir } from "./compartir.js?v=202612051955";
+import { AVATARES } from "./avatares.js?v=202612051955";
+import * as MUS from "./musica.js?v=202612051955";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051955";
 
 const app = document.getElementById("app");
 
@@ -999,14 +999,14 @@ function activarSelectorAvatar(alElegir) {
 // ---------- Créditos ----------
 function creditos() {
   enJuego = false;
-  const lider = (k) => { for (const [c, i] of Object.entries(CLUB_INFO)) if (i.l && i.l.s === k) return `${i.l.n} (${c})`; return k; };
+  const lider = (k) => { for (const [c, i] of Object.entries(CLUB_INFO)) if (i.l && i.l.s === k) return `${i.l.n} (${c})`; const e = ENTRENADORES.find(([x]) => x === k); return e ? `${e[1]} (avatar)` : k; };
   pantalla(`<h2>Créditos</h2>
     <div class="carta" style="max-width:760px">
       <h3>Hecho con IA, contado con transparencia</h3>
       <p>Poké FC es un fan game gratuito y sin fines de lucro. La idea, el diseño del juego y cada decisión son de Bastián. El código se escribió con la ayuda de Claude, la IA de Anthropic.</p>
       <p><b>Si eres artista</b> de alguno de los sprites de esta página y no quieres que tu trabajo aparezca en un juego hecho con IA, avísanos y lo quitamos, sin preguntas. Puedes escribirnos abriendo un aviso en <a href="https://github.com/vmbastian/pokefc/issues" target="_blank" rel="noopener">github.com/vmbastian/pokefc/issues</a>.</p>
       <h3 style="margin-top:18px">Artistas de sprites de entrenador</h3>
-      <p class="sub">Dibujos hechos por artistas de la comunidad de <a href="https://play.pokemonshowdown.com/sprites/trainers/?filter=credited" target="_blank" rel="noopener">Pokémon Showdown</a>. Aparecen como DT de los clubes de gimnasio de Kalos, Alola, Galar y Paldea.</p>
+      <p class="sub">Dibujos hechos por artistas de la comunidad de <a href="https://play.pokemonshowdown.com/sprites/trainers/?filter=credited" target="_blank" rel="noopener">Pokémon Showdown</a>. Aparecen como DT de los clubes de gimnasio de Kalos, Alola, Galar y Paldea, y algunos como avatar.</p>
       ${Object.entries(ARTISTAS).map(([a, l]) => `<div class="credito"><b>${esc(a)}</b><div class="cred-sprites">${l.map((k) => `<figure>${imgEntrenador(k, 'loading="lazy"')}<figcaption>${esc(lider(k))}</figcaption></figure>`).join("")}</div></div>`).join("")}
       <h3 style="margin-top:18px">Además</h3>
       <ul>
@@ -1261,7 +1261,7 @@ document.getElementById("ir-inicio").onclick = () => {
 (async () => {
   pantalla(`<p class="sub">Cargando Pokémon...</p>`);
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612051953")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612051955")).json();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));
