@@ -38,8 +38,9 @@ let POOL = [], POR_ID = new Map(), ESTILOS = [];
 let enJuego = false;   // para avisar antes de abandonar una partida
 
 // ---------- Configuración ----------
-const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "completo" },
+const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: "es" },
   (() => { try { return JSON.parse(localStorage.getItem("p11_config")) || {}; } catch (e) { return {}; } })());
+if (!CONFIG.v2) { CONFIG.detalle = "resumen"; CONFIG.v2 = 1; }  // el resumen pasa a ser el relato por defecto
 const guardarConfig = () => { try { localStorage.setItem("p11_config", JSON.stringify(CONFIG)); } catch (e) { /* nada */ } };
 
 // ---------- Sprites ----------
@@ -509,7 +510,7 @@ async function copa(delDia = false) {
       if (NUBE.usuario()) {
         try {
           const ok = await NUBE.enviarCopaDia(fecha, { equipo: eq.nombre, puntaje, ronda: Math.min(6, rondaFinal),
-            dif: Math.max(-60, Math.min(60, difTotal)), campeon: rondaFinal > RONDAS.length });
+            dif: Math.max(-60, Math.min(60, difTotal)), campeon: rondaFinal > RONDAS.length, foto: urlEntrenador(CONFIG.entrenador || "red") });
           aviso = ok ? "Tu resultado quedó en el ranking de hoy." : "Ya tenías un resultado registrado hoy en tu cuenta.";
         } catch (e) { aviso = "No se pudo enviar el resultado al ranking."; }
       } else if (NUBE.nubeActiva()) aviso = "Entra con Google para que tus copas del día cuenten en el ranking.";
@@ -773,7 +774,11 @@ function ajustes() {
     <h3 style="margin-top:18px">Velocidad del relato</h3>
     <div class="fila">${[[1, "Normal"], [2, "Rápida"], [4, "Muy rápida"]].map(([k, t]) => `<button class="btn ${CONFIG.velocidad === k ? "acento" : "sec"}" data-v="${k}">${t}</button>`).join("")}</div>`);
   $$("[data-e]").forEach((b) => (b.onclick = () => { CONFIG.estilo = b.dataset.e; guardarConfig(); ajustes(); }));
-  $$("[data-t]").forEach((b) => (b.onclick = () => { CONFIG.entrenador = b.dataset.t; guardarConfig(); ajustes(); }));
+  $$("[data-t]").forEach((b) => (b.onclick = () => {
+    CONFIG.entrenador = b.dataset.t; guardarConfig(); pintarAvatar();
+    if (NUBE.usuario()) NUBE.guardarPerfil({ avatar: b.dataset.t }).catch(() => {});
+    ajustes();
+  }));
   $$("[data-d]").forEach((b) => (b.onclick = () => { CONFIG.detalle = b.dataset.d; guardarConfig(); ajustes(); }));
   $$("[data-v]").forEach((b) => (b.onclick = () => { CONFIG.velocidad = +b.dataset.v; guardarConfig(); ajustes(); }));
 }
@@ -798,7 +803,7 @@ function inicio() {
   pantalla(`<section class="estadio">
       <div class="capa" style="top:0;height:150px">${nubes}</div>
       <div class="capa techo"></div><div class="capa gradas"></div><div class="capa pasto"></div>
-      <div class="titulo"><h1>Trofeo de Campeones</h1>
+      <div class="titulo"><h1>Poké FC</h1>
         <p>Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.</p></div>
       <div class="escena">
         <div class="pk fondo" style="left:14%">${arte(p3)}</div><div class="pk fondo" style="left:86%">${arte(p4)}</div>
@@ -842,14 +847,118 @@ function menuEntrar() {
   o.querySelector("#e-google").onclick = () => { cerrar(); NUBE.entrar().catch(() => alert("No se pudo iniciar sesión.")); };
 }
 
+// ---------- Mi cuenta ----------
+function pintarAvatar() {
+  const c = document.getElementById("cuenta"), u = NUBE.usuario();
+  if (!u) return;
+  c.innerHTML = `<button class="avatar-btn" id="mi-cuenta" title="Mi cuenta" aria-label="Mi cuenta">${imgEntrenador(CONFIG.entrenador || "red")}</button>`;
+  c.querySelector("#mi-cuenta").onclick = () => {
+    if (enJuego && !confirm("¿Ir a tu cuenta? Se pierde la partida en curso.")) return;
+    enJuego = false; miCuenta();
+  };
+}
+
+async function miCuenta() {
+  const u = NUBE.usuario();
+  if (!u) { menuEntrar(); return; }
+  let perfil = {};
+  try { perfil = await NUBE.bajarPerfil(); } catch (e) { /* sin conexión */ }
+  const enl = perfil.enlaces || {};
+  const google = NUBE.conGoogle() || enl.google, x = enl.x || u.uid.startsWith("x:"), discord = enl.discord || u.uid.startsWith("discord:");
+  const fila = (clase, nombre, listo, accion, pronto = false) => `<div class="enlace">
+    <span class="logo-red ${clase}">${nombre}</span>
+    ${listo ? `<span class="chip ok">✓ Enlazada</span>` : pronto ? `<span class="chip">Pronto</span>` : `<button class="btn sec" data-enlazar="${accion}">Enlazar</button>`}</div>`;
+  const av = CONFIG.entrenador || "red";
+  pantalla(`<h2>Mi cuenta</h2>
+    <div class="carta cuenta-carta">
+      <div class="cuenta-cabeza">${imgEntrenador(av, 'class="avatar-grande"')}
+        <div style="flex:1;min-width:0"><label for="nom-ent">Nombre de entrenador</label>
+          <div class="fila" style="flex-wrap:nowrap"><input type="text" id="nom-ent" maxlength="30" value="${esc(u.displayName || "")}">
+          <button class="btn acento" id="guardar-nom">Guardar</button></div>
+          <p class="sub" style="margin:6px 0 0">Es el nombre que sale en el ranking.</p></div></div>
+      <h3 style="margin-top:18px">Cuentas enlazadas</h3>
+      <p class="sub">Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.</p>
+      ${fila("google", "Google", google, "google")}
+      ${fila("x", "X", x, "x")}
+      ${fila("discord", "Discord", discord, "discord", !NUBE.PROVEEDORES_LISTOS.discord)}
+    </div>
+    <h3 style="margin-top:18px">Tu avatar</h3><p class="sub">Sale arriba, en tu banca como DT y en el ranking.</p>
+    <div class="estilos">${ENTRENADORES.map(([k, n]) => `<button class="estilo ${av === k ? "on" : ""}" data-t="${k}">
+      <div class="muestras">${imgEntrenador(k)}</div><span>${n}</span></button>`).join("")}</div>
+    <div class="fila" style="margin-top:18px"><button class="btn sec" id="salir">Cerrar sesión</button></div>`);
+  $("#guardar-nom").onclick = async () => {
+    const n = $("#nom-ent").value.trim().slice(0, 30);
+    if (!n) return;
+    try { await NUBE.cambiarNombre(n); $("#guardar-nom").textContent = "✓ Guardado"; } catch (e) { alert("No se pudo guardar el nombre."); }
+  };
+  $$("[data-t]").forEach((b) => (b.onclick = () => {
+    CONFIG.entrenador = b.dataset.t; guardarConfig(); pintarAvatar();
+    NUBE.guardarPerfil({ avatar: b.dataset.t }).catch(() => {});
+    miCuenta();
+  }));
+  $$("[data-enlazar]").forEach((b) => (b.onclick = async () => {
+    const p = b.dataset.enlazar;
+    if (p === "google") {
+      try { await NUBE.enlazarGoogle(); miCuenta(); }
+      catch (e) {
+        alert(e.code === "auth/credential-already-in-use" ? "Esa cuenta de Google ya tiene su propio perfil en Poké FC." : "No se pudo enlazar Google.");
+      }
+    } else NUBE.enlazarCon(p);
+  }));
+  $("#salir").onclick = async () => { await NUBE.salir(); inicio(); };
+}
+
 // Compartir en X. Abre la ventana de publicar con el texto listo, la persona decide si lo publica.
 const enlaceX = (texto) => `<a class="btn-red x compartir" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(texto)}&url=${encodeURIComponent("https://pokefc.com")}">Compartir en X</a>`;
 
 // ---------- Arranque ----------
-document.getElementById("ir-ajustes").onclick = () => {
-  if (enJuego && !confirm("¿Ir a ajustes? Se pierde la partida en curso.")) return;
-  enJuego = false; ajustes();
+// Ajustes rápidos en un desplegable bajo la ruedita. Lo demás (sprites, avatar) sigue en la página de Ajustes.
+document.getElementById("ir-ajustes").onclick = (ev) => {
+  ev.stopPropagation();
+  const viejo = document.getElementById("menu-ajustes");
+  if (viejo) { viejo.remove(); return; }
+  cerrarMenus();
+  const m = document.createElement("div");
+  m.id = "menu-ajustes"; m.className = "menu-flot";
+  const opc = (id, valor, ops) => `<select id="${id}">${ops.map(([k, t]) => `<option value="${k}" ${String(valor) === String(k) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  m.innerHTML = `<label>Relato</label>${opc("m-detalle", CONFIG.detalle, [["resumen", "Resumen"], ["completo", "Completo, minuto a minuto"], ["goles", "Solo goles"]])}
+    <label>Velocidad</label>${opc("m-vel", CONFIG.velocidad, [[1, "Normal"], [2, "Rápida"], [4, "Muy rápida"]])}
+    <button class="btn sec" id="m-mas">Más ajustes</button>`;
+  document.body.appendChild(m);
+  m.onclick = (e) => e.stopPropagation();
+  m.querySelector("#m-detalle").onchange = (e) => { CONFIG.detalle = e.target.value; guardarConfig(); };
+  m.querySelector("#m-vel").onchange = (e) => { CONFIG.velocidad = +e.target.value; guardarConfig(); $$("[data-v]").forEach((x) => x.classList.toggle("on", +x.dataset.v === CONFIG.velocidad)); };
+  m.querySelector("#m-mas").onclick = () => {
+    if (enJuego && !confirm("¿Ir a ajustes? Se pierde la partida en curso.")) return;
+    m.remove(); enJuego = false; ajustes();
+  };
 };
+// Idioma. Por ahora solo español. El inglés llega cuando estén las traducciones.
+// Banderas en SVG, porque Windows no dibuja los emojis de bandera.
+const BANDERA = {
+  es: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>`,
+  en: `<svg viewBox="0 0 60 30" class="flag"><clipPath id="t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>`,
+};
+const IDIOMAS = [["es", BANDERA.es, "Español"], ["en", BANDERA.en, "English", true]];
+function pintarBandera() {
+  const b = document.getElementById("ir-idioma");
+  b.innerHTML = (IDIOMAS.find(([k]) => k === CONFIG.idioma) || IDIOMAS[0])[1];
+}
+document.getElementById("ir-idioma").onclick = (ev) => {
+  ev.stopPropagation();
+  const viejo = document.getElementById("menu-idioma");
+  if (viejo) { viejo.remove(); return; }
+  cerrarMenus();
+  const m = document.createElement("div");
+  m.id = "menu-idioma"; m.className = "menu-flot";
+  m.innerHTML = IDIOMAS.map(([k, f, n, pronto]) => `<button class="idioma ${CONFIG.idioma === k ? "on" : ""}" data-l="${k}" ${pronto ? "disabled" : ""}>${f} ${n}${pronto ? " <small>pronto</small>" : ""}</button>`).join("");
+  document.body.appendChild(m);
+  m.onclick = (e) => e.stopPropagation();
+  m.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { CONFIG.idioma = b.dataset.l; guardarConfig(); pintarBandera(); m.remove(); }));
+};
+function cerrarMenus() { document.querySelectorAll(".menu-flot").forEach((x) => x.remove()); }
+document.addEventListener("click", cerrarMenus);
+pintarBandera();
 document.getElementById("ir-inicio").onclick = () => {
   if (enJuego && !confirm("¿Salir al inicio? Se pierde la partida en curso.")) return;
   inicio();
@@ -889,16 +998,23 @@ document.getElementById("ir-inicio").onclick = () => {
         cuenta.querySelector("#entrar").onclick = menuEntrar;
         return;
       }
-      cuenta.innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : ""}
-        <button class="btn sec" id="salir" title="${esc(u.displayName || "")}">Salir</button>`;
-      cuenta.querySelector("#salir").onclick = () => NUBE.salir();
+      pintarAvatar();
+      try {
+        const perfil = await NUBE.bajarPerfil();
+        if (perfil.avatar && perfil.avatar !== CONFIG.entrenador) { CONFIG.entrenador = perfil.avatar; guardarConfig(); pintarAvatar(); }
+        else if (!perfil.avatar) NUBE.guardarPerfil({ avatar: CONFIG.entrenador || "red" }).catch(() => {});
+        if (NUBE.conGoogle() && !perfil.enlaces?.google) NUBE.guardarPerfil({ enlaces: { google: true } }).catch(() => {});
+      } catch (e) { /* nada */ }
       try {
         const nube = await NUBE.bajarColeccion();
         const junta = COL.fusionar(COL.cargar(), nube);
         COL.guardar(junta);
       } catch (e) { /* sin conexión: se sincroniza la próxima vez */ }
     });
-    if (vueltaLogin?.t) await NUBE.entrarConToken(vueltaLogin).catch((e) => alert("No se pudo iniciar sesión. " + (e.code || "")));
+    if (vueltaLogin?.t) {
+      await NUBE.entrarConToken(vueltaLogin).catch((e) => alert("No se pudo iniciar sesión. " + (e.code || "")));
+      if (vueltaLogin.enl) miCuenta();
+    }
     else if (vueltaLogin?.error && vueltaLogin.error !== "cancelado") alert("No se pudo iniciar sesión. " + vueltaLogin.error);
   } catch (e) { /* Firebase no disponible: el juego sigue sin cuentas */ }
 })();

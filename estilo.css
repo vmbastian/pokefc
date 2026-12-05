@@ -250,3 +250,25 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .btn-red.x{background:#000;color:#fff}
 .btn-red.discord{background:#5865f2;color:#fff}
 .compartir{margin-top:10px}
+.avatar-btn{border:0;padding:0;width:40px;height:40px;border-radius:50%;background:#f3f1e8;overflow:hidden;cursor:pointer;box-shadow:0 0 0 2px var(--acento)}
+.avatar-btn img{width:100%;height:100%;object-fit:cover;object-position:top;image-rendering:pixelated}
+.cuenta-carta{max-width:640px}
+.cuenta-cabeza{display:flex;gap:16px;align-items:center}
+.avatar-grande{width:96px;height:96px;border-radius:50%;background:#f3f1e8;object-fit:cover;object-position:top;image-rendering:pixelated;box-shadow:0 0 0 3px var(--acento);flex:none}
+.enlace{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linea)}
+.logo-red{font-weight:700;padding:6px 12px;border-radius:10px;min-width:96px;text-align:center}
+.logo-red.google{background:#fff;color:#1f1f1f;box-shadow:0 0 0 1px #c9cfc9}
+.logo-red.x{background:#000;color:#fff}
+.logo-red.discord{background:#5865f2;color:#fff}
+.chip.ok{background:#e3f4e1;color:#1c5a24}
+.bandera{border:0;background:transparent;font-size:24px;line-height:1;padding:4px;cursor:pointer}
+.menu-flot{position:fixed;top:62px;right:12px;z-index:60;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:230px}
+.menu-flot label{font-size:13px;font-weight:600;color:#555;margin:0}
+.menu-flot select{width:100%}
+.idioma{border:0;background:#f3f4f1;border-radius:10px;padding:10px 12px;text-align:left;font-size:15px;cursor:pointer}
+.idioma.on{background:var(--acento);font-weight:700}
+.idioma:disabled{opacity:.55;cursor:not-allowed}
+.idioma small{opacity:.7}
+.flag{width:28px;height:19px;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.idioma .flag{display:inline-block;vertical-align:middle;margin-right:8px;width:24px;height:16px}
+.bandera{display:flex;align-items:center}

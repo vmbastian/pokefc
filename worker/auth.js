@@ -4,6 +4,7 @@
 //
 // Secretos que se configuran en Cloudflare (nunca en el código):
 //   X_CLIENT_ID, X_CLIENT_SECRET, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, FIREBASE_SA (el JSON de la cuenta de servicio)
+// Enlace KV llamado ENLACES: recuerda a qué perfil de Poké FC pertenece cada cuenta de X o Discord enlazada.
 
 const VOLVER = "https://pokefc.com/";
 
@@ -37,10 +38,26 @@ const PROVEEDORES = {
 const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64uTexto = (s) => b64u(new TextEncoder().encode(s));
 const azar = (n = 32) => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const deB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+const deB64uTexto = (s) => new TextDecoder().decode(deB64u(s));
 const leerCookie = (req, k) => (req.headers.get("Cookie") || "").split(/;\s*/).map((c) => c.split("=")).find(([a]) => a === k)?.[1];
 
 function volver(datos) {
   return Response.redirect(VOLVER + "#login=" + encodeURIComponent(JSON.stringify(datos)), 302);
+}
+
+// Verifica el token de sesión de Firebase (para enlazar una cuenta nueva a un perfil que ya existe).
+async function verificarSesion(token, proyecto) {
+  const [h, p, f] = token.split(".");
+  const cab = JSON.parse(deB64uTexto(h)), dat = JSON.parse(deB64uTexto(p));
+  const ahora = Date.now() / 1000;
+  if (dat.aud !== proyecto || dat.iss !== `https://securetoken.google.com/${proyecto}` || !(dat.exp > ahora) || !dat.sub) throw new Error("sesión inválida");
+  const { keys } = await (await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")).json();
+  const jwk = keys.find((k) => k.kid === cab.kid);
+  if (!jwk) throw new Error("sesión inválida");
+  const llave = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", llave, deB64u(f), new TextEncoder().encode(`${h}.${p}`)))) throw new Error("sesión inválida");
+  return dat.sub;
 }
 
 // Token personalizado de Firebase, firmado con la cuenta de servicio (RS256).
@@ -68,7 +85,12 @@ export default {
     const id = env[`${prov.toUpperCase()}_CLIENT_ID`], secreto = env[`${prov.toUpperCase()}_CLIENT_SECRET`];
     const vuelta = `${url.origin}/${prov}/vuelta`;
 
-    if (paso === "entrar") {
+    if (paso === "entrar" || (paso === "enlazar" && req.method === "POST")) {
+      let dueño = "";
+      if (paso === "enlazar") {
+        try { dueño = await verificarSesion(String((await req.formData()).get("token") || ""), JSON.parse(env.FIREBASE_SA).project_id); }
+        catch (e) { return volver({ error: "Vuelve a iniciar sesión e inténtalo de nuevo." }); }
+      }
       const estado = azar(16), verificador = azar(48);
       const q = new URLSearchParams({ response_type: "code", client_id: id, redirect_uri: vuelta, scope: P.alcance, state: estado });
       if (P.pkce) {
@@ -77,13 +99,14 @@ export default {
       }
       return new Response(null, { status: 302, headers: {
         Location: `${P.autorizar}?${q}`,
-        "Set-Cookie": `pfc_${prov}=${estado}.${verificador}; Path=/${prov}; Max-Age=600; HttpOnly; Secure; SameSite=Lax`,
+        "Set-Cookie": `pfc_${prov}=${estado}.${verificador}.${dueño ? b64uTexto(dueño) : ""}; Path=/${prov}; Max-Age=600; HttpOnly; Secure; SameSite=Lax`,
       } });
     }
 
     if (paso === "vuelta") {
       try {
-        const [estado, verificador] = (leerCookie(req, `pfc_${prov}`) || "").split(".");
+        const [estado, verificador, dueñoB64] = (leerCookie(req, `pfc_${prov}`) || "").split(".");
+        const dueño = dueñoB64 ? deB64uTexto(dueñoB64) : "";
         if (url.searchParams.get("error")) return volver({ error: "cancelado" });
         if (!estado || estado !== url.searchParams.get("state")) return volver({ error: "estado" });
         const cuerpo = new URLSearchParams({ grant_type: "authorization_code", code: url.searchParams.get("code"), redirect_uri: vuelta });
@@ -94,8 +117,16 @@ export default {
         if (!r.ok) throw new Error(`token ${r.status} ${(await r.text()).slice(0, 200)}`);
         const { access_token } = await r.json();
         const perfil = await P.perfil(access_token);
-        const t = await tokenFirebase(env, `${prov}:${perfil.id}`);
-        return volver({ t, n: String(perfil.nombre || "").slice(0, 40), f: perfil.foto, p: prov });
+        const clave = `${prov}:${perfil.id}`;
+        const guardado = env.ENLACES ? await env.ENLACES.get(clave) : null;
+        let uid = guardado || clave;
+        if (dueño) {
+          if (guardado && guardado !== dueño) return volver({ error: "Esa cuenta ya está enlazada a otro perfil de Poké FC." });
+          if (env.ENLACES) await env.ENLACES.put(clave, dueño);
+          uid = dueño;
+        }
+        const t = await tokenFirebase(env, uid);
+        return volver({ t, n: String(perfil.nombre || "").slice(0, 40), f: perfil.foto, p: prov, enl: dueño ? 1 : 0 });
       } catch (e) {
         console.log(String(e));
         return volver({ error: String(e.message || e).slice(0, 160) });
