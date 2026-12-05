@@ -22,6 +22,16 @@ export async function entrar() {
   const proveedor = new fb.A.GoogleAuthProvider();
   await fb.A.signInWithPopup(fb.auth, proveedor);
 }
+// X y Discord. El Worker hace el intercambio OAuth y devuelve un token de Firebase.
+export const AUTH = "https://pokefc-auth.bastian-valenzuela-molina.workers.dev";
+export const PROVEEDORES_LISTOS = { x: true, discord: false };
+export function entrarCon(prov) { location.href = `${AUTH}/${prov}/entrar`; }
+export async function entrarConToken({ t, n, f }) {
+  const r = await fb.A.signInWithCustomToken(fb.auth, t);
+  if (n || f) await fb.A.updateProfile(r.user, { displayName: n || null, photoURL: f || null });
+  return r.user;
+}
+
 export async function salir() { await fb.A.signOut(fb.auth); }
 
 // ----- Colección -----

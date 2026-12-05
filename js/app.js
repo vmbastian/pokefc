@@ -831,13 +831,14 @@ function menuEntrar() {
   o.innerHTML = `<div class="carta entrar-caja" role="dialog" aria-label="Iniciar sesión"><h3>Iniciar sesión</h3>
     <p class="sub">Guarda tu colección en la nube y entra al ranking de la Copa del día.</p>
     <button class="btn-red google" id="e-google">Continuar con Google</button>
-    <button class="btn-red x" disabled>Continuar con X <small>pronto</small></button>
-    <button class="btn-red discord" disabled>Continuar con Discord <small>pronto</small></button>
+    <button class="btn-red x" data-prov="x" ${NUBE.PROVEEDORES_LISTOS.x ? "" : "disabled"}>Continuar con X${NUBE.PROVEEDORES_LISTOS.x ? "" : " <small>pronto</small>"}</button>
+    <button class="btn-red discord" data-prov="discord" ${NUBE.PROVEEDORES_LISTOS.discord ? "" : "disabled"}>Continuar con Discord${NUBE.PROVEEDORES_LISTOS.discord ? "" : " <small>pronto</small>"}</button>
     <button class="btn sec" id="e-cerrar" style="margin-top:6px">Cancelar</button></div>`;
   document.body.appendChild(o);
   const cerrar = () => o.remove();
   o.onclick = (e) => { if (e.target === o) cerrar(); };
   o.querySelector("#e-cerrar").onclick = cerrar;
+  o.querySelectorAll("[data-prov]").forEach((b) => (b.onclick = () => NUBE.entrarCon(b.dataset.prov)));
   o.querySelector("#e-google").onclick = () => { cerrar(); NUBE.entrar().catch(() => alert("No se pudo iniciar sesión.")); };
 }
 
@@ -875,6 +876,12 @@ document.getElementById("ir-inicio").onclick = () => {
     clearTimeout(subida);
     subida = setTimeout(() => NUBE.subirColeccion(c).catch(() => {}), 1500);
   });
+  // Vuelta del inicio de sesión con X o Discord (el token viene en el # y no sale del navegador)
+  let vueltaLogin = null;
+  if (location.hash.startsWith("#login=")) {
+    try { vueltaLogin = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch (e) { /* nada */ }
+    history.replaceState(null, "", location.pathname + location.search);
+  }
   try {
     await NUBE.iniciarNube(async (u) => {
       if (!u) {
@@ -891,5 +898,7 @@ document.getElementById("ir-inicio").onclick = () => {
         COL.guardar(junta);
       } catch (e) { /* sin conexión: se sincroniza la próxima vez */ }
     });
+    if (vueltaLogin?.t) await NUBE.entrarConToken(vueltaLogin).catch((e) => alert("No se pudo iniciar sesión. " + (e.code || "")));
+    else if (vueltaLogin?.error && vueltaLogin.error !== "cancelado") alert("No se pudo iniciar sesión. " + vueltaLogin.error);
   } catch (e) { /* Firebase no disponible: el juego sigue sin cuentas */ }
 })();
