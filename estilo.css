@@ -327,3 +327,14 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 a.btn{text-decoration:none;display:inline-block}
 .menu-flot input[type=range]{width:100%;accent-color:#f2b400}
 #ir-sonido svg{width:24px;height:24px}
+.reproductor{min-width:270px}
+.rep-ahora{display:flex;flex-direction:column;background:#14261b;color:#fff;border-radius:10px;padding:10px 12px}
+.rep-ahora small{opacity:.7;font-size:12px}.rep-ahora b{font-size:16px}
+.rep-botones{display:flex;justify-content:center;gap:10px}
+.rep-botones button{border:0;background:#eef1ec;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer}
+.rep-botones button.grande{width:52px;height:52px;background:#f2b400;font-size:22px}
+.perfil{min-width:270px}
+.perfil-cabeza{display:flex;gap:10px;align-items:center}
+.perfil-cabeza div{display:flex;flex-direction:column}.perfil-cabeza small{color:#666}
+.avatar-medio{width:52px;height:52px;border-radius:50%;background:#f3f1e8;object-fit:cover;object-position:top;image-rendering:pixelated;box-shadow:0 0 0 2px #f2b400}
+.perfil .enlace{padding:6px 0}.perfil .logo-red{min-width:80px;padding:5px 10px;font-size:14px}

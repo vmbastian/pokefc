@@ -1,15 +1,15 @@
 // Interfaz de Poké Championship. Pantallas, draft, partidos, copas y colección.
-import { Azar, derivar } from "./azar.js";
+import { Azar, derivar } from "./azar.js?v=202612051911";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js";
-import * as COL from "./coleccion.js";
+  autoAsignar, mejorar } from "./base.js?v=202612051911";
+import * as COL from "./coleccion.js?v=202612051911";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js";
-import { filtrar, simular } from "./partido.js";
-import * as NUBE from "./nube.js";
-import { compartir } from "./compartir.js";
-import * as MUS from "./musica.js";
-import { ENTRENADORES, REGIONES, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612051911";
+import { filtrar, simular } from "./partido.js?v=202612051911";
+import * as NUBE from "./nube.js?v=202612051911";
+import { compartir } from "./compartir.js?v=202612051911";
+import * as MUS from "./musica.js?v=202612051911";
+import { ENTRENADORES, REGIONES, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612051911";
 
 const app = document.getElementById("app");
 
@@ -971,10 +971,42 @@ function pintarAvatar() {
   const c = document.getElementById("cuenta"), u = NUBE.usuario();
   if (!u) return;
   c.innerHTML = `<button class="avatar-btn" id="mi-cuenta" title="Mi cuenta" aria-label="Mi cuenta">${imgEntrenador(CONFIG.entrenador || "red")}</button>`;
-  c.querySelector("#mi-cuenta").onclick = () => {
-    if (enJuego && !confirm("¿Ir a tu cuenta? Se pierde la partida en curso.")) return;
-    enJuego = false; miCuenta();
+  c.querySelector("#mi-cuenta").onclick = (ev) => { ev.stopPropagation(); menuPerfil(); };
+}
+
+// Desplegable del perfil: nombre, cuentas enlazadas y salir
+async function menuPerfil() {
+  const viejo = document.getElementById("menu-perfil");
+  if (viejo) { viejo.remove(); return; }
+  cerrarMenus();
+  const u = NUBE.usuario(); if (!u) return;
+  const m = document.createElement("div");
+  m.id = "menu-perfil"; m.className = "menu-flot perfil";
+  m.onclick = (e) => e.stopPropagation();
+  document.body.appendChild(m);
+  let enl = {};
+  const pintar = () => {
+    const google = NUBE.conGoogle() || enl.google, x = enl.x || u.uid.startsWith("x:"), discord = enl.discord || u.uid.startsWith("discord:");
+    const fila = (clase, nombre, listo, k, pronto = false) => `<div class="enlace"><span class="logo-red ${clase}">${nombre}</span>
+      ${listo ? `<span class="chip ok">✓</span>` : pronto ? `<span class="chip">Pronto</span>` : `<button class="btn sec" data-enlazar="${k}">Enlazar</button>`}</div>`;
+    m.innerHTML = `<div class="perfil-cabeza">${imgEntrenador(CONFIG.entrenador || "red", 'class="avatar-medio"')}<div><b>${esc(u.displayName || "Entrenador")}</b><small>Tu perfil</small></div></div>
+      ${fila("google", "Google", google, "google")}${fila("x", "X", x, "x")}${fila("discord", "Discord", discord, "discord", !NUBE.PROVEEDORES_LISTOS.discord)}
+      <button class="btn sec" id="p-editar">Editar nombre y avatar</button>
+      <button class="btn sec" id="p-salir">Cerrar sesión</button>`;
+    m.querySelectorAll("[data-enlazar]").forEach((b) => (b.onclick = async () => {
+      if (b.dataset.enlazar === "google") {
+        try { await NUBE.enlazarGoogle(); enl.google = true; pintar(); }
+        catch (e) { alert(e.code === "auth/credential-already-in-use" ? "Esa cuenta de Google ya tiene su propio perfil en Poké FC." : "No se pudo enlazar Google."); }
+      } else NUBE.enlazarCon(b.dataset.enlazar);
+    }));
+    m.querySelector("#p-editar").onclick = () => {
+      if (enJuego && !confirm("¿Ir a tu perfil? Se pierde la partida en curso.")) return;
+      m.remove(); enJuego = false; miCuenta();
+    };
+    m.querySelector("#p-salir").onclick = async () => { m.remove(); await NUBE.salir(); inicio(); };
   };
+  pintar();
+  try { enl = (await NUBE.bajarPerfil()).enlaces || {}; if (document.body.contains(m)) pintar(); } catch (e) { /* sin conexión */ }
 }
 
 async function miCuenta() {
@@ -1055,11 +1087,9 @@ document.getElementById("ir-ajustes").onclick = (ev) => {
   const opc = (id, valor, ops) => `<select id="${id}">${ops.map(([k, t]) => `<option value="${k}" ${String(valor) === String(k) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
   m.innerHTML = `<label>Relato</label>${opc("m-detalle", CONFIG.detalle, [["resumen", "Resumen"], ["completo", "Completo, minuto a minuto"], ["goles", "Solo goles"]])}
     <label>Velocidad</label>${opc("m-vel", CONFIG.velocidad, [[1, "Normal"], [2, "Rápida"], [4, "Muy rápida"]])}
-    <label for="m-volumen">Música</label><input type="range" id="m-volumen" min="0" max="1" step="0.05" value="${CONFIG.vol}">
     <button class="btn sec" id="m-mas">Más ajustes</button>`;
   document.body.appendChild(m);
   m.onclick = (e) => e.stopPropagation();
-  m.querySelector("#m-volumen").oninput = (e) => { CONFIG.vol = +e.target.value; guardarConfig(); MUS.volumen(CONFIG.vol); };
   m.querySelector("#m-detalle").onchange = (e) => { CONFIG.detalle = e.target.value; guardarConfig(); };
   m.querySelector("#m-vel").onchange = (e) => { CONFIG.velocidad = +e.target.value; guardarConfig(); $$("[data-v]").forEach((x) => x.classList.toggle("on", +x.dataset.v === CONFIG.velocidad)); };
   m.querySelector("#m-mas").onclick = () => {
@@ -1071,9 +1101,10 @@ document.getElementById("ir-ajustes").onclick = (ev) => {
 // Banderas en SVG, porque Windows no dibuja los emojis de bandera.
 const BANDERA = {
   es: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>`,
-  en: `<svg viewBox="0 0 60 30" class="flag"><clipPath id="t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>`,
+  mx: `<svg viewBox="0 0 30 20" class="flag"><rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="2.6" fill="#8c5a2b"/></svg>`,
+  en: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#fff"/><rect x="12.5" width="5" height="20" fill="#ce1124"/><rect y="7.5" width="30" height="5" fill="#ce1124"/></svg>`,
 };
-const IDIOMAS = [["es", BANDERA.es, "Español"], ["en", BANDERA.en, "English", true]];
+const IDIOMAS = [["es", BANDERA.es, "Español (España)"], ["es-419", BANDERA.mx, "Español (Latinoamérica)", true], ["en", BANDERA.en, "English", true]];
 function pintarBandera() {
   const b = document.getElementById("ir-idioma");
   b.innerHTML = (IDIOMAS.find(([k]) => k === CONFIG.idioma) || IDIOMAS[0])[1];
@@ -1099,9 +1130,34 @@ function pintarSonido() {
   b.innerHTML = ICONO_SON(!CONFIG.mudo);
   b.title = CONFIG.mudo ? "Activar música" : "Silenciar música";
 }
+// Reproductor en un desplegable bajo el parlante
 document.getElementById("ir-sonido").onclick = (ev) => {
   ev.stopPropagation();
-  CONFIG.mudo = !CONFIG.mudo; guardarConfig(); MUS.silenciar(CONFIG.mudo); pintarSonido();
+  const viejo = document.getElementById("menu-musica");
+  if (viejo) { viejo.remove(); return; }
+  cerrarMenus();
+  const m = document.createElement("div");
+  m.id = "menu-musica"; m.className = "menu-flot reproductor";
+  const grupos = [...new Set(MUS.PISTAS.map(([g]) => g))];
+  const pintar = () => {
+    const e = MUS.estado();
+    m.innerHTML = `<div class="rep-ahora"><small>${CONFIG.mudo ? "En pausa" : "Sonando"}${e.manual ? " · elegida por ti" : " · automático"}</small><b>${esc(e.titulo)}</b></div>
+      <div class="rep-botones"><button id="r-ant" aria-label="Anterior">⏮</button>
+        <button id="r-play" class="grande" aria-label="${CONFIG.mudo ? "Reproducir" : "Pausar"}">${CONFIG.mudo ? "▶" : "⏸"}</button>
+        <button id="r-sig" aria-label="Siguiente">⏭</button></div>
+      <label for="r-vol">Volumen</label><input type="range" id="r-vol" min="0" max="1" step="0.05" value="${CONFIG.vol}">
+      <label for="r-lista">Elegir canción</label><select id="r-lista"><option value="">Automática según el juego</option>
+        ${grupos.map((g) => `<optgroup label="${g}">${MUS.PISTAS.filter(([x]) => x === g).map(([, n, t]) => `<option value="${n}" ${e.manual && e.sonando === n ? "selected" : ""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+    m.querySelector("#r-play").onclick = () => { CONFIG.mudo = !CONFIG.mudo; guardarConfig(); MUS.silenciar(CONFIG.mudo); pintarSonido(); pintar(); };
+    m.querySelector("#r-sig").onclick = () => { if (CONFIG.mudo) { CONFIG.mudo = false; guardarConfig(); MUS.silenciar(false); pintarSonido(); } MUS.siguiente(1); };
+    m.querySelector("#r-ant").onclick = () => { if (CONFIG.mudo) { CONFIG.mudo = false; guardarConfig(); MUS.silenciar(false); pintarSonido(); } MUS.siguiente(-1); };
+    m.querySelector("#r-vol").oninput = (e2) => { CONFIG.vol = +e2.target.value; guardarConfig(); MUS.volumen(CONFIG.vol); };
+    m.querySelector("#r-lista").onchange = (e2) => { if (e2.target.value) MUS.elegir(e2.target.value); else MUS.automatico(); };
+  };
+  pintar();
+  MUS.enCambio(() => { if (document.body.contains(m)) pintar(); });
+  document.body.appendChild(m);
+  m.onclick = (e) => e.stopPropagation();
 };
 MUS.configurar({ volumen: CONFIG.vol, silencio: !!CONFIG.mudo });
 pintarSonido();
@@ -1115,7 +1171,7 @@ document.getElementById("ir-inicio").onclick = () => {
 (async () => {
   pantalla(`<p class="sub">Cargando Pokémon...</p>`);
   try {
-    const datos = await (await fetch("data/pokemon.json")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612051911")).json();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));

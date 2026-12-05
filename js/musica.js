@@ -2,6 +2,19 @@
 // La música vive aparte, en Cloudflare R2, separada del código del juego
 const CARPETA = "https://musica.pokefc.com/";
 let actual = null, audio = null, sinte = null, vol = 0.5, mudo = false, listo = false, pendiente = null;
+let manual = null, sonando = "", alCambiar = () => {};
+// Lista para el reproductor: [grupo, archivo, título]
+export const PISTAS = [["General", "menu", "Menú · Pueblo Paleta"], ["General", "draft", "Draft · Centro Pokémon"], ["General", "previa", "Previa · Liga Pokémon"], ["General", "partido", "Partido · Combate de Entrenador"], ["General", "partido-lider", "Partido · Líder de Gimnasio"], ["General", "final", "Final · Campeón"], ["General", "victoria", "Victoria"], ["General", "campeon", "Hall de la Fama"], ["General", "derrota", "Derrota"], ["General", "liga-bebe", "Liga Bebé"], ["General", "copa-dia", "Copa del día"], ["Kanto", "ciudad-verde", "Ciudad Verde"], ["Kanto", "ciudad-plateada", "Ciudad Plateada"], ["Kanto", "ciudad-celeste", "Ciudad Celeste"], ["Kanto", "ciudad-carmin", "Ciudad Carmín"], ["Kanto", "ciudad-azulona", "Ciudad Azulona"], ["Kanto", "ciudad-fucsia", "Ciudad Fucsia"], ["Kanto", "ciudad-azafran", "Ciudad Azafrán"], ["Kanto", "isla-canela", "Isla Canela"], ["Johto", "ciudad-malva", "Ciudad Malva"], ["Johto", "pueblo-azalea", "Pueblo Azalea"], ["Johto", "ciudad-trigal", "Ciudad Trigal"], ["Johto", "ciudad-iris", "Ciudad Iris"], ["Johto", "ciudad-olivo", "Ciudad Olivo"], ["Johto", "ciudad-orquidea", "Ciudad Orquídea"], ["Johto", "pueblo-caoba", "Pueblo Caoba"], ["Johto", "ciudad-endrino", "Ciudad Endrino"], ["Hoenn", "ciudad-petalia", "Ciudad Petalia"], ["Hoenn", "ciudad-ferrica", "Ciudad Férrica"], ["Hoenn", "pueblo-azuliza", "Pueblo Azuliza"], ["Hoenn", "ciudad-malvalona", "Ciudad Malvalona"], ["Hoenn", "pueblo-lavacalda", "Pueblo Lavacalda"], ["Hoenn", "ciudad-arborada", "Ciudad Arborada"], ["Hoenn", "ciudad-algaria", "Ciudad Algaria"], ["Hoenn", "arrecipolis", "Arrecípolis"], ["Hoenn", "ciudad-colosalia", "Ciudad Colosalia"], ["Sinnoh", "ciudad-pirita", "Ciudad Pirita"], ["Sinnoh", "ciudad-vetusta", "Ciudad Vetusta"], ["Sinnoh", "ciudad-corazon", "Ciudad Corazón"], ["Sinnoh", "ciudad-rocavelo", "Ciudad Rocavelo"], ["Sinnoh", "ciudad-pradera", "Ciudad Pradera"], ["Sinnoh", "pueblo-caelestis", "Pueblo Caelestis"], ["Sinnoh", "ciudad-canal", "Ciudad Canal"], ["Sinnoh", "ciudad-puntaneva", "Ciudad Puntaneva"], ["Sinnoh", "ciudad-marina", "Ciudad Marina"], ["Teselia", "ciudad-gres", "Ciudad Gres"], ["Teselia", "ciudad-esmalte", "Ciudad Esmalte"], ["Teselia", "ciudad-porcelana", "Ciudad Porcelana"], ["Teselia", "ciudad-mayolica", "Ciudad Mayólica"], ["Teselia", "ciudad-fayenza", "Ciudad Fayenza"], ["Teselia", "ciudad-loza", "Ciudad Loza"], ["Teselia", "ciudad-teja", "Ciudad Teja"], ["Teselia", "ciudad-caolin", "Ciudad Caolín"], ["Teselia", "ciudad-engobe", "Ciudad Engobe"], ["Teselia", "ciudad-hormigon", "Ciudad Hormigón"], ["Teselia", "ciudad-marga", "Ciudad Marga"], ["Kalos", "ciudad-novarte", "Ciudad Novarte"], ["Kalos", "ciudad-luminalia", "Ciudad Luminalia"], ["Kalos", "ciudad-relieve", "Ciudad Relieve"], ["Kalos", "ciudad-yantra", "Ciudad Yantra"], ["Kalos", "ciudad-tempera", "Ciudad Témpera"], ["Kalos", "ciudad-romantis", "Ciudad Romantis"], ["Kalos", "ciudad-fluxus", "Ciudad Fluxus"], ["Kalos", "ciudad-fractal", "Ciudad Fractal"], ["Alola", "pueblo-lilii", "Pueblo Lilii"], ["Alola", "ciudad-konikoni", "Ciudad Konikoni"], ["Alola", "pueblo-po", "Pueblo Po"], ["Galar", "ciudad-piston", "Ciudad Pistón"], ["Galar", "pueblo-hoyuelo", "Pueblo Hoyuelo"], ["Galar", "pueblo-amura", "Pueblo Amura"], ["Galar", "ciudad-artejo", "Ciudad Artejo"], ["Galar", "pueblo-ladera", "Pueblo Ladera"], ["Galar", "pueblo-plie", "Pueblo Plié"], ["Galar", "pueblo-auriga", "Pueblo Auriga"], ["Galar", "pueblo-crampon", "Pueblo Crampón"], ["Galar", "ciudad-puntera", "Ciudad Puntera"], ["Paldea", "pueblo-pirotin", "Pueblo Pirotín"], ["Paldea", "pueblo-altamia", "Pueblo Altamía"], ["Paldea", "ciudad-leudal", "Ciudad Leudal"], ["Paldea", "ciudad-cantara", "Ciudad Cántara"], ["Paldea", "pueblo-mestura", "Pueblo Mestura"], ["Paldea", "pueblo-hozkailu", "Pueblo Hozkailu"], ["Paldea", "pueblo-alforno", "Pueblo Alforno"]];
+const TITULO = Object.fromEntries(PISTAS.map(([, n, t]) => [n, t]));
+export const estado = () => ({ sonando, titulo: !listo ? "Toca cualquier parte para empezar" : TITULO[sonando] || "Música original de respaldo", manual: !!manual, pausado: mudo });
+export const enCambio = (f) => { alCambiar = f; };
+// Elegir una pista a mano. Queda fija hasta volver al modo automático.
+export function elegir(nombre) { manual = nombre; actual = null; tocar(nombre, { forzar: true }); }
+export function automatico() { manual = null; const p = pendiente; actual = null; if (p) tocar(p); }
+export function siguiente(delta = 1) {
+  const i = PISTAS.findIndex(([, n]) => n === sonando);
+  elegir(PISTAS[(i + delta + PISTAS.length) % PISTAS.length][1]);
+}
 const existe = new Map();   // nombre -> true/false (para no reintentar)
 
 export function configurar({ volumen = 0.5, silencio = false } = {}) { vol = volumen; mudo = silencio; }
@@ -14,14 +27,15 @@ export function volumen(v) {
 }
 export function silenciar(s) {
   mudo = s;
-  if (mudo) parar(); else if (pendiente || actual) { const n = pendiente || actual; actual = null; tocar(n); }
+  if (mudo) parar(); else { actual = null; if (manual) tocar(manual, { forzar: true }); else if (pendiente) tocar(pendiente); }
+  alCambiar();
 }
 
 // Los navegadores no dejan sonar nada hasta el primer toque de la persona
 document.addEventListener("pointerdown", () => {
   if (listo) return;
   listo = true;
-  if (pendiente && !mudo) { const n = pendiente; actual = null; tocar(n); }
+  if (!mudo) { actual = null; if (manual) tocar(manual, { forzar: true }); else if (pendiente) tocar(pendiente); }
 }, { once: false });
 
 const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -33,11 +47,12 @@ function parar() {
 }
 
 // tocar("menu") o tocar(["ciudad-celeste", "previa"]) para probar en orden
-export async function tocar(nombres, { loop = true } = {}) {
+export async function tocar(nombres, { loop = true, forzar = false } = {}) {
   const lista = [].concat(nombres).filter(Boolean);
+  if (!forzar) pendiente = lista;
+  if (manual && !forzar) return;   // el jugador eligió una pista a mano
   const clave = lista.join("|");
   if (clave === actual) return;
-  pendiente = lista;
   if (mudo || !listo) return;
   actual = clave;
   parar();
@@ -49,11 +64,12 @@ export async function tocar(nombres, { loop = true } = {}) {
     existe.set(n, ok);
     if (!ok) continue;
     if (actual !== clave) return;   // cambió mientras cargaba
-    audio = a;
+    audio = a; sonando = n; alCambiar();
     a.play().catch(() => {});
     return;
   }
   if (actual !== clave) return;
+  sonando = ""; alCambiar();
   sinte = sintetizar(ANIMO[lista[lista.length - 1]] || "tranquilo", loop);
 }
 
