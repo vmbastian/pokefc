@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052201";
-import * as GUARDADO from "./guardado.js?v=202612052201";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052201";
-import { Azar, derivar } from "./azar.js?v=202612052201";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052204";
+import * as GUARDADO from "./guardado.js?v=202612052204";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052204";
+import { Azar, derivar } from "./azar.js?v=202612052204";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052201";
-import * as COL from "./coleccion.js?v=202612052201";
+  autoAsignar, mejorar } from "./base.js?v=202612052204";
+import * as COL from "./coleccion.js?v=202612052204";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052201";
-import { filtrar, simular } from "./partido.js?v=202612052201";
-import * as NUBE from "./nube.js?v=202612052201";
-import { compartir } from "./compartir.js?v=202612052201";
-import { AVATARES } from "./avatares.js?v=202612052201";
-import * as MUS from "./musica.js?v=202612052201";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052201";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052204";
+import { filtrar, simular } from "./partido.js?v=202612052204";
+import * as NUBE from "./nube.js?v=202612052204";
+import { compartir } from "./compartir.js?v=202612052204";
+import { AVATARES } from "./avatares.js?v=202612052204";
+import * as MUS from "./musica.js?v=202612052204";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052204";
 
 const app = document.getElementById("app");
 
@@ -103,6 +103,23 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (sel, raiz = app) => raiz.querySelector(sel);
 const $$ = (sel, raiz = app) => [...raiz.querySelectorAll(sel)];
+// Confirmación dentro de la propia web (en vez del cuadro del navegador)
+function confirmar(texto, { si = "Aceptar", no = "Cancelar" } = {}) {
+  return new Promise((ok) => {
+    const fondo = document.createElement("div");
+    fondo.className = "modal-fondo";
+    fondo.innerHTML = `<div class="caja-confirmar" role="dialog" aria-modal="true"><p>${esc(texto)}</p>
+      <div class="fila"><button class="btn sec" data-r="0">${no}</button><button class="btn acento" data-r="1">${si}</button></div></div>`;
+    const cerrar = (r) => { fondo.remove(); document.removeEventListener("keydown", tecla); ok(r); };
+    const tecla = (e) => { if (e.key === "Escape") cerrar(false); if (e.key === "Enter") cerrar(true); };
+    fondo.onclick = (e) => { if (e.target === fondo) cerrar(false); };
+    fondo.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => cerrar(b.dataset.r === "1")));
+    document.addEventListener("keydown", tecla);
+    document.body.appendChild(fondo);
+    fondo.querySelector('[data-r="1"]').focus();
+  });
+}
+
 function pantalla(html) { app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
 
 const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
@@ -1071,8 +1088,7 @@ function inicio() {
   pantalla(`<section class="estadio">
       <div class="capa" style="top:0;height:150px">${nubes}</div>
       <div class="capa techo"></div><div class="capa gradas"></div><div class="capa pasto"></div>
-      <div class="titulo">
-        <p>Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.</p></div>
+      <div class="titulo"></div>
       <div class="escena">
         <div class="pk fondo" style="left:14%">${arte(p3)}</div><div class="pk fondo" style="left:86%">${arte(p4)}</div>
         <div class="pk lado" style="left:28%">${arte(p1)}</div><div class="pk lado" style="left:72%">${arte(p2)}</div>
@@ -1095,10 +1111,10 @@ function inicio() {
   const acciones = { amistoso, copa: () => copa(false), dia: () => copa(true), liga: ligaBebe, vivo: copaVivo, coleccion, ajustes, ranking: () => rankingDia() };
   const juegos = ["amistoso", "copa", "dia", "liga", "vivo"];
   let guardada = null;
-  $$("[data-m]").forEach((b) => (b.onclick = () => {
+  $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
     if (guardada && ["copa", "dia", "liga"].includes(m)
-      && !confirm(`Tienes una ${GUARDADO.NOMBRE_MODO[guardada.modo]} guardada. Si empiezas otra, se pierde. ¿Seguir?`)) return;
+      && !(await confirmar(`Tienes una ${GUARDADO.NOMBRE_MODO[guardada.modo]} guardada. Si empiezas otra, se pierde. ¿Seguir?`))) return;
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
     enJuego = juegos.includes(m); modoActual = m; acciones[m]();
   }));
@@ -1116,8 +1132,8 @@ function inicio() {
       enJuego = true; modoActual = p.modo;
       if (p.modo === "liga") ligaBebe(d); else copa(p.modo === "dia", d);
     };
-    $("#abandonar").onclick = () => {
-      if (!confirm("¿Abandonar la partida guardada? No se puede deshacer.")) return;
+    $("#abandonar").onclick = async () => {
+      if (!(await confirmar("¿Abandonar la partida guardada? No se puede deshacer."))) return;
       GUARDADO.borrar(); guardada = null; caja.innerHTML = "";
     };
   });
@@ -1218,8 +1234,8 @@ async function menuPerfil() {
         catch (e) { alert(e.code === "auth/credential-already-in-use" ? "Esa cuenta de Google ya tiene su propio perfil en Poké FC." : "No se pudo enlazar Google."); }
       } else NUBE.enlazarCon(b.dataset.enlazar);
     }));
-    m.querySelector("#p-editar").onclick = () => {
-      if (sePierde() && !confirm("¿Ir a tu perfil? Se pierde la partida en curso.")) return;
+    m.querySelector("#p-editar").onclick = async () => {
+      if (sePierde() && !(await confirmar("¿Ir a tu perfil? Se pierde la partida en curso."))) return;
       m.remove(); enJuego = false; miCuenta();
     };
     m.querySelector("#p-salir").onclick = async () => { m.remove(); await NUBE.salir(); inicio(); };
@@ -1306,8 +1322,8 @@ document.getElementById("ir-ajustes").onclick = (ev) => {
   m.onclick = (e) => e.stopPropagation();
   m.querySelector("#m-detalle").onchange = (e) => { CONFIG.detalle = e.target.value; guardarConfig(); };
   m.querySelector("#m-vel").onchange = (e) => { CONFIG.velocidad = +e.target.value; guardarConfig(); $$("[data-v]").forEach((x) => x.classList.toggle("on", +x.dataset.v === CONFIG.velocidad)); };
-  m.querySelector("#m-mas").onclick = () => {
-    if (sePierde() && !confirm("¿Ir a ajustes? Se pierde la partida en curso.")) return;
+  m.querySelector("#m-mas").onclick = async () => {
+    if (sePierde() && !(await confirmar("¿Ir a ajustes? Se pierde la partida en curso."))) return;
     m.remove(); enJuego = false; ajustes();
   };
 };
@@ -1419,13 +1435,13 @@ pintarSonido();
 function cerrarMenus() { document.querySelectorAll(".menu-flot").forEach((x) => x.remove()); }
 document.addEventListener("click", cerrarMenus);
 pintarBandera();
-document.getElementById("ver-creditos").onclick = (e) => {
+document.getElementById("ver-creditos").onclick = async (e) => {
   e.preventDefault();
-  if (sePierde() && !confirm("¿Ver los créditos? Se pierde la partida en curso.")) return;
+  if (sePierde() && !(await confirmar("¿Ver los créditos? Se pierde la partida en curso."))) return;
   creditos(); scrollTo(0, 0);
 };
-document.getElementById("ir-inicio").onclick = () => {
-  if (sePierde() && !confirm("¿Salir al inicio? Se pierde la partida en curso.")) return;
+document.getElementById("ir-inicio").onclick = async () => {
+  if (sePierde() && !(await confirmar("¿Salir al inicio? Se pierde la partida en curso."))) return;
   inicio();
 };
 (async () => {
@@ -1436,7 +1452,7 @@ document.getElementById("ir-inicio").onclick = () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052201")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052204")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));

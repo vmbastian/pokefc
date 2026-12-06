@@ -12,7 +12,7 @@ export const TEXTOS = {
   "Online": "Online", "Copa en vivo": "Live Cup", "De 2 a 8 jugadores con vidas. Por ahora en el mismo dispositivo.": "2 to 8 players with lives. Same device for now.",
   "Mi colección": "My collection", "Ajustes": "Settings", "Ranking de hoy": "Today's leaderboard", "Más ajustes": "More settings",
   "Continuar": "Continue", "Abandonar": "Abandon", "Volver al inicio": "Back to home", "Siguiente": "Next", "Anterior": "Previous", "Listo": "Done",
-  "Cancelar": "Cancel", "Cerrar": "Close", "Guardar": "Save", "Compartir": "Share", "📸 Compartir": "📸 Share", "Compartir imagen": "Share image",
+  "Cancelar": "Cancel", "Aceptar": "OK", "Cerrar": "Close", "Guardar": "Save", "Compartir": "Share", "📸 Compartir": "📸 Share", "Compartir imagen": "Share image",
   "Descargar imagen": "Download image", "Publicar en X": "Post on X", "Preparando la imagen...": "Preparing the image...", "Tarjeta de tu equipo": "Your team card",
   "En X, descarga primero la imagen y adjúntala al post.": "On X, download the image first and attach it to your post.",
   "Cargando...": "Loading...", "Pronto": "Soon", "pronto": "soon", "Libre": "Free",

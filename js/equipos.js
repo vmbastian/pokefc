@@ -139,7 +139,7 @@ export function sortearClubes(rng, k, region = null) {
   return rng.sample(lista, k);
 }
 
-export const procedencia = (eq) => (eq.ciudad ? `${eq.ciudad} · ${eq.region}` : "");
+export const procedencia = (eq) => eq.region || "";
 
 // Pokémon emblema y entrenador de cada club. Los clubes con líder de gimnasio (o figura de la región)
 // son más difíciles. El equipo se arma alrededor del tipo del líder.
