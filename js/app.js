@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060248";
-import * as GUARDADO from "./guardado.js?v=202612060248";
-import { NOVEDADES } from "./novedades.js?v=202612060248";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060248";
-import { Azar, derivar } from "./azar.js?v=202612060248";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060250";
+import * as GUARDADO from "./guardado.js?v=202612060250";
+import { NOVEDADES } from "./novedades.js?v=202612060250";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060250";
+import { Azar, derivar } from "./azar.js?v=202612060250";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060248";
-import * as COL from "./coleccion.js?v=202612060248";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060250";
+import * as COL from "./coleccion.js?v=202612060250";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060248";
-import { filtrar, simular } from "./partido.js?v=202612060248";
-import * as NUBE from "./nube.js?v=202612060248";
-import { compartir } from "./compartir.js?v=202612060248";
-import { AVATARES } from "./avatares.js?v=202612060248";
-import * as MUS from "./musica.js?v=202612060248";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060248";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060250";
+import { filtrar, simular } from "./partido.js?v=202612060250";
+import * as NUBE from "./nube.js?v=202612060250";
+import { compartir } from "./compartir.js?v=202612060250";
+import { AVATARES } from "./avatares.js?v=202612060250";
+import * as MUS from "./musica.js?v=202612060250";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060250";
 
 const app = document.getElementById("app");
 
@@ -1705,7 +1705,7 @@ const FOCO = (lado) => `<svg class="foco ${lado}" viewBox="0 0 60 200" aria-hidd
   <rect x="8" y="8" width="44" height="30" rx="3" fill="#39434a"/>
   ${[0, 1, 2].map((f) => [0, 1, 2, 3].map((c) => `<circle cx="${15 + c * 10}" cy="${15 + f * 9}" r="3.4" fill="#fffde8"/>`).join("")).join("")}</svg>`;
 const FOCOS_SVG = FOCO("izq") + FOCO("der");
-const CANCHA_SVG = `<svg class="cancha-lineas" viewBox="0 -40 1600 740" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><pattern id="red-i" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern><pattern id="red-d" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern></defs><g fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-linejoin="round"><path d="M160 16 H1440 M160.0 16 L-80.1 700 M1440.0 16 L1680.1 700 M800 16 V700"/><ellipse cx="800" cy="215" rx="190" ry="78"/><ellipse cx="800" cy="215" rx="5" ry="2.5" fill="#fff"/><path d="M139.3 75.0 L369.3 75.0 L267.5 365.0 L37.5 365.0"/><path d="M108.4 163.0 L198.4 163.0 L156.3 283.0 L66.3 283.0"/><ellipse cx="246.6" cy="225" rx="5" ry="2.5" fill="#fff"/><path d="M1460.7 75.0 L1230.7 75.0 L1332.5 365.0 L1562.5 365.0"/><path d="M1491.6 163.0 L1401.6 163.0 L1443.7 283.0 L1533.7 283.0"/><ellipse cx="1353.4" cy="225" rx="5" ry="2.5" fill="#fff"/></g><path d="M92.3 155.0 L71.2 207.0 L27.2 215.0 L48.3 161.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M92.3 209.0 L92.3 155.0 L48.3 161.0 L48.3 203.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M71.2 269.0 L71.2 207.0 L27.2 215.0 L27.2 263.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M48.3 203.0 L48.3 161.0 L27.2 215.0 L27.2 263.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M92.3 209.0 L92.3 155.0 L71.2 207.0 L71.2 269.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M1507.7 155.0 L1528.8 207.0 L1572.8 215.0 L1551.7 161.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1507.7 209.0 L1507.7 155.0 L1551.7 161.0 L1551.7 203.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1528.8 269.0 L1528.8 207.0 L1572.8 215.0 L1572.8 263.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1551.7 203.0 L1551.7 161.0 L1572.8 215.0 L1572.8 263.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1507.7 209.0 L1507.7 155.0 L1528.8 207.0 L1528.8 269.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g class="banderin-sv"><path d="M160 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M160 -34 l18 7 l-18 7Z" fill="#ffcb05"/></g><g class="banderin-sv"><path d="M1440 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M1440 -34 l-18 7 l18 7Z" fill="#ffcb05"/></g></svg>`;
+const CANCHA_SVG = `<svg class="cancha-lineas" viewBox="0 -40 1600 740" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><pattern id="red-i" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern><pattern id="red-d" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern></defs><g fill="#4fae50" opacity=".55"><path d="M160.0 16 L240.0 16 L11.5 760 L-101.1 760Z"/><path d="M320.0 16 L400.0 16 L236.8 760 L124.1 760Z"/><path d="M480.0 16 L560.0 16 L462.1 760 L349.4 760Z"/><path d="M640.0 16 L720.0 16 L687.4 760 L574.7 760Z"/><path d="M800.0 16 L880.0 16 L912.6 760 L800.0 760Z"/><path d="M960.0 16 L1040.0 16 L1137.9 760 L1025.3 760Z"/><path d="M1120.0 16 L1200.0 16 L1363.2 760 L1250.6 760Z"/><path d="M1280.0 16 L1360.0 16 L1588.5 760 L1475.9 760Z"/></g><g fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-linejoin="round"><path d="M160 16 H1440 M160.0 16 L-80.1 700 M1440.0 16 L1680.1 700 M800 16 V700"/><ellipse cx="800" cy="215" rx="190" ry="78"/><ellipse cx="800" cy="215" rx="5" ry="2.5" fill="#fff"/><path d="M139.3 75.0 L369.3 75.0 L267.5 365.0 L37.5 365.0"/><path d="M108.4 163.0 L198.4 163.0 L156.3 283.0 L66.3 283.0"/><ellipse cx="246.6" cy="225" rx="5" ry="2.5" fill="#fff"/><path d="M1460.7 75.0 L1230.7 75.0 L1332.5 365.0 L1562.5 365.0"/><path d="M1491.6 163.0 L1401.6 163.0 L1443.7 283.0 L1533.7 283.0"/><ellipse cx="1353.4" cy="225" rx="5" ry="2.5" fill="#fff"/></g><path d="M92.3 155.0 L71.2 207.0 L27.2 215.0 L48.3 161.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M92.3 209.0 L92.3 155.0 L48.3 161.0 L48.3 203.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M71.2 269.0 L71.2 207.0 L27.2 215.0 L27.2 263.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M48.3 203.0 L48.3 161.0 L27.2 215.0 L27.2 263.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M92.3 209.0 L92.3 155.0 L71.2 207.0 L71.2 269.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M1507.7 155.0 L1528.8 207.0 L1572.8 215.0 L1551.7 161.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1507.7 209.0 L1507.7 155.0 L1551.7 161.0 L1551.7 203.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1528.8 269.0 L1528.8 207.0 L1572.8 215.0 L1572.8 263.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1551.7 203.0 L1551.7 161.0 L1572.8 215.0 L1572.8 263.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1507.7 209.0 L1507.7 155.0 L1528.8 207.0 L1528.8 269.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g class="banderin-sv"><path d="M160 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M160 -34 l18 7 l-18 7Z" fill="#ffcb05"/></g><g class="banderin-sv"><path d="M1440 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M1440 -34 l-18 7 l18 7Z" fill="#ffcb05"/></g></svg>`;
 const BANDERAS = [[9, "#e3350d"], [23, "#ffcb05"], [37, "#2a75bb"], [63, "#ffffff"], [77, "#e3350d"], [91, "#3d7dca"]]
   .map(([x, c], i) => `<i class="bandera-gal" style="left:${x}%;--c:${c};animation-delay:-${i * 0.37}s"></i>`).join("");
 // Cinderace es el emblema (va al centro), el resto se sortea.
@@ -2119,7 +2119,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060248")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060250")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

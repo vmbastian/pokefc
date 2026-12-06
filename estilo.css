@@ -492,7 +492,7 @@ body.en-inicio .pie a{color:#fff}
 .vallas-txt{white-space:nowrap;font:700 13px/22px var(--titulo),sans-serif;letter-spacing:.18em;color:#ffcb05;
   text-shadow:0 0 6px rgba(255,203,5,.6);animation:vallas 40s linear infinite}
 @keyframes vallas{to{transform:translateX(-50%)}}
-.pasto{background:repeating-linear-gradient(90deg,#47a447 0 9%,#3d9a3e 9% 18%)}
+.pasto{background:#3e9a3f}   /* las franjas de pasto van dibujadas en perspectiva dentro de la cancha */
 .bandera-gal{position:absolute;top:22px;width:34px;height:22px;background:var(--c);border-radius:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
   transform-origin:left bottom;animation:flamea 2.2s ease-in-out infinite}
 .bandera-gal:before{content:"";position:absolute;left:-3px;top:-2px;width:3px;height:40px;background:#ddd}
@@ -655,3 +655,4 @@ html[data-tema="oscuro"] .ya-res>div,html[data-tema="oscuro"] .dex-p.falta{backg
 .btn-tema{width:42px;height:42px;padding:0;overflow:hidden}
 /* El estadio del inicio es siempre de día: sus tarjetas de vidrio usan los colores claros aunque el sitio esté en oscuro */
 .estadio{--tinta:#16201a;--suave:#5b665f;--carta:#fff;--linea:#d6ddd6;color:var(--tinta);color-scheme:light}
+.ya-jugada .cabeza-copa{justify-content:center;text-align:left}.ya-jugada .carta>h3{text-align:center}.ya-jugada .carta{display:flex;flex-direction:column;justify-content:center}
