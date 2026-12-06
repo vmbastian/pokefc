@@ -831,11 +831,23 @@ async function duelo(codigoInicial = null) {
 // Cola: busca a cualquier persona que esté esperando. Con desconocidos el draft tiene tiempo por elección.
 async function colaAleatoria() {
   if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
-  if (!NUBE.usuario()) {
-    pantalla(`<h2>Rival al azar</h2><div class="aviso" id="d-pide-cuenta">Para jugar contra desconocidos tienes que iniciar sesión.</div>
-      <div class="fila"><button class="btn acento" id="d-entrar">Iniciar sesión</button><button class="btn sec" id="d-volver">Volver</button></div>`);
-    $("#d-entrar").onclick = () => menuEntrar(); $("#d-volver").onclick = inicio;
-    return;
+  if (!NUBE.sesion()) {
+    // Sin cuenta también se puede: basta un nombre (se recomienda la cuenta)
+    const nombre = await new Promise((ok) => {
+      pantalla(`<h2>Rival al azar</h2><div class="vs" id="d-pide-cuenta">
+        <div class="carta"><h3>Con tu cuenta <small class="recomendado">Recomendado</small></h3>
+          <p class="sub">Guardas tu colección, sales en el ranking y tu rival ve tu avatar.</p>
+          <button class="btn acento" id="d-entrar">Iniciar sesión</button></div>
+        <div class="carta"><h3>Como invitado</h3><p class="sub">Juegas sin cuenta, solo con un nombre. No se guarda nada.</p>
+          <div class="fila"><input id="d-nom" maxlength="20" placeholder="Tu nombre" value="${esc(CONFIG.nombreInvitado || "")}"><button class="btn sec" id="d-inv">Jugar</button></div></div></div>`);
+      $("#d-entrar").onclick = () => menuEntrar();
+      const jugar = () => { const n = $("#d-nom").value.trim(); if (n) ok(n.slice(0, 20)); else $("#d-nom").focus(); };
+      $("#d-inv").onclick = jugar; $("#d-nom").onkeydown = (e) => { if (e.key === "Enter") jugar(); };
+    });
+    CONFIG.nombreInvitado = nombre; guardarConfig();
+    try { await NUBE.entrarInvitado(nombre); } catch (e) {
+      return pantalla(`<div class="aviso">No se pudo entrar como invitado. Prueba iniciando sesión.</div>`);
+    }
   }
   const t0 = Date.now();
   pantalla(`<h2>Rival al azar</h2><div class="carta sala-espera cola">${BALON_SVG.replace(`class="balon-esc"`, `class="balon-cola"`).replace(/(<\/ellipse>|<ellipse[^>]*\/>)/, "$1<g class=\"gira\">").replace("</svg>", "</g></svg>")}
