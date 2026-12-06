@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.4", fecha: "2026-12-06", hora: "14:00:15", titulo: "Torneo LIVE, Copas y más",
+    cambios: [
       ["general", "El objeto de cada Pokémon sale chico abajo a la derecha, sin mover la formación."],
       ["general", "Ahora los demás ven a tu entrenador en vez de la foto de tu cuenta. Si prefieres la foto de Discord o Google, la eliges en Mi cuenta."],
       ["live", "Torneo LIVE. En la espera del draft se ve el tiempo de todos los entrenadores, no solo el de algunos."],
