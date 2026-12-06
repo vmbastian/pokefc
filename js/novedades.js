@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      "Polteageist mejora (más tiro, pase y regate) y estrena habilidad, Armadura Frágil (RIT +4, REG +3).",
+      "Meowscarada ahora sale como extremo y delantero en vez de lateral, con un poco más de tiro.",
       "Cambios desde la banca. En la previa de la Copa y la Liga Bebé, y entre rondas de los torneos, puedes subir a alguien de la banca al equipo titular. Al elegir a un suplente ves cuánto rendiría en cada puesto.",
       "Puedes elegir si en el partido el DT hace entrar primero a los canteranos, a los experimentados o al que mejor rinde.",
       "Los canteranos de la banca también evolucionan. Suman medio partido aunque no entren.",
