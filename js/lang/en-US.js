@@ -112,7 +112,7 @@ export const TEXTOS = {
   "Coleccionista": "Collector", "Registra 100 Pokémon en tu Pokédex.": "Register 100 Pokémon in your Pokédex.", "Maestro Pokémon": "Pokémon Master",
   "Registra 500 Pokémon en tu Pokédex.": "Register 500 Pokémon in your Pokédex.", "Guardería campeona": "Champion daycare", "Gana la Liga Bebé.": "Win the Baby League.",
   // Credits
-  "Créditos": "Credits", "Créditos y artistas": "Credits and artists", "Hecho con IA, contado con transparencia": "Made with AI, openly",
+  "Créditos": "Credits", "Créditos y artistas": "Credits and artists", "Condiciones": "Terms", "Privacidad": "Privacy", "Hecho con IA, contado con transparencia": "Made with AI, openly",
   "Poké FC es un fan game gratuito y sin fines de lucro. La idea, el diseño del juego y cada decisión son de Bastián. El código se escribió con la ayuda de Claude, la IA de Anthropic.": "Poké FC is a free, non-profit fan game. The idea, the game design and every decision are Bastián's. The code was written with help from Claude, Anthropic's AI.",
   "Si eres artista": "If you're an artist",
   "de alguno de los sprites de esta página y no quieres que tu trabajo aparezca en un juego hecho con IA, avísanos y lo quitamos, sin preguntas. Puedes escribirnos abriendo un aviso en": "behind any sprite on this page and don't want your work in a game made with AI, let us know and we'll remove it, no questions asked. You can reach us by opening an issue at",
