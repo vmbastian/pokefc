@@ -498,8 +498,10 @@ async function montar(env) {
     const orden = [rol.dev, rol.arbitro, ...["Legend", "MVP", "Crack", "Pro", "Rookie"].map((n) => roles.find((x) => x.name === n)?.id),
       ...["Icon", "VIP", "Ultra", "Fan"].map((n) => rol[n]), env.DISCORD_ROL_JUGADOR, rol.bots, rol.es, rol.en, rol.pt].filter(Boolean);
     const nuestros = orden.map((id) => roles.find((x) => x.id === id)).filter(Boolean);
-    const puestos = nuestros.map((x) => x.position).sort((a, b) => b - a);
-    if (nuestros.some((x, i) => x.position !== puestos[i]) && new Set(puestos).size === puestos.length) {
+    let puestos = nuestros.map((x) => x.position).sort((a, b) => b - a);
+    // Si hay empates (roles nuevos quedan todos abajo), se reparten puestos seguidos desde el más alto
+    if (new Set(puestos).size !== puestos.length) puestos = puestos.map((_, i) => Math.max(puestos[0], puestos.length) - i);
+    if (nuestros.some((x, i) => x.position !== puestos[i])) {
       const res = await api(`/guilds/${g}/roles`, { method: "PATCH", body: JSON.stringify(nuestros.map((x, i) => ({ id: x.id, position: puestos[i] }))) });
       log.push(res.ok ? "roles ordenados" : `⚠️ no pude ordenar los roles (${res.status}). Arrastra el rol del bot arriba de todo y vuelve a abrir este link.`);
     }
