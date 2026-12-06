@@ -5,7 +5,7 @@ export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
   // Torneo LIVE (abandonar, hinchas)
-  "Abandonar torneo": "Sair do torneio", "Ver resultados ya": "Ver resultados agora", "Volver a entrar": "Voltar a entrar", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "Você saiu deste torneio. Seu time continua jogando no automático.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Sair do torneio? Seu time continua jogando sozinho, no automático.", "Seguir jugando": "Continuar jogando", "1 hincha mirando": "1 torcedor assistindo",
+  "De 3 a 8 jugadores, online o en un mismo dispositivo.": "De 3 a 8 jogadores, online ou num mesmo dispositivo.", "Abandonar torneo": "Sair do torneio", "Ver resultados ya": "Ver resultados agora", "Volver a entrar": "Voltar a entrar", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "Você saiu deste torneio. Seu time continua jogando no automático.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Sair do torneio? Seu time continua jogando sozinho, no automático.", "Seguir jugando": "Continuar jogando", "1 hincha mirando": "1 torcedor assistindo",
   "Su mejor puesto": "Melhor posição", "Media en su mejor puesto": "Média na melhor posição",
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
   // Partido

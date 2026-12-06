@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "El Torneo LIVE pasa a ser el modo destacado del inicio, junto a la Copa del día. El Amistoso queda en la fila de abajo."],
       ["live", "Una sola sala a la vez. Al entrar a otra sala o ir a otra página, la anterior se apaga entera y ya no pelean por la pantalla."],
       ["live", "Botón Abandonar torneo (también en el draft). Tu equipo sigue en automático y la sala no te vuelve a meter sola."],
       ["live", "Ya no se queda pegado en Esperando que terminen los partidos. Puedes ver los resultados altiro y al minuto y medio salen solos."],

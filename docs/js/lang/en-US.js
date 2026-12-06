@@ -4,7 +4,7 @@ export const HTML_LANG = "en-US";
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
   // Torneo LIVE (abandonar, hinchas)
-  "Abandonar torneo": "Leave tournament", "Ver resultados ya": "See results now", "Volver a entrar": "Rejoin", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "You left this tournament. Your team keeps playing on autopilot.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Leave the tournament? Your team keeps playing on its own, on autopilot.", "Seguir jugando": "Keep playing", "1 hincha mirando": "1 fan watching",
+  "De 3 a 8 jugadores, online o en un mismo dispositivo.": "3 to 8 players, online or on a single device.", "Abandonar torneo": "Leave tournament", "Ver resultados ya": "See results now", "Volver a entrar": "Rejoin", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "You left this tournament. Your team keeps playing on autopilot.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Leave the tournament? Your team keeps playing on its own, on autopilot.", "Seguir jugando": "Keep playing", "1 hincha mirando": "1 fan watching",
   "Su mejor puesto": "Best position", "Media en su mejor puesto": "Rating in best position",
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
   // Partido
