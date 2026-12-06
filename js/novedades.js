@@ -3,6 +3,8 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Ranked, rival al azar y duelos sincronizados",
     cambios: [
+      "Partido. Los paneles de cada equipo muestran la media de cada Pokémon (en su puesto, o en su puesto natural si está en la banca).",
+      "Modo oscuro. Cuando sube o baja la nota de un jugador en el panel, el nombre ya no se pierde sobre el verde claro.",
       "Torneo LIVE. Mientras esperas ves un panel por entrenador con cuántas elecciones lleva y el tiempo que le queda. Ya no se puede seguir sin esperar a los demás.",
       "Torneo LIVE. Hay un minuto para elegir la recompensa y 30 segundos para decir listo. Si se acaba el tiempo, se elige solo.",
       "Las fichas de los canteranos tienen \"Ver evoluciones\", con cada evolución, su posición natural y dónde rinde más.",
