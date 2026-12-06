@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.1.1", fecha: "2026-12-06", hora: "15:07:24", titulo: "Torneo LIVE",
+    cambios: [
       ["live", "Torneo LIVE en llave. Cuartos y semis ahora son a ida y vuelta (global y, si queda igual, penales en la vuelta). La final sigue a un partido."],
       ["live", "Torneo LIVE en llave. Sorteo animado de los cruces y una llave de verdad, como la de un Mundial, que se va pintando con el color de cada equipo camino a la copa."],
     ],
