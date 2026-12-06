@@ -4,6 +4,7 @@ export const NOVEDADES = [
     fecha: "2026-12-06", titulo: "Ranked, rival al azar y duelos sincronizados",
     cambios: [
       "Ranked abierto. Partidas 1 vs 1 contra alguien de tu nivel, con Elo y cuatro divisiones (Poké Ball, Super Ball, Ultra Ball y Master Ball). Se juega con cuenta.",
+      "En el celular la página ya no se achica con zoom out. La barra de arriba ahora cabe completa en pantallas angostas.",
       "13 insignias nuevas y más difíciles (Duelista, Rey del LIVE, Sol del día, Centenario, Pokédex completa y más). Toca una insignia para ver su detalle.",
       "Torneo LIVE en un dispositivo más rápido. Draft de una vez y opción de ver solo los resultados de la ronda.",
       "Pantalla final del Torneo LIVE rediseñada, con el once campeón, la tabla y las estadísticas.",
