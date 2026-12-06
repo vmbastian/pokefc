@@ -896,7 +896,7 @@ function sugerenciasHTML() {
   if (!col.copasDia?.[fecha]) cards.push(`<button class="sug" data-sug="daycup">${img(POR_ID.get(251))}<b>La Copa del día te espera</b><span>Todavía no la juegas hoy. Una sola oportunidad, la misma para todos.</span></button>`);
   cards.push(`<button class="sug" data-sug="random">${img(POR_ID.get(132))}<b>Rival al azar</b><span>Entra a la cola y juega contra cualquier persona conectada.</span></button>`);
   cards.push(`<button class="sug" data-sug="pokedle">${img(POR_ID.get(201))}<b>Pokédle</b><span>Adivina el Pokémon del día.</span></button>`);
-  if (NOVEDADES[0]) cards.push(`<button class="sug" data-sug="news">${img(POR_ID.get(137))}<b>Novedades</b><span>${esc(NOVEDADES[0].titulo)}</span></button>`);
+  if (NOVEDADES[0]) cards.push(`<button class="sug" data-sug="news">${img(POR_ID.get(441))}<b>Novedades</b><span>${esc(NOVEDADES[0].titulo)}</span></button>`);
   return `<div class="sugerencias">${cards.join("")}</div>`;
 }
 const activarSugerencias = () => $$("[data-sug]").forEach((b) => (b.onclick = () => { abrirRutaDesdeSug(b.dataset.sug); }));
@@ -1676,7 +1676,7 @@ function inicio() {
       </div>
       <div class="vidrio"><div id="continuar"></div>
         <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU o un amigo online.")}
-          ${modo("dia", 249, "Copa del día", "La misma copa para todos hoy.")}
+          ${modo("dia", 251, "Copa del día", "La misma copa para todos hoy.")}
           <div class="sub-modos" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
             ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
         <div class="sec tres">${modo("g-online", 132, "Online", "Rival al azar o duelo con un amigo.")}
@@ -1688,11 +1688,11 @@ function inicio() {
             ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}
             ${modo("vivo", 94, "Copa en vivo", "De 2 a 8 jugadores en el mismo dispositivo, con vidas o en llave.")}</div></div>
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
-          <button class="pildora" data-m="ajustes">${img(POR_ID.get(137))} Ajustes</button>
-          ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(249))} Ranking de hoy</button>` : ""}
+          <button class="pildora" data-m="ajustes">${img(POR_ID.get(707))} Ajustes</button>
+          ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(35))} Ranking de hoy</button>` : ""}
           <button class="pildora" data-m="pokedle">${img(POR_ID.get(201))} Pokédle</button>
           <button class="pildora" data-m="pokedia">${img(pokemonDelDia("vitrina"))} Pokémon del día</button>
-          <button class="pildora" data-m="novedades">${img(POR_ID.get(137))} Novedades${CONFIG.novVista !== NOVEDADES[0]?.fecha ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button></div>
+          <button class="pildora" data-m="novedades">${img(POR_ID.get(441))} Novedades${CONFIG.novVista !== NOVEDADES[0]?.fecha ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button></div>
         ${TRADUCIDO_CON_IA.includes(CONFIG.idioma) && !CONFIG.avisoTrad ? `<div class="aviso-trad"><span>🌐</span><div><b>¿Nos ayudas a traducir?</b>
           <p>Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.</p></div>
           <a class="btn acento" href="${DISCORD}" target="_blank" rel="noopener">Quiero ayudar</a><button class="btn sec" id="trad-no">Ahora no</button></div>` : ""}
