@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060212";
-import * as GUARDADO from "./guardado.js?v=202612060212";
-import { NOVEDADES } from "./novedades.js?v=202612060212";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060212";
-import { Azar, derivar } from "./azar.js?v=202612060212";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060213";
+import * as GUARDADO from "./guardado.js?v=202612060213";
+import { NOVEDADES } from "./novedades.js?v=202612060213";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060213";
+import { Azar, derivar } from "./azar.js?v=202612060213";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612060212";
-import * as COL from "./coleccion.js?v=202612060212";
+  autoAsignar, mejorar } from "./base.js?v=202612060213";
+import * as COL from "./coleccion.js?v=202612060213";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060212";
-import { filtrar, simular } from "./partido.js?v=202612060212";
-import * as NUBE from "./nube.js?v=202612060212";
-import { compartir } from "./compartir.js?v=202612060212";
-import { AVATARES } from "./avatares.js?v=202612060212";
-import * as MUS from "./musica.js?v=202612060212";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060212";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060213";
+import { filtrar, simular } from "./partido.js?v=202612060213";
+import * as NUBE from "./nube.js?v=202612060213";
+import { compartir } from "./compartir.js?v=202612060213";
+import { AVATARES } from "./avatares.js?v=202612060213";
+import * as MUS from "./musica.js?v=202612060213";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060213";
 
 const app = document.getElementById("app");
 
@@ -1446,10 +1446,36 @@ function coleccion() {
     <div class="grid modos"><div class="carta"><b>Pokédex</b><h1>${c.pokedex.length}<small style="font-size:18px">/${finales}</small></h1></div>
     <div class="carta"><b>Partidos</b><h1>${c.partidos}</h1><span class="nota">${c.victorias} victorias · ${c.goles} goles</span></div>
     <div class="carta"><b>Copas</b><h1>${c.copas}</h1><span class="nota">Mejor ronda alcanzada ${c.mejorCopa}</span></div></div>
+    <div class="fila" style="margin-top:14px"><button class="btn acento" id="ver-dex">📕 Ver Pokédex</button></div>
     <h3 style="margin-top:18px">Shinies (${c.shinies.length})</h3>
     <div class="banca">${c.shinies.length ? c.shinies.map((s) => `<div class="s" title="${esc(s.n)} · ${s.fecha}">${img({ ...POR_ID.get(s.id), shiny: true })}</div>`).join("") : "<span class='nota'>Todavía ninguno. Salen 1 de cada 256.</span>"}</div>
     <h3 style="margin-top:18px">Insignias (${Object.keys(c.insignias).length}/${Object.keys(COL.INSIGNIAS).length})</h3>
     <div class="insignias">${Object.entries(COL.INSIGNIAS).map(([k, [n, d]]) => `<div class="insignia ${c.insignias[k] ? "" : "no"}"><b>${c.insignias[k] ? "★" : "·"} ${n}</b><span class="nota">${c.insignias[k] ? c.insignias[k] : d}</span></div>`).join("")}</div>`);
+  $("#ver-dex").onclick = () => pokedex(1);
+}
+
+// Pokédex por generación: en color los que tienes, en gris los que faltan, y los variocolor en su versión shiny
+const GENERACIONES = [[1, 151, "Kanto"], [152, 251, "Johto"], [252, 386, "Hoenn"], [387, 493, "Sinnoh"], [494, 649, "Teselia"], [650, 721, "Kalos"], [722, 809, "Alola"], [810, 905, "Galar"], [906, 1025, "Paldea"]];
+function pokedex(gen) {
+  const c = COL.cargar(), tengo = new Set(c.pokedex), shinies = new Set(c.shinies.map((s) => s.id));
+  const [desde, hasta, region] = GENERACIONES[gen - 1];
+  const ids = Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
+  const cuenta = ids.filter((i) => tengo.has(i)).length;
+  pantalla(`<h2>Pokédex</h2>
+    <div class="gen-tabs">${GENERACIONES.map(([d, h, r], i) => {
+      const n = c.pokedex.filter((x) => x >= d && x <= h).length;
+      return `<button class="gen-tab ${i + 1 === gen ? "on" : ""}" data-gen="${i + 1}"><b>${i + 1}</b><span>${r}</span><small>${n}/${h - d + 1}</small></button>`;
+    }).join("")}</div>
+    <p class="sub">Generación ${gen} · ${region} · Tienes ${cuenta} de ${ids.length}</p>
+    <div class="dex">${ids.map((i) => {
+      const p = POR_ID.get(i); if (!p) return "";
+      const sh = shinies.has(i), si = tengo.has(i);
+      return `<div class="dex-p ${si ? "" : "falta"} ${sh ? "sh" : ""}" title="#${String(i).padStart(4, "0")} ${esc(p.n)}${sh ? " · Variocolor obtenido" : ""}">
+        ${img(sh ? { ...p, shiny: true } : p)}<small>${String(i).padStart(4, "0")}</small>${sh ? `<i>✦</i>` : ""}</div>`;
+    }).join("")}</div>
+    <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver a mi colección</button></div>`);
+  $$("[data-gen]").forEach((b) => (b.onclick = () => pokedex(+b.dataset.gen)));
+  $("#volver").onclick = coleccion;
 }
 
 // ---------- Ajustes ----------
@@ -1886,7 +1912,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060212")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060213")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

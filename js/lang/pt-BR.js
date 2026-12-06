@@ -4,6 +4,7 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Ver Pokédex": "Ver Pokédex", "Generación": "Geração", "Tienes": "Você tem", "Variocolor obtenido": "Brilhante obtido",
   "Poké FC · Fútbol Pokémon": "Poké FC · Futebol Pokémon",
   "Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.": "Monte seu time Pokémon posição por posição e acompanhe a partida narrada minuto a minuto.",
   "Amistoso": "Amistoso",
@@ -261,8 +262,8 @@ export const TEXTOS = {
   "Que un suplente tuyo haga un gol.": "Um reserva seu marca um gol.",
   "Leyenda": "Lenda",
   "Ten un legendario en tu equipo.": "Tenha um lendário no seu time.",
-  "Brillo": "Brilho",
-  "Ten un shiny en tu equipo.": "Tenha um shiny no seu time.",
+  "Variocolor": "Brilhante",
+  "Ten un Pokémon variocolor en tu equipo.": "Tenha um Pokémon brilhante no seu time.",
   "Cantera": "Base",
   "Haz evolucionar a un canterano.": "Faça um jogador da base evoluir.",
   "Coleccionista": "Colecionador",

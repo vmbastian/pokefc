@@ -8,7 +8,7 @@ export const INSIGNIAS = {
   hat_trick: ["Hat-trick", "Un jugador tuyo hace 3 goles en un partido."],
   remontada: ["Remontada", "Gana un partido que ibas perdiendo."],
   critico: ["Golpe crítico", "Marca un gol de crítico."],
-  brillo: ["Brillo", "Ten un shiny en tu equipo."],
+  brillo: ["Variocolor", "Ten un Pokémon variocolor en tu equipo."],
   gol_shiny: ["Gol de otro color", "Que un shiny tuyo haga un gol."],
   heroe_banca: ["Héroe de la banca", "Que un suplente tuyo haga un gol."],
   nervios_acero: ["Nervios de acero", "Gana una tanda de penales."],

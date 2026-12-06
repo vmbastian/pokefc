@@ -3,6 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Ver Pokédex": "View Pokédex", "Generación": "Generation", "Tienes": "You have", "Variocolor obtenido": "Shiny caught",
   "Poké FC · Fútbol Pokémon": "Poké FC · Pokémon Soccer",
   "Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.": "Build your Pokémon eleven spot by spot and watch the match called minute by minute.",
   "Amistoso": "Friendly", "Draft y partido contra la CPU.": "Draft and play against the CPU.", "Contra la CPU o un amigo online.": "Against the CPU or a friend online.", "Amistoso contra la CPU": "Friendly vs. CPU",
@@ -100,7 +101,7 @@ export const TEXTOS = {
   "Nervios de acero": "Nerves of steel", "Gana una tanda de penales.": "Win a penalty shootout.", "Hat-trick": "Hat-trick", "Un jugador tuyo hace 3 goles en un partido.": "One of your players scores 3 in a match.",
   "Golpe crítico": "Critical hit", "Marca un gol de crítico.": "Score with a critical hit.", "Gol de otro color": "Shiny goal", "Que un shiny tuyo haga un gol.": "Have one of your shinies score.",
   "Héroe de la banca": "Super sub", "Que un suplente tuyo haga un gol.": "Have a sub score.", "Leyenda": "Legend", "Ten un legendario en tu equipo.": "Have a legendary on your team.",
-  "Brillo": "Sparkle", "Ten un shiny en tu equipo.": "Have a shiny on your team.", "Cantera": "Academy", "Haz evolucionar a un canterano.": "Evolve an academy player.",
+  "Variocolor": "Shiny", "Ten un Pokémon variocolor en tu equipo.": "Have a shiny on your team.", "Cantera": "Academy", "Haz evolucionar a un canterano.": "Evolve an academy player.",
   "Coleccionista": "Collector", "Registra 100 Pokémon en tu Pokédex.": "Register 100 Pokémon in your Pokédex.", "Maestro Pokémon": "Pokémon Master",
   "Registra 500 Pokémon en tu Pokédex.": "Register 500 Pokémon in your Pokédex.", "Guardería campeona": "Champion daycare", "Gana la Liga Bebé.": "Win the Baby League.",
   // Credits

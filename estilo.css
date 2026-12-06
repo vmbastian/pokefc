@@ -565,3 +565,14 @@ body.en-inicio .pie a{color:#fff}
 @keyframes latido{to{transform:scale(1.08)}}
 .cola{text-align:center}.cola .balon-cola{width:70px;height:70px;margin:6px auto;animation:girar 1.2s linear infinite}
 @keyframes girar{to{transform:rotate(360deg)}}
+.gen-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0}
+.gen-tab{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--linea);cursor:pointer;line-height:1.2}
+.gen-tab b{font-family:var(--titulo);font-size:20px}.gen-tab span{font-size:12px}.gen-tab small{font-size:11px;color:var(--suave)}
+.gen-tab.on{box-shadow:0 0 0 3px var(--acento);background:#fffbe6}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.dex-p{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px var(--linea)}
+.dex-p img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
+.dex-p small{font-size:10px;color:var(--suave)}
+.dex-p.falta{background:#eceeea}.dex-p.falta img{filter:grayscale(1) brightness(.35) opacity(.45)}
+.dex-p.sh{background:linear-gradient(135deg,#fff8d6,#fff);box-shadow:0 0 0 2px #e0b400}
+.dex-p i{position:absolute;top:2px;right:5px;font-style:normal;color:#d39b00;font-size:13px}
