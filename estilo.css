@@ -505,3 +505,9 @@ body.en-inicio .pie a{color:#fff}
 .cancha-lineas{position:absolute;left:0;top:-40px;width:100%;height:calc(100% + 40px);overflow:visible}
 .banderin-sv .tela{transform-box:fill-box;transform-origin:left center;animation:flamea 1.6s ease-in-out infinite}
 .banderin-sv:last-child .tela{transform-origin:right center}
+.evo-ramas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px;max-width:900px}
+.evo-rama{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:0;border-radius:var(--radio);background:var(--carta);
+  box-shadow:0 0 0 1px var(--linea);transition:transform .12s,box-shadow .12s}
+.evo-rama:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acento),0 8px 18px rgba(0,0,0,.12)}
+.evo-rama img{width:110px;height:110px;object-fit:contain;image-rendering:pixelated}
+.evo-rama b{font-family:var(--titulo);font-size:19px}

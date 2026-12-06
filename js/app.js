@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052255";
-import * as GUARDADO from "./guardado.js?v=202612052255";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052255";
-import { Azar, derivar } from "./azar.js?v=202612052255";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052311";
+import * as GUARDADO from "./guardado.js?v=202612052311";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052311";
+import { Azar, derivar } from "./azar.js?v=202612052311";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052255";
-import * as COL from "./coleccion.js?v=202612052255";
+  autoAsignar, mejorar } from "./base.js?v=202612052311";
+import * as COL from "./coleccion.js?v=202612052311";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052255";
-import { filtrar, simular } from "./partido.js?v=202612052255";
-import * as NUBE from "./nube.js?v=202612052255";
-import { compartir } from "./compartir.js?v=202612052255";
-import { AVATARES } from "./avatares.js?v=202612052255";
-import * as MUS from "./musica.js?v=202612052255";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052255";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052311";
+import { filtrar, simular } from "./partido.js?v=202612052311";
+import * as NUBE from "./nube.js?v=202612052311";
+import { compartir } from "./compartir.js?v=202612052311";
+import { AVATARES } from "./avatares.js?v=202612052311";
+import * as MUS from "./musica.js?v=202612052311";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052311";
 
 const app = document.getElementById("app");
 
@@ -57,6 +57,7 @@ const imgEntrenador = (s, extra = "") => { const a = artistaDe(s); return `<img 
 let POOL = [], POR_ID = new Map(), ESTILOS = [];
 let enJuego = false;   // para avisar antes de abandonar una partida
 let rutaInicial = "";
+const BUSQUEDA = location.search;   // la dirección se limpia al arrancar, así que se guarda antes
 let modoActual = null; // las copas y la Liga Bebé se guardan solas, así que no hace falta avisar
 const sePierde = () => enJuego && !["copa", "dia", "liga"].includes(modoActual);
 
@@ -856,6 +857,27 @@ function llaveHTML(eq, rivales, resultados, actual, avanza = false) {
   return `<div class="llave"><div class="ll-copa">🏆</div>${filas}</div>`;
 }
 
+// Evoluciones del jugador. Si hay varias formas posibles, elige cuál. En la Liga Bebé puede frenarla con la Piedra Eterna.
+async function elegirEvoluciones(evos, eq, { piedra = false } = {}) {
+  for (const e of evos) {
+    const puedeFrenar = piedra && eq.piedras > 0;
+    if (!e.ramas && !puedeFrenar) continue;
+    const formas = e.ramas ? e.ramas.map((o) => evolucionarA(e.antes, o)) : [e.despues];
+    const cas = eq.casillas.find((c) => c.jug === e.jug);
+    const nota = (p) => cas ? `<span class="sub">${ratingEn(p, cas, e.jug.perfil)} en ${cas.etq}</span>` : "";
+    const r = await new Promise((ok) => {
+      pantalla(`<h2>¡${esc(e.antes.n)} está evolucionando!</h2>
+        <p class="sub">${e.ramas ? "Elige en qué evoluciona." : `Toca a ${esc(e.despues.n)} para evolucionar.`}${cas ? ` Hoy rinde <b>${ratingEn(e.antes, cas, e.jug.perfil)}</b> en ${cas.etq}.` : ""}</p>
+        <div class="evo-ramas">${formas.map((p, i) => `<button class="evo-rama" data-i="${i}">${img(p)}<b>${esc(p.n)}</b>${nota(p)}</button>`).join("")}</div>
+        ${puedeFrenar ? `<p class="sub" style="margin-top:14px">Te queda ${eq.piedras} Piedra Eterna. Si la usas, ${esc(e.antes.n)} no volverá a evolucionar en esta liga.</p>
+          <div class="fila"><button class="btn sec" id="evo-no">Usar Piedra Eterna</button></div>` : ""}`);
+      $$(".evo-rama").forEach((b) => (b.onclick = () => ok(+b.dataset.i)));
+      if (puedeFrenar) $("#evo-no").onclick = () => ok("piedra");
+    });
+    if (r === "piedra") { e.jug.p = e.antes; e.jug.eterna = true; eq.piedras--; }
+    else { e.jug.p = formas[r]; e.despues = formas[r]; }
+  }
+}
 async function copa(delDia = false, rean = null) {
   const fecha = rean ? rean.fecha : new Date().toISOString().slice(0, 10);
   const semilla = rean ? rean.semilla : delDia ? `copa-del-dia-${fecha}` : `copa-${Math.random().toString(36).slice(2, 10)}`;
@@ -926,6 +948,7 @@ async function copa(delDia = false, rean = null) {
     COL.guardar(col);
     punto(n, "partido", previo);
     await verPartido(res, eq, rival, { titulo: ronda, extraFinal: extra });
+    await elegirEvoluciones(evos, eq);
     if (!gane || n === RONDAS.length) break;
     const r2 = derivar(semilla, "recompensa", n);
     const ops = opcionesRecompensa(r2, inventario);
@@ -1017,9 +1040,14 @@ async function ligaBebe(rean = null) {
     const { nombre, formacion } = await armarEquipo("Liga Bebé");
     const eq0 = miEntrenador(nuevoEquipo(nombre, formacion));
     eq0.soloBebes = true; eq0.piedras = 1;
+    // Evento muy raro: 7 Eevees quieren jugar en tu equipo (con ?eevee en la dirección sale siempre)
+    if (/[?&]eevee\b/.test(BUSQUEDA) || rng.random() < 1 / 150) {
+      eq0.lluviaEevee = 7;
+      await overlay("¡Lluvia de Eevees!", "Siete Eevees se colaron en tu draft. Cuando evolucionen, tú eliges en qué eeveelución se convierte cada uno.", "¡Vamos!");
+    }
     const usados = new Set();
     await draftCompletoUI(eq0, usados, () => rng,
-      `<div class="aviso">Liga Bebé. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o cuando suman 3 partidos. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.</div>`);
+      `<div class="aviso">${eq0.lluviaEevee ? "🌧️ Lluvia de Eevees. " : ""}Liga Bebé. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o cuando suman 3 partidos. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.</div>`);
     region = rng.choice(REGIONES);
     eq0.ligaRegion = region;
     equipos = [eq0, ...sortearClubes(rng, 4, region).map((c) => equipoClub(c, rng, usados, 1, { soloBebes: true }))];
@@ -1066,20 +1094,8 @@ async function ligaBebe(rean = null) {
         GUARDADO.guardar("liga", { ...inicioFecha, contado: f });
         const extra = propias.map((e) => `<div class="aviso evo">${img(e.despues, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas);
         await verPartido(res, equipos[a], equipos[b], { titulo: `Fecha ${f + 1}`, extraFinal: extra });
-        // Piedra Eterna: el jugador puede frenar una evolución que no le conviene
-        for (const e of propias) {
-          if (!(eq.piedras > 0)) break;
-          const cas = eq.casillas.find((c) => c.jug === e.jug);
-          const cmp = cas ? `<p class="sub">En ${cas.etq} rinde <b>${ratingEn(e.antes, cas, e.jug.perfil)}</b> como ${esc(e.antes.n)} y <b>${ratingEn(e.despues, cas, e.jug.perfil)}</b> como ${esc(e.despues.n)}.</p>` : "";
-          const frenar = await new Promise((ok) => {
-            pantalla(`<h2>¡${esc(e.antes.n)} está evolucionando!</h2>
-              <div class="evo-elige"><div>${img(e.antes, 'style="width:120px;height:120px"')}<b>${esc(e.antes.n)}</b></div><span>➜</span><div>${img(e.despues, 'style="width:120px;height:120px"')}<b>${esc(e.despues.n)}</b></div></div>
-              ${cmp}<p class="sub">Te queda ${eq.piedras} Piedra Eterna. Si la usas, ${esc(e.antes.n)} no volverá a evolucionar en esta liga.</p>
-              <div class="fila"><button class="btn acento" id="evo-si">Evolucionar</button><button class="btn sec" id="evo-no">Usar Piedra Eterna</button></div>`);
-            $("#evo-si").onclick = () => ok(false); $("#evo-no").onclick = () => ok(true);
-          });
-          if (frenar) { e.jug.p = e.antes; e.jug.eterna = true; eq.piedras--; }
-        }
+        // Elige la forma si hay varias, o frena la evolución con la Piedra Eterna
+        await elegirEvoluciones(propias, eq, { piedra: true });
       }
     }
     COL.registrarEquipo(col, eq); COL.guardar(col);
@@ -1185,11 +1201,14 @@ async function copaVivo() {
       for (const [x, l] of [[a, "A"], [b, "B"]]) {
         if (x.cpu) continue;
         COL.registrarPartido(col, res, l);
-        revisarEvoluciones(POR_ID, x.eq, res, rng).forEach((e) => { extra += `<div class="aviso">${esc(x.eq.nombre)} · ${esc(e.texto)}</div>`; });
+        const ev = revisarEvoluciones(POR_ID, x.eq, res, rng);
+        ev.forEach((e) => { extra += `<div class="aviso">${esc(x.eq.nombre)} · ${esc(e.texto)}</div>`; });
+        x.evos = ev;
       }
       if (!pierde.cpu) { pierde.vidas -= d; extra += `<div class="aviso">${esc(pierde.eq.nombre)} pierde ${d} vida${d > 1 ? "s" : ""}.</div>`; }
       COL.guardar(col);
       await verPartido(res, a.eq, b.eq, { titulo: `Ronda ${ronda}`, extraFinal: extra });
+      for (const x of [a, b]) if (!x.cpu && x.evos?.length) { await elegirEvoluciones(x.evos, x.eq); x.evos = null; }
     }
     vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
@@ -1650,7 +1669,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052255")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052311")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));

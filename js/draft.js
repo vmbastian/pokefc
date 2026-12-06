@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, volverShiny } from "./base.js?v=202612052255";
+import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, volverShiny } from "./base.js?v=202612052311";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -90,7 +90,22 @@ export function ofertasArquero(pool, eq, usados, rngDe) {
 }
 export function nuevaOferta(pool, eq, usados, rngDe) {
   eq.nOferta++;
-  return ofrecer(pool, eq, usados, rngDe(eq));
+  const rng = rngDe(eq);
+  // Lluvia de Eevees (Liga Bebé, muy rara): llegan Eevees hasta completar 7 en el plantel
+  if (eq.lluviaEevee) {
+    const plantel = [...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p), ...eq.banca.map((b) => b.p)];
+    const faltan = eq.lluviaEevee - plantel.filter((p) => p.id === 133).length;
+    const cupos = libres(eq).filter((i) => eq.casillas[i].rol !== "POR").length + Math.max(0, TAM_BANCA - eq.banca.length);
+    const eevee = pool.find((p) => p.id === 133);
+    if (eevee && faltan > 0 && (cupos <= faltan || rng.random() < 0.6)) {
+      let p = { ...eevee, uid: `eevee-${eq.nOferta}` };
+      if (rng.random() < SHINY_PROB) p = volverShiny(p);
+      const x = rng.random();
+      p.pie = x < PROB_AMBIDIESTRO ? "A" : x < PROB_AMBIDIESTRO + PROB_ZURDO ? "Z" : "D";
+      return p;
+    }
+  }
+  return ofrecer(pool, eq, usados, rng);
 }
 
 export function autoDraft(pool, nombre, formacion, rng, usados, calidad = 1, { soloBebes = false, emblemas = [], tipoPref = null } = {}) {
@@ -134,12 +149,17 @@ export function valoracion(eq) {
   return out;
 }
 
-export function evolucionar(porId, p, rng) {
-  const opciones = (p.evo || []).map((i) => porId.get(i)).filter(Boolean);
-  if (!opciones.length) return p;
-  let nuevo = { ...rng.choice(opciones), pie: pie(p) };
+// La forma evolucionada conserva el pie hábil y el shiny del original
+export function evolucionarA(p, destino) {
+  let nuevo = { ...destino, pie: pie(p) };
   if (p.shiny) { nuevo = volverShiny(nuevo); nuevo.uid = p.uid || nuevo.uid; }
   return nuevo;
+}
+export const opcionesEvo = (porId, p) => (p.evo || []).map((i) => porId.get(i)).filter(Boolean);
+export function evolucionar(porId, p, rng) {
+  const opciones = opcionesEvo(porId, p);
+  if (!opciones.length) return p;
+  return evolucionarA(p, rng.choice(opciones));
 }
 
 // Después de un partido, los canteranos que jugaron bien (o que ya suman partidos) evolucionan
@@ -155,7 +175,10 @@ export function revisarEvoluciones(porId, eq, res, rng) {
       const nuevo = evolucionar(porId, p, rng);
       if (nuevo !== p) {
         jug.p = nuevo; jug.pj = 0;
-        msgs.push({ jug, antes: p, despues: nuevo, texto: `¿¡Qué!? ¡${p.n} está evolucionando! ... ¡Ahora es ${nuevo.n}!` });
+        // Con varias formas posibles (Eevee, Scyther...) el jugador elige después. La CPU se queda con la sorteada.
+        const ramas = opcionesEvo(porId, p);
+        msgs.push({ jug, antes: p, despues: nuevo, ramas: ramas.length > 1 ? ramas : null,
+          texto: ramas.length > 1 ? `¿¡Qué!? ¡${p.n} está evolucionando!` : `¿¡Qué!? ¡${p.n} está evolucionando! ... ¡Ahora es ${nuevo.n}!` });
       }
     }
   }
