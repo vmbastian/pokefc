@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Runerigus ahora es solo arquero y de los mejores del juego (POR 69→90). Estrena habilidad, Alma Errante (POR +4, DEF +3)."],
     ],
   },
   {

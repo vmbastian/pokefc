@@ -232,7 +232,7 @@ function evolucionesHTML(p) {
   const fila = (e) => {
     const mejores = Object.entries(e.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([r, v]) => `<span class="evo-aj">${r} ${v}</span>`).join("");
     return `<div class="evo-it">${img(e)}<div class="evo-txt"><b>${esc(e.n)}</b><div class="tipos">${e.t.map(tipoHTML).join("")}</div>
-      <small>Rol natural <strong>${NOMBRE_ROL[e.r[0]]}</strong> / ${NOMBRE_ROL[e.r[1]]}</small></div><div class="evo-mejor">${mejores}</div></div>`;
+      <small>Rol natural <strong>${NOMBRE_ROL[e.r[0]]}</strong>${e.r[1] ? ` / ${NOMBRE_ROL[e.r[1]]}` : ""}</small></div><div class="evo-mejor">${mejores}</div></div>`;
   };
   return `<details class="evos"><summary>Ver evoluciones</summary>${etapas.map((et, i) =>
     `${etapas.length > 1 ? `<div class="evo-etapa">Etapa ${i + 2}</div>` : ""}${et.map(fila).join("")}`).join("")}</details>`;
@@ -259,7 +259,7 @@ function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", ti
       <div class="meta">${FORMAS_ES[p.f] || p.f} · ${p.h} m · ${p.w} kg</div></div></div>
     <div class="cuerpo">
       <div>${chips.join("")}</div>
-      <p class="nota">Rol natural <strong>${NOMBRE_ROL[p.r[0]]}</strong> / ${NOMBRE_ROL[p.r[1]]}</p>
+      <p class="nota">Rol natural <strong>${NOMBRE_ROL[p.r[0]]}</strong>${p.r[1] ? ` / ${NOMBRE_ROL[p.r[1]]}` : ""}</p>
       ${esFinal(p) ? "" : evolucionesHTML(p)}
       <div class="attrs">${attrs}</div>
       ${p.hab ? `<p class="nota">Habilidad <strong>${esc(p.hab[0])}</strong> (${Object.entries(p.hab[1]).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ")})</p>` : ""}
