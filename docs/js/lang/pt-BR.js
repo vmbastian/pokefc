@@ -134,7 +134,7 @@ export const TEXTOS = {
   "Nombre de entrenador": "Nome de treinador",
   "Tu avatar": "Seu avatar",
   "Es el nombre que sale en el ranking.": "É o nome que aparece no ranking.",
-  "Sale arriba, en tu banca como DT y en el ranking.": "Aparece no topo, no seu banco como técnico e no ranking.",
+  "Sale arriba, en tu banca como DT y en el ranking.": "Aparece no topo, no seu banco como técnico e no ranking.", "Foto que ven los demás": "Foto que os outros veem", "En el Torneo LIVE y en los rankings.": "No Torneio LIVE e nos rankings.", "Mi entrenador": "Meu treinador", "Foto de mi cuenta": "Foto da minha conta",
   "Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.": "Entre com qualquer uma delas e você chega ao mesmo perfil, com a sua coleção.",
   "Guarda tu colección en la nube y entra al ranking de la Copa del día.": "Salve sua coleção na nuvem e entre no ranking da Copa do Dia.",
   "Esa cuenta de Google ya tiene su propio perfil en Poké FC.": "Essa conta Google já tem um perfil próprio no Poké FC.",

@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061647";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061647";
-import * as GUARDADO from "./guardado.js?v=202612061647";
-import { NOVEDADES } from "./novedades.js?v=202612061647";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061647";
-import { Azar, derivar } from "./azar.js?v=202612061647";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061658";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061658";
+import * as GUARDADO from "./guardado.js?v=202612061658";
+import { NOVEDADES } from "./novedades.js?v=202612061658";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061658";
+import { Azar, derivar } from "./azar.js?v=202612061658";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061647";
-import * as COL from "./coleccion.js?v=202612061647";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061658";
+import * as COL from "./coleccion.js?v=202612061658";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061647";
-import { filtrar, simular } from "./partido.js?v=202612061647";
-import * as NUBE from "./nube.js?v=202612061647";
-import { compartir } from "./compartir.js?v=202612061647";
-import { AVATARES } from "./avatares.js?v=202612061647";
-import * as MUS from "./musica.js?v=202612061647";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061647";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061658";
+import { filtrar, simular } from "./partido.js?v=202612061658";
+import * as NUBE from "./nube.js?v=202612061658";
+import { compartir } from "./compartir.js?v=202612061658";
+import { AVATARES } from "./avatares.js?v=202612061658";
+import * as MUS from "./musica.js?v=202612061658";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061658";
 
 const app = document.getElementById("app");
 
@@ -2289,7 +2289,7 @@ function torneoLive() {
   const empezar = () => { try { dejar = NUBE.escucharSalasAbiertas(pintar); } catch (e) { if (++intentos < 20) setTimeout(empezar, 300); } };
   empezar();
 }
-// Foto de un jugador en la sala: la de su cuenta (Discord o Google) y si no, su entrenador
+// Foto de un jugador en la sala. Su entrenador, o la foto de su cuenta si la eligió en Mi cuenta
 const fotoJugador = (j) => j.foto ? `<img src="${esc(j.foto)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
   : j.dt ? `<img src="${esc(j.dt)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" class="tl-foto dt">` : `<span class="tl-ini" title="${esc(j.nombre)}">${esc((j.nombre || "?")[0])}</span>`;
 
@@ -2648,6 +2648,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   // Paneles de la espera: uno por entrenador, con su avance y el tiempo que le queda
   const totalPicks = (eq) => (eq?.casillas?.length || 11) + TAM_BANCA;
   const picksDe = (eq) => (eq ? eq.casillas.filter((c) => c.jug).length + eq.banca.length : 0);
+  const vistoPick = new Map();
   const panelesEspera = (calc) => t.lista.map((u) => {
     const j = t.jugadores[u] || { nombre: "?" }, jc = calc.jug.find((x) => x.uid === u);
     const listo = docs.some((d) => d.uid === u && d.ronda === visto + 1);
@@ -2659,7 +2660,11 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       const prog = docs.find((d) => d.uid === u && d.ronda === 0), eq = prog ? JSON.parse(prog.eq) : null, n = picksDe(eq), tot = totalPicks(eq);
       barra = Math.round((n / tot) * 100);
       estado = eq ? `<span class="tl-p-est">${n} de ${tot}</span>` : `<span class="tl-p-est">Armando su equipo</span>`;
-      if (eq && prog.ts?.toMillis) reloj = `<span class="tl-p-reloj" data-hasta="${prog.ts.toMillis() + 30000}"></span>`;
+      // La hora del último pick viene de la nube. Si no viene (otro con una versión antigua del sitio), se usa cuándo se vio cambiar aquí.
+      const v = vistoPick.get(u);
+      if (!v || v.n !== n) vistoPick.set(u, { n, t: Date.now() + desfase });
+      const desde = prog?.ts?.toMillis ? prog.ts.toMillis() : vistoPick.get(u).t;
+      if (eq) reloj = `<span class="tl-p-reloj" data-hasta="${desde + 30000}"></span>`;
     } else estado = `<span class="tl-p-est">Eligiendo recompensa</span>`;
     return `<div class="tl-panel ${u === yoUid ? "yo" : ""} ${listo ? "listo" : ""}">${fotoJugador(j)}<b>${esc(j.nombre)}</b>${estado}
       <div class="tl-p-barra"><i style="width:${barra}%"></i></div>${reloj}</div>`;
@@ -3256,6 +3261,11 @@ async function miCuenta() {
       ${fila("x", "X", x, "x")}
       ${fila("discord", "Discord", discord, "discord", !NUBE.PROVEEDORES_LISTOS.discord)}
     </div>
+    ${u.photoURL ? `<h3 style="margin-top:18px">Foto que ven los demás</h3><p class="sub">En el Torneo LIVE y en los rankings.</p>
+    <div class="foto-elige">
+      <button class="estilo ${CONFIG.fotoCuenta ? "" : "on"}" data-foto="dt"><div class="muestras">${imgEntrenador(av, 'id="fe-dt"')}</div><span>Mi entrenador</span></button>
+      <button class="estilo ${CONFIG.fotoCuenta ? "on" : ""}" data-foto="cuenta"><div class="muestras"><img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" class="foto-cuenta"></div><span>Foto de mi cuenta</span></button>
+    </div>` : ""}
     <h3 style="margin-top:18px">Tu avatar</h3><p class="sub">Sale arriba, en tu banca como DT y en el ranking.</p>
     ${selectorAvatarHTML(av)}
     <div class="fila" style="margin-top:18px"><button class="btn sec" id="salir">Cerrar sesión</button></div>`);
@@ -3264,7 +3274,12 @@ async function miCuenta() {
     if (!n) return;
     try { await NUBE.cambiarNombre(n); $("#guardar-nom").textContent = "✓ Guardado"; } catch (e) { alert("No se pudo guardar el nombre."); }
   };
-  activarSelectorAvatar(() => { const g = $(".avatar-grande"); if (g) g.src = urlEntrenador(CONFIG.entrenador); });
+  activarSelectorAvatar(() => { for (const g of [$(".avatar-grande"), $("#fe-dt")]) if (g) g.src = urlEntrenador(CONFIG.entrenador); });
+  $$("[data-foto]").forEach((b) => (b.onclick = () => {
+    CONFIG.fotoCuenta = b.dataset.foto === "cuenta"; guardarConfig();
+    NUBE.guardarPerfil({ fotoCuenta: CONFIG.fotoCuenta }).catch(() => {});
+    $$("[data-foto]").forEach((x) => x.classList.toggle("on", x === b));
+  }));
   $$("[data-enlazar]").forEach((b) => (b.onclick = async () => {
     const p = b.dataset.enlazar;
     if (p === "google") {
@@ -3456,7 +3471,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061647")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061658")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
@@ -3504,6 +3519,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
     history.replaceState(null, "", location.pathname + location.search);
   }
   try {
+    NUBE.fijarFoto(() => ({ cuenta: !!CONFIG.fotoCuenta, dt: urlEntrenador(CONFIG.entrenador || "red") }));
     await NUBE.iniciarNube(async (u) => {
       if (u && document.getElementById("d-pide-cuenta")) abrirRuta(history.state?.r || "duel");
       if (!u) {
@@ -3516,6 +3532,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
         const perfil = await NUBE.bajarPerfil();
         if (perfil.avatar && perfil.avatar !== CONFIG.entrenador) { CONFIG.entrenador = perfil.avatar; guardarConfig(); pintarAvatar(); }
         else if (!perfil.avatar) NUBE.guardarPerfil({ avatar: CONFIG.entrenador || "red" }).catch(() => {});
+        if (typeof perfil.fotoCuenta === "boolean" && perfil.fotoCuenta !== !!CONFIG.fotoCuenta) { CONFIG.fotoCuenta = perfil.fotoCuenta; guardarConfig(); }
         if (NUBE.conGoogle() && !perfil.enlaces?.google) NUBE.guardarPerfil({ enlaces: { google: true } }).catch(() => {});
       } catch (e) { /* nada */ }
       try {

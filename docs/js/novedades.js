@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Ahora los demás ven a tu entrenador en vez de la foto de tu cuenta. Si prefieres la foto de Discord o Google, la eliges en Mi cuenta."],
+      ["live", "Torneo LIVE. En la espera del draft se ve el tiempo de todos los entrenadores, no solo el de algunos."],
     ],
   },
   {
