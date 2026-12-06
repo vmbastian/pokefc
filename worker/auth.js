@@ -280,11 +280,19 @@ async function montar(env) {
   // Canales existentes en español pasan a su categoría
   for (const n of ["general", "clips-y-destacados", "Sala", "Juegos"]) {
     const c = canales.find((x) => x.name === n && x.parent_id !== catES.id && x.parent_id !== catEN.id);
-    if (c) await mover(c, catES.id, { permission_overwrites: [] });
+    if (c) await mover(c, catES.id, { permission_overwrites: privado(rid.es) });
   }
   for (const [n, t] of [["mis-equipos", 0], ["sugerencias", 0]]) if (!buscar(n, t, catES.id)) await crear({ name: n, type: t, parent_id: catES.id });
   for (const [n, t] of [["general-en", 0], ["my-teams", 0], ["clips-and-highlights", 0], ["suggestions", 0], ["Lounge", 2]]) if (!buscar(n, t, catEN.id)) await crear({ name: n, type: t, parent_id: catEN.id });
 
+  // Todo canal dentro de una categoría de idioma queda privado para ese idioma
+  for (const [cat, rol] of [[catES, rid.es], [catEN, rid.en]]) {
+    for (const c of canales.filter((x) => x.parent_id === cat.id)) {
+      if ((c.permission_overwrites || []).some((o) => o.id === g && BigInt(o.deny) & P.VER)) continue;
+      await bot(env, `/channels/${c.id}`, { method: "PATCH", body: JSON.stringify({ permission_overwrites: privado(rol) }) });
+      log.push(`privado ${c.name}`);
+    }
+  }
   // Categorías viejas que quedaron vacías
   for (const c of canales.filter((x) => x.type === 4 && ![catPFC.id, catES.id, catEN.id].includes(x.id))) {
     const hijos = (await (await bot(env, `/guilds/${g}/channels`)).json()).filter((x) => x.parent_id === c.id);
