@@ -14,7 +14,10 @@
 //   DISCORD_ROL_JUGADOR  id del rol que reciben quienes enlazan su Discord en la web
 // Comandos con  /discord/interacciones  (Interactions Endpoint URL en el portal de Discord)
 // Registrar comandos una vez abriendo  /discord/registrar
+// Armar o corregir el servidor abriendo  /discord/montar?k=ID_DEL_SERVIDOR  (roles, canales, foros, voz, bienvenida)
+// Unirse desde la web  /discord/unirse?l=es  (permiso guilds.join). Entra con idioma, rol de jugador y rango.
 // Activador cron diario "5 0 * * *" (justo después del cambio de día UTC) para publicar el campeón del día anterior.
+// Activador cron "*/10 * * * *" (cada 10 minutos) para borrar salas, torneos y cola vencidos de Firestore (usa FIREBASE_SA).
 
 const VOLVER = "https://pokefc.com/";
 
@@ -196,14 +199,54 @@ async function registrar(env) {
   return new Response(r.ok ? "Comandos registrados ✔" : `Error ${r.status} ${await r.text()}`, { status: r.ok ? 200 : 500, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
 
+// ----- Limpieza de Firestore -----
+// El plan gratis de Firebase no tiene TTL. Cada 10 minutos se borran los documentos con "expira" vencido, y los antiguos
+// sin "expira" (salas y torneos creados hace más de 6 horas, cola sin latido hace una hora).
+// Con la cuenta de servicio las reglas no aplican. El plan gratis de Workers permite 50 subpedidos por ejecución.
+// Son 8 consultas (salas, cola, colaRanked y torneos) más una por torneo para listar sus equipos, por eso cada pasada
+// borra a lo más 30 torneos. Lo que falte sale en la siguiente.
+async function limpiarVencidos(env) {
+  if (!env.FIREBASE_SA) return;
+  const H = { Authorization: `Bearer ${await accesoGoogle(env)}`, "Content-Type": "application/json" };
+  const BASE = FIRESTORE.replace(/\/documents$/, "");
+  const ahora = new Date().toISOString(), antiguo = new Date(Date.now() - 6 * 3600e3).toISOString();
+  const consultar = async (padre, col, campo, valor, limite) => {
+    const r = await fetch(`${padre}:runQuery`, { method: "POST", headers: H, body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: col }], limit: limite, select: { fields: [{ fieldPath: "__name__" }, { fieldPath: "expira" }] },
+      ...(campo ? { where: { fieldFilter: { field: { fieldPath: campo }, op: "LESS_THAN", value: valor } } } : {}) } }) });
+    if (!r.ok) throw new Error(`consulta ${col} ${r.status} ${(await r.text()).slice(0, 200)}`);
+    // Lo que se encontró por antigüedad pero todavía tiene "expira" vigente (se sigue usando) no se toca
+    return (await r.json()).filter((x) => x.document && !(x.document.fields?.expira?.timestampValue > ahora)).map((x) => x.document.name);
+  };
+  const vencidos = (col, limite) => Promise.all([
+    consultar(FIRESTORE, col, "expira", { timestampValue: ahora }, limite),
+    col.startsWith("cola") ? consultar(FIRESTORE, col, "ts", { integerValue: String(Date.now() - 3600e3) }, limite)
+      : consultar(FIRESTORE, col, "creada", { timestampValue: antiguo }, limite),
+  ]).then(([a, b]) => [...new Set([...a, ...b])]);
+  const salas = await vencidos("salas", 200), cola = [...await vencidos("cola", 200), ...await vencidos("colaRanked", 200)], torneos = (await vencidos("torneos", 30)).slice(0, 30);
+  const borrar = [...salas, ...cola];
+  for (const t of torneos) {
+    // Firestore no borra subcolecciones solo, así que van primero los equipos y la clave
+    borrar.push(...await consultar(`${BASE}/documents/${t.slice(t.indexOf("/documents/") + 11)}`, "equipos", null, null, 100));
+    borrar.push(`${t}/privado/clave`, t);
+  }
+  for (let i = 0; i < borrar.length; i += 500) {
+    const r = await fetch(`${BASE}/documents:batchWrite`, { method: "POST", headers: H,
+      body: JSON.stringify({ writes: borrar.slice(i, i + 500).map((n) => ({ delete: n })) }) });
+    if (!r.ok) throw new Error(`borrar ${r.status} ${(await r.text()).slice(0, 200)}`);
+  }
+  console.log(`limpieza ${salas.length} salas, ${torneos.length} torneos, ${cola.length} cola`);
+}
+
 async function publicarCampeon(env) {
   if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID) return;
   const fecha = hoyUTC(-1), filas = await ranking(fecha, 10);
   const canales = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/channels`)).json();
+  const ids = (env.ENLACES && (await env.ENLACES.get("canales", "json"))) || {};
   // Cada comunidad lo recibe en su idioma, y #copa-del-dia queda como archivo
   const destinos = [["es", "general"], ["en", "general-en"], ["pt", "geral"]];
   for (const [k, nombre] of destinos) {
-    const c = canales.find((x) => x.name === nombre && x.type === 0);
+    const c = canales.find((x) => x.id === ids[`general_${k}`]) || canales.find((x) => x.type === 0 && (x.name === nombre || x.name === `💬・${nombre}`));
     if (!c) continue;
     const L = TX[k], embed = embedRanking(fecha, filas, filas.length ? L.gano(filas[0].nombre, fecha) : L.copa(fecha), L);
     await bot(env, `/channels/${c.id}/messages`, { method: "POST", body: JSON.stringify({ content: L.termino, embeds: [embed] }) });
@@ -270,116 +313,361 @@ async function actualizarRango(env, discordId, uid) {
 }
 const uidDe = async (env, discordId) => (env.ENLACES ? await env.ENLACES.get(`discord:${discordId}`) : null) || `discord:${discordId}`;
 
-// ----- Comunidad por idioma -----
-const IDIOMAS_ROL = { es: "Español", en: "English" };
-const P = { VER: 1n << 10n, ENVIAR: 1n << 11n, CONECTAR: 1n << 20n };
+// ----- Estructura del servidor de Discord -----
+// Abre  /discord/montar?k=ID_DEL_SERVIDOR  para armar o corregir todo. Es idempotente.
+// Si queda algo pendiente (límite de llamadas del Worker), dilo en la respuesta y se vuelve a abrir.
+const P = {
+  VER: 1n << 10n, ENVIAR: 1n << 11n, CONECTAR: 1n << 20n, HABLAR: 1n << 21n, VIDEO: 1n << 9n, REACCIONAR: 1n << 6n,
+  LINKS: 1n << 14n, ARCHIVOS: 1n << 15n, HISTORIAL: 1n << 16n, HILOS: 1n << 38n,
+};
+// Expulsar, banear, registro, borrar mensajes, silenciar, ensordecer, mover, apodos, hilos y aislar
+const PERM_ARBITRO = (1n << 1n) | (1n << 2n) | (1n << 7n) | (1n << 13n) | (1n << 22n) | (1n << 23n) | (1n << 24n) | (1n << 27n) | (1n << 34n) | (1n << 40n);
+const ARCANE = "437808476106784770";
+const DEV_ID = "319634258635522048"; // Bastián
+
+// Roles. "antes" son nombres viejos que se renombran al nuevo.
+const IDIOMAS = [
+  { k: "es", n: "🇪🇸 Español", antes: ["Español"], c: 0xc60b1e },
+  { k: "en", n: "🇺🇸 English", antes: ["English"], c: 0x3c3b6e },
+  { k: "pt", n: "🇧🇷 Português", antes: ["Português", "Portugues"], c: 0x009c3b },
+];
+const ROLES_EQUIPO = [
+  { k: "dev", n: "🛠️ Dev", antes: ["Dev", "Creador"], c: 0xee1515, hoist: true, permisos: PERM_ARBITRO },
+  { k: "arbitro", n: "🟨 Árbitro", antes: ["Árbitro", "Mod", "Moderador"], c: 0xf5b700, hoist: true, permisos: PERM_ARBITRO },
+  { k: "bots", n: "🤖 Bots", antes: ["Bots", "Bot"], c: 0x5865f2, hoist: true },
+];
+const ROLES_ACTIVIDAD = [["Fan", "Hincha", 0x1abc9c], ["Ultra", "Socio del Club", 0xe67e22], ["VIP", "Barra Brava", 0xe74c3c], ["Icon", "Leyenda del Club", 0xf1c40f]];
+
+const TRI = (es, en, pt) => `🇪🇸 ${es}\n🇺🇸 ${en}\n🇧🇷 ${pt}`;
+// Canales. tipo 0 texto, 2 voz, 4 categoría, 15 foro. perm decide quién ve y escribe.
+const CANALES = [
+  { k: "cat_pfc", tipo: 4, n: "⚽ Poké FC", antes: ["Poké FC"], perm: "abierto" },
+  { k: "bienvenida", tipo: 0, padre: "cat_pfc", n: "👋・bienvenida", antes: ["bienvenida"], perm: "leer",
+    tema: "Elige tu idioma · Choose your language · Escolha seu idioma · pokefc.com" },
+  { k: "reglas", tipo: 0, padre: "cat_pfc", n: "📜・reglas", antes: ["reglas", "rules"], perm: "leer", tema: "Reglas · Rules · Regras" },
+  { k: "anuncios", tipo: 0, padre: "cat_pfc", n: "📢・anuncios", antes: ["anuncios"], perm: "leer", tema: "Novedades de pokefc.com · News · Novidades" },
+  { k: "copa", tipo: 0, padre: "cat_pfc", n: "🏆・copa-del-dia", antes: ["copa-del-dia", "copa-del-día"], perm: "leer", envId: "DISCORD_CANAL_COPA",
+    tema: "Campeón y ranking de la Copa del día · Daily Cup results · Resultados da Copa do dia" },
+  { k: "logros", tipo: 0, padre: "cat_pfc", n: "⭐・logros", antes: ["logros"], perm: "logros", tema: "Subidas de nivel · Level ups · Subidas de nível" },
+  { k: "sugerencias", tipo: 15, padre: "cat_pfc", n: "💡・sugerencias", antes: [], perm: "abierto", reaccion: "👍",
+    tema: TRI("Una idea por publicación. Vota con 👍 las que te gusten.", "One idea per post. Upvote the ones you like with 👍.", "Uma ideia por post. Vote com 👍 nas que você curtir."),
+    etiquetas: [["Modo de juego", "⚽"], ["Pokémon", "🐾"], ["Diseño", "🎨"], ["Idiomas", "🌐"], ["Discord", "💬"], ["Pensando", "🤔", true], ["Hecha", "✅", true]] },
+  { k: "bugs", tipo: 15, padre: "cat_pfc", n: "🐛・bugs", antes: ["bugs", "errores"], perm: "abierto",
+    tema: TRI("Un error por publicación. Cuenta qué pasó, en qué modo y si es PC o móvil. Una captura ayuda mucho.",
+      "One bug per post. Tell us what happened, in which mode, and whether on PC or mobile. A screenshot helps a lot.",
+      "Um bug por post. Conte o que aconteceu, em qual modo e se foi no PC ou celular. Um print ajuda muito."),
+    etiquetas: [["PC", "💻"], ["Móvil", "📱"], ["Online", "🌐"], ["Draft", "🃏"], ["Partido", "⚽"], ["Revisando", "🔍", true], ["Arreglado", "✅", true]] },
+  { k: "internacional", tipo: 2, padre: "cat_pfc", n: "🌎 Internacional", perm: "abierto" },
+  { k: "afk", tipo: 2, padre: "cat_pfc", n: "💤 AFK", perm: "abierto" },
+
+  { k: "cat_es", tipo: 4, n: "🇪🇸 Español", antes: ["Español"], perm: "es" },
+  { k: "general_es", tipo: 0, padre: "cat_es", n: "💬・general", antes: ["general"], perm: "es", tema: "Charla de Poké FC en español" },
+  { k: "equipos_es", tipo: 0, padre: "cat_es", n: "⚽・mis-equipos", antes: ["mis-equipos"], perm: "es", tema: "Comparte tus onces, copas y capturas" },
+  { k: "clips_es", tipo: 0, padre: "cat_es", n: "🎬・clips", antes: ["clips-y-destacados"], perm: "es", tema: "Goles, remontadas y jugadas raras" },
+  { k: "charla_es", tipo: 2, padre: "cat_es", n: "🎙️ Charla", antes: ["Sala"], perm: "es" },
+  { k: "jugando_es", tipo: 2, padre: "cat_es", n: "🎮 Jugando", antes: ["Juegos"], perm: "es" },
+  { k: "duelo_es", tipo: 2, padre: "cat_es", n: "⚔️ Duelo 1v1", perm: "es", limite: 2 },
+  { k: "live_es", tipo: 2, padre: "cat_es", n: "🏟️ Torneo LIVE", perm: "es", limite: 8 },
+
+  { k: "cat_en", tipo: 4, n: "🇺🇸 English", antes: ["English"], perm: "en" },
+  { k: "general_en", tipo: 0, padre: "cat_en", n: "💬・general-en", antes: ["general-en"], perm: "en", tema: "Poké FC chat in English" },
+  { k: "equipos_en", tipo: 0, padre: "cat_en", n: "⚽・my-teams", antes: ["my-teams"], perm: "en", tema: "Share your elevens, cups and screenshots" },
+  { k: "clips_en", tipo: 0, padre: "cat_en", n: "🎬・clips-en", antes: ["clips-and-highlights"], perm: "en", tema: "Goals, comebacks and weird plays" },
+  { k: "charla_en", tipo: 2, padre: "cat_en", n: "🎙️ Hangout", antes: ["Lounge"], perm: "en" },
+  { k: "jugando_en", tipo: 2, padre: "cat_en", n: "🎮 Playing", perm: "en" },
+  { k: "duelo_en", tipo: 2, padre: "cat_en", n: "⚔️ 1v1 Duel", perm: "en", limite: 2 },
+  { k: "live_en", tipo: 2, padre: "cat_en", n: "🏟️ LIVE Tournament", perm: "en", limite: 8 },
+
+  { k: "cat_pt", tipo: 4, n: "🇧🇷 Português", antes: ["Português"], perm: "pt" },
+  { k: "general_pt", tipo: 0, padre: "cat_pt", n: "💬・geral", antes: ["geral"], perm: "pt", tema: "Papo sobre Poké FC em português" },
+  { k: "equipos_pt", tipo: 0, padre: "cat_pt", n: "⚽・meus-times", antes: ["meus-times"], perm: "pt", tema: "Compartilhe seus times, copas e prints" },
+  { k: "clips_pt", tipo: 0, padre: "cat_pt", n: "🎬・clipes", antes: ["clipes"], perm: "pt", tema: "Gols, viradas e jogadas estranhas" },
+  { k: "charla_pt", tipo: 2, padre: "cat_pt", n: "🎙️ Papo", perm: "pt" },
+  { k: "jugando_pt", tipo: 2, padre: "cat_pt", n: "🎮 Jogando", perm: "pt" },
+  { k: "duelo_pt", tipo: 2, padre: "cat_pt", n: "⚔️ Duelo 1x1", perm: "pt", limite: 2 },
+  { k: "live_pt", tipo: 2, padre: "cat_pt", n: "🏟️ Torneio LIVE", perm: "pt", limite: 8 },
+
+  { k: "cat_staff", tipo: 4, n: "🛡️ Staff", perm: "staff" },
+  { k: "staff", tipo: 0, padre: "cat_staff", n: "🛡️・staff", perm: "staff", tema: "Solo Dev y Árbitros" },
+  { k: "staff_voz", tipo: 2, padre: "cat_staff", n: "🔒 Staff", perm: "staff" },
+
+  // Las sugerencias por idioma quedan guardadas (no se borran), visibles solo para el staff
+  { k: "cat_archivo", tipo: 4, n: "📦 Archivo", perm: "archivo", siHay: ["viejo_sug_es", "viejo_sug_en"] },
+  { k: "viejo_sug_es", tipo: 0, padre: "cat_archivo", n: "sugerencias-antiguas", antes: ["sugerencias"], perm: "archivo", soloSiExiste: true },
+  { k: "viejo_sug_en", tipo: 0, padre: "cat_archivo", n: "suggestions-old", antes: ["suggestions"], perm: "archivo", soloSiExiste: true },
+];
+
+const REGLAS = {
+  title: "📜 Reglas · Rules · Regras", color: AMARILLO,
+  description: [
+    "🇪🇸 **Español**", "1. Respeto ante todo. Nada de insultos, odio ni acoso.", "2. Sin spam ni publicidad.", "3. Cada tema en su canal. Ideas en 💡・sugerencias y errores en 🐛・bugs.", "4. Nada de contenido NSFW.", "5. Los 🟨 Árbitros tienen la última palabra.",
+    "", "🇺🇸 **English**", "1. Be respectful. No insults, hate or harassment.", "2. No spam or ads.", "3. Keep each topic in its channel. Ideas go to 💡・sugerencias and bugs to 🐛・bugs.", "4. No NSFW content.", "5. 🟨 Referees have the final say.",
+    "", "🇧🇷 **Português**", "1. Respeito acima de tudo. Sem insultos, ódio ou assédio.", "2. Sem spam nem propaganda.", "3. Cada assunto no seu canal. Ideias em 💡・sugerencias e bugs em 🐛・bugs.", "4. Nada de conteúdo NSFW.", "5. Os 🟨 Árbitros têm a palavra final.",
+  ].join("\n"),
+};
+const BIENVENIDA = (rolJugador) => ({
+  embeds: [{
+    title: "⚽ ¡Bienvenido a Poké FC! · Welcome! · Bem-vindo!", color: AMARILLO,
+    description: [
+      "🇪🇸 Elige tu idioma para ver los canales de tu comunidad. Puedes elegir más de uno.",
+      "🇺🇸 Choose your language to see your community channels. You can pick more than one.",
+      "🇧🇷 Escolha seu idioma para ver os canais da sua comunidade. Pode escolher mais de um.",
+      "",
+      `🔗 Enlaza tu Discord en **pokefc.com** (Mi cuenta) para recibir ${rolJugador ? `<@&${rolJugador}>` : "el rol de jugador"} y tu rango 🏅 automáticamente. Después usa \`/nivel\` para actualizarlo.`,
+      "",
+      "💡 Ideas → sugerencias · 🐛 Errores → bugs",
+    ].join("\n"),
+  }],
+  components: [{ type: 1, components: [
+    { type: 2, style: 1, label: "Español", emoji: { name: "🇪🇸" }, custom_id: "idioma:es" },
+    { type: 2, style: 1, label: "English", emoji: { name: "🇺🇸" }, custom_id: "idioma:en" },
+    { type: 2, style: 1, label: "Português", emoji: { name: "🇧🇷" }, custom_id: "idioma:pt" },
+    { type: 2, style: 5, label: "pokefc.com", emoji: { name: "⚽" }, url: "https://pokefc.com/account" },
+  ] }],
+});
+
+// Busca un rol por su nombre nuevo o uno viejo
+const rolPorNombre = (roles, n, antes = []) => roles.find((x) => x.name === n) || roles.find((x) => antes.includes(x.name));
 async function rolesIdioma(env, roles) {
   const ids = {};
-  for (const [k, n] of Object.entries(IDIOMAS_ROL)) {
-    const ya = roles.find((x) => x.name === n);
-    ids[k] = ya ? ya.id : (await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`, { method: "POST", body: JSON.stringify({ name: n }) })).json()).id;
+  for (const r of IDIOMAS) {
+    const ya = rolPorNombre(roles, r.n, r.antes);
+    ids[r.k] = ya ? ya.id : (await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`, { method: "POST", body: JSON.stringify({ name: r.n, color: r.c }) })).json()).id;
   }
   return ids;
 }
-// Arma la estructura del servidor. Idempotente: no duplica lo que ya existe.
+
 async function montar(env) {
   const g = env.DISCORD_GUILD_ID, log = [];
-  const roles = await (await bot(env, `/guilds/${g}/roles`)).json();
-  const rid = await rolesIdioma(env, roles);
-  // Roles por actividad en la comunidad (los entrega Arcane según el nivel de chat)
-  for (const [n, viejo, c] of [["Fan", "Hincha", 0x1abc9c], ["Ultra", "Socio del Club", 0xe67e22], ["VIP", "Barra Brava", 0xe74c3c], ["Icon", "Leyenda del Club", 0xf1c40f]]) {
-    const v = roles.find((x) => x.name === viejo);
-    if (v) { await bot(env, `/guilds/${g}/roles/${v.id}`, { method: "PATCH", body: JSON.stringify({ name: n }) }); log.push(`${viejo} → ${n}`); }
-    else if (!roles.some((x) => x.name === n)) { await bot(env, `/guilds/${g}/roles`, { method: "POST", body: JSON.stringify({ name: n, color: c }) }); log.push(`rol ${n}`); }
-  }
-  const yo = await (await bot(env, "/users/@me")).json();
-  let canales = await (await bot(env, `/guilds/${g}/channels`)).json();
-  const crear = async (datos) => { const r = await bot(env, `/guilds/${g}/channels`, { method: "POST", body: JSON.stringify(datos) }); const c = await r.json(); if (!r.ok) throw new Error(`${datos.name} ${r.status} ${JSON.stringify(c).slice(0, 160)}`); canales.push(c); log.push(`creado ${datos.name}`); return c; };
-  const buscar = (n, tipo, padre) => canales.find((c) => c.name === n && c.type === tipo && (padre === undefined || c.parent_id === padre));
-  const mover = async (c, padre, extra = {}) => { await bot(env, `/channels/${c.id}`, { method: "PATCH", body: JSON.stringify({ parent_id: padre, ...extra }) }); log.push(`movido ${c.name}`); };
-  const privado = (rol) => [
-    { id: g, type: 0, deny: String(P.VER), allow: "0" },
-    { id: rol, type: 0, allow: String(P.VER | P.ENVIAR | P.CONECTAR), deny: "0" },
-    { id: yo.id, type: 1, allow: String(P.VER | P.ENVIAR), deny: "0" },
-  ];
-  const soloLeer = [{ id: g, type: 0, deny: String(P.ENVIAR), allow: String(P.VER) }, { id: yo.id, type: 1, allow: String(P.VER | P.ENVIAR), deny: "0" }];
-
-  const catPFC = buscar("Poké FC", 4) || await crear({ name: "Poké FC", type: 4, position: 0 });
-  const catES = buscar("Español", 4) || await crear({ name: "Español", type: 4, permission_overwrites: privado(rid.es) });
-  const catEN = buscar("English", 4) || await crear({ name: "English", type: 4, permission_overwrites: privado(rid.en) });
-
-  const bienvenida = buscar("bienvenida", 0) || await crear({ name: "bienvenida", type: 0, parent_id: catPFC.id, topic: "Elige tu idioma · Choose your language", permission_overwrites: soloLeer });
-  const anuncios = buscar("anuncios", 0) || await crear({ name: "anuncios", type: 0, parent_id: catPFC.id, topic: "Novedades de pokefc.com · News", permission_overwrites: soloLeer });
-  const ARCANE = "437808476106784770";
-  if (!buscar("logros", 0)) await crear({ name: "logros", type: 0, parent_id: catPFC.id, topic: "Subidas de nivel · Level ups · Subidas de nível",
-    permission_overwrites: [...soloLeer, { id: ARCANE, type: 1, allow: String(P.VER | P.ENVIAR | (1n << 14n)), deny: "0" }] });
-  const reglas = canales.find((c) => c.name === "rules" || c.name === "reglas");
-  if (reglas && reglas.parent_id !== catPFC.id) await mover(reglas, catPFC.id);
-  const copa = canales.find((c) => c.id === env.DISCORD_CANAL_COPA);
-  if (copa && copa.parent_id !== catPFC.id) await mover(copa, catPFC.id, { topic: "Campeón y ranking de la Copa del día · Daily Cup results", permission_overwrites: soloLeer });
-
-  // Canales existentes en español pasan a su categoría
-  for (const n of ["general", "clips-y-destacados", "Sala", "Juegos"]) {
-    const c = canales.find((x) => x.name === n && x.parent_id !== catES.id && x.parent_id !== catEN.id);
-    if (c) await mover(c, catES.id, { permission_overwrites: privado(rid.es) });
-  }
-  for (const [n, t] of [["mis-equipos", 0], ["sugerencias", 0]]) if (!buscar(n, t, catES.id)) await crear({ name: n, type: t, parent_id: catES.id });
-  for (const [n, t] of [["general-en", 0], ["my-teams", 0], ["clips-and-highlights", 0], ["suggestions", 0], ["Lounge", 2]]) if (!buscar(n, t, catEN.id)) await crear({ name: n, type: t, parent_id: catEN.id });
-
-  // Todo canal dentro de una categoría de idioma queda privado para ese idioma
-  for (const [cat, rol] of [[catES, rid.es], [catEN, rid.en]]) {
-    for (const c of canales.filter((x) => x.parent_id === cat.id)) {
-      if ((c.permission_overwrites || []).some((o) => o.id === g && BigInt(o.deny) & P.VER)) continue;
-      await bot(env, `/channels/${c.id}`, { method: "PATCH", body: JSON.stringify({ permission_overwrites: privado(rol) }) });
-      log.push(`privado ${c.name}`);
+  let llamadas = 0;
+  const LIMITE = Number(env.LIMITE_LLAMADAS || 46); // el plan gratis de Workers permite 50 por visita
+  class Pausa extends Error {}
+  const api = async (ruta, init = {}) => {
+    if (++llamadas > LIMITE) throw new Pausa();
+    let r = await bot(env, ruta, init);
+    if (r.status === 429) {
+      const espera = Math.min(5, (await r.json().catch(() => ({}))).retry_after || 1);
+      await new Promise((ok) => setTimeout(ok, espera * 1000));
+      if (++llamadas > LIMITE) throw new Pausa();
+      r = await bot(env, ruta, init);
     }
-  }
-  // Categorías viejas que quedaron vacías
-  for (const c of canales.filter((x) => x.type === 4 && ![catPFC.id, catES.id, catEN.id].includes(x.id))) {
-    const hijos = (await (await bot(env, `/guilds/${g}/channels`)).json()).filter((x) => x.parent_id === c.id);
-    if (!hijos.length) { await bot(env, `/channels/${c.id}`, { method: "DELETE" }); log.push(`borrada categoría vacía ${c.name}`); }
-  }
+    return r;
+  };
+  const leer = async (ruta) => (await api(ruta)).json();
+  const kv = env.ENLACES;
+  const ids = (kv && (await kv.get("canales", "json"))) || {};
+  try {
+    const [guild, yo] = [await leer(`/guilds/${g}`), await leer("/users/@me")];
+    if (!guild.id || !yo.id) throw new Error("el bot no entra al servidor (revisa DISCORD_BOT_TOKEN y DISCORD_GUILD_ID)");
+    let roles = await leer(`/guilds/${g}/roles`);
 
-  // Mensaje con los botones de idioma (una sola vez)
-  const msgs = await (await bot(env, `/channels/${bienvenida.id}/messages?limit=20`)).json();
-  const mio = Array.isArray(msgs) ? msgs.find((m) => m.author?.id === yo.id) : null;
-  if (mio && JSON.stringify(mio.components || []).includes("🇬🇧")) {
-    await bot(env, `/channels/${bienvenida.id}/messages/${mio.id}`, { method: "PATCH", body: JSON.stringify({ components: [{ type: 1, components: [
-      { type: 2, style: 1, label: "Español", emoji: { name: "🇪🇸" }, custom_id: "idioma:es" },
-      { type: 2, style: 1, label: "English", emoji: { name: "🇺🇸" }, custom_id: "idioma:en" },
-    ] }] }) });
-    log.push("botón English con bandera de EE. UU.");
-  }
-  if (!Array.isArray(msgs) || !msgs.some((m) => m.author?.id === yo.id)) {
-    await bot(env, `/channels/${bienvenida.id}/messages`, { method: "POST", body: JSON.stringify({
-      embeds: [{ title: "⚽ ¡Bienvenido a Poké FC! · Welcome to Poké FC!", color: AMARILLO,
-        description: "Elige tu idioma para ver los canales de tu comunidad.\nChoose your language to see your community channels.\n\nJuega en / Play at **https://pokefc.com**" }],
-      components: [{ type: 1, components: [
-        { type: 2, style: 1, label: "Español", emoji: { name: "🇪🇸" }, custom_id: "idioma:es" },
-        { type: 2, style: 1, label: "English", emoji: { name: "🇺🇸" }, custom_id: "idioma:en" },
-      ] }],
-    }) });
-    log.push("mensaje de bienvenida");
-  }
-  // Invitación permanente creada por el bot, para que no aparezca una persona invitando
-  if (env.ENLACES) {
-    let codigo = await env.ENLACES.get("invitacion");
-    if (!codigo) {
-      const r = await bot(env, `/channels/${bienvenida.id}/invites`, { method: "POST", body: JSON.stringify({ max_age: 0, max_uses: 0, unique: true }) });
-      const j = await r.json();
-      if (r.ok) { codigo = j.code; await env.ENLACES.put("invitacion", codigo); } else log.push(`invitación ${r.status} ${JSON.stringify(j).slice(0, 120)}`);
+    // --- Roles ---
+    const rol = {};
+    const asegurarRol = async (r) => {
+      const ya = rolPorNombre(roles, r.n, r.antes);
+      const datos = { name: r.n, ...(r.libre && ya ? {} : { color: r.c, hoist: !!r.hoist }), ...(r.permisos !== undefined ? { permissions: String(r.permisos) } : {}) };
+      if (!ya) {
+        const res = await api(`/guilds/${g}/roles`, { method: "POST", body: JSON.stringify(datos) });
+        const nuevo = await res.json();
+        if (!res.ok) { log.push(`⚠️ rol ${r.n} ${res.status}`); return null; }
+        roles.push(nuevo); log.push(`rol nuevo ${r.n}`); return nuevo.id;
+      }
+      const cambia = ya.name !== r.n || (!r.libre && (ya.color !== r.c || !!ya.hoist !== !!r.hoist)) || (r.permisos !== undefined && BigInt(ya.permissions) !== r.permisos);
+      if (cambia) {
+        const res = await api(`/guilds/${g}/roles/${ya.id}`, { method: "PATCH", body: JSON.stringify(datos) });
+        log.push(res.ok ? `rol ${ya.name} → ${r.n}` : `⚠️ no pude cambiar ${ya.name} (${res.status}). Sube el rol del bot arriba de todo.`);
+      }
+      return ya.id;
+    };
+    for (const r of ROLES_EQUIPO) rol[r.k] = await asegurarRol(r);
+    for (const r of IDIOMAS) rol[r.k] = await asegurarRol(r);
+    for (const [n, viejo, c] of ROLES_ACTIVIDAD) rol[n] = await asegurarRol({ n, antes: [viejo], c, libre: true });
+
+    // Tú como Dev y cada bot con su rol de bots
+    const poner = async (usuario, rolId, motivo) => {
+      const res = await api(`/guilds/${g}/members/${usuario}/roles/${rolId}`, { method: "PUT", headers: { "X-Audit-Log-Reason": motivo } });
+      if (!res.ok) log.push(`⚠️ rol a ${usuario} ${res.status}`);
+    };
+    if (rol.dev && kv && (await kv.get("dev-ok")) !== DEV_ID) { await poner(DEV_ID, rol.dev, "Creador de Poké FC"); await kv.put("dev-ok", DEV_ID); log.push("🛠️ Dev para ti"); }
+    const botsHechos = new Set((kv && (await kv.get("bots-ok", "json"))) || []);
+    for (const b of roles.filter((x) => x.tags?.bot_id && !botsHechos.has(x.tags.bot_id))) {
+      await poner(b.tags.bot_id, rol.bots, "Es un bot"); botsHechos.add(b.tags.bot_id); log.push(`🤖 ${b.name}`);
+      if (kv) await kv.put("bots-ok", JSON.stringify([...botsHechos]));
     }
-    if (codigo) log.push(`invitación https://discord.gg/${codigo}`);
+
+    // Orden de nuestros roles entre ellos (solo se reparten los puestos que ya ocupan, no se toca a los demás)
+    // Los roles de jugador van sobre los bots
+    const orden = [rol.dev, rol.arbitro, ...["Legend", "MVP", "Crack", "Pro", "Rookie"].map((n) => roles.find((x) => x.name === n)?.id),
+      ...["Icon", "VIP", "Ultra", "Fan"].map((n) => rol[n]), env.DISCORD_ROL_JUGADOR, rol.bots, rol.es, rol.en, rol.pt].filter(Boolean);
+    const nuestros = orden.map((id) => roles.find((x) => x.id === id)).filter(Boolean);
+    let puestos = nuestros.map((x) => x.position).sort((a, b) => b - a);
+    // Si hay empates (roles nuevos quedan todos abajo), se reparten puestos seguidos desde el más alto
+    if (new Set(puestos).size !== puestos.length) puestos = puestos.map((_, i) => Math.max(puestos[0], puestos.length) - i);
+    if (nuestros.some((x, i) => x.position !== puestos[i])) {
+      const res = await api(`/guilds/${g}/roles`, { method: "PATCH", body: JSON.stringify(nuestros.map((x, i) => ({ id: x.id, position: puestos[i] }))) });
+      log.push(res.ok ? "roles ordenados" : `⚠️ no pude ordenar los roles (${res.status}). Arrastra el rol del bot arriba de todo y vuelve a abrir este link.`);
+    }
+
+    // --- Canales ---
+    let canales = await leer(`/guilds/${g}/channels`);
+    const LEER = P.VER | P.HISTORIAL | P.REACCIONAR;
+    const TODO = P.VER | P.ENVIAR | P.CONECTAR | P.HABLAR | P.HISTORIAL;
+    const ow = (id, type, allow, deny = 0n) => ({ id, type, allow: String(allow), deny: String(deny) });
+    const equipo = [rol.dev && ow(rol.dev, 0, TODO), rol.arbitro && ow(rol.arbitro, 0, TODO)].filter(Boolean);
+    const elBot = ow(yo.id, 1, TODO | P.LINKS);
+    const permisos = (p) => {
+      if (p === "abierto") return [];
+      if (p === "leer") return [ow(g, 0, LEER, P.ENVIAR | P.HILOS), ...equipo, elBot];
+      if (p === "logros") return [ow(g, 0, LEER, P.ENVIAR | P.HILOS), ...equipo, elBot, ow(ARCANE, 1, TODO | P.LINKS)];
+      if (p === "staff") return [ow(g, 0, 0n, P.VER), ...equipo, elBot];
+      if (p === "archivo") return [ow(g, 0, 0n, P.VER), ...equipo.map((o) => ({ ...o, allow: String(LEER), deny: String(P.ENVIAR) })), elBot];
+      return [ow(g, 0, 0n, P.VER), ow(rol[p], 0, TODO | P.VIDEO), ...equipo, elBot]; // idioma
+    };
+    const mismo = (a, b) => JSON.stringify(a.map((o) => `${o.id}:${o.allow}:${o.deny}`).sort()) === JSON.stringify(b.map((o) => `${o.id}:${o.allow}:${o.deny}`).sort());
+    const normal = (n, tipo) => (tipo === 0 || tipo === 15 ? n.toLowerCase().replace(/\s+/g, "-") : n);
+    const usados = new Set();
+    const buscar = (c) => {
+      const porId = canales.find((x) => x.id === (env[c.envId] || ids[c.k]));
+      if (porId) return porId;
+      for (const n of [c.n, ...(c.antes || [])]) {
+        const hit = canales.find((x) => !usados.has(x.id) && x.type === c.tipo && (x.name === n || x.name === normal(n, c.tipo)));
+        if (hit) return hit;
+      }
+      return null;
+    };
+    const hechos = {};
+    for (const c of CANALES) {
+      if (c.siHay && !c.siHay.some((k) => buscar(CANALES.find((x) => x.k === k)))) continue;
+      const actual = buscar(c);
+      if (!actual && c.soloSiExiste) continue;
+      const padre = c.padre ? hechos[c.padre] : null;
+      if (c.padre && !padre) continue;
+      const quiero = permisos(c.perm);
+      const datos = { name: c.n };
+      if (c.tipo !== 4) datos.parent_id = padre;
+      if (c.tema !== undefined) datos.topic = c.tema;
+      if (c.tipo === 2) { datos.user_limit = c.limite || 0; datos.bitrate = 96000; }
+      if (!actual) {
+        const nuevo = { ...datos, type: c.tipo, permission_overwrites: quiero };
+        if (c.etiquetas) nuevo.available_tags = c.etiquetas.map(([name, emoji_name, moderated]) => ({ name, emoji_name, moderated: !!moderated }));
+        if (c.reaccion) nuevo.default_reaction_emoji = { emoji_name: c.reaccion };
+        let res = await api(`/guilds/${g}/channels`, { method: "POST", body: JSON.stringify(nuevo) });
+        // Los foros solo existen en servidores con Comunidad activada. Si no, queda como canal de texto.
+        if (!res.ok && c.tipo === 15) {
+          log.push("⚠️ foros no disponibles (activa Comunidad en Ajustes del servidor). Quedó como texto.");
+          const { available_tags, default_reaction_emoji, ...resto } = nuevo;
+          res = await api(`/guilds/${g}/channels`, { method: "POST", body: JSON.stringify({ ...resto, type: 0, topic: (c.tema || "").slice(0, 1024) }) });
+        }
+        const creado = await res.json();
+        if (!res.ok) { log.push(`⚠️ ${c.n} ${res.status} ${JSON.stringify(creado).slice(0, 120)}`); continue; }
+        canales.push(creado); usados.add(creado.id); hechos[c.k] = creado.id; ids[c.k] = creado.id;
+        log.push(`creado ${c.n}`);
+        continue;
+      }
+      usados.add(actual.id); hechos[c.k] = actual.id; ids[c.k] = actual.id;
+      // Se conservan los permisos de otros (por ejemplo bots) y se ponen los nuestros
+      const nuestrosIds = new Set(quiero.map((o) => o.id));
+      const juntos = [...(actual.permission_overwrites || []).filter((o) => !nuestrosIds.has(o.id)), ...quiero];
+      const cambio = {};
+      if (actual.name !== c.n && actual.name !== normal(c.n, actual.type)) cambio.name = c.n;
+      if (c.tipo !== 4 && actual.parent_id !== padre) cambio.parent_id = padre;
+      if (c.tema !== undefined && actual.type !== 2 && (actual.topic || "") !== (actual.type === 0 ? c.tema.slice(0, 1024) : c.tema)) cambio.topic = actual.type === 0 ? c.tema.slice(0, 1024) : c.tema;
+      if (actual.type === 2 && (actual.user_limit || 0) !== (c.limite || 0)) cambio.user_limit = c.limite || 0;
+      if (!mismo(actual.permission_overwrites || [], juntos)) cambio.permission_overwrites = juntos;
+      if (Object.keys(cambio).length) {
+        const res = await api(`/channels/${actual.id}`, { method: "PATCH", body: JSON.stringify(cambio) });
+        log.push(res.ok ? `ajustado ${c.n} (${Object.keys(cambio).join(", ")})` : `⚠️ ${c.n} ${res.status}`);
+        if (res.ok) Object.assign(actual, await res.json());
+      }
+    }
+    if (kv) await kv.put("canales", JSON.stringify(ids));
+
+    // Orden de categorías y de canales dentro de cada una
+    const posiciones = [];
+    const cats = CANALES.filter((c) => c.tipo === 4 && hechos[c.k]);
+    cats.forEach((c, i) => posiciones.push({ id: hechos[c.k], position: i }));
+    for (const cat of cats) CANALES.filter((c) => c.padre === cat.k && hechos[c.k]).forEach((c, i) => posiciones.push({ id: hechos[c.k], position: i }));
+    const desordenado = posiciones.some((p) => canales.find((x) => x.id === p.id)?.position !== p.position);
+    if (desordenado) { const res = await api(`/guilds/${g}/channels`, { method: "PATCH", body: JSON.stringify(posiciones) }); log.push(res.ok ? "canales ordenados" : `⚠️ orden ${res.status}`); }
+
+    // Canal AFK del servidor y notificaciones solo con menciones
+    if (hechos.afk && (guild.afk_channel_id !== hechos.afk || guild.default_message_notifications !== 1)) {
+      const res = await api(`/guilds/${g}`, { method: "PATCH", body: JSON.stringify({ afk_channel_id: hechos.afk, afk_timeout: 900, default_message_notifications: 1 }) });
+      log.push(res.ok ? "AFK a los 15 min y notificaciones solo con menciones" : `⚠️ ajustes ${res.status}`);
+    }
+
+    // Canales que quedaron fuera de la estructura (no se borran, se avisan)
+    const sueltos = canales.filter((x) => !usados.has(x.id) && x.type !== 4 && !Object.values(hechos).includes(x.parent_id));
+    const vacias = canales.filter((x) => x.type === 4 && !usados.has(x.id) && !canales.some((y) => y.parent_id === x.id));
+    for (const c of vacias) { const res = await api(`/channels/${c.id}`, { method: "DELETE" }); if (res.ok) log.push(`borrada categoría vacía ${c.name}`); }
+    if (sueltos.length) log.push(`ℹ️ sin tocar: ${sueltos.map((x) => x.name).join(", ")}`);
+
+    // Mensaje de bienvenida (se crea o se pone al día)
+    if (!hechos.bienvenida) throw new Error("no pude crear el canal de bienvenida");
+    const msgBienvenida = BIENVENIDA(env.DISCORD_ROL_JUGADOR);
+    const msgs = await leer(`/channels/${hechos.bienvenida}/messages?limit=20`);
+    const mio = Array.isArray(msgs) ? msgs.find((m) => m.author?.id === yo.id && m.components?.length) : null;
+    if (!mio) { await api(`/channels/${hechos.bienvenida}/messages`, { method: "POST", body: JSON.stringify(msgBienvenida) }); log.push("mensaje de bienvenida"); }
+    else if (!JSON.stringify(mio.components).includes("idioma:pt") || mio.embeds?.[0]?.title !== msgBienvenida.embeds[0].title) {
+      await api(`/channels/${hechos.bienvenida}/messages/${mio.id}`, { method: "PATCH", body: JSON.stringify(msgBienvenida) }); log.push("bienvenida al día");
+    }
+    // Reglas en los tres idiomas, solo si el canal está vacío
+    if (hechos.reglas) {
+      const ms = await leer(`/channels/${hechos.reglas}/messages?limit=5`);
+      if (Array.isArray(ms) && !ms.length) { await api(`/channels/${hechos.reglas}/messages`, { method: "POST", body: JSON.stringify({ embeds: [REGLAS] }) }); log.push("reglas publicadas"); }
+    }
+    // Invitación permanente creada por el bot, para que no aparezca una persona invitando
+    if (kv) {
+      let codigo = await kv.get("invitacion");
+      if (!codigo) {
+        const r = await api(`/channels/${hechos.bienvenida}/invites`, { method: "POST", body: JSON.stringify({ max_age: 0, max_uses: 0, unique: true }) });
+        const j = await r.json();
+        if (r.ok) { codigo = j.code; await kv.put("invitacion", codigo); } else log.push(`invitación ${r.status}`);
+      }
+      if (codigo) log.push(`invitación https://discord.gg/${codigo}`);
+    }
+    log.push("✅ Todo listo");
+  } catch (e) {
+    if (kv) await kv.put("canales", JSON.stringify(ids));
+    if (!(e instanceof Pausa)) throw e;
+    log.push("⏸️ Falta un poco (límite de llamadas por visita). Vuelve a abrir este mismo link.");
   }
-  return new Response(log.join("\n") || "Todo estaba listo", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  return new Response(log.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
+const IDIOMA_OK = {
+  es: ["¡Listo! Ya ves los canales en español 🇪🇸", "Listo. Ya no ves los canales en español."],
+  en: ["Done! You can now see the English channels 🇺🇸", "Done. English channels hidden."],
+  pt: ["Pronto! Agora você vê os canais em português 🇧🇷", "Pronto. Canais em português ocultos."],
+};
+// Cada botón agrega o quita su idioma (se puede tener más de uno)
 async function botonIdioma(env, i) {
   const k = i.data.custom_id.split(":")[1], uid = i.member.user.id;
+  if (!IDIOMA_OK[k]) return json({ type: 4, data: { flags: 64, content: "?" } });
   const roles = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`)).json();
   const rid = await rolesIdioma(env, roles);
-  for (const [x, id] of Object.entries(rid)) await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${uid}/roles/${id}`, { method: x === k ? "PUT" : "DELETE" });
-  return json({ type: 4, data: { flags: 64, content: k === "es" ? "¡Listo! Ya ves los canales en español 🇪🇸" : "Done! You can now see the English channels 🇺🇸" } });
+  const tiene = (i.member.roles || []).includes(rid[k]);
+  await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${uid}/roles/${rid[k]}`, { method: tiene ? "DELETE" : "PUT" });
+  return json({ type: 4, data: { flags: 64, content: IDIOMA_OK[k][tiene ? 1 : 0] } });
 }
+
+// ----- Unirse al Discord desde la web -----
+// El botón de Discord en pokefc.com pasa por aquí. Con el permiso "guilds.join" el bot mete a la persona
+// al servidor con su idioma, el rol de jugador y su rango. Si venía con sesión, además enlaza su cuenta.
+async function unirAlServidor(env, perfil, acceso, uid, idioma) {
+  const g = env.DISCORD_GUILD_ID;
+  const roles = await (await bot(env, `/guilds/${g}/roles`)).json();
+  const rid = await rolesIdioma(env, roles);
+  const iniciales = [rid[idioma] || rid.es, env.DISCORD_ROL_JUGADOR].filter(Boolean);
+  const r = await bot(env, `/guilds/${g}/members/${perfil.id}`, { method: "PUT", body: JSON.stringify({ access_token: acceso, roles: iniciales }) });
+  if (r.status === 204) for (const id of iniciales) await bot(env, `/guilds/${g}/members/${perfil.id}/roles/${id}`, { method: "PUT" }); // ya estaba
+  else if (!r.ok) throw new Error(`unirse ${r.status} ${(await r.text()).slice(0, 160)}`);
+  try { await actualizarRango(env, perfil.id, uid); } catch (e) { console.log(String(e)); }
+}
+const destinoDiscord = async (env) => {
+  const ids = env.ENLACES ? await env.ENLACES.get("canales", "json") : null;
+  return `https://discord.com/channels/${env.DISCORD_GUILD_ID}${ids?.bienvenida ? `/${ids.bienvenida}` : ""}`;
+};
+const invitacion = async (env) => `https://discord.gg/${(env.ENLACES && (await env.ENLACES.get("invitacion"))) || "qGCtRj6CcD"}`;
 
 // Da el rol de jugador a quien enlaza o entra con Discord, si ya está en el servidor
 async function darRol(env, discordId) {
@@ -400,29 +688,33 @@ export default {
     const id = env[`${prov.toUpperCase()}_CLIENT_ID`], secreto = env[`${prov.toUpperCase()}_CLIENT_SECRET`];
     const vuelta = `${url.origin}/${prov}/vuelta`;
 
-    if (paso === "entrar" || (paso === "enlazar" && req.method === "POST")) {
+    // /discord/unirse?l=es  entra al servidor con roles. Por POST con token, además enlaza la cuenta.
+    const unirse = prov === "discord" && paso === "unirse" && env.DISCORD_BOT_TOKEN && env.DISCORD_GUILD_ID;
+    if (paso === "entrar" || (paso === "enlazar" && req.method === "POST") || unirse) {
       let dueño = "";
-      if (paso === "enlazar") {
+      if (paso === "enlazar" || (unirse && req.method === "POST")) {
         try { dueño = await verificarSesion(String((await req.formData()).get("token") || ""), JSON.parse(env.FIREBASE_SA).project_id); }
-        catch (e) { return volver({ error: "Vuelve a iniciar sesión e inténtalo de nuevo." }); }
+        catch (e) { if (!unirse) return volver({ error: "Vuelve a iniciar sesión e inténtalo de nuevo." }); }
       }
+      const l = url.searchParams.get("l"), modo = unirse ? `u${["es", "en", "pt"].includes(l) ? l : "es"}` : "";
       const estado = azar(16), verificador = azar(48);
-      const q = new URLSearchParams({ response_type: "code", client_id: id, redirect_uri: vuelta, scope: P.alcance, state: estado });
+      const q = new URLSearchParams({ response_type: "code", client_id: id, redirect_uri: vuelta, scope: unirse ? "identify guilds.join" : P.alcance, state: estado });
       if (P.pkce) {
         const reto = b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verificador)));
         q.set("code_challenge", reto); q.set("code_challenge_method", "S256");
       }
       return new Response(null, { status: 302, headers: {
         Location: `${P.autorizar}?${q}`,
-        "Set-Cookie": `pfc_${prov}=${estado}.${verificador}.${dueño ? b64uTexto(dueño) : ""}; Path=/${prov}; Max-Age=600; HttpOnly; Secure; SameSite=Lax`,
+        "Set-Cookie": `pfc_${prov}=${estado}.${verificador}.${dueño ? b64uTexto(dueño) : ""}.${modo}; Path=/${prov}; Max-Age=600; HttpOnly; Secure; SameSite=Lax`,
       } });
     }
 
     if (paso === "vuelta") {
       try {
-        const [estado, verificador, dueñoB64] = (leerCookie(req, `pfc_${prov}`) || "").split(".");
+        const [estado, verificador, dueñoB64, modo = ""] = (leerCookie(req, `pfc_${prov}`) || "").split(".");
         const dueño = dueñoB64 ? deB64uTexto(dueñoB64) : "";
-        if (url.searchParams.get("error")) return volver({ error: "cancelado" });
+        var uniendo = prov === "discord" && modo.startsWith("u");
+        if (url.searchParams.get("error")) return uniendo ? Response.redirect(await invitacion(env), 302) : volver({ error: "cancelado" });
         if (!estado || estado !== url.searchParams.get("state")) return volver({ error: "estado" });
         const cuerpo = new URLSearchParams({ grant_type: "authorization_code", code: url.searchParams.get("code"), redirect_uri: vuelta });
         const cab = { "Content-Type": "application/x-www-form-urlencoded" };
@@ -436,21 +728,27 @@ export default {
         const guardado = env.ENLACES ? await env.ENLACES.get(clave) : null;
         let uid = guardado || clave;
         if (dueño) {
-          if (guardado && guardado !== dueño) return volver({ error: "Esa cuenta ya está enlazada a otro perfil de Poké FC." });
-          if (env.ENLACES) await env.ENLACES.put(clave, dueño);
-          uid = dueño;
+          if (guardado && guardado !== dueño) { if (!uniendo) return volver({ error: "Esa cuenta ya está enlazada a otro perfil de Poké FC." }); }
+          else { if (env.ENLACES) await env.ENLACES.put(clave, dueño); uid = dueño; }
+        }
+        if (uniendo) {
+          await unirAlServidor(env, perfil, access_token, uid, modo.slice(1));
+          return Response.redirect(await destinoDiscord(env), 302);
         }
         if (prov === "discord") { await darRol(env, perfil.id); try { await actualizarRango(env, perfil.id, uid); } catch (e) { console.log(String(e)); } }
         const t = await tokenFirebase(env, uid);
         return volver({ t, n: String(perfil.nombre || "").slice(0, 40), f: perfil.foto, p: prov, enl: dueño ? 1 : 0 });
       } catch (e) {
         console.log(String(e));
+        if (uniendo) return Response.redirect(await invitacion(env), 302);
         return volver({ error: String(e.message || e).slice(0, 160) });
       }
     }
     return new Response("Poké FC auth", { status: 404 });
   },
   async scheduled(evento, env, ctx) {
-    ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
+    // "5 0 * * *" publica el campeón del día. Cualquier otro activador (hoy "*/10 * * * *") limpia Firestore.
+    if (evento.cron === "5 0 * * *") ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
+    else ctx.waitUntil(limpiarVencidos(env).catch((e) => console.log(String(e))));
   },
 };

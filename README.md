@@ -30,7 +30,7 @@ Poké FC es un juego de draft de fútbol con Pokémon. Eliges formación, drafte
 | 🏆 **Copa roguelike** | [/cup](https://pokefc.com/cup) | Cinco eliminatorias contra clubes de gimnasio, con recompensas entre rondas. |
 | 🍼 **Liga Bebé** | [/baby](https://pokefc.com/baby) | Seis equipos, ida y vuelta. Tus bebés evolucionan partido a partido. |
 | 📡 **Torneo LIVE** | [/live](https://pokefc.com/live) | De 3 a 8 jugadores, online con salas o en un mismo dispositivo. Con vidas o en llave. |
-| 🔜 **Ranked** | | En camino. |
+| 🥇 **Ranked** | [/ranked](https://pokefc.com/ranked) | 1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo. |
 
 Además están Mi colección (Pokédex, variocolor e insignias), Pokémon del día, Ranking, Novedades y Ajustes.
 

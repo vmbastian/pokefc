@@ -4,6 +4,8 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Ranked
+  "Mejores 10": "Top 10", "Inicia sesión para jugar": "Entre para jogar", "Ranked es 1 vs 1 contra alguien de tu nivel. Ganar suma puntos y perder resta. Tu Elo queda en tu cuenta.": "Ranked é 1 vs 1 contra alguém do seu nível. Vencer soma pontos e perder tira. Seu Elo fica na sua conta.", "Buscar partida": "Buscar partida", "Buscar otra partida": "Buscar outra partida", "Draft con 25 segundos por elección y un solo partido. Ganar suma puntos y perder resta.": "Draft com 25 segundos por escolha e uma só partida. Vencer soma pontos e perder tira.", "Todavía no juegas Ranked. Partes con 1000.": "Você ainda não jogou Ranked. Começa com 1000.", "Estás en la división más alta.": "Você está na divisão mais alta.", "Todavía nadie juega Ranked. ¡Sé el primero!": "Ninguém jogou Ranked ainda. Seja o primeiro!", "No se pudo cargar tu Elo. Prueba de nuevo en un rato.": "Não foi possível carregar seu Elo. Tente de novo daqui a pouco.", "No se pudo cargar la tabla.": "Não foi possível carregar a tabela.", "Buscando rival de tu nivel…": "Procurando rival do seu nível…", "Ganaste": "Você venceu", "Perdiste": "Você perdeu", "Empate": "Empate", "No se pudo registrar este resultado.": "Não foi possível registrar este resultado.", "1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo.": "1 vs 1 contra alguém do seu nível. Suba de divisão com seu Elo.",
   "Tu club": "Seu clube", "El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.": "O nome que já vem em cada draft. Você ainda pode mudar a cada partida.",
   "Tema": "Tema", "Sistema": "Sistema", "☀️ Claro": "☀️ Claro", "🌙 Oscuro": "🌙 Escuro", "Modo claro u oscuro": "Modo claro ou escuro",
   "Más juegos": "Mais jogos", "Juegos que nos gustan": "Jogos que a gente curte", "No son parte de Poké FC, pero si te gusta esto, te van a gustar.": "Não fazem parte do Poké FC, mas se você curte isto, vai curtir.",
@@ -395,6 +397,11 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^(\d+) puntos para (.+)$/, "$1 pontos para $2"],
+  [/^¡Subiste a (.+)!$/, "Você subiu para $1!"],
+  [/^Bajaste a (.+)\.$/, "Você caiu para $1."],
+  [/^(\d+) partidas? · (\d+) G · (\d+) E · (\d+) P$/, (m, n, g, e, p) => `${n} ${n === "1" ? "partida" : "partidas"} · ${g} V · ${e} E · ${p} D`],
+  [/^(\d+) G · (\d+) E · (\d+) P$/, "$1 V · $2 E · $3 D"],
   [/^Canterano · evoluciona a (.+)$/, (m, x) => `Jogador da base · evolui para ${x.replace(/ o /g, " ou ")}`],
   [/^Sala ([A-Z0-9]{5})$/, "Sala $1"],
   [/^Duelo · sala ([A-Z0-9]{5})$/, "Duelo · sala $1"],

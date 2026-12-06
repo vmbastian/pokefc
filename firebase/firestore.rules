@@ -32,6 +32,12 @@ service cloud.firestore {
       allow create: if cuenta() && request.resource.data.anfitrion.uid == request.auth.uid;
       allow update: if request.auth != null && (
         request.auth.uid == resource.data.anfitrion.uid
+        // Si el anfitrión se cayó (sin latido por un minuto y medio), un jugador puede tomar su lugar
+        || (resource.data.estado != 'cerrada' && request.auth.uid in resource.data.jugadores
+            && resource.data.get('ts', 0) < request.time.toMillis() - 90000
+            && request.resource.data.anfitrion.uid == request.auth.uid
+            && request.resource.data.ts is int
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['anfitrion', 'ts', 'expira']))
         // Durante el torneo cada jugador marca que está listo y vota la velocidad
         || (resource.data.estado == 'jugando' && request.auth.uid in resource.data.jugadores
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listos', 'votos']))
@@ -69,6 +75,42 @@ service cloud.firestore {
       allow create, delete: if request.auth != null && request.auth.uid == uid;
       allow update: if request.auth != null && (request.auth.uid == uid
         || (resource.data.sala == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sala'])));
+    }
+
+    // Cola de Ranked. Igual que la de rival al azar, pero solo con cuenta.
+    match /colaRanked/{uid} {
+      allow read: if cuenta();
+      allow create, delete: if cuenta() && request.auth.uid == uid;
+      allow update: if cuenta() && (request.auth.uid == uid
+        || (resource.data.sala == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sala'])));
+    }
+
+    // Elo de Ranked. Todos lo leen (tabla). Cada cuenta escribe solo el suyo, una vez por sala ranked en la que jugó,
+    // a lo más una vez por minuto y moviendo el Elo como mucho 32 puntos (sube si gana, baja si pierde).
+    function rankedValido(elo0, pj0, pg0, pe0, pp0) {
+      let d = request.resource.data;
+      let sala = get(/databases/$(database)/documents/salas/$(d.ultima)).data;
+      return d.keys().hasOnly(['nombre', 'foto', 'elo', 'pj', 'pg', 'pe', 'pp', 'ultima', 'ts'])
+        && d.nombre is string && d.nombre.size() <= 40
+        && d.foto is string && d.foto.size() <= 500
+        && d.elo is int && d.elo >= 0 && math.abs(d.elo - elo0) <= 32
+        && d.pj == pj0 + 1
+        && ((d.pg == pg0 + 1 && d.pe == pe0 && d.pp == pp0 && d.elo >= elo0)
+          || (d.pe == pe0 + 1 && d.pg == pg0 && d.pp == pp0)
+          || (d.pp == pp0 + 1 && d.pg == pg0 && d.pe == pe0 && d.elo <= elo0))
+        && d.ultima is string && d.ultima.size() == 5
+        && sala.modo == 'ranked' && sala.anfitrion.uid != sala.invitado.uid
+        && (sala.anfitrion.uid == request.auth.uid || sala.invitado.uid == request.auth.uid)
+        && d.ts == request.time;
+    }
+    match /ranked/{uid} {
+      allow read: if true;
+      allow create: if cuenta() && request.auth.uid == uid && rankedValido(1000, 0, 0, 0, 0);
+      allow update: if cuenta() && request.auth.uid == uid
+        && rankedValido(resource.data.elo, resource.data.pj, resource.data.pg, resource.data.pe, resource.data.pp)
+        && request.resource.data.ultima != resource.data.ultima
+        && request.time > resource.data.ts + duration.value(1, 'm');
+      allow delete: if false;
     }
 
     // Ranking de la Copa del día. Todos pueden leerlo.

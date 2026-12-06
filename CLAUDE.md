@@ -48,6 +48,12 @@ Todo lo que se publica vive en **`docs/`** (GitHub Pages publica desde esa carpe
 - Cada ronda todos suben su equipo a `torneos/{c}/equipos/{ronda}_{uid}`. Cada cliente recalcula todo con `calcularTorneo` (determinista). Los partidos parten juntos cuando todos dicen listo, velocidad por votación. El anfitrión puede "seguir sin esperar" (juega su último equipo en automático).
 - **En un dispositivo** (`copaVivo`). Draft "de una vez" o alternado, botón "Solo resultados" por ronda.
 
+## Discord (servidor de la comunidad)
+- Lo maneja el bot del Worker. `https://auth.pokefc.com/discord/montar?k=ID_SERVIDOR` arma todo según `CANALES`, `IDIOMAS` y `ROLES_EQUIPO` (idempotente, si dice "Falta un poco" se abre otra vez). Los ids de canales quedan en KV `canales`.
+- Roles 🛠️ Dev (Bastián, DEV_ID en el Worker), 🟨 Árbitro (moderadores), 🤖 Bots, idiomas 🇪🇸 🇺🇸 🇧🇷 (botones en bienvenida, se puede tener más de uno).
+- Categorías ⚽ Poké FC (compartida, foros de sugerencias y bugs), una por idioma con los mismos canales y voces, 🛡️ Staff y 📦 Archivo.
+- `/discord/unirse?l=es` mete a la persona al servidor con idioma, jugador y rango (scope guilds.join). En la web se activa con `UNIRSE_LISTO` en `js/nube.js`.
+
 ## Probar en local
 
 `python3 tools/servidor.py` (puerto 8765, sirve `404.html` en rutas desconocidas como GitHub Pages) y Playwright. El entorno de nube no llega a gstatic, Showdown, PokéAPI ni Firebase, así que lo online no se puede probar ahí.

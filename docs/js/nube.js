@@ -1,11 +1,12 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061358";
+import { firebaseConfig } from "./firebase-config.js?v=202612061530";
 
 const V = "13.4.0";
 let fb = null;
 
 export const nubeActiva = () => !!firebaseConfig;
+export const nubeLista = () => !!fb;
 // usuario(): cuenta de verdad. Los invitados anónimos (solo para entrar a un duelo) no cuentan como sesión.
 export const usuario = () => (fb && fb.auth.currentUser && !fb.auth.currentUser.isAnonymous ? fb.auth.currentUser : null);
 export const sesion = () => (fb ? fb.auth.currentUser : null);
@@ -47,6 +48,21 @@ export async function enlazarCon(prov) {
   const i = document.createElement("input");
   i.type = "hidden"; i.name = "token"; i.value = token;
   f.appendChild(i); document.body.appendChild(f); f.submit();
+}
+// Botón de Discord. Entra al servidor con el idioma de la web y, si hay sesión, enlaza la cuenta para dar los roles solo.
+// Se abre en otra pestaña. Si algo falla, el Worker manda a la invitación normal.
+export const UNIRSE_LISTO = true; // el Worker ya tiene la ruta /discord/unirse
+export async function unirseDiscord(idioma) {
+  window.open("about:blank", "pfc_discord"); // se abre al tiro para que el navegador no la bloquee
+  const f = document.createElement("form");
+  f.method = "POST"; f.target = "pfc_discord"; f.action = `${AUTH}/discord/unirse?l=${encodeURIComponent(idioma)}`;
+  const u = usuario();
+  if (u) {
+    const i = document.createElement("input");
+    i.type = "hidden"; i.name = "token"; i.value = await u.getIdToken();
+    f.appendChild(i);
+  }
+  document.body.appendChild(f); f.submit(); f.remove();
 }
 export async function enlazarGoogle() {
   await fb.A.linkWithPopup(fb.auth.currentUser, new fb.A.GoogleAuthProvider());
@@ -121,6 +137,13 @@ export async function rankingCopaDia(fecha, n = 25) {
 
 // ----- Salas online (duelos entre amigos) -----
 // salas/{codigo}: anfitrión, invitado, semilla y el equipo de cada uno cuando termina su draft.
+// Limpieza. Cada documento online lleva "expira". El Worker de Cloudflare borra lo vencido cada 10 minutos
+// (worker/auth.js, limpiarVencidos). Ver firebase/README.md.
+const MIN = 60000, HORA = 60 * MIN, DIA = 24 * HORA;
+const expira = (ms) => fb.F.Timestamp.fromMillis(Date.now() + ms);
+// Vida de cada cosa. La sala de duelo se renueva con cada equipo y revancha. El torneo en espera se renueva con el latido
+// del anfitrión, al empezar tiene 3 horas, al terminar quedan 20 minutos para ver la tabla y si el anfitrión lo cierra vence ya.
+const VIDA = { sala: 2 * HORA, torneoEspera: 30 * MIN, torneoJugando: 3 * HORA, torneoFinal: 20 * MIN, cola: 10 * MIN };
 const yo = () => { const u = sesion(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: u.photoURL || "" }; };
 export async function crearSala(modo = "normal") {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -131,7 +154,7 @@ export async function crearSala(modo = "normal") {
       await fb.F.runTransaction(fb.db, async (tx) => {
         if ((await tx.get(ref)).exists()) throw new Error("ocupado");
         tx.set(ref, { codigo, modo, anfitrion: yo(), invitado: null, semilla: `duelo-${codigo}-${Date.now()}`,
-          equipos: {}, revancha: 0, creada: fb.F.serverTimestamp() });
+          equipos: {}, revancha: 0, creada: fb.F.serverTimestamp(), expira: expira(VIDA.sala) });
       });
       return codigo;
     } catch (e) { if (e.message !== "ocupado") throw e; }
@@ -151,22 +174,24 @@ export async function unirseSala(codigo) {
   });
 }
 export const escucharSala = (codigo, cb) => fb.F.onSnapshot(fb.F.doc(fb.db, "salas", codigo), (s) => cb(s.exists() ? s.data() : null));
-export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [`equipos.${sesion().uid}`]: eqJSON });
+export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [`equipos.${sesion().uid}`]: eqJSON, expira: expira(VIDA.sala) });
 // Marca un campo de la sala (listos para empezar, votos de velocidad)
 export const marcarSala = (codigo, ruta, valor) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [ruta]: valor });
-export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { equipos: {}, revancha: n, semilla: `duelo-${codigo}-${Date.now()}` });
+export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { equipos: {}, revancha: n, semilla: `duelo-${codigo}-${Date.now()}`, expira: expira(VIDA.sala) });
 
 // ----- Cola para jugar contra alguien al azar -----
 // cola/{uid}: quien espera rival. El que encuentra a otro esperando crea la sala (como anfitrión) y le avisa en su documento.
+// Ranked usa su propia cola (colaRanked, solo con cuenta) y prefiere al rival con el Elo más cercano.
 const VIGENCIA_COLA = 45000;   // una entrada sin latido por 45 s se ignora
-export function buscarRival(alEsperar = () => {}) {
-  const me = yo(), refYo = fb.F.doc(fb.db, "cola", me.uid);
+export function buscarRival(alEsperar = () => {}, { ranked = false, elo = ELO_INICIAL } = {}) {
+  const coleccion = ranked ? "colaRanked" : "cola", modo = ranked ? "ranked" : "aleatorio";
+  const me = ranked ? { ...yo(), elo } : yo(), refYo = fb.F.doc(fb.db, coleccion, me.uid);
   let cancelado = false, latido = null, reintento = null, dejar = null;
   const limpiar = () => { clearInterval(latido); clearInterval(reintento); dejar?.(); };
   const promesa = new Promise(async (ok, mal) => {
     try {
-      await fb.F.setDoc(refYo, { u: me, ts: Date.now(), sala: null });
-      latido = setInterval(() => fb.F.updateDoc(refYo, { ts: Date.now() }).catch(() => {}), 15000);
+      await fb.F.setDoc(refYo, { u: me, ts: Date.now(), sala: null, expira: expira(VIDA.cola) });
+      latido = setInterval(() => fb.F.updateDoc(refYo, { ts: Date.now(), expira: expira(VIDA.cola) }).catch(() => {}), 15000);
       // Si otro me encontró, en mi documento aparece la sala
       dejar = fb.F.onSnapshot(refYo, (s) => {
         const sala = s.exists() && s.data().sala;
@@ -174,11 +199,12 @@ export function buscarRival(alEsperar = () => {}) {
       });
       const intentar = async () => {
         if (cancelado) return;
-        const q = fb.F.query(fb.F.collection(fb.db, "cola"), fb.F.where("sala", "==", null), fb.F.limit(25));
+        const q = fb.F.query(fb.F.collection(fb.db, coleccion), fb.F.where("sala", "==", null), fb.F.limit(25));
         const lista = (await fb.F.getDocs(q)).docs.map((d) => d.data())
-          .filter((d) => d.u.uid !== me.uid && Date.now() - d.ts < VIGENCIA_COLA).sort((a, b) => a.ts - b.ts);
+          .filter((d) => d.u.uid !== me.uid && Date.now() - d.ts < VIGENCIA_COLA)
+          .sort((a, b) => (ranked ? Math.abs((a.u.elo ?? ELO_INICIAL) - elo) - Math.abs((b.u.elo ?? ELO_INICIAL) - elo) : 0) || a.ts - b.ts);
         for (const otro of lista) {
-          const codigo = await emparejar(me, otro.u).catch(() => null);
+          const codigo = await emparejar(me, otro.u, coleccion, modo).catch(() => null);
           if (codigo) { limpiar(); fb.F.deleteDoc(refYo).catch(() => {}); return ok(codigo); }
         }
         alEsperar();
@@ -191,18 +217,50 @@ export function buscarRival(alEsperar = () => {}) {
   return { promesa, cancelar };
 }
 // Crea la sala para los dos, solo si ninguno de los dos fue emparejado ya por otro
-async function emparejar(me, otro) {
+async function emparejar(me, otro, coleccion = "cola", modo = "aleatorio") {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const codigo = Array.from({ length: 5 }, () => letras[Math.floor(Math.random() * letras.length)]).join("");
-  const refSala = fb.F.doc(fb.db, "salas", codigo), refOtro = fb.F.doc(fb.db, "cola", otro.uid), refYo = fb.F.doc(fb.db, "cola", me.uid);
+  const refSala = fb.F.doc(fb.db, "salas", codigo), refOtro = fb.F.doc(fb.db, coleccion, otro.uid), refYo = fb.F.doc(fb.db, coleccion, me.uid);
   return fb.F.runTransaction(fb.db, async (tx) => {
     const [o, y, s] = [await tx.get(refOtro), await tx.get(refYo), await tx.get(refSala)];
     if (!o.exists() || o.data().sala || (y.exists() && y.data().sala) || s.exists()) return null;
-    tx.set(refSala, { codigo, modo: "aleatorio", anfitrion: me, invitado: otro, semilla: `duelo-${codigo}-${Date.now()}`,
-      equipos: {}, revancha: 0, creada: fb.F.serverTimestamp() });
+    tx.set(refSala, { codigo, modo, anfitrion: me, invitado: otro, semilla: `duelo-${codigo}-${Date.now()}`,
+      equipos: {}, revancha: 0, creada: fb.F.serverTimestamp(), expira: expira(VIDA.sala) });
     tx.update(refOtro, { sala: codigo });
     if (y.exists()) tx.update(refYo, { sala: codigo });
     return codigo;
+  });
+}
+
+// ----- Ranked 1 vs 1 -----
+// ranked/{uid}: Elo, partidas jugadas, ganadas, empatadas y perdidas, y la última sala registrada (una vez por sala).
+// Todos lo leen para la tabla. Cada cuenta escribe solo el suyo y las reglas limitan cuánto puede cambiar.
+export const ELO_INICIAL = 1000, K_ELO = 32;
+const RANKED_VACIO = { elo: ELO_INICIAL, pj: 0, pg: 0, pe: 0, pp: 0 };
+export async function miRanked() {
+  const u = usuario(); if (!u) return null;
+  const s = await fb.F.getDoc(fb.F.doc(fb.db, "ranked", u.uid));
+  return s.exists() ? { ...RANKED_VACIO, ...s.data() } : { ...RANKED_VACIO };
+}
+export async function tablaRanked(n = 10) {
+  const F = fb.F;
+  const q = F.query(F.collection(fb.db, "ranked"), F.orderBy("elo", "desc"), F.limit(n));
+  return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+}
+// Cambio de Elo. s es 1 si gana, 0.5 si empata y 0 si pierde.
+export const deltaElo = (mio, rival, s) => Math.round(K_ELO * (s - 1 / (1 + 10 ** ((rival - mio) / 400))));
+// Registra el resultado de una sala ranked. Devuelve { antes, despues } o null si esa sala ya se contó.
+export async function registrarRanked(codigo, delta, s) {
+  const u = usuario(); if (!u) return null;
+  const ref = fb.F.doc(fb.db, "ranked", u.uid);
+  return fb.F.runTransaction(fb.db, async (tx) => {
+    const snap = await tx.get(ref), d = snap.exists() ? { ...RANKED_VACIO, ...snap.data() } : { ...RANKED_VACIO };
+    if (d.ultima === codigo) return null;
+    const elo = Math.max(0, d.elo + delta);
+    tx.set(ref, { nombre: (u.displayName || "Entrenador").slice(0, 40), foto: String(u.photoURL || "").slice(0, 500),
+      elo, pj: d.pj + 1, pg: d.pg + (s === 1 ? 1 : 0), pe: d.pe + (s === 0.5 ? 1 : 0), pp: d.pp + (s === 0 ? 1 : 0),
+      ultima: codigo, ts: fb.F.serverTimestamp() });
+    return { antes: d.elo, despues: elo };
   });
 }
 
@@ -224,9 +282,9 @@ export async function crearTorneo(modo = "vidas", { nombre = "", clave = "", fot
         if ((await tx.get(ref)).exists()) throw new Error("ocupado");
         tx.set(ref, { codigo, modo, estado: "sala", anfitrion: me, jugadores: { [me.uid]: { ...me, orden: Date.now() } },
           nombreSala: (nombre || `Sala de ${me.nombre}`).slice(0, 40), privada: !!clave, ts: Date.now(),
-          semilla: `torneo-${codigo}-${Date.now()}`, auto: {}, creada: fb.F.serverTimestamp() });
+          semilla: `torneo-${codigo}-${Date.now()}`, auto: {}, creada: fb.F.serverTimestamp(), expira: expira(VIDA.torneoEspera) });
       });
-      if (clave) await fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "privado", "clave"), { h: await sha(await paseDe(codigo, clave)) });
+      if (clave) await fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "privado", "clave"), { h: await sha(await paseDe(codigo, clave)), expira: expira(3 * DIA) });
       return codigo;
     } catch (e) { if (e.message !== "ocupado") throw e; }
   }
@@ -263,10 +321,31 @@ export function escucharSalasAbiertas(cb) {
     .sort((a, b) => (a.privada - b.privada) || (b.ts - a.ts))), () => cb(null));
 }
 export const escucharTorneo = (codigo, cb) => fb.F.onSnapshot(refTorneo(codigo), (s) => cb(s.exists() ? s.data() : null));
-export const marcarTorneo = (codigo, campos) => fb.F.updateDoc(refTorneo(codigo), campos);
-export const latidoTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { ts: Date.now() }).catch(() => {});
+// Al empezar o cerrar (solo el anfitrión cambia el estado) se ajusta cuánto vive el torneo
+export const marcarTorneo = (codigo, campos) => fb.F.updateDoc(refTorneo(codigo), {
+  ...campos,
+  ...(campos.estado === "jugando" ? { expira: expira(VIDA.torneoJugando) } : campos.estado === "cerrada" ? { expira: expira(0) } : {}),
+});
+// El anfitrión avisa cada 20 s que sigue conectado (en la sala y durante el torneo). Mientras lo haga, el torneo no vence.
+export const latidoTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { ts: Date.now(), expira: expira(VIDA.torneoEspera) }).catch(() => {});
+// Datos del jugador para ponerlo de anfitrión (sin el orden ni el pase)
+const comoAnfitrion = (j) => ({ uid: j.uid, nombre: j.nombre || "Entrenador", foto: j.foto || "", dt: j.dt || "" });
+// Sin latido por un minuto y medio el anfitrión se dio por caído (una pestaña de fondo puede latir solo una vez por minuto)
+export const SIN_ANFITRION = 90000;
+// El anfitrión sale de la sala. Si queda alguien, el que llegó primero pasa a ser el anfitrión. Si no, la sala se cierra.
+export async function salirAnfitrion(codigo, t) {
+  const yoUid = sesion().uid;
+  const otros = Object.values(t.jugadores || {}).filter((j) => j.uid !== yoUid).sort((a, b) => a.orden - b.orden);
+  if (!otros.length) return marcarTorneo(codigo, { estado: "cerrada" });
+  return fb.F.updateDoc(refTorneo(codigo), { anfitrion: comoAnfitrion(otros[0]), [`jugadores.${yoUid}`]: fb.F.deleteField(), ts: Date.now() });
+}
+// Si el anfitrión se cayó (sin latido), un jugador toma su lugar. Las reglas solo lo dejan si de verdad no hay latido.
+export const tomarAnfitrion = (codigo, t) =>
+  fb.F.updateDoc(refTorneo(codigo), { anfitrion: comoAnfitrion(t.jugadores[sesion().uid]), ts: Date.now(), expira: expira(VIDA.torneoEspera) });
+// El anfitrión llegó a la tabla final. Quedan unos minutos para que todos la vean y el Worker lo borra.
+export const terminarTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { expira: expira(VIDA.torneoFinal) }).catch(() => {});
 export const salirTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${sesion().uid}`]: fb.F.deleteField() });
 export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
-  fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON });
+  fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA) });
 export const escucharEquiposTorneo = (codigo, cb) =>
   fb.F.onSnapshot(fb.F.collection(fb.db, "torneos", codigo, "equipos"), (s) => cb(s.docs.map((d) => d.data())));
