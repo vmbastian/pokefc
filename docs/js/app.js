@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061647";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061647";
-import * as GUARDADO from "./guardado.js?v=202612061647";
-import { NOVEDADES } from "./novedades.js?v=202612061647";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061647";
-import { Azar, derivar } from "./azar.js?v=202612061647";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061700";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061700";
+import * as GUARDADO from "./guardado.js?v=202612061700";
+import { NOVEDADES } from "./novedades.js?v=202612061700";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061700";
+import { Azar, derivar } from "./azar.js?v=202612061700";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061647";
-import * as COL from "./coleccion.js?v=202612061647";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061700";
+import * as COL from "./coleccion.js?v=202612061700";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061647";
-import { filtrar, simular } from "./partido.js?v=202612061647";
-import * as NUBE from "./nube.js?v=202612061647";
-import { compartir } from "./compartir.js?v=202612061647";
-import { AVATARES } from "./avatares.js?v=202612061647";
-import * as MUS from "./musica.js?v=202612061647";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061647";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061700";
+import { filtrar, simular } from "./partido.js?v=202612061700";
+import * as NUBE from "./nube.js?v=202612061700";
+import { compartir } from "./compartir.js?v=202612061700";
+import { AVATARES } from "./avatares.js?v=202612061700";
+import * as MUS from "./musica.js?v=202612061700";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061700";
 
 const app = document.getElementById("app");
 
@@ -380,7 +380,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = colorValido(e
     if (c.jug) {
       const r = ratingEn(c.jug.p, c, c.jug.perfil);
       const obj = c.jug.obj ? ` · ${OBJETOS[c.jug.obj].n}` : "";
-      return `<div class="slot" style="${pos}" data-ficha="${regFicha(c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, 'class="item-slot"') : ""}<div class="base" style="background:${colorBase}"></div>
+      return `<div class="slot" style="${pos}" data-ficha="${regFicha(c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, "item-slot") : ""}<div class="base" style="background:${colorBase}"></div>
         <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num" title="${SIGLAS[c.etq] || c.etq}">${c.etq} ${r}</span></div>`;
     }
     const puede = clic && oferta && c.rol !== "POR";
@@ -1456,7 +1456,7 @@ const RAREZA_OBJ = { restos: "comun", chaleco_asalto: "comun", cinta_fuerte: "co
 const ITEM_SPRITE = { restos: "leftovers", cinta_eleccion: "choice-band", gafas_eleccion: "choice-specs", panuelo_eleccion: "choice-scarf",
   vidasfera: "life-orb", chaleco_asalto: "assault-vest", banda_focus: "focus-sash", lupa: "wide-lens", polvo_brillo: "bright-powder",
   casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band" };
-const iconoObjeto = (o, extra = "") => `<img class="item-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${ITEM_SPRITE[o]}.png" alt="" ${extra}>`;
+const iconoObjeto = (o, clase = "") => `<img class="item-ico${clase ? " " + clase : ""}" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${ITEM_SPRITE[o]}.png" alt="">`;
 const ICONO = {
   entreno: `<span class="rec-ico">🏋️</span>`,
   global: `<span class="rec-ico">📣</span>`,
@@ -1494,18 +1494,27 @@ const tarjetaRec = (rec, i) => {
   return `<button class="recompensa rz-${rz}" data-i="${i}" style="--rz:${color}"><span class="rz">${nRz}</span>${ico}<b>${titulo}</b>${desc}</button>`;
 };
 
+// Mejor puesto de un Pokémon y su media ahí. Si empata, gana su rol natural.
+const mejorPuesto = (p) => Object.entries(p.aj).reduce((m, x) => (x[1] > m[1] ? x : m), [p.r?.[0] ?? "MC", p.aj[p.r?.[0]] ?? 0]);
 // nuevo: Pokémon que llegaría. A la izquierda de cada jugador se ve cuánto rendiría el nuevo en ese puesto (verde si mejora, rojo si empeora).
 function elegirJugador(eq, titulo, { banca = false, extra = "", cancelar = "", nuevo = null } = {}) {
   return new Promise((res) => {
     const lista = [...eq.casillas.map((c) => [c, c.jug]), ...(banca ? eq.banca.map((b) => [null, b]) : [])];
+    // En la banca se compara la media general (en su mejor puesto) del nuevo con la del suplente
     const comp = (c, j) => {
-      if (!nuevo || !c) return nuevo ? `<span class="nuevo-r"></span>` : "";
-      const r = ratingEn(nuevo, c, pie(nuevo)), d = r - ratingEn(j.p, c, j.perfil);
-      return `<span class="nuevo-r ${d > 0 ? "mejora" : d < 0 ? "empeora" : ""}" title="${esc(nuevo.n)} rendiría ${r} aquí">${r}<small>${d > 0 ? "+" : ""}${d}</small></span>`;
+      if (!nuevo) return "";
+      const [rolN, r] = c ? [null, ratingEn(nuevo, c, pie(nuevo))] : mejorPuesto(nuevo);
+      const d = r - (c ? ratingEn(j.p, c, j.perfil) : mejorPuesto(j.p)[1]);
+      const tit = c ? `${esc(nuevo.n)} rendiría ${r} aquí` : `${esc(nuevo.n)} tiene ${r} de media en su mejor puesto (${NOMBRE_ROL[rolN]})`;
+      return `<span class="nuevo-r ${d > 0 ? "mejora" : d < 0 ? "empeora" : ""}" title="${tit}">${r}<small>${d > 0 ? "+" : ""}${d}</small></span>`;
+    };
+    const fila = (c, j) => {
+      if (c) return `<span><b>${c.etq}</b> ${esc(nombreCorto(j.p))}</span><span class="nota-n">${ratingEn(j.p, c, j.perfil)}</span>`;
+      const [rol, m] = mejorPuesto(j.p);
+      return `<span><b>SUP</b> ${esc(nombreCorto(j.p))}<small class="sup-mejor" title="Su mejor puesto">${NOMBRE_ROL[rol]}</small></span><span class="nota-n" title="Media en su mejor puesto">${m}</span>`;
     };
     pantalla(`<h2>${titulo}</h2>${extra}<div class="lista-j ${nuevo ? "con-nuevo" : ""}">${lista.map(([c, j], i) =>
-      `<button class="it" data-i="${i}">${comp(c, j)}${img(j.p)}<span><b>${c ? c.etq : "SUP"}</b> ${esc(nombreCorto(j.p))}</span>
-      <span class="nota-n">${c ? ratingEn(j.p, c, j.perfil) : ""}</span></button>`).join("")}</div>
+      `<button class="it" data-i="${i}">${comp(c, j)}${img(j.p)}${fila(c, j)}</button>`).join("")}</div>
       ${cancelar ? `<div class="fila" style="margin-top:12px"><button class="btn sec" id="cancelar">${cancelar}</button></div>` : ""}`);
     $$("[data-i]").forEach((b) => (b.onclick = () => res(lista[+b.dataset.i])));
     if (cancelar) $("#cancelar").onclick = () => res(null);
@@ -2138,10 +2147,17 @@ async function copaVivo() {
     const cruces = [];
     for (let i = 0; i + 1 < vivos.length; i += 2) cruces.push([vivos[i], vivos[i + 1]]);
     if (vivos.length % 2) {
-      const f = equipoClub(sortearClubes(rng, 1)[0], rng, new Set(), 1 + Math.min(2, Math.floor(ronda / 3)));
-      f.nombre += " (CPU)";
-      autoAsignar(f, rng.sample(Object.keys(OBJETOS), Math.min(14, ronda)));
-      cruces.push([vivos[vivos.length - 1], { eq: f, cpu: true }]);
+      const fuera = jug.filter((j) => j.vidas <= 0);
+      if (fuera.length) {
+        const f = copiaEq(rng.choice(fuera).eq);
+        f.nombre += " (eliminado)";
+        cruces.push([vivos[vivos.length - 1], { eq: f, cpu: true }]);
+      } else {
+        const f = equipoClub(sortearClubes(rng, 1)[0], rng, new Set(), 1 + Math.min(2, Math.floor(ronda / 3)));
+        f.nombre += " (CPU)";
+        autoAsignar(f, rng.sample(Object.keys(OBJETOS), Math.min(14, ronda)));
+        cruces.push([vivos[vivos.length - 1], { eq: f, cpu: true }]);
+      }
     }
     let verRapido = false;
     await new Promise((ok) => {
@@ -2289,7 +2305,7 @@ function torneoLive() {
   const empezar = () => { try { dejar = NUBE.escucharSalasAbiertas(pintar); } catch (e) { if (++intentos < 20) setTimeout(empezar, 300); } };
   empezar();
 }
-// Foto de un jugador en la sala: la de su cuenta (Discord o Google) y si no, su entrenador
+// Foto de un jugador en la sala. Su entrenador, o la foto de su cuenta si la eligió en Mi cuenta
 const fotoJugador = (j) => j.foto ? `<img src="${esc(j.foto)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
   : j.dt ? `<img src="${esc(j.dt)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" class="tl-foto dt">` : `<span class="tl-ini" title="${esc(j.nombre)}">${esc((j.nombre || "?")[0])}</span>`;
 
@@ -2433,11 +2449,19 @@ function calcularTorneo(t, docs, hasta) {
     const cruces = [];
     for (let i = 0; i + 1 < vivos.length; i += 2) cruces.push([vivos[i], vivos[i + 1]]);
     if (vivos.length % 2) {
+      // Si hay eliminados, el que queda sin rival juega contra el último equipo de uno de ellos. Si no, contra un club de la CPU.
       const rc = derivar(t.semilla, "cpu", r);
-      const f = equipoClub(sortearClubes(rc, 1)[0], rc, new Set(), 1 + Math.min(2, Math.floor(r / 3)));
-      f.nombre += " (CPU)";
-      autoAsignar(f, rc.sample(Object.keys(OBJETOS), Math.min(14, r)));
-      cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, nombre: f.nombre, eq: f, vidas: 1 }]);
+      const fuera = jug.filter((j) => j.vidas <= 0 && j.ultimo);
+      if (fuera.length) {
+        const e = rc.choice(fuera), f = copiaEq(e.ultimo);
+        f.nombre += " (eliminado)";
+        cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, fantasma: e.uid, nombre: e.nombre, eq: f, vidas: 1 }]);
+      } else {
+        const f = equipoClub(sortearClubes(rc, 1)[0], rc, new Set(), 1 + Math.min(2, Math.floor(r / 3)));
+        f.nombre += " (CPU)";
+        autoAsignar(f, rc.sample(Object.keys(OBJETOS), Math.min(14, r)));
+        cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, nombre: f.nombre, eq: f, vidas: 1 }]);
+      }
     }
     const antes = new Map(jug.map((j) => [j.uid, { vidas: j.vidas, dif: j.dif, s: j.s && { ...j.s } }]));   // la tabla como estaba al empezar la ronda
     const partidos = cruces.map(([a, b], i) => {
@@ -2648,6 +2672,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   // Paneles de la espera: uno por entrenador, con su avance y el tiempo que le queda
   const totalPicks = (eq) => (eq?.casillas?.length || 11) + TAM_BANCA;
   const picksDe = (eq) => (eq ? eq.casillas.filter((c) => c.jug).length + eq.banca.length : 0);
+  const vistoPick = new Map();
   const panelesEspera = (calc) => t.lista.map((u) => {
     const j = t.jugadores[u] || { nombre: "?" }, jc = calc.jug.find((x) => x.uid === u);
     const listo = docs.some((d) => d.uid === u && d.ronda === visto + 1);
@@ -2659,7 +2684,11 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       const prog = docs.find((d) => d.uid === u && d.ronda === 0), eq = prog ? JSON.parse(prog.eq) : null, n = picksDe(eq), tot = totalPicks(eq);
       barra = Math.round((n / tot) * 100);
       estado = eq ? `<span class="tl-p-est">${n} de ${tot}</span>` : `<span class="tl-p-est">Armando su equipo</span>`;
-      if (eq && prog.ts?.toMillis) reloj = `<span class="tl-p-reloj" data-hasta="${prog.ts.toMillis() + 30000}"></span>`;
+      // La hora del último pick viene de la nube. Si no viene (otro con una versión antigua del sitio), se usa cuándo se vio cambiar aquí.
+      const v = vistoPick.get(u);
+      if (!v || v.n !== n) vistoPick.set(u, { n, t: Date.now() + desfase });
+      const desde = prog?.ts?.toMillis ? prog.ts.toMillis() : vistoPick.get(u).t;
+      if (eq) reloj = `<span class="tl-p-reloj" data-hasta="${desde + 30000}"></span>`;
     } else estado = `<span class="tl-p-est">Eligiendo recompensa</span>`;
     return `<div class="tl-panel ${u === yoUid ? "yo" : ""} ${listo ? "listo" : ""}">${fotoJugador(j)}<b>${esc(j.nombre)}</b>${estado}
       <div class="tl-p-barra"><i style="width:${barra}%"></i></div>${reloj}</div>`;
@@ -2748,7 +2777,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta">${tablaTorneo(calc.jug.map((j) => ({ ...j, ...ronda.antes.get(j.uid) })), llave, yoUid)}</div>
         <h3 style="margin-top:14px">Partidos</h3>
         ${mio ? "" : `<p class="sub" style="margin:0 0 8px">Eres espectador. Toca un partido para mirarlo en vivo.</p>`}
-        <div class="lista-j" style="width:100%">${ronda.partidos.map((p, i) => `<${mio ? "div" : `button data-mirar="${i}"`} class="it ${p === mio ? "mio" : ""} ${mio ? "" : "tl-mirar"}" style="grid-template-columns:1fr auto 1fr"><b>${esc(p.A.nombre)}<small class="tl-dueno"> ${esc(p.a.nombre)}</small></b><span>${mio ? "vs" : "👁 Mirar"}</span><b style="text-align:right">${esc(p.B.nombre)}<small class="tl-dueno"> ${esc(p.b.nombre)}</small></b></${mio ? "div" : "button"}>`).join("")}</div>
+        <div class="lista-j" style="width:100%">${ronda.partidos.map((p, i) => `<${mio ? "div" : `button data-mirar="${i}"`} class="it ${p === mio || p.b.fantasma === yoUid ? "mio" : ""} ${mio ? "" : "tl-mirar"}" style="grid-template-columns:1fr auto 1fr"><b>${esc(p.A.nombre)}<small class="tl-dueno"> ${esc(p.a.nombre)}</small></b><span>${mio ? "vs" : "👁 Mirar"}</span><b style="text-align:right">${esc(p.B.nombre)}<small class="tl-dueno"> ${esc(p.b.nombre)}</small></b></${mio ? "div" : "button"}>`).join("")}</div>
         ${cambiosRondaHTML(calc, visto - 1, yoUid)}
         <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">${mio ? "Estoy listo" : "Solo resultados"}</button>${botonSalir(calc)}</div></div>`);
       const fin = mio ? plazo(30) : () => {};
@@ -3256,6 +3285,11 @@ async function miCuenta() {
       ${fila("x", "X", x, "x")}
       ${fila("discord", "Discord", discord, "discord", !NUBE.PROVEEDORES_LISTOS.discord)}
     </div>
+    ${u.photoURL ? `<h3 style="margin-top:18px">Foto que ven los demás</h3><p class="sub">En el Torneo LIVE y en los rankings.</p>
+    <div class="foto-elige">
+      <button class="estilo ${CONFIG.fotoCuenta ? "" : "on"}" data-foto="dt"><div class="muestras">${imgEntrenador(av, 'id="fe-dt"')}</div><span>Mi entrenador</span></button>
+      <button class="estilo ${CONFIG.fotoCuenta ? "on" : ""}" data-foto="cuenta"><div class="muestras"><img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" class="foto-cuenta"></div><span>Foto de mi cuenta</span></button>
+    </div>` : ""}
     <h3 style="margin-top:18px">Tu avatar</h3><p class="sub">Sale arriba, en tu banca como DT y en el ranking.</p>
     ${selectorAvatarHTML(av)}
     <div class="fila" style="margin-top:18px"><button class="btn sec" id="salir">Cerrar sesión</button></div>`);
@@ -3264,7 +3298,12 @@ async function miCuenta() {
     if (!n) return;
     try { await NUBE.cambiarNombre(n); $("#guardar-nom").textContent = "✓ Guardado"; } catch (e) { alert("No se pudo guardar el nombre."); }
   };
-  activarSelectorAvatar(() => { const g = $(".avatar-grande"); if (g) g.src = urlEntrenador(CONFIG.entrenador); });
+  activarSelectorAvatar(() => { for (const g of [$(".avatar-grande"), $("#fe-dt")]) if (g) g.src = urlEntrenador(CONFIG.entrenador); });
+  $$("[data-foto]").forEach((b) => (b.onclick = () => {
+    CONFIG.fotoCuenta = b.dataset.foto === "cuenta"; guardarConfig();
+    NUBE.guardarPerfil({ fotoCuenta: CONFIG.fotoCuenta }).catch(() => {});
+    $$("[data-foto]").forEach((x) => x.classList.toggle("on", x === b));
+  }));
   $$("[data-enlazar]").forEach((b) => (b.onclick = async () => {
     const p = b.dataset.enlazar;
     if (p === "google") {
@@ -3456,7 +3495,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061647")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061700")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
@@ -3504,6 +3543,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
     history.replaceState(null, "", location.pathname + location.search);
   }
   try {
+    NUBE.fijarFoto(() => ({ cuenta: !!CONFIG.fotoCuenta, dt: urlEntrenador(CONFIG.entrenador || "red") }));
     await NUBE.iniciarNube(async (u) => {
       if (u && document.getElementById("d-pide-cuenta")) abrirRuta(history.state?.r || "duel");
       if (!u) {
@@ -3516,6 +3556,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
         const perfil = await NUBE.bajarPerfil();
         if (perfil.avatar && perfil.avatar !== CONFIG.entrenador) { CONFIG.entrenador = perfil.avatar; guardarConfig(); pintarAvatar(); }
         else if (!perfil.avatar) NUBE.guardarPerfil({ avatar: CONFIG.entrenador || "red" }).catch(() => {});
+        if (typeof perfil.fotoCuenta === "boolean" && perfil.fotoCuenta !== !!CONFIG.fotoCuenta) { CONFIG.fotoCuenta = perfil.fotoCuenta; guardarConfig(); }
         if (NUBE.conGoogle() && !perfil.enlaces?.google) NUBE.guardarPerfil({ enlaces: { google: true } }).catch(() => {});
       } catch (e) { /* nada */ }
       try {

@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061647";
+import { firebaseConfig } from "./firebase-config.js?v=202612061700";
 
 const V = "13.4.0";
 let fb = null;
@@ -125,7 +125,7 @@ export async function enviarCopaDia(fecha, { equipo, puntaje, ronda, dif, gf = 0
   const u = usuario(); if (!u) return false;
   const ref = fb.F.doc(fb.db, "copaDia", fecha, "resultados", u.uid);
   if ((await fb.F.getDoc(ref)).exists()) return false;
-  await fb.F.setDoc(ref, { nombre: (u.displayName || "Entrenador").slice(0, 40), foto: String(foto || u.photoURL || "").slice(0, 500),
+  await fb.F.setDoc(ref, { nombre: (u.displayName || "Entrenador").slice(0, 40), foto: String(fotoCuenta(u) || foto || fotoVisible(u)).slice(0, 500),
     equipo: String(equipo).slice(0, 30), puntaje, ronda, dif, gf, campeon: !!campeon, alineacion: String(alineacion).slice(0, 400), ts: fb.F.serverTimestamp() });
   return true;
 }
@@ -144,7 +144,13 @@ const expira = (ms) => fb.F.Timestamp.fromMillis(Date.now() + ms);
 // Vida de cada cosa. La sala de duelo se renueva con cada equipo y revancha. El torneo en espera se renueva con el latido
 // del anfitrión, al empezar tiene 3 horas, al terminar quedan 20 minutos para ver la tabla y si el anfitrión lo cierra vence ya.
 const VIDA = { sala: 2 * HORA, torneoEspera: 30 * MIN, torneoJugando: 3 * HORA, torneoFinal: 20 * MIN, cola: 10 * MIN };
-const yo = () => { const u = sesion(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: u.photoURL || "" }; };
+// Foto que ven los demás (Torneo LIVE, rankings). Por defecto el entrenador. La de la cuenta (Discord o Google)
+// solo si la persona la elige en Mi cuenta. app.js registra de dónde sale esa elección.
+let prefFoto = () => ({ cuenta: false, dt: "" });
+export const fijarFoto = (fn) => { prefFoto = fn; };
+const fotoCuenta = (u) => (prefFoto().cuenta && u?.photoURL) || "";
+const fotoVisible = (u) => fotoCuenta(u) || prefFoto().dt || "";
+const yo = () => { const u = sesion(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: fotoCuenta(u) }; };
 export async function crearSala(modo = "normal") {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   for (let i = 0; i < 5; i++) {
@@ -257,7 +263,7 @@ export async function registrarRanked(codigo, delta, s) {
     const snap = await tx.get(ref), d = snap.exists() ? { ...RANKED_VACIO, ...snap.data() } : { ...RANKED_VACIO };
     if (d.ultima === codigo) return null;
     const elo = Math.max(0, d.elo + delta);
-    tx.set(ref, { nombre: (u.displayName || "Entrenador").slice(0, 40), foto: String(u.photoURL || "").slice(0, 500),
+    tx.set(ref, { nombre: (u.displayName || "Entrenador").slice(0, 40), foto: String(fotoVisible(u)).slice(0, 500),
       elo, pj: d.pj + 1, pg: d.pg + (s === 1 ? 1 : 0), pe: d.pe + (s === 0.5 ? 1 : 0), pp: d.pp + (s === 0 ? 1 : 0),
       ultima: codigo, ts: fb.F.serverTimestamp() });
     return { antes: d.elo, despues: elo };
