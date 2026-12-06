@@ -5,6 +5,9 @@ export const HTML_LANG = "en-US";
 export const TEXTOS = {
   "Su mejor puesto": "Best position", "Media en su mejor puesto": "Rating in best position",
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
+  // Partido
+  "Siguen jugando": "Still playing",
+  "Cambio": "Substitution", "Entró": "Came on", "Esperando que terminen los partidos": "Waiting for the matches to finish", "Los resultados se ven cuando todos terminen de jugar.": "Results show up when everyone finishes playing.",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Give it a nickname. It shows in your collection and your matches.", "Ese mote no se puede. Prueba con otro.": "That nickname isn't allowed. Try another one.",
   "Ponle un mote. Se ve en tu colección.": "Give it a nickname. It shows in your collection.", "Quitar mote": "Remove nickname", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Tap a Pokémon in your Pokédex to give it a nickname.", "Toca un Pokémon que tengas para ponerle mote.": "Tap a Pokémon you have to give it a nickname.",
@@ -54,7 +57,7 @@ export const TEXTOS = {
   "Continuar con Google": "Continue with Google", "Continuar con X": "Continue with X", "Continuar con Discord": "Continue with Discord",
   "Cuentas enlazadas": "Linked accounts", "Enlazar": "Link", "✓ Enlazada": "✓ Linked", "Nombre de entrenador": "Trainer name", "Tu avatar": "Your avatar",
   "Es el nombre que sale en el ranking.": "This is the name shown on the leaderboard.",
-  "Sale arriba, en tu banca como DT y en el ranking.": "Shown at the top, on your bench as coach and on the leaderboard.", "Foto que ven los demás": "Photo others see", "En el Torneo LIVE y en los rankings.": "In LIVE Tournament and leaderboards.", "Mi entrenador": "My trainer", "Foto de mi cuenta": "My account photo",
+  "Sale arriba, en tu banca como DT y en el ranking.": "Shown at the top, on your bench as coach and on the leaderboard.", "Foto que ven los demás": "Photo others see", "En el Torneo LIVE y en los rankings. Si falta una cuenta, entra una vez con ella.": "In LIVE Tournament and leaderboards. If an account is missing, sign in with it once.", "Mi entrenador": "My trainer", "Foto de mi cuenta": "My account photo",
   "Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.": "Log in with any of them and you'll reach the same profile and collection.",
   "Guarda tu colección en la nube y entra al ranking de la Copa del día.": "Save your collection in the cloud and join the Daily Cup leaderboard.",
   "Esa cuenta de Google ya tiene su propio perfil en Poké FC.": "That Google account already has its own Poké FC profile.",
@@ -192,6 +195,9 @@ export const TEXTOS = {
   "No se pudo entrar.": "Couldn't join.",
   "Comparte este código o el link con tu amigo.": "Share this code or the link with your friend.",
   "Copiar link": "Copy link",
+  "🤖 Agregar bot": "🤖 Add bot",
+  "Llenar sala": "Fill room",
+  "Quitar bot": "Remove bot",
   "¡Copiado!": "Copied!",
   "Ver salas abiertas": "See open rooms",
   "Esperando a que entre tu rival…": "Waiting for your opponent to join…",
@@ -381,7 +387,7 @@ export const NOMBRES = {
 "Puño Certero": "Focus Punch",
 "Comesueños": "Dream Eater",
 "Premonición": "Future Sight",
-"Robustez": "Sturdy", "Hueso Grueso": "Thick Club", "Armadura Frágil": "Weak Armor", "Faro": "Lighthouse",
+"Robustez": "Sturdy", "Hueso Grueso": "Thick Club", "Armadura Frágil": "Weak Armor", "Alma Errante": "Wandering Spirit", "Faro": "Lighthouse",
 "Regeneración": "Regenerator",
 "Metaláser": "Steel Beam",
 "Sebo": "Thick Fat",
