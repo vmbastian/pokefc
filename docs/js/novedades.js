@@ -13,8 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
-      ["dia", "La Copa del día ahora es el botón grande del inicio, con su trofeo y cuánto falta para la próxima."],
-      ["general", "Los modos del inicio quedan en dos grupos, Casual y Competitivo, con etiquetas para saber de qué se trata cada uno. Ranked tiene su propio estilo oscuro y dorado."],
+      ["dia", "La Copa del día destaca en el inicio con un brillo dorado y el sello \"¡Juégala hoy!\" hasta que la juegas."],
     ],
   },
   {

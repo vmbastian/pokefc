@@ -3,7 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
-  "⭐ Destacado": "⭐ Featured", "✓ Ya la jugaste": "✓ Already played", "Mira el ranking y vuelve por la próxima.": "Check the leaderboard and come back for the next one.", "La misma copa para todos. Una sola oportunidad al día.": "The same cup for everyone. One shot per day.", "Termina en": "Ends in", "Próxima copa en": "Next cup in", "Jugar ahora ▶": "Play now ▶", "Ver mi resultado ▶": "See my result ▶", "🎮 Casual": "🎮 Casual", "🏆 Competitivo": "🏆 Competitive", "Sin presión": "No pressure", "Un jugador": "Single player", "Con amigos": "With friends", "1 vs 1": "1 vs 1", "De 3 a 8 jugadores con vidas o en llave.": "3 to 8 players with lives or a bracket.", "Contra alguien de tu nivel. Sube de división.": "Against someone your level. Climb divisions.", "Copa roguelike y Liga Bebé.": "Roguelike Cup and Baby League.", "Contra la CPU, un rival al azar o un amigo.": "Against the CPU, a random opponent or a friend.",
+  "¡Juégala hoy!": "Play it today!", "Jugada": "Played",
   "Su mejor puesto": "Best position", "Media en su mejor puesto": "Rating in best position",
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
   // Partido

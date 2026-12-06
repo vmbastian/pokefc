@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061813";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061813";
-import * as GUARDADO from "./guardado.js?v=202612061813";
-import { NOVEDADES } from "./novedades.js?v=202612061813";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061813";
-import { Azar, derivar } from "./azar.js?v=202612061813";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061822";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061822";
+import * as GUARDADO from "./guardado.js?v=202612061822";
+import { NOVEDADES } from "./novedades.js?v=202612061822";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061822";
+import { Azar, derivar } from "./azar.js?v=202612061822";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061813";
-import * as COL from "./coleccion.js?v=202612061813";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061822";
+import * as COL from "./coleccion.js?v=202612061822";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061813";
-import { filtrar, simular } from "./partido.js?v=202612061813";
-import * as NUBE from "./nube.js?v=202612061813";
-import { compartir } from "./compartir.js?v=202612061813";
-import { AVATARES } from "./avatares.js?v=202612061813";
-import * as MUS from "./musica.js?v=202612061813";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061813";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061822";
+import { filtrar, simular } from "./partido.js?v=202612061822";
+import * as NUBE from "./nube.js?v=202612061822";
+import { compartir } from "./compartir.js?v=202612061822";
+import { AVATARES } from "./avatares.js?v=202612061822";
+import * as MUS from "./musica.js?v=202612061822";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061822";
 
 const app = document.getElementById("app");
 
@@ -3219,28 +3219,11 @@ const PORTADA = [25, 445, 448, 6, 658, 94, 143, 150, 384, 257, 812, 818, 133, 70
 const arte = (p) => `<img src="${BASE}other/official-artwork/${p.id}.png" alt="${esc(p.n)}" loading="lazy">`;
 
 const canchaMini = (eq) => `<div class="continuar-sp">${eq.casillas.filter((c) => c.jug).slice(-5).map((c) => img(c.jug.p)).join("")}</div>`;
-// Copa del día, el botón que más destaca en el inicio. Cuenta regresiva hasta la próxima copa.
-function copaDiaHTML() {
-  const fecha = fechaCopaDia(), jugada = COL.cargar().copasDia?.[fecha];
-  return `<button class="modo copa-estrella${jugada ? " jugada" : ""}" data-m="dia">
-    <div class="ce-trofeo">${trofeoSVG(trofeoDe(`copa-del-dia-${fecha}`), { alto: 92 })}</div>
-    <div class="ce-txt"><i class="etiq">${jugada ? "✓ Ya la jugaste" : "⭐ Destacado"}</i><b>Copa del día</b>
-      <span>${jugada ? "Mira el ranking y vuelve por la próxima." : "La misma copa para todos. Una sola oportunidad al día."}</span></div>
-    <div class="ce-lado"><span class="ce-reloj"><small>${jugada ? "Próxima copa en" : "Termina en"}</small><b id="ce-reloj">${restanteCopa()}</b></span>
-      <span class="ce-jugar">${jugada ? "Ver mi resultado" : "Jugar ahora"} ▶</span></div></button>`;
-}
-function restanteCopa() {
-  const ms = Math.max(0, finCopaDia(fechaCopaDia()) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor((ms % 36e5) / 6e4);
-  return h ? `${h} h ${m} min` : `${m} min`;
-}
-function relojCopaDia() {
-  const t = setInterval(() => { const r = document.getElementById("ce-reloj"); if (!r) return clearInterval(t); r.textContent = restanteCopa(); }, 30000);
-}
-// En la tarjeta de Ranked se ve tu división si tienes sesión
-async function divisionInicio() {
-  if (!NUBE.nubeActiva() || !NUBE.usuario()) return;
-  const r = await NUBE.miRanked().catch(() => null), b = document.querySelector(".m-ranked .etiq");
-  if (r && b) b.outerHTML = divisionHTML(r.elo, "etiq");
+// La Copa del día destaca en el inicio mientras no se juegue. Se marca con un sello y un brillo dorado.
+function copaDiaBoton(html) {
+  const jugada = COL.cargar().copasDia?.[fechaCopaDia()];
+  const sello = jugada ? `<i class="sello-dia hecho">Jugada</i>` : `<i class="sello-dia">¡Juégala hoy!</i>`;
+  return html.replace('class="modo"', `class="modo dia-destacada${jugada ? " hecha" : ""}"`).replace(/<\/button>$/, `${sello}</button>`);
 }
 function inicio() {
   if (prof > 0) { ignorarPop = true; history.go(-prof); prof = 0; }
@@ -3254,7 +3237,7 @@ function inicio() {
   const pika = POR_ID.get(EMBLEMA) || POR_ID.get(25);
   const nubes = [[6, 18, 160, 46], [38, 8, 220, 60], [70, 26, 180, 48], [88, 6, 140, 40], [22, 52, 120, 30]]
     .map(([x, y, w, h]) => `<div class="nube" style="left:${x}%;top:${y}px;width:${w}px;height:${h}px"></div>`).join("");
-  const modo = (id, spriteId, titulo, texto, etiqueta) => `<button class="modo m-${id}" data-m="${id}">${img(POR_ID.get(spriteId))}<div>${etiqueta ? `<i class="etiq">${etiqueta}</i>` : ""}<b>${titulo}</b><span>${texto}</span></div></button>`;
+  const modo = (id, spriteId, titulo, texto) => `<button class="modo" data-m="${id}">${img(POR_ID.get(spriteId))}<div><b>${titulo}</b><span>${texto}</span></div></button>`;
   pantalla(`<section class="estadio">
       <div class="capa" style="top:0;height:150px">${nubes}</div>
       ${FOCOS_SVG}
@@ -3269,17 +3252,14 @@ function inicio() {
         <div style="position:absolute;left:calc(50% + 48px);bottom:0">${BALON_SVG}</div>
       </div>
       <div class="vidrio"><div id="continuar"></div>
-        ${copaDiaHTML()}
-        <div class="grupos-modos">
-          <div class="grupo-modos"><h3 class="grupo-t">🎮 Casual</h3><div class="sec">
-            ${modo("amistoso", 700, "Amistoso", "Contra la CPU, un rival al azar o un amigo.", "Sin presión")}
-            ${modo("g-copas", 445, "Copas", "Copa roguelike y Liga Bebé.", "Un jugador")}</div></div>
-          <div class="grupo-modos"><h3 class="grupo-t">🏆 Competitivo</h3><div class="sec">
-            ${modo("vivo", 94, "Torneo LIVE", "De 3 a 8 jugadores con vidas o en llave.", "Con amigos")}
-            ${modo("ranked", 150, "Ranked", "Contra alguien de tu nivel. Sube de división.", "1 vs 1")}</div></div>
+        <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU, un rival al azar o un amigo.")}
+          ${copaDiaBoton(modo("dia", 251, "Copa del día", "La misma copa para todos hoy."))}
           <div class="sub-modos tres" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
             ${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}
-            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div>
+            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
+        <div class="sec tres">${modo("g-copas", 445, "Copas", "Copa roguelike y Liga Bebé.")}
+          ${modo("vivo", 94, "Torneo LIVE", "De 3 a 8 jugadores con vidas o en llave. Online con sala o en un mismo dispositivo.")}
+          ${modo("ranked", 150, "Ranked", "1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo.")}
           <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
             ${modo("liga", 172, "Liga Bebé", "6 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div></div>
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
@@ -3298,8 +3278,8 @@ function inicio() {
     const m = b.dataset.m;
     if (m === "amistoso" || m.startsWith("g-")) { // grupos: abren sus opciones justo debajo, sin cambiar de pantalla
       const sub = $(`#sub-${m}`), abrir = sub.hidden;
-      // solo un grupo abierto a la vez
-      $$(".grupos-modos .sub-modos").forEach((s) => { s.hidden = true; }); $$(".grupos-modos .modo").forEach((x) => x.classList.remove("abierto"));
+      // en la fila de tres, solo un grupo abierto a la vez
+      if (m.startsWith("g-")) $$(".sec.tres .sub-modos").forEach((s) => { s.hidden = true; }), $$(".sec.tres .modo").forEach((x) => x.classList.remove("abierto"));
       sub.hidden = !abrir; b.classList.toggle("abierto", abrir); return;
     }
     if (guardada && ["copa", "dia", "liga"].includes(m)
@@ -3315,8 +3295,6 @@ function inicio() {
     b.onauxclick = (e) => { if (e.button === 1) window.open("/" + r, "_blank", "noopener"); };
   });
   bannerPokemonDia();
-  relojCopaDia();
-  divisionInicio();
   const tradNo = document.getElementById("trad-no");
   if (tradNo) tradNo.onclick = () => { CONFIG.avisoTrad = 1; guardarConfig(); tradNo.closest(".aviso-trad").remove(); };
   // Partida guardada: continuar o abandonar
@@ -3766,7 +3744,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061813")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061822")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
