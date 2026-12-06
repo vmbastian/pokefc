@@ -1,12 +1,21 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612052229";
+import { firebaseConfig } from "./firebase-config.js?v=202612052236";
 
 const V = "13.4.0";
 let fb = null;
 
 export const nubeActiva = () => !!firebaseConfig;
-export const usuario = () => (fb ? fb.auth.currentUser : null);
+// usuario(): cuenta de verdad. Los invitados anónimos (solo para entrar a un duelo) no cuentan como sesión.
+export const usuario = () => (fb && fb.auth.currentUser && !fb.auth.currentUser.isAnonymous ? fb.auth.currentUser : null);
+export const sesion = () => (fb ? fb.auth.currentUser : null);
+export const esInvitado = () => !!sesion()?.isAnonymous;
+// Invitado: entra a una sala sin cuenta, solo con un nombre
+export async function entrarInvitado(nombre) {
+  const u = sesion()?.isAnonymous ? sesion() : (await fb.A.signInAnonymously(fb.auth)).user;
+  await fb.A.updateProfile(u, { displayName: nombre });
+  return u;
+}
 
 export async function iniciarNube(alCambiarUsuario) {
   if (!firebaseConfig) return false;
@@ -14,7 +23,7 @@ export async function iniciarNube(alCambiarUsuario) {
   const [A0, A, F] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)]);
   const app = A0.initializeApp(firebaseConfig);
   fb = { auth: A.getAuth(app), db: F.getFirestore(app), A, F };
-  A.onAuthStateChanged(fb.auth, (u) => alCambiarUsuario(u));
+  A.onAuthStateChanged(fb.auth, (u) => alCambiarUsuario(u && !u.isAnonymous ? u : null));
   return true;
 }
 
@@ -25,7 +34,11 @@ export async function entrar() {
 // X y Discord. El Worker hace el intercambio OAuth y devuelve un token de Firebase.
 export const AUTH = "https://auth.pokefc.com";
 export const PROVEEDORES_LISTOS = { x: true, discord: true };
-export function entrarCon(prov) { location.href = `${AUTH}/${prov}/entrar`; }
+// Se recuerda dónde estaba (por ejemplo /room/ABCDE) para volver ahí después de entrar
+export function entrarCon(prov) {
+  try { sessionStorage.setItem("pfc_volver", location.pathname); } catch (e) { /* nada */ }
+  location.href = `${AUTH}/${prov}/entrar`;
+}
 // Enlazar X o Discord al perfil actual. El token de sesión va por POST, no en la dirección.
 export async function enlazarCon(prov) {
   const token = await fb.auth.currentUser.getIdToken(true);
@@ -108,7 +121,7 @@ export async function rankingCopaDia(fecha, n = 25) {
 
 // ----- Salas online (duelos entre amigos) -----
 // salas/{codigo}: anfitrión, invitado, semilla y el equipo de cada uno cuando termina su draft.
-const yo = () => { const u = usuario(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: u.photoURL || "" }; };
+const yo = () => { const u = sesion(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: u.photoURL || "" }; };
 export async function crearSala(modo = "normal") {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   for (let i = 0; i < 5; i++) {
@@ -138,5 +151,5 @@ export async function unirseSala(codigo) {
   });
 }
 export const escucharSala = (codigo, cb) => fb.F.onSnapshot(fb.F.doc(fb.db, "salas", codigo), (s) => cb(s.exists() ? s.data() : null));
-export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [`equipos.${usuario().uid}`]: eqJSON });
+export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [`equipos.${sesion().uid}`]: eqJSON });
 export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { equipos: {}, revancha: n, semilla: `duelo-${codigo}-${Date.now()}` });

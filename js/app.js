@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052229";
-import * as GUARDADO from "./guardado.js?v=202612052229";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052229";
-import { Azar, derivar } from "./azar.js?v=202612052229";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052236";
+import * as GUARDADO from "./guardado.js?v=202612052236";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052236";
+import { Azar, derivar } from "./azar.js?v=202612052236";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052229";
-import * as COL from "./coleccion.js?v=202612052229";
+  autoAsignar, mejorar } from "./base.js?v=202612052236";
+import * as COL from "./coleccion.js?v=202612052236";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052229";
-import { filtrar, simular } from "./partido.js?v=202612052229";
-import * as NUBE from "./nube.js?v=202612052229";
-import { compartir } from "./compartir.js?v=202612052229";
-import { AVATARES } from "./avatares.js?v=202612052229";
-import * as MUS from "./musica.js?v=202612052229";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052229";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052236";
+import { filtrar, simular } from "./partido.js?v=202612052236";
+import * as NUBE from "./nube.js?v=202612052236";
+import { compartir } from "./compartir.js?v=202612052236";
+import { AVATARES } from "./avatares.js?v=202612052236";
+import * as MUS from "./musica.js?v=202612052236";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052236";
 
 const app = document.getElementById("app");
 
@@ -638,11 +638,29 @@ async function amistoso() {
 // ---------- Duelo online ----------
 async function duelo(codigoInicial = null) {
   if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
-  if (!NUBE.usuario()) {
-    pantalla(`<h2>Duelo online</h2><div class="aviso">Para jugar online tienes que iniciar sesión. Así tu amigo sabe contra quién juega.</div>
-      <div class="fila"><button class="btn acento" id="d-entrar">Iniciar sesión</button><button class="btn sec" id="d-volver">Volver</button></div>`);
-    $("#d-entrar").onclick = () => menuEntrar(); $("#d-volver").onclick = inicio;
-    return;
+  if (!NUBE.sesion() || (NUBE.esInvitado() && !codigoInicial)) {
+    // Crear una sala pide cuenta. Para entrar a la sala de un amigo basta con un nombre, aunque se recomienda la cuenta.
+    if (!codigoInicial) {
+      pantalla(`<h2>Duelo online</h2><div class="aviso" id="d-pide-cuenta">Para crear una sala tienes que iniciar sesión. Así tu amigo sabe contra quién juega.</div>
+        <div class="fila"><button class="btn acento" id="d-entrar">Iniciar sesión</button><button class="btn sec" id="d-volver">Volver</button></div>`);
+      $("#d-entrar").onclick = () => menuEntrar(); $("#d-volver").onclick = inicio;
+      return;
+    }
+    const nombre = await new Promise((ok) => {
+      pantalla(`<h2>Te invitaron a un duelo</h2><div class="vs" id="d-pide-cuenta">
+        <div class="carta"><h3>Con tu cuenta <small class="recomendado">Recomendado</small></h3>
+          <p class="sub">Guardas tu colección, sales en el ranking y tu amigo ve tu avatar.</p>
+          <button class="btn acento" id="d-entrar">Iniciar sesión</button></div>
+        <div class="carta"><h3>Como invitado</h3><p class="sub">Juegas sin cuenta, solo con un nombre. No se guarda nada.</p>
+          <div class="fila"><input id="d-nom" maxlength="20" placeholder="Tu nombre" value="${esc(CONFIG.nombreInvitado || "")}"><button class="btn sec" id="d-inv">Jugar</button></div></div></div>`);
+      $("#d-entrar").onclick = () => menuEntrar();
+      const jugar = () => { const n = $("#d-nom").value.trim(); if (n) ok(n.slice(0, 20)); else $("#d-nom").focus(); };
+      $("#d-inv").onclick = jugar; $("#d-nom").onkeydown = (e) => { if (e.key === "Enter") jugar(); };
+    });
+    CONFIG.nombreInvitado = nombre; guardarConfig();
+    try { await NUBE.entrarInvitado(nombre); } catch (e) {
+      return pantalla(`<div class="aviso">No se pudo entrar como invitado. Prueba iniciando sesión.</div>`);
+    }
   }
   let codigo = codigoInicial;
   if (!codigo) {
@@ -668,7 +686,7 @@ async function duelo(codigoInicial = null) {
     if (r !== "ok") return pantalla(`<div class="aviso">${r === "llena" ? "Esa sala ya está llena." : "No existe una sala con ese código."}</div><div class="fila"><button class="btn" id="d-volver">Volver al inicio</button></div>`), ($("#d-volver").onclick = inicio);
   }
   fijarRuta(`room/${codigo}`);
-  const yoUid = NUBE.usuario().uid;
+  const yoUid = NUBE.sesion().uid;
   let sala = null, esperando = null;
   const quitar = NUBE.escucharSala(codigo, (d) => { sala = d; if (esperando) esperando(d); });
   const cuando = (cond) => new Promise((ok) => { if (sala && cond(sala)) return ok(sala); esperando = (d) => { if (d && cond(d)) { esperando = null; ok(d); } }; });
@@ -1615,7 +1633,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052229")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052236")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
@@ -1644,7 +1662,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   // Sala (/room/CODIGO) y cuenta: se abren cuando la sesión esté lista
   if (/^(room\/|account$)/.test(rutaInicial)) {
     let intentos = 0;
-    const abrir = () => { if (NUBE.usuario() || ++intentos >= 20) ir(rutaInicial); else setTimeout(abrir, 300); };
+    const abrir = () => { if (NUBE.sesion() || ++intentos >= 20) ir(rutaInicial); else setTimeout(abrir, 300); };
     setTimeout(abrir, 600);
   }
   // Vuelta del inicio de sesión con X o Discord (el token viene en el # y no sale del navegador)
@@ -1655,6 +1673,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   }
   try {
     await NUBE.iniciarNube(async (u) => {
+      if (u && document.getElementById("d-pide-cuenta")) abrirRuta(history.state?.r || "duel");
       if (!u) {
         cuenta.innerHTML = `<button class="btn acento" id="entrar">Iniciar sesión</button>`;
         cuenta.querySelector("#entrar").onclick = menuEntrar;
@@ -1676,6 +1695,9 @@ document.getElementById("ir-inicio").onclick = async () => {
     if (vueltaLogin?.t) {
       await NUBE.entrarConToken(vueltaLogin).catch((e) => alert("No se pudo iniciar sesión. " + (e.code || "")));
       if (vueltaLogin.enl) miCuenta();
+      let volver = null;
+      try { volver = sessionStorage.getItem("pfc_volver"); sessionStorage.removeItem("pfc_volver"); } catch (e) { /* nada */ }
+      if (!vueltaLogin.enl && volver && volver !== "/") ir(volver.replace(/^\/+/, ""));
     }
     else if (vueltaLogin?.error && vueltaLogin.error !== "cancelado") alert("No se pudo iniciar sesión. " + vueltaLogin.error);
   } catch (e) { /* Firebase no disponible: el juego sigue sin cuentas */ }

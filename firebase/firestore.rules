@@ -2,17 +2,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Cuenta de verdad (los invitados anónimos solo pueden jugar duelos)
+    function cuenta() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+
     // Datos de cada jugador (su colección). Solo el dueño los lee y escribe.
     match /usuarios/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if cuenta() && request.auth.uid == uid;
     }
 
 
-    // Salas de duelo online. Cualquier cuenta puede leerlas (para entrar con el código),
-    // crearlas como anfitrión, entrar como invitado si hay cupo, y los dos participantes pueden actualizarla.
+    // Salas de duelo online. Cualquier sesión puede leerlas (para entrar con el código). Crearlas pide cuenta.
+    // Un invitado anónimo puede entrar si hay cupo, y los dos participantes pueden actualizarla.
     match /salas/{codigo} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.anfitrion.uid == request.auth.uid;
+      allow create: if cuenta() && request.resource.data.anfitrion.uid == request.auth.uid;
       allow update: if request.auth != null && (
         request.auth.uid == resource.data.anfitrion.uid
         || (resource.data.invitado != null && request.auth.uid == resource.data.invitado.uid)
@@ -25,7 +28,7 @@ service cloud.firestore {
     // Cada cuenta crea un solo resultado por día y no puede cambiarlo ni borrarlo.
     match /copaDia/{fecha}/resultados/{uid} {
       allow read: if true;
-      allow create: if request.auth != null
+      allow create: if cuenta()
         && request.auth.uid == uid
         && fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && request.resource.data.keys().hasOnly(['nombre', 'foto', 'equipo', 'puntaje', 'ronda', 'dif', 'campeon', 'ts'])
