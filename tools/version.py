@@ -9,6 +9,30 @@ for f in [raiz / "index.html", *sorted((raiz / "js").glob("*.js"))]:
     s = re.sub(r'(src="js/app\.js|href="estilo\.css)(\?v=\d+)?"', rf'\1?v={v}"', s)
     s = re.sub(r'(fetch\("data/pokemon\.json)(\?v=\d+)?"', rf'\1?v={v}"', s)
     f.write_text(s, encoding="utf-8")
-# GitHub Pages no conoce las rutas (/daycup, /room/CODIGO...): su 404 es una copia de la página principal
-(raiz / "404.html").write_text((raiz / "index.html").read_text(encoding="utf-8"), encoding="utf-8")
+# GitHub Pages no conoce las rutas de la app, así que cada una tiene su carpeta con una copia de la página.
+# Cada copia lleva su propio título y descripción para la tarjeta que aparece al compartir el link.
+# Las salas (/room/CODIGO) caen en el 404.html, que también es una copia.
+RUTAS = {
+    "daycup": ("Copa del día · Poké FC", "La misma copa para todos hoy. Arma tu once Pokémon y entra al ranking."),
+    "cup": ("Copa roguelike · Poké FC", "Cinco eliminatorias, recompensas y canteranos. ¿Llegas a la final?"),
+    "baby": ("Liga Bebé · Poké FC", "5 equipos, ida y vuelta. Tus Pokémon bebés evolucionan partido a partido."),
+    "live": ("Copa en vivo · Poké FC", "De 2 a 8 jugadores con vidas. El último en pie se lleva la copa."),
+    "friendly": ("Amistoso · Poké FC", "Haz tu draft y juega un partido contra un club al azar."),
+    "duel": ("Duelo con un amigo · Poké FC", "Crea una sala, comparte el código y jueguen online."),
+    "collection": ("Mi colección · Poké FC", "Todos los Pokémon que has jugado en Poké FC."),
+    "ranking": ("Ranking de hoy · Poké FC", "Los mejores puntajes de la Copa del día."),
+    "settings": ("Ajustes · Poké FC", None), "account": ("Mi cuenta · Poké FC", None), "credits": ("Créditos · Poké FC", None),
+}
+pagina = (raiz / "index.html").read_text(encoding="utf-8")
+def con_tarjeta(ruta, titulo, desc):
+    s = pagina.replace('content="https://pokefc.com/"', f'content="https://pokefc.com/{ruta}"')
+    s = re.sub(r'<title>.*?</title>', f"<title>{titulo}</title>", s)
+    s = re.sub(r'(<meta property="og:title" content=")[^"]*', rf"\g<1>{titulo}", s)
+    if desc:
+        s = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*', rf"\g<1>{desc}", s)
+    return s
+for ruta, (titulo, desc) in RUTAS.items():
+    (raiz / ruta).mkdir(exist_ok=True)
+    (raiz / ruta / "index.html").write_text(con_tarjeta(ruta, titulo, desc), encoding="utf-8")
+(raiz / "404.html").write_text(con_tarjeta("", "Duelo en Poké FC", "Te invitaron a un duelo. Arma tu once Pokémon y juega contra tu amigo."), encoding="utf-8")
 print("versión", v)

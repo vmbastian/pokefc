@@ -43,13 +43,15 @@ Es un sitio estático, sin frameworks ni paso de compilación.
 
 ```
 index.html          la página
-404.html            copia de la página para las rutas (/daycup, /cup, /room/…)
+404.html            copia de la página para los links de sala (/room/…)
+daycup/, cup/, …    copias de la página para cada ruta, con su tarjeta al compartir (las genera tools/version.py)
+img/compartir.jpg   imagen de la tarjeta al compartir el link
 estilo.css          todo el diseño
 js/                 lógica del juego (draft, motor de partido, música, cuentas)
 data/pokemon.json   atributos de cada Pokémon
 worker/auth.js      Worker de Cloudflare para entrar con X y Discord
 firebase/           reglas de Firestore y guía del proyecto
-tools/version.py    actualiza la versión de los archivos y el 404.html antes de publicar
+tools/version.py    actualiza la versión de los archivos y genera las copias de cada ruta antes de publicar
 ```
 
 Se publica con GitHub Pages detrás de Cloudflare, y la música vive en Cloudflare R2.
