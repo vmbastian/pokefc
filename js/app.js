@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060219";
-import * as GUARDADO from "./guardado.js?v=202612060219";
-import { NOVEDADES } from "./novedades.js?v=202612060219";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060219";
-import { Azar, derivar } from "./azar.js?v=202612060219";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060223";
+import * as GUARDADO from "./guardado.js?v=202612060223";
+import { NOVEDADES } from "./novedades.js?v=202612060223";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060223";
+import { Azar, derivar } from "./azar.js?v=202612060223";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612060219";
-import * as COL from "./coleccion.js?v=202612060219";
+  autoAsignar, mejorar } from "./base.js?v=202612060223";
+import * as COL from "./coleccion.js?v=202612060223";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060219";
-import { filtrar, simular } from "./partido.js?v=202612060219";
-import * as NUBE from "./nube.js?v=202612060219";
-import { compartir } from "./compartir.js?v=202612060219";
-import { AVATARES } from "./avatares.js?v=202612060219";
-import * as MUS from "./musica.js?v=202612060219";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060219";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060223";
+import { filtrar, simular } from "./partido.js?v=202612060223";
+import * as NUBE from "./nube.js?v=202612060223";
+import { compartir } from "./compartir.js?v=202612060223";
+import { AVATARES } from "./avatares.js?v=202612060223";
+import * as MUS from "./musica.js?v=202612060223";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060223";
 
 const app = document.getElementById("app");
 
@@ -463,17 +463,33 @@ const minutoNum = (m) => (m ? m.split("+").reduce((s, x) => s + +x, 0) : null);
 // Posición en la mini cancha. A ataca hacia la derecha y B hacia la izquierda.
 const posMini = (lado, c) => (lado === "A" ? [4 + c.y * 0.72, 9 + c.x * 0.82] : [96 - c.y * 0.72, 91 - c.x * 0.82]);
 
+// Líneas de la mini cancha (viewBox 240×100, igual que su proporción): áreas, medialunas, córners y arcos con malla
+const LINEAS_MINI = (() => {
+  const d = [];
+  d.push(`<rect x="6" y="5" width="228" height="90"/><path d="M120 5V95"/><circle cx="120" cy="50" r="13"/>`);
+  for (const [s, x0] of [[1, 6], [-1, 234]]) {
+    const X = (dx) => x0 + s * dx;
+    d.push(`<path d="M${X(0)} 25H${X(27)}V75H${X(0)}"/><path d="M${X(0)} 38H${X(9)}V62H${X(0)}"/>`);
+    d.push(`<path d="M${X(27)} 40.6A13 13 0 0 ${s > 0 ? 1 : 0} ${X(27)} 59.4"/>`);
+    d.push(`<path d="M${X(0)} 7.5A2.5 2.5 0 0 ${s > 0 ? 0 : 1} ${X(2.5)} 5M${X(0)} 92.5A2.5 2.5 0 0 ${s > 0 ? 1 : 0} ${X(2.5)} 95"/>`);
+  }
+  const punto = (x, y) => `<circle cx="${x}" cy="${y}" r="0.9" fill="#fff" stroke="none"/>`;
+  const arco = (x) => `<rect x="${x}" y="43" width="4.5" height="14" fill="url(#malla)" stroke="#fff" stroke-width=".7"/>`;
+  return `<svg class="lineas-mini" viewBox="0 0 240 100" aria-hidden="true">
+    <defs><pattern id="malla" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H1.4M0 0V1.4" stroke="#fff" stroke-width=".25" opacity=".85"/></pattern></defs>
+    <g fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".6">${d.join("")}</g>
+    ${punto(120, 50)}${punto(24, 50)}${punto(216, 50)}${arco(1.5)}${arco(234)}</svg>`;
+})();
+
 function miniCancha(A, B) {
   const jug = (eq, lado) => eq.casillas.map((c, i) => {
     const [x, y] = posMini(lado, c);
     return `<div class="mj ${lado}" data-l="${lado}" data-i="${i}" style="left:${x}%;top:${y}%" data-x="${x}" data-y="${y}">
       ${img(c.jug.p)}${eq.capitan === i ? `<span class="cap">C</span>` : ""}<div class="sb" style="background:var(--${lado.toLowerCase()})"></div></div>`;
   }).join("");
-  return `<div class="mini" id="mini">
-    <div class="l" style="left:50%;top:-2px;bottom:-2px;width:0"></div>
-    <div class="l" style="left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%"></div>
-    <div class="l" style="left:-2px;top:22%;bottom:22%;width:13%"></div><div class="l" style="right:-2px;top:22%;bottom:22%;width:13%"></div>
-    <div class="arco" style="left:0"></div><div class="arco" style="right:0"></div>
+  // Pasto con distintos cortes (rayas verticales, horizontales o a cuadros) y la cancha pintada completa
+  const pasto = ["pasto-v", "pasto-h", "pasto-c"][Math.floor(Math.random() * 3)];
+  return `<div class="mini ${pasto}" id="mini">${LINEAS_MINI}
     ${jug(A, "A")}${jug(B, "B")}<div class="bal" id="bal" style="left:50%;top:50%"></div></div>`;
 }
 
@@ -680,6 +696,8 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "",
       <div class="vs fin-tablas" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)}</h3>${tabla("B")}</div></div>
       <div class="fila" style="margin-top:14px"><button class="btn acento" id="seguir">Continuar</button></div></div>`;
+    const filaFin = $("#seguir").parentElement;
+    $$("#fin .compartir").forEach((b) => filaFin.prepend(b));   // Compartir y Continuar en la misma fila
     $("#fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
     $("#seguir").onclick = () => ok();
   });
@@ -1924,7 +1942,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060219")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060223")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
