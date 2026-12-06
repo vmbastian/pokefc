@@ -1,19 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060206";
-import * as GUARDADO from "./guardado.js?v=202612060206";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060206";
-import { Azar, derivar } from "./azar.js?v=202612060206";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060209";
+import * as GUARDADO from "./guardado.js?v=202612060209";
+import { NOVEDADES } from "./novedades.js?v=202612060209";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060209";
+import { Azar, derivar } from "./azar.js?v=202612060209";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612060206";
-import * as COL from "./coleccion.js?v=202612060206";
+  autoAsignar, mejorar } from "./base.js?v=202612060209";
+import * as COL from "./coleccion.js?v=202612060209";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060206";
-import { filtrar, simular } from "./partido.js?v=202612060206";
-import * as NUBE from "./nube.js?v=202612060206";
-import { compartir } from "./compartir.js?v=202612060206";
-import { AVATARES } from "./avatares.js?v=202612060206";
-import * as MUS from "./musica.js?v=202612060206";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060206";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060209";
+import { filtrar, simular } from "./partido.js?v=202612060209";
+import * as NUBE from "./nube.js?v=202612060209";
+import { compartir } from "./compartir.js?v=202612060209";
+import { AVATARES } from "./avatares.js?v=202612060209";
+import * as MUS from "./musica.js?v=202612060209";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060209";
 
 const app = document.getElementById("app");
 
@@ -147,6 +148,7 @@ const PAGINAS = {
   ranking: { f: () => rankingDia() },
   account: { f: () => miCuenta() },
   credits: { f: () => { creditos(); scrollTo(0, 0); } },
+  news: { f: () => novedades() },
 };
 // Copas y Liga Bebé: si hay una partida guardada de ese modo, se retoma
 async function reanudar(modo, nuevo, abrir) {
@@ -1260,6 +1262,17 @@ function estadisticasHTML(est, { conEquipo = true } = {}) {
     <div class="carta"><h3>🧤 Mejores arqueros</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.por, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
 }
 
+// ---------- Novedades (changelog) ----------
+function novedades() {
+  CONFIG.novVista = NOVEDADES[0]?.fecha; guardarConfig();
+  const fmt = (f) => new Intl.DateTimeFormat(document.documentElement.lang || "es", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${f}T12:00:00Z`));
+  pantalla(`<h2>Novedades</h2><p class="sub">Lo que va cambiando en Poké FC. Si encuentras un error o tienes una idea, cuéntanos en Discord.</p>
+    <div class="novedades">${NOVEDADES.map((v) => `<div class="carta nov"><div class="nov-cab"><b>${esc(v.titulo)}</b><span>${fmt(v.fecha)}</span></div>
+      <ul>${v.cambios.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}</div>
+    <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver al inicio</button></div>`);
+  $("#volver").onclick = inicio; scrollTo(0, 0);
+}
+
 // ---------- Copa en vivo ----------
 const VIDAS = 10;
 const dano = (dif, ronda, penales) => (penales ? 1 : 1 + Math.min(3, dif)) + (ronda >= 5 ? 1 : 0) + (ronda >= 9 ? 1 : 0);
@@ -1477,13 +1490,14 @@ function inicio() {
         <div class="sec">${modo("vivo", 94, "Copa en vivo", "De 2 a 8 jugadores con vidas. Por ahora en el mismo dispositivo.")}</div>
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(137))} Ajustes</button>
-          ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(249))} Ranking de hoy</button>` : ""}</div>
+          ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(249))} Ranking de hoy</button>` : ""}
+          <button class="pildora" data-m="novedades">${img(POR_ID.get(137))} Novedades${CONFIG.novVista !== NOVEDADES[0]?.fecha ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button></div>
         ${TRADUCIDO_CON_IA.includes(CONFIG.idioma) && !CONFIG.avisoTrad ? `<div class="aviso-trad"><span>🌐</span><div><b>¿Nos ayudas a traducir?</b>
           <p>Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.</p></div>
           <a class="btn acento" href="${DISCORD}" target="_blank" rel="noopener">Quiero ayudar</a><button class="btn sec" id="trad-no">Ahora no</button></div>` : ""}
       </div>
     </section>`);
-  const rutaDe = { cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking" };
+  const rutaDe = { cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking", novedades: "news" };
   let guardada = null;
   $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
@@ -1832,7 +1846,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060206")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060209")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

@@ -44,7 +44,8 @@ Es un sitio estático, sin frameworks ni paso de compilación.
 ```
 index.html          la página
 404.html            copia de la página para los links de sala (/room/…)
-daycup/, cup/, …    copias de la página para cada ruta, con su tarjeta al compartir (las genera tools/version.py)
+daycup/, cup/, …    copias de la página para cada ruta, con su tarjeta al compartir (las genera js/novedades.js    novedades (changelog) que salen en /news. Agrega lo nuevo arriba
+tools/version.py)
 img/compartir.jpg   imagen de la tarjeta al compartir el link
 estilo.css          todo el diseño
 js/                 lógica del juego (draft, motor de partido, música, cuentas)
