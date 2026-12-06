@@ -3,6 +3,8 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Ranked, rival al azar y duelos sincronizados",
     cambios: [
+      "Modo oscuro. Tu fila en el ranking de la Copa del día ya se lee bien, la formación elegida se marca en amarillo y los botones simples se ven.",
+      "Liga Bebé. Arreglado un error que cortaba la liga después del primer partido.",
       "Páginas de condiciones del servicio y política de privacidad (abajo, junto a los créditos).",
       "Torneo LIVE. Si el anfitrión sale de la sala, otro jugador pasa a ser anfitrión, y si se le cae el internet otro toma su lugar en un par de minutos. Si sale y no queda nadie, la sala se cierra.",
       "Torneo LIVE. La sala de espera va en dos columnas, con los jugadores a la izquierda y el código a la derecha. Con 8 jugadores cabe entera en la pantalla del PC.",

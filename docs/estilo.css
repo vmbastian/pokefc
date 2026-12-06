@@ -857,3 +857,7 @@ html,body{overflow-x:clip;max-width:100%}
 }
 @media (max-width:380px){.top .logo-pfc{font-size:22px}.discord-link{padding:6px 7px}}
 .legal h3{margin:10px 0 2px;font-size:17px}.legal h3:first-child{margin-top:0}.legal p{margin:0 0 4px;font-size:14.5px;line-height:1.45}
+/* Modo oscuro. Tu fila en el ranking, la formación elegida y los botones simples */
+.ranking tr.mio td{background:color-mix(in srgb,var(--acento) 22%,transparent);font-weight:600}
+html.oscuro .form-btn.on{background:var(--acento);color:#231a00;box-shadow:none}
+html.oscuro .btn:not(.acento):not(.sec){background:#2b363b;color:#e7ede8}
