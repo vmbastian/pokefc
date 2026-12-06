@@ -16,7 +16,7 @@ RUTAS = {
     "daycup": ("Copa del día · Poké FC", "La misma copa para todos hoy. Arma tu once Pokémon y entra al ranking."),
     "cup": ("Copa roguelike · Poké FC", "Cinco eliminatorias, recompensas y canteranos. ¿Llegas a la final?"),
     "baby": ("Liga Bebé · Poké FC", "5 equipos, ida y vuelta. Tus Pokémon bebés evolucionan partido a partido."),
-    "live": ("Copa en vivo · Poké FC", "De 2 a 8 jugadores con vidas. El último en pie se lleva la copa."),
+    "live": ("Torneo LIVE · Poké FC", "De 3 a 8 jugadores, online con sala o en un mismo dispositivo. Con vidas o en llave."),
     "friendly": ("Amistoso · Poké FC", "Haz tu draft y juega un partido contra un club al azar."),
     "duel": ("Duelo con un amigo · Poké FC", "Crea una sala, comparte el código y jueguen online."),
     "collection": ("Mi colección · Poké FC", "Todos los Pokémon que has jugado en Poké FC."),

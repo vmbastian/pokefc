@@ -3,6 +3,8 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
+      "Torneo LIVE online. Crea una sala, comparte el código y juega con 3 a 8 personas, cada una desde su dispositivo. Todos hacen el draft a la vez y ven los mismos resultados.",
+      "Estilos de sprite con aviso cuando no tienen a todos los Pokémon.",
       "Imagen para compartir renovada. Cancha completa, lo que rinde cada jugador, la media del equipo y el trofeo si saliste campeón.",
       "Cuatro trofeos nuevos (Esfera, Iniciales, Arcoíris y Ocho Medallas). Cada copa sortea el suyo.",
       "Nota promedio de cada equipo junto a su nombre durante el partido.",
