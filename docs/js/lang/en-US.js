@@ -54,7 +54,7 @@ export const TEXTOS = {
   "Continuar con Google": "Continue with Google", "Continuar con X": "Continue with X", "Continuar con Discord": "Continue with Discord",
   "Cuentas enlazadas": "Linked accounts", "Enlazar": "Link", "✓ Enlazada": "✓ Linked", "Nombre de entrenador": "Trainer name", "Tu avatar": "Your avatar",
   "Es el nombre que sale en el ranking.": "This is the name shown on the leaderboard.",
-  "Sale arriba, en tu banca como DT y en el ranking.": "Shown at the top, on your bench as coach and on the leaderboard.", "Foto que ven los demás": "Photo others see", "En el Torneo LIVE y en los rankings.": "In LIVE Tournament and leaderboards.", "Mi entrenador": "My trainer", "Foto de mi cuenta": "My account photo",
+  "Sale arriba, en tu banca como DT y en el ranking.": "Shown at the top, on your bench as coach and on the leaderboard.", "Foto que ven los demás": "Photo others see", "En el Torneo LIVE y en los rankings. Si falta una cuenta, entra una vez con ella.": "In LIVE Tournament and leaderboards. If an account is missing, sign in with it once.", "Mi entrenador": "My trainer", "Foto de mi cuenta": "My account photo",
   "Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.": "Log in with any of them and you'll reach the same profile and collection.",
   "Guarda tu colección en la nube y entra al ranking de la Copa del día.": "Save your collection in the cloud and join the Daily Cup leaderboard.",
   "Esa cuenta de Google ya tiene su propio perfil en Poké FC.": "That Google account already has its own Poké FC profile.",
