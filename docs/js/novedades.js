@@ -13,6 +13,9 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "La primera vez que entras te guiamos en un amistoso, con flechas en la formación, el draft y la previa. Al terminar te lleva a la Copa del día."],
+      ["general", "El inicio muestra cuántos jugadores hay conectados ahora."],
+      ["general", "Cada modo del inicio tiene su propio ícono y un texto más corto, para reconocerlo de un vistazo."],
       ["general", "Nuevo botón Jugar con amigos en el inicio. Crea una sala de Torneo LIVE y deja el link copiado para mandarlo al grupo."],
       ["live", "Torneo LIVE. Si en la sala quedan solo dos, el anfitrión puede pasarlos a un duelo con un toque."],
       ["live", "Torneo LIVE. Al terminar, el anfitrión puede armar otro torneo con los mismos y los demás entran con un toque."],

@@ -88,6 +88,8 @@ function idiomaNavegador() {
   }
   return "en-US";
 }
+// Primera visita: sin configuración ni colección guardadas. Se calcula antes de que algo guarde la configuración.
+const PRIMERA_VEZ = (() => { try { return !localStorage.getItem("p11_config") && !localStorage.getItem("p11_coleccion"); } catch (e) { return false; } })();
 const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: idiomaNavegador() },
   (() => { try { return JSON.parse(localStorage.getItem("p11_config")) || {}; } catch (e) { return {}; } })());
 if (!CONFIG.v2) { CONFIG.detalle = "resumen"; CONFIG.v2 = 1; }  // el resumen pasa a ser el relato por defecto
@@ -213,6 +215,7 @@ window.addEventListener("popstate", async (e) => {
 // Ranked tiene su propia cara. Oscuro con dorado en todas sus pantallas, aunque el resto del sitio esté en claro.
 let temaRanked = false;
 function pantalla(html) {
+  quitarGuia();
   document.body.classList.toggle("rk-tema", temaRanked);
   if (document.documentElement.classList.contains("rk-forzado") !== temaRanked) aplicarTema();
   app.style.removeProperty("--a"); app.style.removeProperty("--b"); app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
@@ -504,6 +507,71 @@ function overlay(titulo, texto, boton = "Estoy listo") {
   });
 }
 
+// ---------- Guía de la primera partida ----------
+// GUIA no es null solo durante el amistoso guiado. "vistos" evita repetir un consejo.
+// guia() pone una burbuja con flecha junto a un elemento y lo marca con un brillo. Se quita sola al cambiar de pantalla.
+let GUIA = null;
+let quitarGuiaFn = null;
+function quitarGuia() { quitarGuiaFn?.(); quitarGuiaFn = null; }
+function guia(sel, texto, { clave = sel, boton = "", alBoton = null, siempre = false } = {}) {
+  if (!GUIA || (!siempre && GUIA.vistos.has(clave))) return;
+  const el = typeof sel === "string" ? document.querySelector(sel) : sel;
+  if (!el) return;
+  quitarGuia();
+  GUIA.vistos.add(clave);
+  const b = document.createElement("div");
+  b.className = "guia-burbuja";
+  b.setAttribute("role", "status");
+  b.innerHTML = `<i class="guia-flecha" aria-hidden="true"></i><p>${texto}</p>${boton ? `<button class="btn acento">${boton}</button>` : ""}`;
+  document.body.appendChild(b);
+  el.classList.add("guia-foco");
+  const ubicar = () => {
+    if (!el.isConnected) return quitarGuia();
+    const r = el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
+    const abajo = r.bottom + h + 22 < innerHeight || r.top - h - 22 < 0;
+    const cx = Math.min(innerWidth - w / 2 - 10, Math.max(w / 2 + 10, r.left + r.width / 2));
+    b.style.left = `${cx - w / 2 + scrollX}px`;
+    b.style.top = `${(abajo ? r.bottom + 16 : r.top - h - 16) + scrollY}px`;
+    b.classList.toggle("arriba", !abajo);
+    b.style.setProperty("--fx", `${Math.min(w - 22, Math.max(22, r.left + r.width / 2 - (cx - w / 2)))}px`);
+  };
+  ubicar();
+  requestAnimationFrame(ubicar);
+  const r0 = el.getBoundingClientRect();
+  if (r0.top < 60 || r0.bottom > innerHeight - 20) el.scrollIntoView({ block: "center", behavior: "smooth" });
+  addEventListener("resize", ubicar); addEventListener("scroll", ubicar, true);
+  quitarGuiaFn = () => { b.remove(); el.classList.remove("guia-foco"); removeEventListener("resize", ubicar); removeEventListener("scroll", ubicar, true); };
+  if (boton) b.querySelector("button").onclick = () => { quitarGuia(); alBoton?.(); };
+}
+// Bienvenida de la primera visita. Ofrece el amistoso guiado y, al terminar, la Copa del día.
+function bienvenida() {
+  CONFIG.guia = 1; guardarConfig();
+  const fondo = document.createElement("div");
+  fondo.className = "modal-fondo";
+  fondo.innerHTML = `<div class="caja-confirmar bienvenida" role="dialog" aria-modal="true" aria-labelledby="bv-t">
+      <div class="bv-iconos">${iconoModo("amistoso")}${iconoModo("dia")}</div>
+      <h2 id="bv-t">¡Bienvenido a Poké FC!</h2>
+      <p>Arma un equipo de Pokémon y juega tu primer partido. Te mostramos cómo, paso a paso.</p>
+      <div class="fila"><button class="btn sec" data-r="0">Ver todos los modos</button><button class="btn acento" data-r="1">Jugar mi primer partido</button></div></div>`;
+  document.body.appendChild(fondo);
+  fondo.querySelector('[data-r="1"]').focus();
+  fondo.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => {
+    fondo.remove();
+    if (b.dataset.r === "1") { GUIA = { vistos: new Set() }; ir("friendly", { nuevo: true }); }
+  }));
+}
+// Fin del amistoso guiado: lleva a la Copa del día
+function finGuia() {
+  GUIA = null;
+  return new Promise((res) => {
+    pantalla(`<div class="centrado fin-guia">${iconoModo("dia")}<h2>¡Jugaste tu primer partido!</h2>
+      <p class="sub">Ahora viene la Copa del día. Es la misma copa para todos, se juega una vez al día y quedas en el ranking.</p>
+      <div class="fila"><button class="btn sec" id="g-ini">Ver todos los modos</button><button class="btn acento" id="g-dia">Jugar la Copa del día</button></div></div>`);
+    $("#g-dia").onclick = () => res("dia");
+    $("#g-ini").onclick = () => res("inicio");
+  });
+}
+
 // ---------- Armar equipo ----------
 // Encabezado de "arma tu equipo": la Copa del día lleva un calendario con la fecha
 function cabezaArmar(titulo) {
@@ -522,6 +590,11 @@ function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
   return new Promise((res) => {
     let form = CONFIG.formacion && FORMACIONES[CONFIG.formacion] ? CONFIG.formacion : "4-3-3 Contención";
     let color = colorValido(CONFIG.colorEq) || COLORES_EQ[0][0];
+    let pasoGuia = 0;
+    const guiaArmar = () => {
+      if (pasoGuia === 0) guia(".form-grid", "Primero elige una formación. Dice cuántos defensas, medios y delanteros juegan.", { boton: "Siguiente", alBoton: () => { pasoGuia = 1; guiaArmar(); } });
+      else guia("#ok", "Ponle nombre y color si quieres. Cuando estés listo, empieza el draft.", { clave: "empezar" });
+    };
     const render = () => {
       pantalla(`<div class="armar"><div class="carta armar-izq">${cabezaArmar(titulo)}
           <label for="nom">Nombre del equipo</label><input type="text" id="nom" maxlength="22" value="${esc(nombreDefecto)}">
@@ -533,8 +606,9 @@ function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
           <div class="colores-eq">${COLORES_EQ.map(([c, n]) => `<button class="color-eq ${c === color ? "on" : ""}" data-c="${c}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>
           <div class="fila" style="margin-top:18px"><button class="btn acento" id="ok">Empezar el draft</button></div>
         </div><div class="armar-der">${canchaHTML({ ...nuevoEquipo("", form), color })}</div></div>`);
-      $$("[data-f]").forEach((b) => (b.onclick = () => { nombreDefecto = $("#nom").value; form = b.dataset.f; render(); }));
+      $$("[data-f]").forEach((b) => (b.onclick = () => { nombreDefecto = $("#nom").value; form = b.dataset.f; pasoGuia = 1; render(); }));
       $$("[data-c]").forEach((b) => (b.onclick = () => { nombreDefecto = $("#nom").value; color = b.dataset.c; render(); }));
+      guiaArmar();
       $("#ok").onclick = () => {
         const nombre = ($("#nom").value.trim() || "Atlético Paleta").slice(0, 22);
         CONFIG.formacion = form; CONFIG.club = nombre; CONFIG.colorEq = color; guardarConfig(); res({ nombre, formacion: form, color });
@@ -579,6 +653,11 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, limite =
       $$("[data-k]").forEach((b) => (b.onclick = () => {
         const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo) EST.elegido(p); resolver();
       }));
+      if (GUIA) {
+        const rArq = (p) => ratingEn(p, eq.casillas[iArq], pie(p));
+        const mejor = cands.reduce((m, p, k) => (rArq(p) > rArq(cands[m]) ? k : m), 0);
+        guia(`.arqueros > :nth-child(${mejor + 1})`, "Así funciona el draft. Te ofrecen Pokémon y tú eliges. Parte por el arquero. Este es el que más rinde en el arco.", { clave: "arquero" });
+      }
       return;
     }
     if (!eq.pend) EST.ofrecidos([eq.pend = nuevaOferta(POOL, eq, usados, rngDe)]);
@@ -611,6 +690,13 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, limite =
       if (bb) bb.onclick = () => { aBanca(eq, oferta); listo(); };
       const bc = $("#cambiar");
       if (bc) bc.onclick = () => { if (eq.rerolls > 0) { eq.rerolls--; oferta = eq.pend = nuevaOferta(POOL, eq, usados, rngDe); EST.ofrecidos([oferta]); guardar?.(); render(); } };
+      if (GUIA) {
+        const puestos = eq.casillas.filter((c) => c.jug).length;
+        const mejor = mejorCasilla();
+        if (!titular) guia("#banca", "¡Ya tienes a los once! Ahora suma suplentes para hacer cambios en el partido.", { clave: "banca" });
+        else if (puestos <= 1 && mejor >= 0) guia(`[data-slot="${mejor}"]`, "Toca una casilla para ponerlo ahí. El número es lo que rinde en ese puesto. Aquí rinde más.", { clave: "casilla" });
+        else if (puestos === 2 && bc && !bc.disabled) guia("#cambiar", "¿No te convence? Cámbialo por otro. Tienes pocos cambios, úsalos bien.", { clave: "cambiar", boton: "Entendido" });
+      }
     };
     render();
   });
@@ -740,6 +826,10 @@ function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el par
     if (mio) $("#cap").onclick = async () => { await editarEquipo(A, "capitan"); otraVez(); };
     if ($("#hacer-c")) $("#hacer-c").onclick = async () => { await editarEquipo(A, "cambios"); otraVez(); };
     if (onObjetos) $("#obj").onclick = async () => { await onObjetos(); otraVez(); };
+    if (mio && GUIA) {
+      if (!GUIA.vistos.has("capitan")) guia("#cap", "Elige a tu capitán. Juega con +3 en todo.", { clave: "capitan", boton: "Siguiente", alBoton: () => guia("#ok", "Todo listo. ¡A jugar!", { clave: "jugar" }) });
+      else guia("#ok", "Todo listo. ¡A jugar!", { clave: "jugar" });
+    }
   });
 }
 
@@ -1722,6 +1812,7 @@ const activarSugerencias = () => $$("[data-sug]").forEach((b) => (b.onclick = ()
 const abrirRutaDesdeSug = (r) => { inicio(); setTimeout(() => ir(r, { nuevo: true }), 300); };
 
 async function amistosoCPU() {
+  const guiado = !!GUIA;
   const rng = new Azar();
   const { nombre, formacion } = await armarEquipo("Amistoso contra la CPU");
   const eq = miEntrenador(nuevoEquipo(nombre, formacion));
@@ -1736,6 +1827,8 @@ async function amistosoCPU() {
   const [ga, gb] = res.goles;
   await verPartido(res, eq, cpu, { extraFinal: insigniasHTML(nuevas)
     + `<div class="fila reto-fin">${enlaceX(`${eq.nombre} ${ga} - ${gb} ${cpu.nombre} · amistoso en Poké FC ⚽`, eq, ga > gb ? "Victoria en el amistoso" : ga < gb ? "Amistoso" : "Empate en el amistoso", [`${eq.nombre} ${ga} - ${gb} ${cpu.nombre}`])}${botonReto(eq)}</div>` });
+  if (guiado && GUIA && (await finGuia()) === "dia") return abrirRutaDesdeSug("daycup");
+  GUIA = null;
   inicio();
 }
 
@@ -3562,6 +3655,35 @@ const EMBLEMA = 815;
 const PORTADA = [25, 445, 448, 6, 658, 94, 143, 150, 384, 257, 812, 818, 133, 700, 778, 887, 1007, 249, 448, 9, 3, 196, 197, 130, 376, 609];
 const arte = (p) => `<img src="${BASE}other/official-artwork/${p.id}.png" alt="${esc(p.n)}" loading="lazy">`;
 
+// Íconos propios de cada modo (sin emojis ni sprites), para reconocerlos sin leer. Trazo blanco sobre un degradado.
+const ICONOS_MODO = {
+  amistoso: ["#3ccf6e", "#128a42", `<path d="M8.5 3.5 3.5 6.3l1.8 3.9 2.2-1v11.3h9V9.2l2.2 1 1.8-3.9-5-2.8a3.6 3.6 0 0 1-7 0z"/>`],
+  dia: ["#ffbf1f", "#e8590c", `<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/><path d="m12 11.6 1.3 2.6 2.8.4-2 2 .5 2.8-2.6-1.4-2.6 1.4.5-2.8-2-2 2.8-.4z" fill="currentColor" stroke-width="1"/>`],
+  "g-copas": ["#9f7bff", "#5f3dc4", `<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.2v1.3A3.7 3.7 0 0 0 7.6 11M17 6h2.8v1.3a3.7 3.7 0 0 1-3.4 3.7"/><path d="M12 14v3M8.5 20.5h7M9.6 20.5l.6-3.5h3.6l.6 3.5"/>`],
+  vivo: ["#ff6b6b", "#d62828", `<circle cx="12" cy="12" r="2.3" fill="currentColor"/><path d="M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/>`],
+  ranked: ["#4dabf7", "#1a56c4", `<path d="M12 3 19.5 6v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.6 13.4 12 10l3.4 3.4M8.6 17 12 13.6l3.4 3.4"/>`],
+  cpu: ["#8d99a6", "#3f4a56", `<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5.2M9.5 16h5M3 12.3v3M21 12.3v3"/><circle cx="12" cy="4.2" r="1.2" fill="currentColor"/><circle cx="9.3" cy="12.6" r="1.4" fill="currentColor"/><circle cx="14.7" cy="12.6" r="1.4" fill="currentColor"/>`],
+  azar: ["#ffa94d", "#e8590c", `<rect x="4" y="4" width="16" height="16" rx="3.5"/>${[[8.6, 8.6], [15.4, 8.6], [12, 12], [8.6, 15.4], [15.4, 15.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.35" fill="currentColor" stroke="none"/>`).join("")}`],
+  online: ["#f783ac", "#c2255c", `<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19.5c.4-3.3 2.6-5.3 5.5-5.3s5.1 2 5.5 5.3"/><circle cx="16.6" cy="9.3" r="2.5"/><path d="M15.8 14.3c2.6-.1 4.4 1.7 4.8 4.7"/>`],
+  copa: ["#b197fc", "#6741d9", `<path d="M4.5 20.5c1-3.5 4.5-3.6 7-5s3-3.8 1.5-5.5" stroke-dasharray="2.2 2.4"/><circle cx="4.5" cy="20.5" r="1.4" fill="currentColor"/><path d="M13.5 11V3.5l6 2.4-6 2.4"/>`],
+  liga: ["#4fd8b0", "#0b8a6b", `<path d="M12 3c3.6 0 6.5 5.2 6.5 9.6a6.5 6.5 0 0 1-13 0C5.5 8.2 8.4 3 12 3z"/><path d="m7.1 12.6 2.4 1.6 2.4-2 2.4 2 2.5-1.6"/>`],
+};
+const iconoModo = (id) => { const [c1, c2, d] = ICONOS_MODO[id];
+  return `<span class="ico-modo" style="--i1:${c1};--i2:${c2}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`; };
+
+// Contador de conectados en el inicio. Se pide al abrir el inicio y cada minuto mientras sigue a la vista.
+let relojConectados = null;
+async function pintarConectados() {
+  clearTimeout(relojConectados);
+  const caja = document.getElementById("en-linea");
+  if (!caja) return;
+  if (document.visibilityState === "visible") {
+    const n = await NUBE.contarConectados().catch(() => null);
+    if (n) { caja.querySelector("b").textContent = n.toLocaleString(document.documentElement.lang || "es"); caja.querySelector("span").textContent = n === 1 ? "conectado ahora" : "conectados ahora"; caja.hidden = false; }
+  }
+  relojConectados = setTimeout(pintarConectados, 60e3);
+}
+
 const canchaMini = (eq) => `<div class="continuar-sp">${eq.casillas.filter((c) => c.jug).slice(-5).map((c) => img(c.jug.p)).join("")}</div>`;
 // La Copa del día destaca en el inicio mientras no se juegue. Se marca con un brillo dorado.
 function copaDiaBoton(html) {
@@ -3574,13 +3696,14 @@ function inicio() {
   document.querySelectorAll(".modal, .modal-fondo, .overlay").forEach((x) => x.remove());
   MUS.tocar("menu");
   enJuego = false; temaRanked = false;
+  GUIA = null;
   const r = new Azar();
   const ids = r.sample([...new Set(PORTADA)].filter((i) => POR_ID.has(i) && i !== EMBLEMA), 4);
   const [p1, p2, p3, p4] = ids.map((i) => POR_ID.get(i));
   const pika = POR_ID.get(EMBLEMA) || POR_ID.get(25);
   const nubes = [[6, 18, 160, 46], [38, 8, 220, 60], [70, 26, 180, 48], [88, 6, 140, 40], [22, 52, 120, 30]]
     .map(([x, y, w, h]) => `<div class="nube" style="left:${x}%;top:${y}px;width:${w}px;height:${h}px"></div>`).join("");
-  const modo = (id, spriteId, titulo, texto) => `<button class="modo" data-m="${id}">${img(POR_ID.get(spriteId))}<div><b>${titulo}</b><span>${texto}</span></div></button>`;
+  const modo = (id, titulo, texto) => `<button class="modo" data-m="${id}">${iconoModo(id)}<div><b>${titulo}</b><span>${texto}</span></div></button>`;
   pantalla(`<section class="estadio">
       <div class="capa" style="top:0;height:150px">${nubes}</div>
       ${FOCOS_SVG}
@@ -3593,18 +3716,19 @@ function inicio() {
         <div class="pk lado" style="left:28%">${arte(p1)}</div><div class="pk lado" style="left:72%">${arte(p2)}</div>
         <div class="pk centro" style="left:50%">${arte(pika)}</div>
         <div style="position:absolute;left:calc(50% + 48px);bottom:0">${BALON_SVG}</div>
+        <div class="en-linea" id="en-linea" hidden><i></i><b></b><span></span></div>
       </div>
       <div class="vidrio"><div id="continuar"></div>
-        <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU, un rival al azar o un amigo.")}
-          ${copaDiaBoton(modo("dia", 251, "Copa del día", "La misma copa para todos hoy."))}
-          <div class="sub-modos tres" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
-            ${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}
-            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
-        <div class="sec tres">${modo("g-copas", 445, "Copas", "Copa roguelike y Liga Bebé.")}
-          ${modo("vivo", 94, "Torneo LIVE", "De 3 a 8 jugadores con vidas o en llave. Online con sala o en un mismo dispositivo.")}
-          ${modo("ranked", 150, "Ranked", "1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo.")}
-          <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
-            ${modo("liga", 172, "Liga Bebé", "6 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div></div>
+        <div class="sec">${modo("amistoso", "Amistoso", "CPU, al azar o amigos")}
+          ${copaDiaBoton(modo("dia", "Copa del día", "La misma para todos"))}
+          <div class="sub-modos tres" id="sub-amistoso" hidden>${modo("cpu", "Contra la CPU", "Un club al azar")}
+            ${modo("azar", "Rival al azar", "Alguien conectado ahora")}
+            ${modo("online", "Duelo con un amigo", "Sala con código")}</div></div>
+        <div class="sec tres">${modo("g-copas", "Copas", "Roguelike y Liga Bebé")}
+          ${modo("vivo", "Torneo LIVE", "De 3 a 8 jugadores")}
+          ${modo("ranked", "Ranked", "1 vs 1 por Elo")}
+          <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", "Copa roguelike", "Cinco rondas y premios")}
+            ${modo("liga", "Liga Bebé", "Tus bebés evolucionan")}</div></div>
         <div class="pildoras">${NUBE.nubeActiva() ? `<button class="pildora amigos" data-m="amigos">${img(POR_ID.get(39))} Jugar con amigos</button>` : ""}<button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(707))} Ajustes</button>
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(35))} Ranking de hoy</button>` : ""}
@@ -3641,6 +3765,7 @@ function inicio() {
     b.onauxclick = (e) => { if (e.button === 1) window.open("/" + r, "_blank", "noopener"); };
   });
   bannerPokemonDia();
+  pintarConectados();
   const tradNo = document.getElementById("trad-no");
   if (tradNo) tradNo.onclick = () => { CONFIG.avisoTrad = 1; guardarConfig(); tradNo.closest(".aviso-trad").remove(); };
   // Partida guardada: continuar o abandonar
@@ -4224,6 +4349,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
     history.replaceState({ r: "", n: 0 }, "", "/" + (viejaSala ? "" : location.hash));
     inicio();
     if (rutaInicial && !/^(room\/|live\/[A-Z0-9]{5}$|account$|friends$)/.test(rutaInicial)) ir(rutaInicial);
+    else if (!rutaInicial && PRIMERA_VEZ && !CONFIG.guia && !location.hash) bienvenida();
   } catch (e) {
     pantallaCarga.cerrar();
     pantalla(`<div class="aviso">No se pudieron cargar los datos. Recarga la página.</div>`);
@@ -4282,6 +4408,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
         COL.guardar(junta);
       } catch (e) { /* sin conexión: se sincroniza la próxima vez */ }
     });
+    NUBE.presencia(); pintarConectados();   // contador de conectados del inicio
     if (vueltaLogin?.t) {
       await NUBE.entrarConToken(vueltaLogin).catch((e) => alert("No se pudo iniciar sesión. " + (e.code || "")));
       if (vueltaLogin.enl) miCuenta();

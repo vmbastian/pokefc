@@ -421,4 +421,37 @@ export async function bajarEstadisticas(desde, hasta) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "estadisticas"), F.where(F.documentId(), ">=", `${desde}_0`), F.where(F.documentId(), "<=", `${hasta}_9`));
   return (await F.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
+// ----- Conectados ahora (contador del inicio) -----
+// Cada navegador deja una marca en conectados/{id} que vence en 4 minutos y la renueva cada 2,5 mientras la pestaña
+// esté a la vista. Contar usa una consulta de conteo, que cuesta 1 lectura por cada 1000 marcas, y queda en caché 45 s.
+// Lo vencido lo borra el Worker con el resto (limpiarVencidos). Las pestañas del mismo navegador comparten el id.
+const PRES = { cada: 150e3, vida: 4 * MIN };
+let presUltima = 0, presLista = false, conteo = { n: null, ts: 0 };
+const idPresencia = () => {
+  try {
+    let id = localStorage.getItem("pfc_pres");
+    if (!/^[a-z0-9]{16}$/.test(id || "")) { id = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join(""); localStorage.setItem("pfc_pres", id); }
+    return id;
+  } catch (e) { return null; }
+};
+const marcarPresencia = () => {
+  const id = idPresencia();
+  if (!fb || !id || document.visibilityState !== "visible" || Date.now() - presUltima < PRES.cada - 5000) return;
+  presUltima = Date.now();
+  fb.F.setDoc(fb.F.doc(fb.db, "conectados", id), { expira: expira(PRES.vida) }).catch(() => {});
+};
+export function presencia() {
+  if (presLista || !fb) return;
+  presLista = true;
+  marcarPresencia();
+  setInterval(marcarPresencia, 30e3);   // revisa seguido, pero escribe solo cada 2,5 minutos
+  document.addEventListener("visibilitychange", marcarPresencia);
+}
+export async function contarConectados() {
+  if (!fb) return null;
+  if (conteo.n !== null && Date.now() - conteo.ts < 45e3) return conteo.n;
+  const q = fb.F.query(fb.F.collection(fb.db, "conectados"), fb.F.where("expira", ">", fb.F.Timestamp.now()));
+  const n = (await fb.F.getCountFromServer(q)).data().count;
+  conteo = { n: Math.max(1, n), ts: Date.now() };   // al menos tú
+  return conteo.n;
 }
