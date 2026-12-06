@@ -3016,6 +3016,13 @@ function inicio() {
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
     ir(rutaDe[m], { nuevo: true });
   }));
+  // Clic con rueda en un modo o una píldora: se abre en otra pestaña
+  $$("[data-m]").forEach((b) => {
+    const r = rutaDe[b.dataset.m];
+    if (!r) return;
+    b.onmousedown = (e) => { if (e.button === 1) e.preventDefault(); };   // sin el autoscroll de Windows
+    b.onauxclick = (e) => { if (e.button === 1) window.open("/" + r, "_blank", "noopener"); };
+  });
   bannerPokemonDia();
   const tradNo = document.getElementById("trad-no");
   if (tradNo) tradNo.onclick = () => { CONFIG.avisoTrad = 1; guardarConfig(); tradNo.closest(".aviso-trad").remove(); };
@@ -3419,17 +3426,23 @@ pintarSonido();
 function cerrarMenus() { document.querySelectorAll(".menu-flot").forEach((x) => x.remove()); }
 document.addEventListener("click", cerrarMenus);
 pintarBandera();
+// Clic con rueda, Ctrl o Shift en links internos: el navegador los abre en otra pestaña
+const clicNormal = (e) => !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button);
 document.getElementById("ver-creditos").onclick = async (e) => {
+  if (!clicNormal(e)) return;
   e.preventDefault();
   if (sePierde() && !(await confirmar("¿Ver los créditos? Se pierde la partida en curso."))) return;
   ir("credits");
 };
 for (const [id, r] of [["ver-terminos", "terms"], ["ver-privacidad", "privacy"]]) document.getElementById(id).onclick = async (e) => {
+  if (!clicNormal(e)) return;
   e.preventDefault();
   if (sePierde() && !(await confirmar("¿Salir? Se pierde la partida en curso."))) return;
   ir(r);
 };
-document.getElementById("ir-inicio").onclick = async () => {
+document.getElementById("ir-inicio").onclick = async (e) => {
+  if (!clicNormal(e)) return;
+  e.preventDefault();
   if (sePierde() && !(await confirmar("¿Salir al inicio? Se pierde la partida en curso."))) return;
   inicio();
 };
