@@ -48,6 +48,21 @@ export async function enlazarCon(prov) {
   i.type = "hidden"; i.name = "token"; i.value = token;
   f.appendChild(i); document.body.appendChild(f); f.submit();
 }
+// Botón de Discord. Entra al servidor con el idioma de la web y, si hay sesión, enlaza la cuenta para dar los roles solo.
+// Se abre en otra pestaña. Si algo falla, el Worker manda a la invitación normal.
+export const UNIRSE_LISTO = true; // el Worker ya tiene la ruta /discord/unirse
+export async function unirseDiscord(idioma) {
+  window.open("about:blank", "pfc_discord"); // se abre al tiro para que el navegador no la bloquee
+  const f = document.createElement("form");
+  f.method = "POST"; f.target = "pfc_discord"; f.action = `${AUTH}/discord/unirse?l=${encodeURIComponent(idioma)}`;
+  const u = usuario();
+  if (u) {
+    const i = document.createElement("input");
+    i.type = "hidden"; i.name = "token"; i.value = await u.getIdToken();
+    f.appendChild(i);
+  }
+  document.body.appendChild(f); f.submit(); f.remove();
+}
 export async function enlazarGoogle() {
   await fb.A.linkWithPopup(fb.auth.currentUser, new fb.A.GoogleAuthProvider());
   await guardarPerfil({ enlaces: { google: true } });

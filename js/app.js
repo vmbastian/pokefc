@@ -2600,6 +2600,14 @@ document.getElementById("ir-inicio").onclick = async () => {
     const abrir = () => { if (NUBE.sesion() || ++intentos >= 20) ir(rutaInicial); else setTimeout(abrir, 300); };
     setTimeout(abrir, 600);
   }
+  // Los links a Discord pasan por el Worker para entrar al servidor con roles (idioma, jugador y rango)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.('a[href^="https://discord.gg/"]');
+    if (!a || !NUBE.UNIRSE_LISTO || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    const l = (document.documentElement.lang || "es").slice(0, 2);
+    NUBE.unirseDiscord(["es", "en", "pt"].includes(l) ? l : "es").catch(() => window.open(a.href, "pfc_discord"));
+  });
   // Vuelta del inicio de sesión con X o Discord (el token viene en el # y no sale del navegador)
   let vueltaLogin = null;
   if (location.hash.startsWith("#login=")) {
