@@ -13,6 +13,9 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["ranked", "Ranked. Ahora tiene su propia cara, oscura y dorada."],
+      ["ranked", "Ranked. En las ocasiones claras el partido se detiene. El que ataca elige tiro potente (su ataque emblema) o colocado (un segundo ataque de su otro tipo) y el arquero rival elige achicar o esperar. Hay 8 segundos y si no eliges se elige solo."],
+      ["ranked", "Ranked. El Elo se cuenta al final del partido. Si sales a mitad, el partido sigue con elecciones automáticas y el resultado se cuenta igual."],
     ],
   },
   {

@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061807";
+import { firebaseConfig } from "./firebase-config.js?v=202612061849";
 
 const V = "13.4.0";
 let fb = null;
@@ -204,6 +204,19 @@ export const escucharSala = (codigo, cb) => fb.F.onSnapshot(fb.F.doc(fb.db, "sal
 export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [`equipos.${sesion().uid}`]: eqJSON, expira: expira(VIDA.sala) });
 // Marca un campo de la sala (listos para empezar, votos de velocidad)
 export const marcarSala = (codigo, ruta, valor) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [ruta]: valor });
+export const leerSala = async (codigo) => { const s = await fb.F.getDoc(fb.F.doc(fb.db, "salas", codigo)); return s.exists() ? s.data() : null; };
+// Ranked. Escribe un campo de la sala solo si nadie lo escribió antes. Así, si los dos escriben a la vez,
+// gana el primero y los dos ven lo mismo (sirve para las elecciones y para marcar al rival como ausente).
+export function ponerSiFalta(codigo, ruta, valor) {
+  const ref = fb.F.doc(fb.db, "salas", codigo);
+  return fb.F.runTransaction(fb.db, async (tx) => {
+    const s = await tx.get(ref);
+    const actual = ruta.split(".").reduce((o, k) => (o == null ? undefined : o[k]), s.data());
+    if (actual !== undefined) return actual;
+    tx.update(ref, { [ruta]: valor });
+    return valor;
+  });
+}
 export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { equipos: {}, revancha: n, semilla: `duelo-${codigo}-${Date.now()}`, expira: expira(VIDA.sala) });
 
 // ----- Cola para jugar contra alguien al azar -----
