@@ -22,6 +22,8 @@ Fan game gratuito de fútbol con Pokémon en **pokefc.com**. Lo desarrolla Basti
 
 Vanilla JS con módulos ES, sin build. GitHub Pages con dominio propio.
 
+Todo lo que se publica vive en **`docs/`** (GitHub Pages publica desde esa carpeta). Las rutas de abajo son dentro de `docs/`. En la raíz quedan solo `docs/`, `firebase/`, `worker/`, `tools/` y los README.
+
 - `index.html` · barra superior, script inline del tema (pone `html.oscuro` y `data-tema`).
 - `js/app.js` · casi todo. Router (`PAGINAS`, `ir()`, `abrirRuta`, `fijarRuta`), pantallas, draft UI, `verPartido` (animación, relato en cascada, paneles con notas y nota promedio por equipo), modos de juego.
 - `js/partido.js` · motor del partido (`simular`). **Determinista** con `derivar(semilla, ...)`. Duelos y Torneo LIVE dependen de que todos los dispositivos calculen lo mismo. No meter `Math.random` en el motor.

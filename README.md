@@ -47,30 +47,31 @@ Además están Mi colección (Pokédex, variocolor e insignias), Pokémon del d�
 
 ## 🛠️ Cómo está hecho
 
-Es un sitio estático en JavaScript con módulos, sin frameworks ni paso de compilación. Se publica con GitHub Pages detrás de Cloudflare. Firebase guarda las cuentas, las salas y los rankings, y la música vive en Cloudflare R2.
+Es un sitio estático en JavaScript con módulos, sin frameworks ni paso de compilación. Se publica la carpeta `docs/` con GitHub Pages detrás de Cloudflare. Firebase guarda las cuentas, las salas y los rankings, y la música vive en Cloudflare R2.
 
 ```
-index.html              la página (barra superior y tema claro u oscuro)
-estilo.css              todo el diseño
-js/app.js               pantallas, router, draft y modos de juego
-js/partido.js           motor del partido, determinista a partir de una semilla
-js/draft.js             ofertas del draft y evoluciones
-js/nube.js              Firebase (cuentas, duelos, cola, Torneo LIVE, Copa del día)
-js/coleccion.js         Pokédex, variocolor e insignias
-js/trofeos.js           los cuatro trofeos
-js/compartir.js         imagen para compartir
-js/novedades.js         lo que sale en /news (lo nuevo va arriba)
-js/i18n.js, js/lang/    idiomas
-js/…                    equipos, relato, música, avatares, guardado y más
-data/pokemon.json       atributos de futbolista de cada Pokémon
-img/                    imágenes de las tarjetas al compartir
-firebase/               reglas de Firestore y guía del proyecto
-worker/auth.js          Worker de Cloudflare (login con Discord y bot)
-tools/version.py        prepara cada publicación (ver abajo)
-tools/servidor.py       servidor para probar en tu computador
-
-daycup/, cup/, live/, … copias de index.html para cada ruta (generadas)
-404.html                copia para los links de sala /room/… y /live/… (generada)
+docs/                       todo lo que se publica en pokefc.com
+  index.html                la página (barra superior y tema claro u oscuro)
+  estilo.css                todo el diseño
+  js/app.js                 pantallas, router, draft y modos de juego
+  js/partido.js             motor del partido, determinista a partir de una semilla
+  js/draft.js               ofertas del draft y evoluciones
+  js/nube.js                Firebase (cuentas, duelos, cola, Torneo LIVE, Copa del día)
+  js/coleccion.js           Pokédex, variocolor e insignias
+  js/trofeos.js             los cuatro trofeos
+  js/compartir.js           imagen para compartir
+  js/novedades.js           lo que sale en /news (lo nuevo va arriba)
+  js/i18n.js, js/lang/      idiomas
+  js/…                      equipos, relato, música, avatares, guardado y más
+  data/pokemon.json         atributos de futbolista de cada Pokémon
+  img/                      imágenes de las tarjetas al compartir
+  daycup/, cup/, live/, …   copias de index.html para cada ruta (generadas)
+  404.html                  copia para los links /room/… y /live/… (generada)
+  CNAME                     dominio pokefc.com
+firebase/                   reglas de Firestore y guía del proyecto
+worker/auth.js              Worker de Cloudflare (login con Discord y X, bot)
+tools/version.py            prepara cada publicación (ver abajo)
+tools/servidor.py           servidor para probar en tu computador
 ```
 
 ### Antes de publicar
@@ -79,7 +80,7 @@ daycup/, cup/, live/, … copias de index.html para cada ruta (generadas)
 python3 tools/version.py
 ```
 
-GitHub Pages no conoce las rutas del juego, así que este script crea una carpeta por ruta con una copia de `index.html`, cada una con su título y su tarjeta al compartir. También regenera `404.html` y pone una versión nueva (`?v=`) a los archivos para que nadie quede con caché vieja. Las carpetas de rutas y el `404.html` no se editan a mano.
+GitHub Pages no conoce las rutas del juego, así que este script crea dentro de `docs/` una carpeta por ruta con una copia de `index.html`, cada una con su título y su tarjeta al compartir. También regenera `404.html` y pone una versión nueva (`?v=`) a los archivos para que nadie quede con caché vieja. Las carpetas de rutas y el `404.html` no se editan a mano.
 
 ### Probar en tu computador
 

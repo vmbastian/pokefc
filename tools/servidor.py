@@ -1,8 +1,8 @@
 """Servidor local para probar Poké FC como en GitHub Pages.
-Sirve los archivos del repo y responde con 404.html las rutas que no existen (por ejemplo /room/CODIGO o /live/CODIGO).
+Sirve la carpeta docs y responde con 404.html las rutas que no existen (por ejemplo /room/CODIGO o /live/CODIGO).
 Uso: python3 tools/servidor.py [puerto]   (por defecto 8765)"""
 import http.server, pathlib, sys
-raiz = pathlib.Path(__file__).resolve().parent.parent
+raiz = pathlib.Path(__file__).resolve().parent.parent / "docs"   # el sitio publicado vive en docs/
 puerto = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 
 class Manejador(http.server.SimpleHTTPRequestHandler):
