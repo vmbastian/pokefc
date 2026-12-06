@@ -546,6 +546,7 @@ body.en-inicio .pie a{color:#fff}
 .it-est img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}.it-est span{display:flex;flex-direction:column;line-height:1.2}.it-est small{color:var(--suave);font-size:12px}.it-est .v{font-family:var(--titulo);font-size:20px}
 .lista-j.con-nuevo .it{grid-template-columns:54px 44px 1fr auto}
 .nuevo-r{display:flex;flex-direction:column;align-items:center;font-family:var(--titulo);font-size:20px;line-height:1;color:var(--suave)}
+.sup-mejor{display:block;font-size:12px;font-weight:600;color:var(--suave)}
 .nuevo-r small{font-family:inherit;font-size:12px}.nuevo-r.mejora{color:#1f8a3a}.nuevo-r.empeora{color:#c33}
 /* Con los paneles laterales a la vista, la tabla de notas del final sobra */
 @media (min-width:1380px){.partido-grid .fin-tablas{display:none}}

@@ -4,6 +4,7 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Su mejor puesto": "Melhor posição", "Media en su mejor puesto": "Média na melhor posição",
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Dê um apelido. Ele aparece na sua coleção e nas suas partidas.", "Ese mote no se puede. Prueba con otro.": "Esse apelido não pode. Tente outro.",

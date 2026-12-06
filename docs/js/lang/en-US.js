@@ -3,6 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Su mejor puesto": "Best position", "Media en su mejor puesto": "Rating in best position",
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Give it a nickname. It shows in your collection and your matches.", "Ese mote no se puede. Prueba con otro.": "That nickname isn't allowed. Try another one.",

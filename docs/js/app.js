@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061647";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061647";
-import * as GUARDADO from "./guardado.js?v=202612061647";
-import { NOVEDADES } from "./novedades.js?v=202612061647";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061647";
-import { Azar, derivar } from "./azar.js?v=202612061647";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061656";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061656";
+import * as GUARDADO from "./guardado.js?v=202612061656";
+import { NOVEDADES } from "./novedades.js?v=202612061656";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061656";
+import { Azar, derivar } from "./azar.js?v=202612061656";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061647";
-import * as COL from "./coleccion.js?v=202612061647";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061656";
+import * as COL from "./coleccion.js?v=202612061656";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061647";
-import { filtrar, simular } from "./partido.js?v=202612061647";
-import * as NUBE from "./nube.js?v=202612061647";
-import { compartir } from "./compartir.js?v=202612061647";
-import { AVATARES } from "./avatares.js?v=202612061647";
-import * as MUS from "./musica.js?v=202612061647";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061647";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061656";
+import { filtrar, simular } from "./partido.js?v=202612061656";
+import * as NUBE from "./nube.js?v=202612061656";
+import { compartir } from "./compartir.js?v=202612061656";
+import { AVATARES } from "./avatares.js?v=202612061656";
+import * as MUS from "./musica.js?v=202612061656";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061656";
 
 const app = document.getElementById("app");
 
@@ -1494,18 +1494,27 @@ const tarjetaRec = (rec, i) => {
   return `<button class="recompensa rz-${rz}" data-i="${i}" style="--rz:${color}"><span class="rz">${nRz}</span>${ico}<b>${titulo}</b>${desc}</button>`;
 };
 
+// Mejor puesto de un Pokémon y su media ahí. Si empata, gana su rol natural.
+const mejorPuesto = (p) => Object.entries(p.aj).reduce((m, x) => (x[1] > m[1] ? x : m), [p.r?.[0] ?? "MC", p.aj[p.r?.[0]] ?? 0]);
 // nuevo: Pokémon que llegaría. A la izquierda de cada jugador se ve cuánto rendiría el nuevo en ese puesto (verde si mejora, rojo si empeora).
 function elegirJugador(eq, titulo, { banca = false, extra = "", cancelar = "", nuevo = null } = {}) {
   return new Promise((res) => {
     const lista = [...eq.casillas.map((c) => [c, c.jug]), ...(banca ? eq.banca.map((b) => [null, b]) : [])];
+    // En la banca se compara la media general (en su mejor puesto) del nuevo con la del suplente
     const comp = (c, j) => {
-      if (!nuevo || !c) return nuevo ? `<span class="nuevo-r"></span>` : "";
-      const r = ratingEn(nuevo, c, pie(nuevo)), d = r - ratingEn(j.p, c, j.perfil);
-      return `<span class="nuevo-r ${d > 0 ? "mejora" : d < 0 ? "empeora" : ""}" title="${esc(nuevo.n)} rendiría ${r} aquí">${r}<small>${d > 0 ? "+" : ""}${d}</small></span>`;
+      if (!nuevo) return "";
+      const [rolN, r] = c ? [null, ratingEn(nuevo, c, pie(nuevo))] : mejorPuesto(nuevo);
+      const d = r - (c ? ratingEn(j.p, c, j.perfil) : mejorPuesto(j.p)[1]);
+      const tit = c ? `${esc(nuevo.n)} rendiría ${r} aquí` : `${esc(nuevo.n)} tiene ${r} de media en su mejor puesto (${NOMBRE_ROL[rolN]})`;
+      return `<span class="nuevo-r ${d > 0 ? "mejora" : d < 0 ? "empeora" : ""}" title="${tit}">${r}<small>${d > 0 ? "+" : ""}${d}</small></span>`;
+    };
+    const fila = (c, j) => {
+      if (c) return `<span><b>${c.etq}</b> ${esc(nombreCorto(j.p))}</span><span class="nota-n">${ratingEn(j.p, c, j.perfil)}</span>`;
+      const [rol, m] = mejorPuesto(j.p);
+      return `<span><b>SUP</b> ${esc(nombreCorto(j.p))}<small class="sup-mejor" title="Su mejor puesto">${NOMBRE_ROL[rol]}</small></span><span class="nota-n" title="Media en su mejor puesto">${m}</span>`;
     };
     pantalla(`<h2>${titulo}</h2>${extra}<div class="lista-j ${nuevo ? "con-nuevo" : ""}">${lista.map(([c, j], i) =>
-      `<button class="it" data-i="${i}">${comp(c, j)}${img(j.p)}<span><b>${c ? c.etq : "SUP"}</b> ${esc(nombreCorto(j.p))}</span>
-      <span class="nota-n">${c ? ratingEn(j.p, c, j.perfil) : ""}</span></button>`).join("")}</div>
+      `<button class="it" data-i="${i}">${comp(c, j)}${img(j.p)}${fila(c, j)}</button>`).join("")}</div>
       ${cancelar ? `<div class="fila" style="margin-top:12px"><button class="btn sec" id="cancelar">${cancelar}</button></div>` : ""}`);
     $$("[data-i]").forEach((b) => (b.onclick = () => res(lista[+b.dataset.i])));
     if (cancelar) $("#cancelar").onclick = () => res(null);
@@ -3456,7 +3465,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061647")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061656")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

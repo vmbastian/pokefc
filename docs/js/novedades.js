@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Fichajes. Los suplentes muestran su media general y su mejor puesto, y el fichaje se compara con ellos de la misma forma."],
     ],
   },
   {
