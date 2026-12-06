@@ -1,11 +1,15 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612062302";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612062302";
-import { R, formato } from "./relato.js?v=202612062302";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612062303";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612062303";
+import { R, formato } from "./relato.js?v=202612062303";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
 const PROB_CRITICO = 1 / 16, PROB_EVASION = 0.04, DESGASTE = 0.0072, CAMBIOS_MAX = 3;
+// Ranked. En las ocasiones claras el que ataca elige tiro potente (emblema) o colocado (segundo ataque)
+// y el arquero elige achicar o esperar. Achicar le gana al potente y esperar al colocado.
+// El potente pega más y puede ser crítico. El colocado arriesga menos si el arquero adivina.
+export const OC = { UMBRAL: 3, MAX: 6, COLOCADO: 2, P_ACIERTA: -9, P_FALLA: 5, C_ACIERTA: -6, C_FALLA: 4 };
 const UMBRAL_FORMA_CANSANCIO = 0.6, UMBRAL_BANCO = 0.4;
 // Ventana de cambios. Del 55' al 85'. Después del 85' solo por lesión.
 // En el entretiempo solo sale alguien que esté jugando muy mal (máximo uno por equipo).
@@ -24,6 +28,7 @@ class Jug {
     this.focusUsada = false; this.bayaUsada = false;
     this.forma = false; this.regla = p.alt ? p.alt.r : null;
     this.goles = 0; this.asist = 0; this.golesCriticos = 0; this.minEntrada = 0;
+    this.atajadas = 0; this.recibidos = 0;   // solo para las estadísticas de balance (no tocan el azar)
     this.bono = 0;  // capitán y sinergia Eevee
   }
   get n() { return nombreCorto(this.p); }
@@ -77,7 +82,9 @@ class Equipo {
 
 export class Partido {
   // ida = goles del partido de ida [A, B] cuando este es la vuelta. Se define por el global.
-  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null } = {}) {
+  // ocasiones = Ranked con elecciones. elecciones[n] = [ataque "P"|"C"|null, arquero "A"|"E"|null], null = la elige el motor.
+  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null, ocasiones = false, elecciones = [] } = {}) {
+    this.ocasiones = ocasiones; this.elecciones = elecciones || []; this.nOc = 0;
     this.A = new Equipo(eqA, "A"); this.B = new Equipo(eqB, "B");
     // Plantel completo en orden fijo, para mostrar las notas en vivo durante el relato
     this.plantel = [this.A, this.B].flatMap((eq) => [...eq.cancha, ...eq.banca].map((j) => [eq, j]));
@@ -197,19 +204,39 @@ export class Partido {
     }
     // Las lesiones tempranas son raras: antes del 20' un cuarto de la probabilidad, antes del 45' un 60%
     if (rng.random() < PROB_CRITICO / 2 * (m < 20 ? .25 : m < 45 ? .6 : 1) && !d.tocado) {
-      if (d.golpeCritico()) { this.decir(m, R.CRITICO_DUELO, { d: d.n }, L); this.subir(1); }
+      if (d.golpeCritico()) { this.decir(m, R.CRITICO_DUELO, { d: d.n }, { ...L, extra: { r: [d.p, "Pain"] } }); this.subir(1); }
       else this.objeto(m, R.OBJ_FOCUS, { d: d.n }, L);
     }
 
     // Remate
     this.stats.remates++; this.subir(1); this._previa = false; this._rematador = a; this._fase = "remate";
     const [emN, emT, emP] = a.p.em;
-    const usaEmblema = a.tiene("cinta_eleccion") || rng.random() < 0.35;
-    if (usaEmblema) this.decir(m, R.EMBLEMA, { a: a.n, m: emN }, L);
-    else this.decir(m, R.REMATE, { a: a.n }, L);
-    let q = a.at("TIR") + bonusTiro + factorDuelo(emT, g.tipos) * .5;
-    if (usaEmblema) q += (emP - 80) / 8;
+    let usaEmblema, q, ajuste = 0;
+    if (this.ocasiones && this.nOc < OC.MAX && a.at("TIR") + bonusTiro - g.at("POR") >= OC.UMBRAL) {
+      // Ocasión clara. Los dos sorteos se hacen siempre, así el relato previo no cambia al elegir.
+      const n = this.nOc++, rA = rng.random(), rG = rng.random();
+      const [n2, t2] = segundoAtaque(a.p), cinta = a.tiene("cinta_eleccion");
+      const el = this.elecciones[n] || [];
+      const atq = cinta ? "P" : el[0] || (rA < .5 ? "P" : "C"), arq = el[1] || (rG < .5 ? "A" : "E");
+      this.subir(2);
+      this.decir(m, R.OCASION, { a: a.n, g: g.n }, { ...L, tipo: "ocasion", extra: { oc: n, a: a.p, g: g.p, cinta,
+        ataques: [[emN, emT, efectividad(emT, g.tipos)], [n2, t2, efectividad(t2, g.tipos)]] } });
+      usaEmblema = atq === "P";
+      this.decir(m, usaEmblema ? R.EMBLEMA : R.COLOCADO, { a: a.n, m: usaEmblema ? emN : n2 }, L);
+      const acierta = usaEmblema === (arq === "A");
+      this.decir(m, arq === "A" ? R.ACHICA : R.ESPERA, { g: g.n }, { ...L, extra: { oc: n, atq, arq } });
+      q = a.at("TIR") + bonusTiro + factorDuelo(usaEmblema ? emT : t2, g.tipos) * .5;
+      if (usaEmblema) q += (emP - 80) / 8; else q += OC.COLOCADO;
+      ajuste = usaEmblema ? (acierta ? OC.P_ACIERTA : OC.P_FALLA) : (acierta ? OC.C_ACIERTA : OC.C_FALLA);
+    } else {
+      usaEmblema = a.tiene("cinta_eleccion") || rng.random() < 0.35;
+      if (usaEmblema) this.decir(m, R.EMBLEMA, { a: a.n, m: emN }, L);
+      else this.decir(m, R.REMATE, { a: a.n }, L);
+      q = a.at("TIR") + bonusTiro + factorDuelo(emT, g.tipos) * .5;
+      if (usaEmblema) q += (emP - 80) / 8;
+    }
     if (tipo === "centro") q = q * .6 + a.at("AER") * .4;
+    q += ajuste;
     const critico = usaEmblema && rng.random() < PROB_CRITICO * (a.tiene("lupa") ? 1.5 : 1);
     let gol;
     if (critico) {
@@ -217,24 +244,24 @@ export class Partido {
       if (a.tiene("lupa")) this.objeto(m, R.OBJ_LUPA, { a: a.n }, L);
       gol = true;
     } else if (rng.random() < PROB_EVASION * .75 * (g.tiene("polvo_brillo") ? 2 : 1)) {
-      this.stats.evasiones++; this._fase = "atajada"; this.decir(m, R.ATAJADA_IMPOSIBLE, { g: g.n }, { ...L, tipo: "atajada" });
-      this.subir(2); g.nota += .6; return;
+      this.stats.evasiones++; this._fase = "atajada"; this.decir(m, R.ATAJADA_IMPOSIBLE, { g: g.n }, { ...L, tipo: "atajada", extra: { r: [g.p, "Inspired"] } });
+      this.subir(2); g.nota += .6; g.atajadas++; return;
     } else gol = rng.random() < BASE_GOL * log((q - g.at("POR")) / ESCALA_REMATE);
 
     if (gol) {
-      this.subir(2); this._fase = "gol"; at.goles++; a.goles++; a.nota += 1.2;
+      this.subir(2); this._fase = "gol"; at.goles++; a.goles++; a.nota += 1.2; g.recibidos++;
       if (c !== a) { c.asist++; c.nota += .5; }
       g.nota -= .4; d.nota -= .2;
       if (critico) {
         this.stats.golesCriticos++; a.golesCriticos++;
-        this.decir(m, R.GOL_CRITICO, { a: a.n, m: emN }, { ...L, tipo: "gol" });
-      } else this.decir(m, R.GOL, { a: a.n, g: g.n }, { ...L, tipo: "gol" });
+        this.decir(m, R.GOL_CRITICO, { a: a.n, m: emN }, { ...L, tipo: "gol", extra: { r: [a.p, "Joyous"] } });
+      } else this.decir(m, R.GOL, { a: a.n, g: g.n }, { ...L, tipo: "gol", extra: { r: [a.p, "Joyous"] } });
       if (a.p.shiny) { this.stats.golesShiny++; this.decir(m, R.GOL_SHINY, { a: a.p.n }, L); }
       if (!a.titular) { this.stats.golesSuplentes++; this.decir(m, R.ENTRA_HEROE, { a: a.n }, L); }
       this.decir(m, `${this.A.nombre} ${this.A.goles} - ${this.B.goles} ${this.B.nombre}`, {}, { tipo: "marcador" });
       de.peorDiferencia = Math.min(de.peorDiferencia, de.goles - at.goles);
     } else {
-      this._fase = "atajada"; this.decir(m, R.ATAJADA, { g: g.n }, L); g.nota += .3;
+      this._fase = "atajada"; this.decir(m, R.ATAJADA, { g: g.n }, { ...L, extra: { r: [a.p, "Sad"] } }); g.nota += .3; g.atajadas++;   // atajada o afuera, el que remató queda triste
     }
   }
 
@@ -337,8 +364,8 @@ export class Partido {
       for (const [eq, riv] of [[this.A, this.B], [this.B, this.A]]) {
         const j = pat[eq.lado][ronda % pat[eq.lado].length], g = riv.portero();
         const p = Math.max(.55, Math.min(.92, .76 + (j.at("TIR") - g.at("POR")) / 150));
-        if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 1, pj: j.p } }); }
-        else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 0, pj: j.p } });
+        if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 1, pj: j.p, r: [j.p, "Joyous"] } }); }
+        else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 0, pj: j.p, r: [j.p, "Crying"] } });
       }
       ronda++;
       const rest = Math.max(0, 5 - ronda);
@@ -387,7 +414,7 @@ export function filtrar(lineas, detalle) {
       const juntar = ultimo && ultimo.m === l.m && l.m !== null &&
         ((l.tipo === "normal" && ultimo.tipo === "normal") || (l.tipo === "cambio" && ultimo.tipo === "cambio" && ultimo.sale && !l.sale));   // el motivo va en la misma línea del cambio
       if (juntar) {
-        ultimo.t += " " + l.t;
+        ultimo.t += " " + l.t; if (l.r) ultimo.r = l.r;   // la cara es la del que cierra la jugada
       } else { const c = { ...l }; out.push(c); ultimo = c; }
     }
   }

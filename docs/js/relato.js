@@ -16,6 +16,11 @@ const R_ES = {
   INMUNE: ["¡{d} es inmune y {a} lo atraviesa como si nada... pero no lo puede pasar!"],
   REMATE: ["¡Remata {a}!", "{a} saca el remate...", "¡{a} le pega!"],
   EMBLEMA: ["¡{a} usa {m}!", "¡Atención que {a} prepara {m}!"],
+  // Ranked, ocasiones con elección
+  OCASION: ["¡Ocasión clara para {a}! Solo tiene a {g} por delante.", "¡Atención! {a} queda mano a mano con {g}."],
+  COLOCADO: ["{a} la acomoda y prueba con {m}.", "{a} busca el rincón con {m}."],
+  ACHICA: ["{g} sale a achicar.", "{g} se lanza a tapar el ángulo."],
+  ESPERA: ["{g} se queda en la línea.", "{g} aguanta parado bajo el arco."],
   GOL: ["¡GOOOOOL! ¡GOL DE {a}! ¡Imposible para {g}!", "¡GOLAZO! ¡{a} la manda a guardar!", "¡GOOOL! ¡Adentro! ¡{a} grita el gol en la cara de {g}!"],
   GOL_CRITICO: ["¡GOLPE CRÍTICO! ¡GOOOOLAZO DE {a}! ¡La reventó con {m}!", "¡CRÍTICO! ¡Qué disparo de {a}! ¡Ni el mejor arquero del mundo saca esa!"],
   GOL_SHINY: ["¡Y es el shiny, señoras y señores! ¡{a} brilla como nunca!", "¡El {a} de otro color! ¡Esto es de álbum!"],

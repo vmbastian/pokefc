@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612062302";
+import { firebaseConfig } from "./firebase-config.js?v=202612062303";
 
 const V = "13.4.0";
 let fb = null;
@@ -204,6 +204,19 @@ export const escucharSala = (codigo, cb) => fb.F.onSnapshot(fb.F.doc(fb.db, "sal
 export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [`equipos.${sesion().uid}`]: eqJSON, expira: expira(VIDA.sala) });
 // Marca un campo de la sala (listos para empezar, votos de velocidad)
 export const marcarSala = (codigo, ruta, valor) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [ruta]: valor });
+export const leerSala = async (codigo) => { const s = await fb.F.getDoc(fb.F.doc(fb.db, "salas", codigo)); return s.exists() ? s.data() : null; };
+// Ranked. Escribe un campo de la sala solo si nadie lo escribió antes. Así, si los dos escriben a la vez,
+// gana el primero y los dos ven lo mismo (sirve para las elecciones y para marcar al rival como ausente).
+export function ponerSiFalta(codigo, ruta, valor) {
+  const ref = fb.F.doc(fb.db, "salas", codigo);
+  return fb.F.runTransaction(fb.db, async (tx) => {
+    const s = await tx.get(ref);
+    const actual = ruta.split(".").reduce((o, k) => (o == null ? undefined : o[k]), s.data());
+    if (actual !== undefined) return actual;
+    tx.update(ref, { [ruta]: valor });
+    return valor;
+  });
+}
 export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { equipos: {}, revancha: n, semilla: `duelo-${codigo}-${Date.now()}`, expira: expira(VIDA.sala) });
 
 // ----- Cola para jugar contra alguien al azar -----
@@ -395,3 +408,52 @@ export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
   fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA), ...(ronda === 0 ? { ts: fb.F.serverTimestamp() } : {}) });
 export const escucharEquiposTorneo = (codigo, cb) =>
   fb.F.onSnapshot(fb.F.collection(fb.db, "torneos", codigo, "equipos"), (s) => cb(s.docs.map((d) => d.data())));
+
+// ----- Estadísticas de balance (js/estadisticas.js) -----
+// Se manda al Worker (worker/auth.js, recibirEstadisticas), que revisa los datos y los suma en Firestore.
+export async function subirEstadisticas(b) {
+  const datos = { n: b.n, ...Object.fromEntries(["o", "e", "p", "g", "q", "a", "r"].map((k) => [k, b[k]])) };
+  const r = await fetch(`${AUTH}/estadisticas`, { method: "POST", body: JSON.stringify(datos), keepalive: true, headers: { "Content-Type": "text/plain" } });
+  if (!r.ok && r.status >= 500) throw new Error(`estadisticas ${r.status}`);   // un 4xx no se reintenta (datos raros o muchos envíos)
+}
+// Los documentos entre dos fechas (AAAA-MM-DD), ambas incluidas
+export async function bajarEstadisticas(desde, hasta) {
+  const F = fb.F;
+  const q = F.query(F.collection(fb.db, "estadisticas"), F.where(F.documentId(), ">=", `${desde}_0`), F.where(F.documentId(), "<=", `${hasta}_9`));
+  return (await F.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// ----- Conectados ahora (contador del inicio) -----
+// Cada navegador deja una marca en conectados/{id} que vence en 4 minutos y la renueva cada 2,5 mientras la pestaña
+// esté a la vista. Contar usa una consulta de conteo, que cuesta 1 lectura por cada 1000 marcas, y queda en caché 45 s.
+// Lo vencido lo borra el Worker con el resto (limpiarVencidos). Las pestañas del mismo navegador comparten el id.
+const PRES = { cada: 150e3, vida: 4 * MIN };
+let presUltima = 0, presLista = false, conteo = { n: null, ts: 0 };
+const idPresencia = () => {
+  try {
+    let id = localStorage.getItem("pfc_pres");
+    if (!/^[a-z0-9]{16}$/.test(id || "")) { id = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join(""); localStorage.setItem("pfc_pres", id); }
+    return id;
+  } catch (e) { return null; }
+};
+const marcarPresencia = () => {
+  const id = idPresencia();
+  if (!fb || !id || document.visibilityState !== "visible" || Date.now() - presUltima < PRES.cada - 5000) return;
+  presUltima = Date.now();
+  fb.F.setDoc(fb.F.doc(fb.db, "conectados", id), { expira: expira(PRES.vida) }).catch(() => {});
+};
+export function presencia() {
+  if (presLista || !fb) return;
+  presLista = true;
+  marcarPresencia();
+  setInterval(marcarPresencia, 30e3);   // revisa seguido, pero escribe solo cada 2,5 minutos
+  document.addEventListener("visibilitychange", marcarPresencia);
+}
+export async function contarConectados() {
+  if (!fb) return null;
+  if (conteo.n !== null && Date.now() - conteo.ts < 45e3) return conteo.n;
+  const q = fb.F.query(fb.F.collection(fb.db, "conectados"), fb.F.where("expira", ">", fb.F.Timestamp.now()));
+  const n = (await fb.F.getCountFromServer(q)).data().count;
+  conteo = { n: Math.max(1, n), ts: Date.now() };   // al menos tú
+  return conteo.n;
+}
