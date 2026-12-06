@@ -3,6 +3,9 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
+      "Torneo LIVE sincronizado. Los partidos de cada ronda parten a la vez y la velocidad se vota entre todos.",
+      "Ampharos mejora y estrena habilidad, Faro (PAS +5, TIR +3).",
+      "Recargar o cambiar de idioma ya no da otro draft en duelos ni en el Torneo LIVE.",
       "Marowak mejora y estrena habilidad, Hueso Grueso (TIR +5, FIS +4).",
       "Torneo LIVE con lista de salas abiertas, salas privadas con clave y la foto de tu cuenta (Discord o Google) en la sala.",
       "Torneo LIVE online. Crea una sala, comparte el código y juega con 3 a 8 personas, cada una desde su dispositivo. Todos hacen el draft a la vez y ven los mismos resultados.",

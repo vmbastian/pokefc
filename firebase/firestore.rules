@@ -32,6 +32,9 @@ service cloud.firestore {
       allow create: if cuenta() && request.resource.data.anfitrion.uid == request.auth.uid;
       allow update: if request.auth != null && (
         request.auth.uid == resource.data.anfitrion.uid
+        // Durante el torneo cada jugador marca que está listo y vota la velocidad
+        || (resource.data.estado == 'jugando' && request.auth.uid in resource.data.jugadores
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listos', 'votos']))
         || (resource.data.estado == 'sala'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['jugadores'])
             && request.resource.data.jugadores.size() <= 8

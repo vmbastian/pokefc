@@ -657,7 +657,7 @@ html[data-tema="oscuro"] .ya-res>div,html[data-tema="oscuro"] .dex-p.falta{backg
 .estadio{--tinta:#16201a;--suave:#5b665f;--carta:#fff;--linea:#d6ddd6;color:var(--tinta);color-scheme:light}
 .ya-jugada .cabeza-copa{justify-content:center;text-align:left}.ya-jugada .carta>h3{text-align:center}.ya-jugada .carta{display:flex;flex-direction:column;justify-content:center}
 /* Pantallas cortas: todo el bloque queda centrado en la pantalla, también en vertical */
-main:has(> .ya-jugada),main:has(> .centrado),main:has(> .vivo-conf){display:flex;flex-direction:column;justify-content:center}
+main:has(> .ya-jugada),main:has(> .centrado),main:has(> .vivo-conf),main:has(> .pant-rec){display:flex;flex-direction:column;justify-content:center}
 main:has(> .centrado) .pd-dia,main:has(> .ya-jugada) .ya-jugada,main:has(> .centrado) .sugerencias,main:has(> .ya-jugada) .sugerencias{width:100%}
 /* Copa en vivo, configuración en dos columnas con la cancha del equipo elegido */
 .vivo-conf .armar-izq{max-width:680px;width:100%}
@@ -793,3 +793,7 @@ html.oscuro .estilo .completo-estilo{background:#1c3322;color:#9ee0a6}
 input[type=password]{font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--linea);background:var(--carta);color:var(--tinta)}
 .tl-clave-in{-webkit-text-security:disc}#tl-k{-webkit-text-security:disc}
 .ficha .cab:has(> .rinde){padding-right:84px}
+/* Recompensas centradas */
+.pant-rec{width:100%;max-width:1000px;margin:0 auto}.pant-rec>h2,.pant-rec>.sub{text-align:center}
+.pant-rec .llave{margin:0 auto}
+html.oscuro .recompensa.rz-epico{background:linear-gradient(160deg,var(--carta) 55%,#2e1f44)}
