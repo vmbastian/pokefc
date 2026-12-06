@@ -536,15 +536,16 @@ function panelesEnVivo(res, A, B) {
   };
 }
 
-async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" } = {}) {
+// etiquetas: texto junto al nombre de cada equipo (por ejemplo las vidas en la Copa en vivo)
+async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "", etiquetas = null } = {}) {
   const esFinal = /^Final/.test(titulo);
   MUS.tocar(esFinal ? ["final", "partido"] : B.lider ? ["partido-lider", "partido"] : "partido");
   const lineas = filtrar(res.lineas, CONFIG.detalle);
   await cargando({ ms: 1700, texto: B.lider ? `Entrando al gimnasio de ${B.ciudad || "la ciudad"}…` : null }).fin;
   pantalla(`<div class="partido-grid"><aside class="panel-eq" id="panel-A"></aside><div class="partido-centro">${titulo ? `<h3>${titulo}</h3>` : ""}
-    <div class="tablero"><div class="marcador"><div class="eq marca-a">${esc(A.nombre)}</div>
+    <div class="tablero"><div class="marcador"><div class="eq marca-a">${esc(A.nombre)}${etiquetas?.A ? ` <span class="etq-eq">${etiquetas.A}</span>` : ""}</div>
       <div><div class="res" id="res">0 - 0</div><div class="reloj" id="reloj">0'</div></div>
-      <div class="eq b marca-b">${esc(B.nombre)}</div></div>${miniCancha(A, B)}
+      <div class="eq b marca-b">${etiquetas?.B ? `<span class="etq-eq">${etiquetas.B}</span> ` : ""}${esc(B.nombre)}</div></div>${miniCancha(A, B)}
     <div class="controles">${[1, 2, 4].map((v) => `<button class="btn sec ${CONFIG.velocidad === v ? "on" : ""}" data-v="${v}">x${v}</button>`).join("")}
       <button class="btn sec" id="saltar" title="Saltar al final">Saltar ⏭</button>
       <button class="btn sec ver-cancha" id="vercancha">${CONFIG.sinCancha ? "Ver cancha" : "Sin cancha"}</button></div></div>
@@ -610,7 +611,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
       <div class="fila">${img(fig.p, 'style="width:90px;height:90px;object-fit:contain;image-rendering:pixelated"')}
       <div><h3 style="margin:0">Figura del partido</h3><b>${esc(fig.n)}</b> (${esc(ladoFig === "A" ? A.nombre : B.nombre)}) · nota ${Math.min(10, fig.nota).toFixed(1)}</div></div>
       ${extraFinal}
-      <div class="vs" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
+      <div class="vs fin-tablas" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)}</h3>${tabla("B")}</div></div>
       <div class="fila" style="margin-top:14px"><button class="btn acento" id="seguir">Continuar</button></div></div>`;
     $("#fin").scrollIntoView({ behavior: "smooth" });
@@ -819,11 +820,17 @@ const tarjetaRec = (rec, i) => {
   return `<button class="recompensa rz-${rz}" data-i="${i}" style="--rz:${color}"><span class="rz">${nRz}</span>${ico}<b>${titulo}</b>${desc}</button>`;
 };
 
-function elegirJugador(eq, titulo, { banca = false, extra = "", cancelar = "" } = {}) {
+// nuevo: Pokémon que llegaría. A la izquierda de cada jugador se ve cuánto rendiría el nuevo en ese puesto (verde si mejora, rojo si empeora).
+function elegirJugador(eq, titulo, { banca = false, extra = "", cancelar = "", nuevo = null } = {}) {
   return new Promise((res) => {
     const lista = [...eq.casillas.map((c) => [c, c.jug]), ...(banca ? eq.banca.map((b) => [null, b]) : [])];
-    pantalla(`<h2>${titulo}</h2>${extra}<div class="lista-j">${lista.map(([c, j], i) =>
-      `<button class="it" data-i="${i}">${img(j.p)}<span><b>${c ? c.etq : "SUP"}</b> ${esc(nombreCorto(j.p))}</span>
+    const comp = (c, j) => {
+      if (!nuevo || !c) return nuevo ? `<span class="nuevo-r"></span>` : "";
+      const r = ratingEn(nuevo, c, pie(nuevo)), d = r - ratingEn(j.p, c, j.perfil);
+      return `<span class="nuevo-r ${d > 0 ? "mejora" : d < 0 ? "empeora" : ""}" title="${esc(nuevo.n)} rendiría ${r} aquí">${r}<small>${d > 0 ? "+" : ""}${d}</small></span>`;
+    };
+    pantalla(`<h2>${titulo}</h2>${extra}<div class="lista-j ${nuevo ? "con-nuevo" : ""}">${lista.map(([c, j], i) =>
+      `<button class="it" data-i="${i}">${comp(c, j)}${img(j.p)}<span><b>${c ? c.etq : "SUP"}</b> ${esc(nombreCorto(j.p))}</span>
       <span class="nota-n">${c ? ratingEn(j.p, c, j.perfil) : ""}</span></button>`).join("")}</div>
       ${cancelar ? `<div class="fila" style="margin-top:12px"><button class="btn sec" id="cancelar">${cancelar}</button></div>` : ""}`);
     $$("[data-i]").forEach((b) => (b.onclick = () => res(lista[+b.dataset.i])));
@@ -847,7 +854,7 @@ async function aplicarRecompensa(rec, eq, inventario, usados, rng) {
     // Mejor de N ofertas según la rareza
     const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng));
     const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
-    const sel = await elegirJugador(eq, "Fichaje", { banca: true, cancelar: "No fichar",
+    const sel = await elegirJugador(eq, "Fichaje", { banca: true, cancelar: "No fichar", nuevo: p,
       extra: `<p class="sub">Llega este Pokémon al club. Elige a quién reemplaza.</p><div style="max-width:520px;margin-bottom:12px">${fichaHTML(p)}</div>` });
     if (sel) { usados.add(p.id); sel[1].p = p; sel[1].perfil = pie(p); }
   }
@@ -902,9 +909,9 @@ async function copa(delDia = false, rean = null) {
   const semilla = rean ? rean.semilla : delDia ? `copa-del-dia-${fecha}` : `copa-${Math.random().toString(36).slice(2, 10)}`;
   const modo = delDia ? "dia" : "copa";
   const col = COL.cargar();
-  let eq, inventario, usados, rivales, huboPenales = false, rondaFinal = 0, difTotal = 0, resultadosLlave = [], n0 = 1, etapa = "previa";
+  let eq, inventario, usados, rivales, huboPenales = false, rondaFinal = 0, difTotal = 0, resultadosLlave = [], n0 = 1, etapa = "previa", est = {};
   if (rean) {
-    ({ eq, inventario, rivales, huboPenales, rondaFinal, difTotal, resultadosLlave } = rean);
+    ({ eq, inventario, rivales, huboPenales, rondaFinal, difTotal, resultadosLlave, est = {} } = rean);
     usados = new Set(rean.usados); n0 = rean.n; etapa = rean.etapa;
   } else {
     // La Copa del día se juega una sola vez por día (aunque se abandone a la mitad)
@@ -930,7 +937,7 @@ async function copa(delDia = false, rean = null) {
   }
   // Punto de guardado: todo lo necesario para seguir desde aquí
   const punto = (n, et, d = {}) => GUARDADO.guardar(modo, { fecha, semilla, delDia, eq, inventario, usados: [...usados], rivales,
-    huboPenales, rondaFinal, difTotal, resultadosLlave, n, etapa: et, ...d });
+    huboPenales, rondaFinal, difTotal, resultadosLlave, est, n, etapa: et, ...d });
   if (!rean) {
     punto(1, "previa");
     await new Promise((ok) => {
@@ -955,6 +962,7 @@ async function copa(delDia = false, rean = null) {
     if (res.penales) huboPenales = true;
     rondaFinal = n + (res.ganador === "A" && n === RONDAS.length ? 1 : 0);
     difTotal += res.goles[0] - res.goles[1];
+    sumarEst(est, res, eq, rival, eq);
     const evos = revisarEvoluciones(POR_ID, eq, res, derivar(semilla, "evo", n), true);
     const nuevas2 = yaJugado ? [] : COL.registrarPartido(col, res, "A");
     if (evos.length && !yaJugado) COL.dar(col, "evolucion", nuevas2);
@@ -971,10 +979,10 @@ async function copa(delDia = false, rean = null) {
       }
       extra += `<div class="aviso">🏆 ¡${esc(eq.nombre)} es campeón de la Copa!</div>` + insigniasHTML(nv)
         + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? `Copa del día (${fecha})` : "Copa"} en Poké FC! ⚽`, eq,
-          `🏆 Campeón de la ${delDia ? "Copa del día" : "Copa"}`, resumenCopa(resultadosLlave));
+          `🏆 Campeón de la ${delDia ? "Copa del día" : "Copa"}`, resumenCopa(resultadosLlave)) + estadisticasHTML(est, { conEquipo: false });
     } else if (!gane) extra += `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`
       + enlaceX(`${eq.nombre} llegó hasta ${ronda.toLowerCase()} en la ${delDia ? `Copa del día (${fecha})` : "Copa"} de Poké FC ⚽`, eq,
-        `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave));
+        `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave)) + (n > 1 ? estadisticasHTML(est, { conEquipo: false }) : "");
     COL.guardar(col);
     punto(n, "partido", previo);
     await verPartido(res, eq, rival, { titulo: ronda, extraFinal: extra });
@@ -1112,14 +1120,7 @@ async function ligaBebe(rean = null) {
       if (esMio) await prePartido(equipos[a], equipos[b], { titulo: `Fecha ${f + 1} · Liga Bebé` });
       const res = simular(equipos[a], equipos[b], derivar(semilla, "partido", f, a, b));
       anotar(a, res.goles[0], res.goles[1]); anotar(b, res.goles[1], res.goles[0]);
-      // Estadísticas de la liga: goles, asistencias y notas de cada jugador
-      for (const [lado, j] of res.jugadores) {
-        const ei = lado === "A" ? a : b, k = `${ei}:${j.p.uid || j.p.id}`;
-        const s = est[k] || (est[k] = { ei, n: j.p.n, id: j.p.id, g: 0, as: 0, nt: 0, pj: 0 });
-        s.n = j.p.n; s.g += j.goles; s.as += j.asist; s.nt += j.nota; s.pj++;
-      }
-      const evos = [...revisarEvoluciones(POR_ID, equipos[a], res, derivar(semilla, "evo", f, a), equipos[a] === eq).map((e) => ({ ...e, eq: equipos[a] })),
-        ...revisarEvoluciones(POR_ID, equipos[b], res, derivar(semilla, "evo", f, b), equipos[b] === eq).map((e) => ({ ...e, eq: equipos[b] }))];
+      sumarEst(est, res, equipos[a], equipos[b]);   // goleadores, asistentes y notas de la liga
       resultados.push({ a, b, res, evos });
       if (esMio) {
         const lado = a === 0 ? "A" : "B";
@@ -1157,21 +1158,30 @@ async function ligaBebe(rean = null) {
   pantalla(`<div class="hero"><div><h1>🏆 ${esc(campeon.nombre)}</h1><p>${orden[0] === 0 ? "¡Campeón de la Liga Bebé!" : `Campeón de la Liga Bebé. Terminaste en el puesto ${orden.indexOf(0) + 1}.`}</p></div></div>
     ${insigniasHTML(nuevas)}
     <div class="vs"><div><h3>Así terminó tu equipo</h3>${canchaHTML(eq)}${bancaHTML(eq)}</div><div class="carta">${tablaLigaHTML(equipos, tabla)}</div></div>
-    ${estadisticasLigaHTML(est, equipos)}
+    ${estadisticasHTML(est)}
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Volver al inicio</button></div>`);
   $("#ok").onclick = inicio;
 }
 
-// Goleadores, asistentes y mejores promedios de la liga (mínimo 3 partidos para el promedio)
-function estadisticasLigaHTML(est, equipos) {
-  const L = Object.values(est);
+// Estadísticas de torneos con más de un partido: goleadores, asistentes y mejores promedios (mínimo 2 partidos para el promedio)
+function sumarEst(est, res, A, B, solo = null) {
+  for (const [lado, j] of res.jugadores) {
+    const eq = lado === "A" ? A : B;
+    if (solo && eq !== solo) continue;
+    const k = `${eq.nombre}:${j.p.uid || j.p.id}`;
+    const s = est[k] || (est[k] = { eqn: eq.nombre, n: j.p.n, id: j.p.id, g: 0, as: 0, nt: 0, pj: 0 });
+    s.n = j.p.n; s.id = j.p.id; s.g += j.goles; s.as += j.asist; s.nt += j.nota; s.pj++;
+  }
+}
+function estadisticasHTML(est, { conEquipo = true } = {}) {
+  const L = Object.values(est || {});
   if (!L.length) return "";
-  const fila = (s, v) => `<div class="it-est">${img(POR_ID.get(s.id) || { id: s.id, n: s.n })}<span><b>${esc(s.n)}</b><small>${esc(equipos[s.ei]?.nombre || "")}</small></span><b class="v">${v}</b></div>`;
+  const fila = (s, v) => `<div class="it-est">${img(POR_ID.get(s.id) || { id: s.id, n: s.n })}<span><b>${esc(s.n)}</b>${conEquipo ? `<small>${esc(s.eqn || "")}</small>` : ""}</span><b class="v">${v}</b></div>`;
   const top = (arr, f, v) => arr.filter(f).slice(0, 5).map((s) => fila(s, v(s))).join("") || `<p class="sub">Nadie todavía.</p>`;
   return `<div class="est-liga">
     <div class="carta"><h3>⚽ Goleadores</h3>${top([...L].sort((x, y) => y.g - x.g || y.as - x.as), (s) => s.g > 0, (s) => s.g)}</div>
     <div class="carta"><h3>🅰️ Asistencias</h3>${top([...L].sort((x, y) => y.as - x.as || y.g - x.g), (s) => s.as > 0, (s) => s.as)}</div>
-    <div class="carta"><h3>⭐ Mejores notas</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.pj >= 3, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
+    <div class="carta"><h3>⭐ Mejores notas</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.pj >= 2, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
 }
 
 // ---------- Copa en vivo ----------
@@ -1231,6 +1241,7 @@ async function copaVivo() {
   const tabla = () => `<table class="tabla-vidas">${[...jug].sort((a, b) => b.vidas - a.vidas || b.dif - a.dif).map((j) =>
     `<tr><td><b>${esc(j.eq.nombre)}</b></td><td>${llave ? (j.vidas > 0 ? "Sigue en carrera" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">${"♥".repeat(j.vidas)}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
   let ultimo = new Map();
+  const est = {};
   for (let ronda = 1; ronda <= 15; ronda++) {
     let vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
@@ -1257,6 +1268,7 @@ async function copaVivo() {
       ultimo.set(a, b); ultimo.set(b, a);
       const res = simular(a.eq, b.eq, rng, { eliminatoria: true });
       const [ga, gb] = res.goles;
+      for (const x of [a, b]) if (!x.cpu) sumarEst(est, res, a.eq, b.eq, x.eq);
       const [gana, pierde] = res.ganador === "A" ? [a, b] : [b, a];
       const d = llave ? 1 : dano(Math.abs(ga - gb), ronda, !!res.penales);
       if (!a.cpu) a.dif += ga - gb;
@@ -1271,7 +1283,8 @@ async function copaVivo() {
       }
       if (!pierde.cpu) { pierde.vidas -= d; extra += `<div class="aviso">${llave ? `${esc(pierde.eq.nombre)} queda eliminado.` : `${esc(pierde.eq.nombre)} pierde ${d} vida${d > 1 ? "s" : ""}.`}</div>`; }
       COL.guardar(col);
-      await verPartido(res, a.eq, b.eq, { titulo: `Ronda ${ronda}`, extraFinal: extra });
+      const vid = (x) => (x.cpu || llave ? "" : `♥ ${x.vidas + (x === pierde ? d : 0)}`);   // vidas con que entraron al partido
+      await verPartido(res, a.eq, b.eq, { titulo: `Ronda ${ronda}`, extraFinal: extra, etiquetas: { A: vid(a), B: vid(b) } });
       for (const x of [a, b]) if (!x.cpu && x.evos?.length) { await elegirEvoluciones(x.evos, x.eq); x.evos = null; }
     }
     vivos = jug.filter((j) => j.vidas > 0);
@@ -1292,6 +1305,7 @@ async function copaVivo() {
   enJuego = false;
   pantalla(`<div class="hero"><div><h1>🏆 ${esc(campeon.eq.nombre)}</h1><p>¡Campeón de la Copa en vivo!</p></div></div>
     <div class="vs"><div>${canchaHTML(campeon.eq)}</div><div class="carta">${tabla()}</div></div>
+    ${estadisticasHTML(est)}
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Volver al inicio</button></div>`);
   $("#ok").onclick = inicio;
 }
