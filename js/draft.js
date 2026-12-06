@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612061633";
+import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612061637";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -61,6 +61,13 @@ export function ofrecer(pool, eq, usados, rng, { rol = null, excluir = [], cante
     else cand = base;
   }
   if (!cand.length) cand = base;
+  // Un canterano no se ofrece en un puesto donde su evolución rinde peor (Nosepass al arco y después Probopass de volante)
+  if (rol) {
+    const porId = new Map(pool.map((x) => [x.id, x]));
+    const sirve = (x) => esFinal(x) || (x.evo || []).some((i) => { const e = porId.get(i); return !e || e.aj[rol] >= x.aj[rol]; });
+    const ok = cand.filter(sirve);
+    if (ok.length) cand = ok;
+  }
   // tope de un legendario por equipo
   const yaLegendario = [...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p), ...eq.banca.map((b) => b.p)].some((p) => p.leg);
   if (yaLegendario) { const sin = cand.filter((p) => !p.leg); if (sin.length) cand = sin; }
