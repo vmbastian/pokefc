@@ -1118,7 +1118,13 @@ function animador(res, A, B, lineas = res.lineas) {
       def.classList.add("on"); anima(def, "salta"); dar(def, otro(ev.equipo));
       setTimeout(() => { if (t === turno) { def.classList.remove("on"); pase(); } }, 900 / vel());   // sale jugando
     }
-    else if (l.f === "remate" && fin) {
+    else if (l.f === "pase" && fin) {
+      // Su ataque no le hace nada al arquero. Se la toca a un compañero que llega al área.
+      const rem = ev.remata ? at.get(ev.remata) : null;
+      if (rem) { ir(rem, 70, dir); setTimeout(() => { if (t === turno) dar(rem, ev.equipo); }, 260 / vel()); }
+    }
+    else if (l.f === "remate" && (ev.remata ? at.get(ev.remata) : fin)) {
+      const fin = ev.remata ? at.get(ev.remata) : at.get(ev.finaliza);
       const y = (+fin.dataset.y + 50) / 2;
       ir(fin, 74, dir, y);   // nadie remata desde su campo: primero llega al borde del área
       tiene = null;
