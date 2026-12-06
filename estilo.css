@@ -912,3 +912,4 @@ button.dex-p:hover,.banca button.s:hover,.mote-chip:hover{box-shadow:0 0 0 2px v
 .mote-caja img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
 .mote-caja h3{margin:4px 0 0}.mote-caja .sub{margin:4px 0}
 .mote-caja input{text-align:center;margin:8px 0 12px;color:var(--tinta)}
+.mote-error{color:#e0464b;font-weight:700;font-size:14px;margin:-4px 0 10px}
