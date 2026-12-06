@@ -1,21 +1,22 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061822";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061822";
-import * as GUARDADO from "./guardado.js?v=202612061822";
-import { NOVEDADES } from "./novedades.js?v=202612061822";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061822";
-import { Azar, derivar } from "./azar.js?v=202612061822";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061751";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061751";
+import * as GUARDADO from "./guardado.js?v=202612061751";
+import { NOVEDADES } from "./novedades.js?v=202612061751";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061751";
+import { Azar, derivar } from "./azar.js?v=202612061751";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061822";
-import * as COL from "./coleccion.js?v=202612061822";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061751";
+import * as COL from "./coleccion.js?v=202612061751";
+import * as EST from "./estadisticas.js?v=202612061751";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061822";
-import { filtrar, simular } from "./partido.js?v=202612061822";
-import * as NUBE from "./nube.js?v=202612061822";
-import { compartir } from "./compartir.js?v=202612061822";
-import { AVATARES } from "./avatares.js?v=202612061822";
-import * as MUS from "./musica.js?v=202612061822";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061822";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061751";
+import { filtrar, simular } from "./partido.js?v=202612061751";
+import * as NUBE from "./nube.js?v=202612061751";
+import { compartir } from "./compartir.js?v=202612061751";
+import { AVATARES } from "./avatares.js?v=202612061751";
+import * as MUS from "./musica.js?v=202612061751";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061751";
 
 const app = document.getElementById("app");
 
@@ -168,6 +169,7 @@ const PAGINAS = {
   news: { f: () => novedades() },
   games: { f: () => juegos() },
   pokemon: { f: () => pokemonDia() },
+  stats: { f: () => estadisticas() },
 };
 // Copas y Liga Bebé: si hay una partida guardada de ese modo, se retoma
 async function reanudar(modo, nuevo, abrir) {
@@ -531,6 +533,12 @@ function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
   });
 }
 
+// Partido de un equipo de una persona. Cuenta para la colección y para las estadísticas de balance.
+function registrarPartido(col, res, lado) {
+  try { EST.partido(res, lado); } catch (e) { /* las estadísticas nunca frenan el juego */ }
+  return COL.registrarPartido(col, res, lado);
+}
+
 // ---------- Draft ----------
 // Una elección del draft (arquero, titular o suplente). Devuelve una promesa que se cumple al elegir.
 // guardar: se llama cada vez que hay una oferta nueva, para retomar el draft si se recarga (la oferta queda en eq.pend)
@@ -547,21 +555,25 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, limite =
     };
     const iArq = casillaArquero(eq);
     if (iArq >= 0 && !eq.casillas[iArq].jug) {
+      const nuevos = !eq.pendArq;
       const cands = eq.pendArq || ofertasArquero(POOL, eq, usados, rngDe);
       eq.pendArq = cands; guardar?.();
-      const crono = cronometro(() => $$("[data-k]")[0]?.click());
+      if (nuevos) EST.ofrecidos(cands);
+      let solo = false;
+      const crono = cronometro(() => { solo = true; $$("[data-k]")[0]?.click(); });
       pantalla(`${encabezado}${crono}<h2>Elige tu arquero</h2><p class="sub">Tres candidatos. El número es lo que rinde en el arco.</p>
         <div class="arqueros">${cands.map((p, k) => fichaHTML(p, {
           rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR",
           botones: `<button class="btn acento" data-k="${k}">Al arco</button>` })).join("")}</div>`);
       $$("[data-k]").forEach((b) => (b.onclick = () => {
-        const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); resolver();
+        const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo) EST.elegido(p); resolver();
       }));
       return;
     }
-    let oferta = eq.pend || nuevaOferta(POOL, eq, usados, rngDe);
-    eq.pend = oferta; guardar?.();
-    const listo = () => { delete eq.pend; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
+    if (!eq.pend) EST.ofrecidos([eq.pend = nuevaOferta(POOL, eq, usados, rngDe)]);
+    let oferta = eq.pend;
+    guardar?.();
+    const listo = (solo = false) => { if (!solo) EST.elegido(oferta); delete eq.pend; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
     const render = () => {
       const titular = libres(eq).length > 0;
       const botones = titular
@@ -577,7 +589,7 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, limite =
       const elegirForma = formas.length ? `<div class="formas-el"><span>Forma</span>${formas.map((f) =>
         `<button class="forma-btn ${f.id === oferta.id ? "on" : ""}" data-forma="${f.id}" title="${esc(f.n)}">${img(f)}</button>`).join("")}</div>` : "";
       const mejorCasilla = () => libres(eq).reduce((m, i) => (m < 0 || ratingEn(oferta, eq.casillas[i], pie(oferta)) > ratingEn(oferta, eq.casillas[m], pie(oferta)) ? i : m), -1);
-      const crono = cronometro(() => { const i = mejorCasilla(); if (i >= 0) colocar(eq, i, oferta); else aBanca(eq, oferta); listo(); });
+      const crono = cronometro(() => { const i = mejorCasilla(); if (i >= 0) colocar(eq, i, oferta); else aBanca(eq, oferta); listo(true); });
       pantalla(`${encabezado}${crono}<div class="draft"><div>${canchaHTML(eq, { oferta, clic: titular })}${bancaHTML(eq)}</div>
         <div><h2>${esc(eq.nombre)} ${botonAyuda()}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones })}</div></div>`);
       $$("[data-forma]").forEach((b) => (b.onclick = () => {
@@ -587,7 +599,7 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, limite =
       const bb = $("#banca");
       if (bb) bb.onclick = () => { aBanca(eq, oferta); listo(); };
       const bc = $("#cambiar");
-      if (bc) bc.onclick = () => { if (eq.rerolls > 0) { eq.rerolls--; oferta = eq.pend = nuevaOferta(POOL, eq, usados, rngDe); guardar?.(); render(); } };
+      if (bc) bc.onclick = () => { if (eq.rerolls > 0) { eq.rerolls--; oferta = eq.pend = nuevaOferta(POOL, eq, usados, rngDe); EST.ofrecidos([oferta]); guardar?.(); render(); } };
     };
     render();
   });
@@ -1373,7 +1385,7 @@ async function duelo(codigoInicial = null) {
       rk = await NUBE.registrarRanked(codigo, NUBE.deltaElo(eloYo, eloRival, sR), sR).catch(() => null);
     }
     const col = COL.cargar();
-    COL.registrarPartido(col, res, lado);
+    registrarPartido(col, res, lado);
     if (res.ganador === lado && d.modo !== "cpu") COL.dar(col, "duelista", []);
     COL.guardar(col);
     // Velocidad por votación: cambia cuando los dos eligen lo mismo
@@ -1543,7 +1555,7 @@ async function amistosoCPU() {
   await prePartido(eq, cpu);
   const res = simular(eq, cpu, rng);
   const col = COL.cargar();
-  const nuevas = [...COL.registrarEquipo(col, eq), ...COL.registrarPartido(col, res, "A")];
+  const nuevas = [...COL.registrarEquipo(col, eq), ...registrarPartido(col, res, "A")];
   COL.guardar(col);
   const [ga, gb] = res.goles;
   await verPartido(res, eq, cpu, { extraFinal: insigniasHTML(nuevas)
@@ -1781,7 +1793,7 @@ async function copa(delDia = false, rean = null) {
     difTotal += res.goles[0] - res.goles[1];
     sumarEst(est, res, eq, rival, eq);
     const evos = revisarEvoluciones(POR_ID, eq, res, derivar(semilla, "evo", n), true);
-    const nuevas2 = yaJugado ? [] : COL.registrarPartido(col, res, "A");
+    const nuevas2 = yaJugado ? [] : registrarPartido(col, res, "A");
     if (evos.length && !yaJugado) COL.dar(col, "evolucion", nuevas2);
     col.mejorCopa = Math.max(col.mejorCopa, n);
     const gane = res.ganador === "A";
@@ -1978,7 +1990,7 @@ async function ligaBebe(rean = null) {
       resultados.push({ a, b, res, evos });
       if (esMio) {
         const lado = a === 0 ? "A" : "B";
-        const nuevas = contado ? [] : COL.registrarPartido(col, res, lado);
+        const nuevas = contado ? [] : registrarPartido(col, res, lado);
         const propias = evos.filter((e) => e.eq === eq);
         if (propias.length && !contado) COL.dar(col, "evolucion", nuevas);
         COL.guardar(col);
@@ -2271,6 +2283,69 @@ function sorteoLlave(ll, info, { trofeo, titulo = "Sorteo de la llave", plazo = 
     $("#lv-saltar").onclick = () => { corto = true; listo(); };
     setTimeout(caer, 500);
   });
+// ---------- Estadísticas de balance (/stats) ----------
+// Lo que suben los navegadores (js/estadisticas.js). Picks, goles y arqueros por Pokémon, en el rango de días que elijas.
+// Las tasas solo se calculan con muestra suficiente. Si no, salen con guion y quedan al final al ordenar.
+const EST_INICIO = "2026-12-06";
+const EST_TOTALES = ["o", "e", "p", "g", "q", "a", "r"];
+const EST_VISTAS = {
+  draft: { n: "Draft", orden: "pe", min: ["o", 10], cols: [["o", "Ofrecido"], ["e", "Elegido"], ["pe", "% elegido", "Veces elegido sobre veces ofrecido en el draft"]] },
+  goles: { n: "Goles", orden: "g", min: ["p", 5], cols: [["p", "Partidos"], ["g", "Goles"], ["gp", "Goles/PJ", "Goles por partido jugado"]] },
+  arco: { n: "Arqueros", orden: "pa", min: ["q", 3], cols: [["q", "Partidos"], ["a", "Atajadas"], ["r", "Recibidos"], ["pa", "% atajadas", "Atajadas sobre remates al arco (atajadas más goles recibidos)"], ["rp", "Recibidos/PJ", "Goles recibidos por partido en el arco"]] },
+};
+let estVista = "draft", estRango = 7, estOrden = null, estAsc = false;
+async function estadisticas() {
+  const dia = (d) => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
+  pantalla(`<div class="est-pag"><h2>Estadísticas de balance</h2>
+    <p class="sub">Picks, goles y arqueros de los partidos jugados. Toca una columna para ordenar, y otra vez para verla al revés.</p>
+    <div class="est-ctrl"><div class="seg" id="est-rango">${[[1, "Hoy"], [7, "7 días"], [30, "30 días"], [0, "Todo"]].map(([d, n]) =>
+      `<button data-r="${d}" class="${d === estRango ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="seg" id="est-vista">${Object.entries(EST_VISTAS).map(([k, v]) => `<button data-v="${k}" class="${k === estVista ? "on" : ""}">${v.n}</button>`).join("")}</div>
+      <input id="est-buscar" class="est-buscar" placeholder="Buscar Pokémon" autocomplete="off"></div>
+    <div class="carta est-carta"><p class="sub est-resumen" id="est-resumen">Cargando...</p><div class="est-tabla" id="est-tabla"></div></div>
+    <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver al inicio</button></div></div>`);
+  $("#volver").onclick = inicio;
+  if (!NUBE.nubeActiva()) { $("#est-resumen").textContent = "Las estadísticas necesitan la nube."; return; }
+  let tot = null;
+  const valor = (f, k) => ({ pe: f.o ? f.e / f.o : 0, gp: f.p ? f.g / f.p : 0, pa: f.a + f.r ? f.a / (f.a + f.r) : 0, rp: f.q ? f.r / f.q : 0 })[k] ?? f[k];
+  const fmt = (k, x) => (k === "pe" || k === "pa" ? `${Math.round(x * 100)}%` : k === "gp" || k === "rp" ? x.toFixed(2) : x);
+  const tabla = () => {
+    if (!tot) return;
+    const v = EST_VISTAS[estVista], orden = estOrden && v.cols.some(([k]) => k === estOrden) ? estOrden : v.orden;
+    const [kMin, nMin] = v.min, q = $("#est-buscar").value.trim().toLowerCase();
+    const filas = [...tot.filas].map(([id, f]) => [POR_ID.get(id), f]).filter(([p, f]) => p && f[kMin] > 0 && (!q || p.n.toLowerCase().includes(q)));
+    const esTasa = !EST_TOTALES.includes(orden);
+    filas.sort(([, x], [, y]) => {
+      const fx = esTasa && x[kMin] < nMin, fy = esTasa && y[kMin] < nMin;
+      if (fx !== fy) return fx ? 1 : -1;
+      const d = valor(x, orden) - valor(y, orden);
+      return (estAsc ? d : -d) || y[kMin] - x[kMin];
+    });
+    $("#est-tabla").innerHTML = filas.length ? `<table class="est"><thead><tr><th>#</th><th class="izq">Pokémon</th>${v.cols.map(([k, n, ayuda]) =>
+      `<th data-o="${k}" class="${k === orden ? "on" : ""}" ${ayuda ? `title="${ayuda}"` : ""}>${n}${k === orden ? (estAsc ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>${filas.map(([p, f], i) => {
+      const poca = f[kMin] < nMin;
+      return `<tr><td>${i + 1}</td><td class="izq"><span class="est-pk">${img(p)}<span>${esc(p.n)}</span></span></td>${v.cols.map(([k]) =>
+        `<td class="${k === orden ? "on" : ""}">${!EST_TOTALES.includes(k) && poca ? "—" : fmt(k, valor(f, k))}</td>`).join("")}</tr>`;
+    }).join("")}</tbody></table>` : `<p class="sub">Todavía no hay datos${q ? " con ese nombre" : ""}.</p>`;
+    $$("[data-o]").forEach((th) => (th.onclick = () => {
+      if (th.dataset.o === orden) estAsc = !estAsc; else { estOrden = th.dataset.o; estAsc = false; }
+      tabla();
+    }));
+  };
+  const cargar = async () => {
+    tot = null; $("#est-resumen").textContent = "Cargando..."; $("#est-tabla").innerHTML = "";
+    const hasta = dia(0), desde = estRango ? dia(estRango - 1) : EST_INICIO;
+    for (let i = 0; i < 40 && !NUBE.nubeLista(); i++) await new Promise((ok) => setTimeout(ok, 200));   // al entrar directo a /stats
+    try {
+      tot = EST.juntar(await NUBE.bajarEstadisticas(desde, hasta));
+      $("#est-resumen").textContent = `${tot.n} ${tot.n === 1 ? "partido" : "partidos"} · ${desde === hasta ? hasta : `${desde} a ${hasta}`}. Las tasas piden un mínimo de ${EST_VISTAS.draft.min[1]} ofertas, ${EST_VISTAS.goles.min[1]} partidos o ${EST_VISTAS.arco.min[1]} en el arco.`;
+      tabla();
+    } catch (e) { $("#est-resumen").textContent = "No se pudieron cargar las estadísticas."; }
+  };
+  $$("#est-rango [data-r]").forEach((b) => (b.onclick = () => { estRango = +b.dataset.r; $$("#est-rango button").forEach((x) => x.classList.toggle("on", x === b)); cargar(); }));
+  $$("#est-vista [data-v]").forEach((b) => (b.onclick = () => { estVista = b.dataset.v; estOrden = null; estAsc = false; $$("#est-vista button").forEach((x) => x.classList.toggle("on", x === b)); tabla(); }));
+  $("#est-buscar").oninput = tabla;
+  cargar();
 }
 
 // ---------- Copa en vivo ----------
@@ -2405,7 +2480,7 @@ async function copaVivo() {
       let extra = "";
       for (const [x, l] of [[a, "A"], [b, "B"]]) {
         if (x.cpu) continue;
-        COL.registrarPartido(col, res, l);
+        registrarPartido(col, res, l);
         const ev = revisarEvoluciones(POR_ID, x.eq, res, rng, true);
         ev.forEach((e) => { extra += `<div class="aviso">${esc(x.eq.nombre)} · ${esc(e.texto)}</div>`; });
         x.evos = ev;
@@ -3064,7 +3139,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     let evos = [];
     if (mio) {
       const lado = mio.a.uid === yoUid ? "A" : "B", yo = lado === "A" ? mio.a : mio.b;
-      COL.registrarPartido(col, mio.res, lado); COL.registrarEquipo(col, yo.eq); COL.guardar(col);
+      registrarPartido(col, mio.res, lado); COL.registrarEquipo(col, yo.eq); COL.guardar(col);
       const vid = (x, l) => (x.cpu || llave ? "" : `♥ ${mio.antes[l]}`);
       const perdio = mio.pierde === yo;
       const extra = `<div class="aviso">${llave && !mio.pierde ? "Partido de ida. Todo se define en la vuelta." : perdio ? (llave ? `${mio.res.global ? `Global ${mio.res.global[0]}-${mio.res.global[1]}. ` : ""}Quedas eliminado.` : `Pierdes ${mio.d} vida${mio.d > 1 ? "s" : ""}.`) : llave ? `${mio.res.global ? `Global ${mio.res.global[0]}-${mio.res.global[1]}. ` : ""}¡Pasas de ronda!` : "¡Ganaste!"}</div>`;

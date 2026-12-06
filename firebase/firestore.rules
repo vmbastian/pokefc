@@ -114,6 +114,13 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Estadísticas de balance (js/estadisticas.js). Todos las leen. Solo escribe el Worker de Cloudflare
+    // (ruta /estadisticas), que revisa los datos y limita por IP antes de sumarlos.
+    match /estadisticas/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Ranking de la Copa del día. Todos pueden leerlo.
     // Cada cuenta crea un solo resultado por día y no puede cambiarlo ni borrarlo.
     match /copaDia/{fecha}/resultados/{uid} {

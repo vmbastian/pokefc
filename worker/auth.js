@@ -736,10 +736,71 @@ async function darRol(env, discordId) {
   catch (e) { console.log(String(e)); }
 }
 
+// ---------- Estadísticas de balance ----------
+// La web manda lo que juntó (js/estadisticas.js) y el Worker lo suma en Firestore con la cuenta de servicio.
+// Las reglas no dejan escribir estadisticas desde el navegador. Aquí se bota lo imposible y se limita por IP.
+const EST_CAMPOS = ["o", "e", "p", "g", "q", "a", "r"];
+const EST_ORIGENES = ["https://pokefc.com", "https://www.pokefc.com", "http://localhost:8765", "http://127.0.0.1:8765"];
+const EST_MAX_HORA = 30;   // envíos por IP por hora (la web manda uno cada 3 partidos)
+const corsEst = (req) => {
+  const o = req.headers.get("Origin") || "";
+  return { "Access-Control-Allow-Origin": EST_ORIGENES.includes(o) ? o : "https://pokefc.com", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" };
+};
+// Revisa que los datos sean creíbles para n partidos. Devuelve el texto del problema o "".
+function revisarEst(b) {
+  const n = b?.n;
+  if (!Number.isInteger(n) || n < 0 || n > 20) return "n";
+  const suma = {};
+  for (const k of EST_CAMPOS) {
+    const m = b[k] ?? {};
+    if (typeof m !== "object" || Array.isArray(m) || Object.keys(m).length > 400) return k;
+    suma[k] = 0;
+    for (const [id, x] of Object.entries(m)) {
+      if (!/^[1-9][0-9]{0,4}$/.test(id) || !Number.isInteger(x) || x < 0 || x > 200) return `${k}.${id}`;
+      suma[k] += x;
+    }
+  }
+  const tope = { p: 14 * n, g: 12 * n, q: 2 * n, a: 40 * n, r: 15 * n, e: 15 * (n + 2), o: 40 * (n + 2) };
+  for (const k of EST_CAMPOS) if (suma[k] > tope[k]) return `${k} pasado`;
+  if (suma.e > suma.o) return "e mayor que o";
+  for (const [id, x] of Object.entries(b.g ?? {})) if (x > 8 * ((b.p ?? {})[id] || 0)) return `g.${id}`;
+  if (!n && (suma.p || suma.g || suma.q)) return "sin partidos";
+  return "";
+}
+async function recibirEstadisticas(req, env) {
+  const cors = corsEst(req);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  const no = (m, s = 400) => new Response(m, { status: s, headers: cors });
+  if (req.method !== "POST") return no("POST", 405);
+  const texto = await req.text();
+  if (texto.length > 30000) return no("grande", 413);
+  let b; try { b = JSON.parse(texto); } catch (e) { return no("json"); }
+  const malo = revisarEst(b);
+  if (malo) return no(`dato raro (${malo})`);
+  // Límite por IP y hora en la caché de Cloudflare (gratis, por centro de datos)
+  const ip = req.headers.get("CF-Connecting-IP") || "x";
+  const clave = new Request(`https://limite.pokefc.com/est/${encodeURIComponent(ip)}/${Math.floor(Date.now() / 36e5)}`);
+  const cache = caches.default, previo = await cache.match(clave);
+  const usados = previo ? +(await previo.text()) || 0 : 0;
+  if (usados >= EST_MAX_HORA) return no("muchos envíos", 429);
+  await cache.put(clave, new Response(String(usados + 1), { headers: { "Cache-Control": "max-age=3600" } }));
+  // Suma con increment en estadisticas/{día UTC}_{0..3}
+  const BASE = FIRESTORE.replace(/\/documents$/, "");
+  const id = `${new Date().toISOString().slice(0, 10)}_${Math.floor(Math.random() * 4)}`;
+  const fieldTransforms = [{ fieldPath: "n", increment: { integerValue: String(b.n) } }, { fieldPath: "ts", setToServerValue: "REQUEST_TIME" }];
+  for (const k of EST_CAMPOS) for (const [pk, x] of Object.entries(b[k] ?? {})) if (x) fieldTransforms.push({ fieldPath: `${k}.\`${pk}\``, increment: { integerValue: String(x) } });
+  const r = await fetch(`${BASE}/documents:commit`, { method: "POST",
+    headers: { Authorization: `Bearer ${await accesoGoogle(env)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [{ transform: { document: `projects/pokefc-37e0d/databases/(default)/documents/estadisticas/${id}`, fieldTransforms } }] }) });
+  if (!r.ok) { console.log("estadisticas", r.status, (await r.text()).slice(0, 300)); return no("firestore", 502); }
+  return new Response("ok", { headers: cors });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const [, prov, paso] = url.pathname.split("/"); // /x/entrar  /x/vuelta
+    if (prov === "estadisticas") return recibirEstadisticas(req, env).catch((e) => new Response("error", { status: 500, headers: corsEst(req) }));
     if (prov === "discord" && paso === "interacciones" && req.method === "POST") return interaccion(req, env);
     if (prov === "discord" && paso === "registrar") return registrar(env);
     if (prov === "discord" && paso === "montar" && url.searchParams.get("k") === env.DISCORD_GUILD_ID) return montar(env).catch((e) => new Response(`Error ${e.message}`, { status: 500 }));

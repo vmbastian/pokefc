@@ -395,3 +395,17 @@ export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
   fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA), ...(ronda === 0 ? { ts: fb.F.serverTimestamp() } : {}) });
 export const escucharEquiposTorneo = (codigo, cb) =>
   fb.F.onSnapshot(fb.F.collection(fb.db, "torneos", codigo, "equipos"), (s) => cb(s.docs.map((d) => d.data())));
+
+// ----- Estadísticas de balance (js/estadisticas.js) -----
+// Se manda al Worker (worker/auth.js, recibirEstadisticas), que revisa los datos y los suma en Firestore.
+export async function subirEstadisticas(b) {
+  const datos = { n: b.n, ...Object.fromEntries(["o", "e", "p", "g", "q", "a", "r"].map((k) => [k, b[k]])) };
+  const r = await fetch(`${AUTH}/estadisticas`, { method: "POST", body: JSON.stringify(datos), keepalive: true, headers: { "Content-Type": "text/plain" } });
+  if (!r.ok && r.status >= 500) throw new Error(`estadisticas ${r.status}`);   // un 4xx no se reintenta (datos raros o muchos envíos)
+}
+// Los documentos entre dos fechas (AAAA-MM-DD), ambas incluidas
+export async function bajarEstadisticas(desde, hasta) {
+  const F = fb.F;
+  const q = F.query(F.collection(fb.db, "estadisticas"), F.where(F.documentId(), ">=", `${desde}_0`), F.where(F.documentId(), "<=", `${hasta}_9`));
+  return (await F.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
+}
