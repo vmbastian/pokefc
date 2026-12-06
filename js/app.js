@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060305";
-import * as GUARDADO from "./guardado.js?v=202612060305";
-import { NOVEDADES } from "./novedades.js?v=202612060305";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060305";
-import { Azar, derivar } from "./azar.js?v=202612060305";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060308";
+import * as GUARDADO from "./guardado.js?v=202612060308";
+import { NOVEDADES } from "./novedades.js?v=202612060308";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060308";
+import { Azar, derivar } from "./azar.js?v=202612060308";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060305";
-import * as COL from "./coleccion.js?v=202612060305";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060308";
+import * as COL from "./coleccion.js?v=202612060308";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060305";
-import { filtrar, simular } from "./partido.js?v=202612060305";
-import * as NUBE from "./nube.js?v=202612060305";
-import { compartir } from "./compartir.js?v=202612060305";
-import { AVATARES } from "./avatares.js?v=202612060305";
-import * as MUS from "./musica.js?v=202612060305";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060305";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060308";
+import { filtrar, simular } from "./partido.js?v=202612060308";
+import * as NUBE from "./nube.js?v=202612060308";
+import { compartir } from "./compartir.js?v=202612060308";
+import { AVATARES } from "./avatares.js?v=202612060308";
+import * as MUS from "./musica.js?v=202612060308";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060308";
 
 const app = document.getElementById("app");
 
@@ -254,7 +254,9 @@ function fichaFlotante({ jug, casilla }) {
     if (!el) { if (tip) { tip.remove(); tip = null; } return; }
     const f = FICHAS[+el.dataset.ficha];
     if (!f) return;
+    if (tip && tip.dataset.de === el.dataset.ficha) return;   // mismo jugador: no se redibuja (cortaba la animación)
     if (!tip) { tip = document.createElement("div"); tip.className = "tip-ficha"; document.body.appendChild(tip); }
+    tip.dataset.de = el.dataset.ficha;
     tip.innerHTML = fichaFlotante(f);
     const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     let x = r.right + 10; if (x + w > innerWidth - 8) x = r.left - w - 10;
@@ -1484,6 +1486,7 @@ function aplicarTema() {
   const b = document.getElementById("ir-tema");
   // Guiño: el botón muestra el modo actual. Lunatone de noche, Solrock de día.
   const oscuro = temaEfectivo() === "oscuro";
+  document.documentElement.classList.toggle("oscuro", oscuro);
   if (b) b.innerHTML = `<img src="${BASE}${oscuro ? 337 : 338}.png" alt="${oscuro ? "Lunatone" : "Solrock"}">`;
   if (b) b.title = oscuro ? "Modo oscuro (Lunatone). Toca para pasar a claro" : "Modo claro (Solrock). Toca para pasar a oscuro";
 }
@@ -2135,7 +2138,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060305")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060308")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

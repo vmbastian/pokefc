@@ -704,3 +704,25 @@ main:has(> .centrado) .pd-dia,main:has(> .ya-jugada) .ya-jugada,main:has(> .cent
 .ficha .nom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ficha .nom .pies{margin:0;padding:4px 9px;gap:3px}
 .ficha .nom .huella{width:22px;height:28px}
+/* El sprite queda por encima de su sombra de color */
+.slot img{position:relative;z-index:1}
+/* Modo oscuro. Fondos claros fijos pasados a tonos oscuros para que el texto se lea */
+html.oscuro .chip{background:#25302f}
+html.oscuro .chip.shiny{background:#3a3214;color:#f3d36a}
+html.oscuro .chip.cant,html.oscuro .chip.ok{background:#1c3322;color:#9ee0a6}
+html.oscuro .chip.leg{background:#2b2448;color:#c9b6ff}
+html.oscuro .chip.eevee{background:#33224a;color:#e2b6ff}
+html.oscuro .pies{background:#2a3438}
+html.oscuro .huella{fill:#56625c}html.oscuro .huella.on{fill:#f2b400}
+html.oscuro .barra,html.oscuro .tf-a i{background:#2b363b}
+html.oscuro .lin.gol,html.oscuro .tabla-liga tr.mio td{background:#3a3214;color:#f3e3a6}
+html.oscuro .lin.cambio{background:#1f2a33}
+html.oscuro .lin.atajada{background:#16283a}
+html.oscuro .lin.entretiempo,html.oscuro .lin.final{background:#1f2b24}
+html.oscuro .ll-fila.perdio .ll-caja{background:#3a1c1c}
+html.oscuro .rep-botones button:not(.grande):not(.on),html.oscuro .ico-btn:not(.grande):not(.off){background:#2b363b;color:#e7ede8}
+html.oscuro .ico-btn.chico.off{background:#4a1c1c;color:#ffb4b0}
+html.oscuro .tf-aqui{background:#2b363b}
+html.oscuro .tf-p{background:#1d2a48;color:#a9c1ff}
+html.oscuro .gen-tab.on{background:#2e2a14}
+html.oscuro .tip-ficha{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px var(--linea)}

@@ -3,6 +3,8 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
+      "Corviknight sube un poco (más ritmo, pase, defensa y físico).",
+      "Modo oscuro revisado en etiquetas, relato, tablas y fichas flotantes.",
       "La Liga Bebé ahora es de 6 equipos. Nadie descansa y juegas todas las fechas.",
       "Copa en vivo de 3 a 8 jugadores, con la cancha de cada equipo a la derecha.",
       "Las insignias ahora son objetos de los juegos, como el Amuleto Iris del variocolor.",
