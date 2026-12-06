@@ -150,6 +150,7 @@ export const TEXTOS = {
   "alterna cada vez que remata": "switches every time it shoots",
   "la primera vez que pierde un duelo": "the first time it loses a duel",
   // Confirmations
+  "¿Salir al inicio? Se pierde la partida en curso.": "Back to home? The current run will be lost.",
   "¿Abandonar la partida guardada? No se puede deshacer.": "Abandon the saved run? This can't be undone.",
   "¿Ir a ajustes? Se pierde la partida en curso.": "Go to settings? The current run will be lost.",
   "¿Ir a tu perfil? Se pierde la partida en curso.": "Go to your profile? The current run will be lost.",

@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052200";
-import * as GUARDADO from "./guardado.js?v=202612052200";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052200";
-import { Azar, derivar } from "./azar.js?v=202612052200";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052201";
+import * as GUARDADO from "./guardado.js?v=202612052201";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052201";
+import { Azar, derivar } from "./azar.js?v=202612052201";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052200";
-import * as COL from "./coleccion.js?v=202612052200";
+  autoAsignar, mejorar } from "./base.js?v=202612052201";
+import * as COL from "./coleccion.js?v=202612052201";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052200";
-import { filtrar, simular } from "./partido.js?v=202612052200";
-import * as NUBE from "./nube.js?v=202612052200";
-import { compartir } from "./compartir.js?v=202612052200";
-import { AVATARES } from "./avatares.js?v=202612052200";
-import * as MUS from "./musica.js?v=202612052200";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052200";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052201";
+import { filtrar, simular } from "./partido.js?v=202612052201";
+import * as NUBE from "./nube.js?v=202612052201";
+import { compartir } from "./compartir.js?v=202612052201";
+import { AVATARES } from "./avatares.js?v=202612052201";
+import * as MUS from "./musica.js?v=202612052201";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052201";
 
 const app = document.getElementById("app");
 
@@ -56,6 +56,8 @@ const imgEntrenador = (s, extra = "") => { const a = artistaDe(s); return `<img 
 }
 let POOL = [], POR_ID = new Map(), ESTILOS = [];
 let enJuego = false;   // para avisar antes de abandonar una partida
+let modoActual = null; // las copas y la Liga Bebé se guardan solas, así que no hace falta avisar
+const sePierde = () => enJuego && !["copa", "dia", "liga"].includes(modoActual);
 
 // ---------- Configuración ----------
 const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: "es-ES" },
@@ -1098,7 +1100,7 @@ function inicio() {
     if (guardada && ["copa", "dia", "liga"].includes(m)
       && !confirm(`Tienes una ${GUARDADO.NOMBRE_MODO[guardada.modo]} guardada. Si empiezas otra, se pierde. ¿Seguir?`)) return;
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
-    enJuego = juegos.includes(m); acciones[m]();
+    enJuego = juegos.includes(m); modoActual = m; acciones[m]();
   }));
   // Partida guardada: continuar o abandonar
   GUARDADO.cargar().then((p) => {
@@ -1111,7 +1113,7 @@ function inicio() {
       <span>${esc(eqG?.nombre || "")} · ${donde} · guardada ${GUARDADO.hace(p.ts)}</span></div>
       <button class="btn acento" id="continuar-btn">Continuar</button><button class="btn sec" id="abandonar">Abandonar</button></div>`;
     $("#continuar-btn").onclick = () => {
-      enJuego = true;
+      enJuego = true; modoActual = p.modo;
       if (p.modo === "liga") ligaBebe(d); else copa(p.modo === "dia", d);
     };
     $("#abandonar").onclick = () => {
@@ -1217,7 +1219,7 @@ async function menuPerfil() {
       } else NUBE.enlazarCon(b.dataset.enlazar);
     }));
     m.querySelector("#p-editar").onclick = () => {
-      if (enJuego && !confirm("¿Ir a tu perfil? Se pierde la partida en curso.")) return;
+      if (sePierde() && !confirm("¿Ir a tu perfil? Se pierde la partida en curso.")) return;
       m.remove(); enJuego = false; miCuenta();
     };
     m.querySelector("#p-salir").onclick = async () => { m.remove(); await NUBE.salir(); inicio(); };
@@ -1305,7 +1307,7 @@ document.getElementById("ir-ajustes").onclick = (ev) => {
   m.querySelector("#m-detalle").onchange = (e) => { CONFIG.detalle = e.target.value; guardarConfig(); };
   m.querySelector("#m-vel").onchange = (e) => { CONFIG.velocidad = +e.target.value; guardarConfig(); $$("[data-v]").forEach((x) => x.classList.toggle("on", +x.dataset.v === CONFIG.velocidad)); };
   m.querySelector("#m-mas").onclick = () => {
-    if (enJuego && !confirm("¿Ir a ajustes? Se pierde la partida en curso.")) return;
+    if (sePierde() && !confirm("¿Ir a ajustes? Se pierde la partida en curso.")) return;
     m.remove(); enJuego = false; ajustes();
   };
 };
@@ -1419,11 +1421,11 @@ document.addEventListener("click", cerrarMenus);
 pintarBandera();
 document.getElementById("ver-creditos").onclick = (e) => {
   e.preventDefault();
-  if (enJuego && !confirm("¿Ver los créditos? Se pierde la partida en curso.")) return;
+  if (sePierde() && !confirm("¿Ver los créditos? Se pierde la partida en curso.")) return;
   creditos(); scrollTo(0, 0);
 };
 document.getElementById("ir-inicio").onclick = () => {
-  if (enJuego && !confirm("¿Salir al inicio? Las copas y la Liga Bebé quedan guardadas para seguir desde el inicio. Un amistoso se pierde.")) return;
+  if (sePierde() && !confirm("¿Salir al inicio? Se pierde la partida en curso.")) return;
   inicio();
 };
 (async () => {
@@ -1434,7 +1436,7 @@ document.getElementById("ir-inicio").onclick = () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052200")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052201")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
