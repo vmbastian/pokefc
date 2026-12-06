@@ -656,3 +656,6 @@ html[data-tema="oscuro"] .ya-res>div,html[data-tema="oscuro"] .dex-p.falta{backg
 /* El estadio del inicio es siempre de día: sus tarjetas de vidrio usan los colores claros aunque el sitio esté en oscuro */
 .estadio{--tinta:#16201a;--suave:#5b665f;--carta:#fff;--linea:#d6ddd6;color:var(--tinta);color-scheme:light}
 .ya-jugada .cabeza-copa{justify-content:center;text-align:left}.ya-jugada .carta>h3{text-align:center}.ya-jugada .carta{display:flex;flex-direction:column;justify-content:center}
+/* Pantallas cortas: todo el bloque queda centrado en la pantalla, también en vertical */
+main:has(> .ya-jugada),main:has(> .centrado){display:flex;flex-direction:column;justify-content:center}
+main:has(> .centrado) .pd-dia,main:has(> .ya-jugada) .ya-jugada,main:has(> .centrado) .sugerencias,main:has(> .ya-jugada) .sugerencias{width:100%}
