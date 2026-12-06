@@ -1,11 +1,12 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061509";
+import { firebaseConfig } from "./firebase-config.js?v=202612061511";
 
 const V = "13.4.0";
 let fb = null;
 
 export const nubeActiva = () => !!firebaseConfig;
+export const nubeLista = () => !!fb;
 // usuario(): cuenta de verdad. Los invitados anónimos (solo para entrar a un duelo) no cuentan como sesión.
 export const usuario = () => (fb && fb.auth.currentUser && !fb.auth.currentUser.isAnonymous ? fb.auth.currentUser : null);
 export const sesion = () => (fb ? fb.auth.currentUser : null);
@@ -177,9 +178,11 @@ export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas
 
 // ----- Cola para jugar contra alguien al azar -----
 // cola/{uid}: quien espera rival. El que encuentra a otro esperando crea la sala (como anfitrión) y le avisa en su documento.
+// Ranked usa su propia cola (colaRanked, solo con cuenta) y prefiere al rival con el Elo más cercano.
 const VIGENCIA_COLA = 45000;   // una entrada sin latido por 45 s se ignora
-export function buscarRival(alEsperar = () => {}) {
-  const me = yo(), refYo = fb.F.doc(fb.db, "cola", me.uid);
+export function buscarRival(alEsperar = () => {}, { ranked = false, elo = ELO_INICIAL } = {}) {
+  const coleccion = ranked ? "colaRanked" : "cola", modo = ranked ? "ranked" : "aleatorio";
+  const me = ranked ? { ...yo(), elo } : yo(), refYo = fb.F.doc(fb.db, coleccion, me.uid);
   let cancelado = false, latido = null, reintento = null, dejar = null;
   const limpiar = () => { clearInterval(latido); clearInterval(reintento); dejar?.(); };
   const promesa = new Promise(async (ok, mal) => {
@@ -193,11 +196,12 @@ export function buscarRival(alEsperar = () => {}) {
       });
       const intentar = async () => {
         if (cancelado) return;
-        const q = fb.F.query(fb.F.collection(fb.db, "cola"), fb.F.where("sala", "==", null), fb.F.limit(25));
+        const q = fb.F.query(fb.F.collection(fb.db, coleccion), fb.F.where("sala", "==", null), fb.F.limit(25));
         const lista = (await fb.F.getDocs(q)).docs.map((d) => d.data())
-          .filter((d) => d.u.uid !== me.uid && Date.now() - d.ts < VIGENCIA_COLA).sort((a, b) => a.ts - b.ts);
+          .filter((d) => d.u.uid !== me.uid && Date.now() - d.ts < VIGENCIA_COLA)
+          .sort((a, b) => (ranked ? Math.abs((a.u.elo ?? ELO_INICIAL) - elo) - Math.abs((b.u.elo ?? ELO_INICIAL) - elo) : 0) || a.ts - b.ts);
         for (const otro of lista) {
-          const codigo = await emparejar(me, otro.u).catch(() => null);
+          const codigo = await emparejar(me, otro.u, coleccion, modo).catch(() => null);
           if (codigo) { limpiar(); fb.F.deleteDoc(refYo).catch(() => {}); return ok(codigo); }
         }
         alEsperar();
@@ -210,18 +214,50 @@ export function buscarRival(alEsperar = () => {}) {
   return { promesa, cancelar };
 }
 // Crea la sala para los dos, solo si ninguno de los dos fue emparejado ya por otro
-async function emparejar(me, otro) {
+async function emparejar(me, otro, coleccion = "cola", modo = "aleatorio") {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const codigo = Array.from({ length: 5 }, () => letras[Math.floor(Math.random() * letras.length)]).join("");
-  const refSala = fb.F.doc(fb.db, "salas", codigo), refOtro = fb.F.doc(fb.db, "cola", otro.uid), refYo = fb.F.doc(fb.db, "cola", me.uid);
+  const refSala = fb.F.doc(fb.db, "salas", codigo), refOtro = fb.F.doc(fb.db, coleccion, otro.uid), refYo = fb.F.doc(fb.db, coleccion, me.uid);
   return fb.F.runTransaction(fb.db, async (tx) => {
     const [o, y, s] = [await tx.get(refOtro), await tx.get(refYo), await tx.get(refSala)];
     if (!o.exists() || o.data().sala || (y.exists() && y.data().sala) || s.exists()) return null;
-    tx.set(refSala, { codigo, modo: "aleatorio", anfitrion: me, invitado: otro, semilla: `duelo-${codigo}-${Date.now()}`,
+    tx.set(refSala, { codigo, modo, anfitrion: me, invitado: otro, semilla: `duelo-${codigo}-${Date.now()}`,
       equipos: {}, revancha: 0, creada: fb.F.serverTimestamp(), expira: expira(DIA) });
     tx.update(refOtro, { sala: codigo });
     if (y.exists()) tx.update(refYo, { sala: codigo });
     return codigo;
+  });
+}
+
+// ----- Ranked 1 vs 1 -----
+// ranked/{uid}: Elo, partidas jugadas, ganadas, empatadas y perdidas, y la última sala registrada (una vez por sala).
+// Todos lo leen para la tabla. Cada cuenta escribe solo el suyo y las reglas limitan cuánto puede cambiar.
+export const ELO_INICIAL = 1000, K_ELO = 32;
+const RANKED_VACIO = { elo: ELO_INICIAL, pj: 0, pg: 0, pe: 0, pp: 0 };
+export async function miRanked() {
+  const u = usuario(); if (!u) return null;
+  const s = await fb.F.getDoc(fb.F.doc(fb.db, "ranked", u.uid));
+  return s.exists() ? { ...RANKED_VACIO, ...s.data() } : { ...RANKED_VACIO };
+}
+export async function tablaRanked(n = 10) {
+  const F = fb.F;
+  const q = F.query(F.collection(fb.db, "ranked"), F.orderBy("elo", "desc"), F.limit(n));
+  return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+}
+// Cambio de Elo. s es 1 si gana, 0.5 si empata y 0 si pierde.
+export const deltaElo = (mio, rival, s) => Math.round(K_ELO * (s - 1 / (1 + 10 ** ((rival - mio) / 400))));
+// Registra el resultado de una sala ranked. Devuelve { antes, despues } o null si esa sala ya se contó.
+export async function registrarRanked(codigo, delta, s) {
+  const u = usuario(); if (!u) return null;
+  const ref = fb.F.doc(fb.db, "ranked", u.uid);
+  return fb.F.runTransaction(fb.db, async (tx) => {
+    const snap = await tx.get(ref), d = snap.exists() ? { ...RANKED_VACIO, ...snap.data() } : { ...RANKED_VACIO };
+    if (d.ultima === codigo) return null;
+    const elo = Math.max(0, d.elo + delta);
+    tx.set(ref, { nombre: (u.displayName || "Entrenador").slice(0, 40), foto: String(u.photoURL || "").slice(0, 500),
+      elo, pj: d.pj + 1, pg: d.pg + (s === 1 ? 1 : 0), pe: d.pe + (s === 0.5 ? 1 : 0), pp: d.pp + (s === 0 ? 1 : 0),
+      ultima: codigo, ts: fb.F.serverTimestamp() });
+    return { antes: d.elo, despues: elo };
   });
 }
 
