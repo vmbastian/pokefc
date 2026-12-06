@@ -433,3 +433,6 @@ body.en-inicio .pie a{color:#fff}
 @keyframes flash-sube{0%{background:#c9f2cf}100%{background:transparent}}
 @keyframes flash-baja{0%{background:#f8cccc}100%{background:transparent}}
 .pj-g{font-size:11px;margin-left:4px}.pj-g small{color:var(--suave);font-size:10px}
+.continuar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 0 0 2px var(--acento)}
+.continuar-sp{display:flex}.continuar-sp img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;margin-left:-10px}
+.continuar .btn{flex:none}.continuar-txt{flex:1;min-width:180px;display:flex;flex-direction:column}.continuar-txt b{font-family:var(--titulo);font-size:20px}.continuar-txt span{font-size:13px;color:#2b3a30}

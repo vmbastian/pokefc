@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612052054";
+import { firebaseConfig } from "./firebase-config.js?v=202612052111";
 
 const V = "13.4.0";
 let fb = null;
@@ -76,6 +76,18 @@ export async function subirColeccion(col) {
   const u = usuario(); if (!u) return;
   await fb.F.setDoc(fb.F.doc(fb.db, "usuarios", u.uid),
     { nombre: (u.displayName || "Entrenador").slice(0, 40), coleccion: col, actualizado: fb.F.serverTimestamp() }, { merge: true });
+}
+
+// ----- Partida en curso (para seguir en otro dispositivo) -----
+export async function guardarPartida(p) {
+  const u = usuario(); if (!u) return;
+  await fb.F.setDoc(fb.F.doc(fb.db, "partidas", u.uid), { json: p ? JSON.stringify(p) : "", ts: p ? p.ts : 0 });
+}
+export async function bajarPartida() {
+  const u = usuario(); if (!u) return null;
+  const s = await fb.F.getDoc(fb.F.doc(fb.db, "partidas", u.uid));
+  const j = s.exists() ? s.data().json : "";
+  return j ? JSON.parse(j) : null;
 }
 
 // ----- Copa del día -----
