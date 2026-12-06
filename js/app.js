@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060225";
-import * as GUARDADO from "./guardado.js?v=202612060225";
-import { NOVEDADES } from "./novedades.js?v=202612060225";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060225";
-import { Azar, derivar } from "./azar.js?v=202612060225";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060231";
+import * as GUARDADO from "./guardado.js?v=202612060231";
+import { NOVEDADES } from "./novedades.js?v=202612060231";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060231";
+import { Azar, derivar } from "./azar.js?v=202612060231";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060225";
-import * as COL from "./coleccion.js?v=202612060225";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060231";
+import * as COL from "./coleccion.js?v=202612060231";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060225";
-import { filtrar, simular } from "./partido.js?v=202612060225";
-import * as NUBE from "./nube.js?v=202612060225";
-import { compartir } from "./compartir.js?v=202612060225";
-import { AVATARES } from "./avatares.js?v=202612060225";
-import * as MUS from "./musica.js?v=202612060225";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060225";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060231";
+import { filtrar, simular } from "./partido.js?v=202612060231";
+import * as NUBE from "./nube.js?v=202612060231";
+import { compartir } from "./compartir.js?v=202612060231";
+import { AVATARES } from "./avatares.js?v=202612060231";
+import * as MUS from "./musica.js?v=202612060231";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060231";
 
 const app = document.getElementById("app");
 
@@ -1619,13 +1619,15 @@ function inicio() {
         <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU o un amigo online.")}
           ${modo("dia", 249, "Copa del día", "La misma copa para todos hoy.")}
           <div class="sub-modos" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
-            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}
-            ${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}</div></div>
-        <h3 class="sec-titulo">Copas</h3>
-        <div class="sec">${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
-          ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div>
-        <h3 class="sec-titulo">Online</h3>
-        <div class="sec">${modo("vivo", 94, "Copa en vivo", "De 2 a 8 jugadores con vidas. Por ahora en el mismo dispositivo.")}</div>
+            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
+        <div class="sec tres">${modo("g-online", 132, "Online", "Rival al azar o duelo con un amigo.")}
+          ${modo("g-copas", 445, "Copas", "Roguelike, Liga Bebé y Copa en vivo.")}
+          <button class="modo bloqueado" disabled>${img(POR_ID.get(150))}<div><b>Ranked</b><span>Partidas con puntaje y divisiones. Pronto.</span></div><i class="candado">🔒</i></button>
+          <div class="sub-modos" id="sub-g-online" hidden>${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}
+            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div>
+          <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
+            ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}
+            ${modo("vivo", 94, "Copa en vivo", "De 2 a 8 jugadores en el mismo dispositivo, con vidas o en llave.")}</div></div>
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(137))} Ajustes</button>
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(249))} Ranking de hoy</button>` : ""}
@@ -1639,8 +1641,11 @@ function inicio() {
   let guardada = null;
   $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
-    if (m === "amistoso") { // abre las dos opciones justo debajo, sin cambiar de pantalla
-      const sub = $("#sub-amistoso"); sub.hidden = !sub.hidden; b.classList.toggle("abierto", !sub.hidden); return;
+    if (m === "amistoso" || m.startsWith("g-")) { // grupos: abren sus opciones justo debajo, sin cambiar de pantalla
+      const sub = $(`#sub-${m}`), abrir = sub.hidden;
+      // en la fila de tres, solo un grupo abierto a la vez
+      if (m.startsWith("g-")) $$(".sec.tres .sub-modos").forEach((s) => { s.hidden = true; }), $$(".sec.tres .modo").forEach((x) => x.classList.remove("abierto"));
+      sub.hidden = !abrir; b.classList.toggle("abierto", abrir); return;
     }
     if (guardada && ["copa", "dia", "liga"].includes(m)
       && !(await confirmar(`Tienes una ${GUARDADO.NOMBRE_MODO[guardada.modo]} guardada. Si empiezas otra, se pierde. ¿Seguir?`))) return;
@@ -1984,7 +1989,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060225")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060231")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
