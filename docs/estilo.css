@@ -1149,3 +1149,21 @@ table.est .izq{text-align:left}
 @keyframes latido-dia{0%,100%{box-shadow:0 0 0 2.5px #ffcb05,0 8px 22px rgba(0,40,10,.18)}50%{box-shadow:0 0 0 2.5px #ffcb05,0 0 0 8px rgba(255,203,5,.3),0 8px 22px rgba(0,40,10,.18)}}
 .vidrio .modo.dia-destacada.hecha{background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(255,255,255,.75),0 8px 22px rgba(0,40,10,.18);animation:none}
 @media (prefers-reduced-motion:reduce){.vidrio .modo.dia-destacada{animation:none}}
+/* Retratos de Mundo Misterioso (PMD Sprite Collab). Cuadrados de 40 px con su marco. */
+img.retrato{image-rendering:pixelated;border-radius:6px;box-shadow:0 0 0 2px var(--carta),0 0 0 3px var(--linea);flex:none;background:#20242b}
+.lin:has(.ret-lin){align-items:center}
+.lin .ret-lin{width:34px;height:34px;margin:-4px 0}
+.lin.gol .ret-lin{width:44px;height:44px;box-shadow:0 0 0 2px #fff6cc,0 0 0 4px #e6b800}
+table.notas img.ret-nota{width:32px;height:32px;object-fit:cover}
+img.ret-figura{width:80px;height:80px;margin:5px;box-shadow:0 0 0 3px var(--carta),0 0 0 5px #e6b800}
+.ret-ajuste{align-items:center}
+.ret-muestra{display:inline-flex;gap:8px;margin-right:6px}.ret-muestra img{width:40px;height:40px}
+.caritas{max-width:720px;margin:14px auto 0;text-align:center}
+.caritas-fila{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.caritas figure{margin:0;width:58px;font-size:11px;color:var(--suave)}.caritas img{width:48px;height:48px;display:block;margin:0 auto 4px}
+.caritas .sub{margin-top:8px}
+.cred-ret{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip-ret{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--fondo);box-shadow:0 0 0 1px var(--linea);font-size:13px}
+.chip-ret img{width:26px;height:26px;border-radius:50%;box-shadow:none}
+.chip-ret small{color:var(--suave)}
+html.oscuro .lin.gol .ret-lin{box-shadow:0 0 0 2px #3a3214,0 0 0 4px #e6b800}

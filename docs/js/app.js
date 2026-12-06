@@ -17,6 +17,7 @@ import { compartir } from "./compartir.js?v=202612061751";
 import { AVATARES } from "./avatares.js?v=202612061751";
 import * as MUS from "./musica.js?v=202612061751";
 import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061751";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612061839";
 
 const app = document.getElementById("app");
 
@@ -91,6 +92,7 @@ const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resum
   (() => { try { return JSON.parse(localStorage.getItem("p11_config")) || {}; } catch (e) { return {}; } })());
 if (!CONFIG.v2) { CONFIG.detalle = "resumen"; CONFIG.v2 = 1; }  // el resumen pasa a ser el relato por defecto
 if (!CONFIG.v3) { CONFIG.vol = 0.3; CONFIG.mudo = false; CONFIG.v3 = 1; }  // volumen moderado por defecto
+if (CONFIG.retratos === undefined) CONFIG.retratos = true;   // caras de Mundo Misterioso en el partido
 const guardarConfig = () => { try { localStorage.setItem("p11_config", JSON.stringify(CONFIG)); } catch (e) { /* nada */ } };
 
 // ---------- Sprites ----------
@@ -1218,7 +1220,8 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
     d.className = `lin ${l.lado || ""} ${clase}`;
     const deco = l.tipo === "atajada" ? "🧤✨ " : "";
     const fichaC = l.sale && l.entra ? `<span class="lin-c"><span class="in"><i></i>${img(l.entra)}${esc(nomPartido(l.entra))}</span><span class="out"><i></i>${img(l.sale)}${esc(nomPartido(l.sale))}</span></span>` : "";
-    d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
+    const cara = l.r ? retrato(l.r[0], l.r[1], "ret-lin") : "";
+    d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}${cara}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba
     if (l.s) panel(l.s, l);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
@@ -1234,11 +1237,11 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
   $$(".controles [data-v], #saltar").forEach((b) => b.remove());
   const [ladoFig, fig] = res.figura;
   const tabla = (L) => `<table class="notas">${res.jugadores.filter(([x]) => x === L).map(([, j]) =>
-    `<tr><td>${img(j.p)}</td><td>${j.c.etq} ${esc(nomPartido(j.p))}${j.titular ? "" : " <small>(entró)</small>"}</td>
+    `<tr><td>${retrato(j.p, emocionNota(j.nota), "ret-nota") || img(j.p)}</td><td>${j.c.etq} ${esc(nomPartido(j.p))}${j.titular ? "" : " <small>(entró)</small>"}</td>
     <td>${"⚽".repeat(j.goles)}${j.asist ? ` <small>${j.asist} asist.</small>` : ""}</td><td class="nota-n">${Math.max(1, Math.min(10, j.nota)).toFixed(1)}</td></tr>`).join("")}</table>`;
   return new Promise((ok) => {
     $("#fin").innerHTML = `<div class="carta" style="margin-top:14px">
-      <div class="fila">${img(fig.p, 'style="width:90px;height:90px;object-fit:contain;image-rendering:pixelated"')}
+      <div class="fila">${retrato(fig.p, "Inspired", "ret-figura") || img(fig.p, 'style="width:90px;height:90px;object-fit:contain;image-rendering:pixelated"')}
       <div><h3 style="margin:0">Figura del partido</h3><b>${esc(conMotes(fig.n))}</b> (${esc(ladoFig === "A" ? A.nombre : B.nombre)}) · nota ${Math.min(10, fig.nota).toFixed(1)}</div></div>
       ${extraFinal}
       <div class="vs fin-tablas" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
@@ -2105,11 +2108,22 @@ function pokemonDia() {
   const p = pokemonDelDia("vitrina"), [rol, v] = Object.entries(p.aj).sort((a, b) => b[1] - a[1])[0];
   pantalla(`<div class="centrado"><h2>Pokémon del día</h2><p class="sub">Hoy le toca a ${esc(p.n)}. En la cancha rinde ${v} como ${NOMBRE_ROL[rol] || rol}.</p></div>
     <div class="pd-dia">${fichaHTML(p, { rinde: v, rindeEtq: NOMBRE_ROL[rol] || rol, tinte: true })}</div>
+    ${caritasHTML(p)}
     <div class="fila" style="justify-content:center;margin-top:14px"><button class="btn acento" id="ir-pd">Más juegos</button><button class="btn sec" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio; $("#ir-pd").onclick = () => ir("games");
   datoPokedex(p.id).then((t) => { if (t && $(".pd-dia")) $(".pd-dia").insertAdjacentHTML("afterbegin", `<p class="dato-pkdx">“${esc(t)}”</p>`); });
 }
 
+
+// Tira con las caras de Mundo Misterioso de un Pokémon y quién las dibujó
+const NOMBRE_EMO = { Normal: "Normal", Happy: "Feliz", Joyous: "¡Gol!", Determined: "Decidido", Inspired: "Inspirado", Surprised: "Sorpresa",
+  Angry: "Enojado", Sad: "Triste", Crying: "Llorando", Pain: "Dolor" };
+function caritasHTML(p) {
+  const hay = emocionesDe(p).filter((e) => NOMBRE_EMO[e]);
+  if (!hay.length) return "";
+  return `<div class="caritas"><div class="caritas-fila">${hay.map((e) => `<figure>${retrato(p, e, "", true)}<figcaption>${NOMBRE_EMO[e]}</figcaption></figure>`).join("")}</div>
+    <p class="sub">Retratos de <a href="https://sprites.pmdcollab.org/#/${String(p.base || p.id).padStart(4, "0")}" target="_blank" rel="noopener">PMD Sprite Collab</a> por ${esc(autorRetrato(p))}.</p></div>`;
+}
 
 // ---------- Tema claro / oscuro ----------
 // Por defecto sigue al sistema. El botón sol/luna fija uno; en Ajustes se puede volver a "Sistema".
@@ -3292,6 +3306,9 @@ function ajustes() {
       return `<button class="estilo ${CONFIG.estilo === k ? "on" : ""} ${faltan ? "incompleto" : ""}" data-e="${k}">
       <div class="muestras">${muestra.map((p) => img(p, "", k)).join("")}</div><span>${r[3]}</span>${aviso}</button>`;
     }).join("")}</div>
+    <h3 style="margin-top:18px">Retratos de Mundo Misterioso</h3><p class="sub">Las caras de los Pokémon en el relato, la figura y las notas del partido. Cambian según lo que pase.</p>
+    <div class="fila ret-ajuste"><span class="ret-muestra">${muestra.map((p, i) => retrato(p, ["Joyous", "Determined", "Sad"][i], "", true)).join("")}</span>
+      ${[[true, "Sí"], [false, "No"]].map(([k, t]) => `<button class="btn ${CONFIG.retratos === k ? "acento" : "sec"}" data-ret="${k}">${t}</button>`).join("")}</div>
     <h3 style="margin-top:18px">Tu club</h3><p class="sub">El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.</p>
     <div class="fila" style="flex-wrap:nowrap;max-width:520px"><input type="text" id="nom-club" maxlength="22" value="${esc(CONFIG.club || "Atlético Paleta")}"><button class="btn acento" id="guardar-club">Guardar</button></div>
     <p class="sub" id="club-ok" style="margin:6px 0 0"></p>
@@ -3304,6 +3321,7 @@ function ajustes() {
     <h3 style="margin-top:18px">Velocidad del relato</h3>
     <div class="fila">${[[1, "Normal"], [2, "Rápida"], [4, "Muy rápida"]].map(([k, t]) => `<button class="btn ${CONFIG.velocidad === k ? "acento" : "sec"}" data-v="${k}">${t}</button>`).join("")}</div>`);
   $$("[data-e]").forEach((b) => (b.onclick = () => { CONFIG.estilo = b.dataset.e; guardarConfig(); ajustes(); }));
+  $$("[data-ret]").forEach((b) => (b.onclick = () => { CONFIG.retratos = b.dataset.ret === "true"; activarRetratos(CONFIG.retratos); guardarConfig(); ajustes(); }));
   activarSelectorAvatar();
   $$("[data-d]").forEach((b) => (b.onclick = () => { CONFIG.detalle = b.dataset.d; guardarConfig(); ajustes(); }));
   $$("[data-tema]").forEach((b) => (b.onclick = () => { CONFIG.tema = b.dataset.tema; guardarConfig(); aplicarTema(); ajustes(); }));
@@ -3466,6 +3484,16 @@ function activarSelectorAvatar(alElegir) {
 }
 
 // ---------- Créditos ----------
+// Artistas de los retratos de Mundo Misterioso, con una cara de muestra y cuántos hizo
+function creditosRetratos() {
+  const por = new Map();
+  for (const p of POR_ID.values()) { const a = autorRetrato(p); if (!a) continue; if (!por.has(a)) por.set(a, []); por.get(a).push(p); }
+  if (!por.size) return "";
+  return `<h3 style="margin-top:18px">Retratos de Mundo Misterioso</h3>
+    <p class="sub">Las caras de los Pokémon en el partido son de <a href="https://sprites.pmdcollab.org" target="_blank" rel="noopener">PMD Sprite Collab</a>, bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Las originales son de Spike Chunsoft y el resto de artistas de la comunidad. Pasa el mouse sobre una cara para ver quién la dibujó.</p>
+    <div class="cred-ret">${[...por].sort((a, b) => b[1].length - a[1].length).map(([a, l]) =>
+      `<span class="chip-ret">${retrato(l[0], "Happy", "", true)}<b>${esc(a)}</b><small>${l.length}</small></span>`).join("")}</div>`;
+}
 function creditos() {
   enJuego = false;
   const lider = (k) => { for (const [c, i] of Object.entries(CLUB_INFO)) if (i.l && i.l.s === k) return `${i.l.n} (${c})`; const e = ENTRENADORES.find(([x]) => x === k); return e ? `${e[1]} (avatar)` : k; };
@@ -3477,6 +3505,7 @@ function creditos() {
       <h3 style="margin-top:18px">Artistas de sprites de entrenador</h3>
       <p class="sub">Dibujos hechos por artistas de la comunidad de <a href="https://play.pokemonshowdown.com/sprites/trainers/?filter=credited" target="_blank" rel="noopener">Pokémon Showdown</a>. Aparecen como DT de los clubes de gimnasio de Kalos, Alola, Galar y Paldea, y algunos como avatar.</p>
       ${Object.entries(ARTISTAS).map(([a, l]) => `<div class="credito"><b>${esc(a)}</b><div class="cred-sprites">${l.map((k) => `<figure>${imgEntrenador(k, 'loading="lazy"')}<figcaption>${esc(lider(k))}</figcaption></figure>`).join("")}</div></div>`).join("")}
+      ${creditosRetratos()}
       <h3 style="margin-top:18px">Además</h3>
       <ul>
         <li>Los demás sprites de entrenador vienen de los juegos de Pokémon, recopilados por <a href="https://play.pokemonshowdown.com/sprites/trainers/" target="_blank" rel="noopener">Pokémon Showdown</a>.</li>
@@ -3854,7 +3883,8 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061822")).json();
+    activarRetratos(CONFIG.retratos);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612061839").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
