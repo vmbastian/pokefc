@@ -8,7 +8,7 @@
 // - Un texto suelto también sirve. Si parte con "Torneo LIVE. ", "Ranked. ", "Liga Bebé. ", etc.
 //   cae en su sección sola. Si no, va a general.
 //
-// La versión y la fecha las pone tools/novedades.py al publicar (9:00, 15:00 y 21:00 de Chile).
+// La versión, la fecha y la hora (HH:MM:SS de Chile) las pone tools/novedades.py al publicar (9:00, 15:00 y 21:00 de Chile).
 export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",

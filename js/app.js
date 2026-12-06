@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061641";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061641";
-import * as GUARDADO from "./guardado.js?v=202612061641";
-import { NOVEDADES } from "./novedades.js?v=202612061641";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061641";
-import { Azar, derivar } from "./azar.js?v=202612061641";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061645";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061645";
+import * as GUARDADO from "./guardado.js?v=202612061645";
+import { NOVEDADES } from "./novedades.js?v=202612061645";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061645";
+import { Azar, derivar } from "./azar.js?v=202612061645";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612061641";
-import * as COL from "./coleccion.js?v=202612061641";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612061645";
+import * as COL from "./coleccion.js?v=202612061645";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061641";
-import { filtrar, simular } from "./partido.js?v=202612061641";
-import * as NUBE from "./nube.js?v=202612061641";
-import { compartir } from "./compartir.js?v=202612061641";
-import { AVATARES } from "./avatares.js?v=202612061641";
-import * as MUS from "./musica.js?v=202612061641";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061641";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061645";
+import { filtrar, simular } from "./partido.js?v=202612061645";
+import * as NUBE from "./nube.js?v=202612061645";
+import { compartir } from "./compartir.js?v=202612061645";
+import { AVATARES } from "./avatares.js?v=202612061645";
+import * as MUS from "./musica.js?v=202612061645";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061645";
 
 const app = document.getElementById("app");
 
@@ -1667,7 +1667,7 @@ function novedades() {
     const grupos = secs.filter(([k]) => !solo || filtroNov === k)
       .map(([k, n, sp]) => [n, sp, v.items.filter((i) => i.sec === k)]).filter((g) => g[2].length);
     if (!grupos.length) return "";
-    return `<div class="carta nov"><div class="nov-cab"><div><span class="nov-ver">${nombreVersion(v)}</span>${v.titulo ? `<b>${esc(v.titulo)}</b>` : ""}</div>${v.fecha ? `<span>${fmt(v.fecha)}</span>` : ""}</div>
+    return `<div class="carta nov"><div class="nov-cab"><div><span class="nov-ver">${nombreVersion(v)}</span>${v.titulo ? `<b>${esc(v.titulo)}</b>` : ""}</div>${v.fecha ? `<span>${fmt(v.fecha)}${v.hora ? ` · ${v.hora}` : ""}</span>` : ""}</div>
       ${grupos.map(([n, sp, it]) => `<div class="nov-sec">${solo ? "" : `<h4>${img(POR_ID.get(sp))}${n}</h4>`}
         <ul>${it.map((i) => `<li>${esc(i.txt)}</li>`).join("")}</ul></div>`).join("")}</div>`;
   }).join("");
@@ -2965,7 +2965,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061641")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061645")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

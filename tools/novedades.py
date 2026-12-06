@@ -3,7 +3,7 @@
 Uso: python3 tools/novedades.py   (después de mezclar los PRs de la tanda, antes de tools/version.py)
 
 - Si la primera entrada de js/novedades.js no tiene versión y trae cambios, le pone el número
-  siguiente (1.2 -> 1.3) y la fecha de hoy en Chile. Si no tiene título, arma uno con sus secciones.
+  siguiente (1.2 -> 1.3) y la fecha y hora (HH:MM:SS) de Chile. Si no tiene título, arma uno con sus secciones.
 - Luego deja arriba una entrada vacía nueva, donde los hilos agregan lo próximo.
 - Si la primera entrada está vacía no hace nada (no hubo cambios visibles en la tanda)."""
 import re, pathlib, datetime
@@ -17,7 +17,7 @@ PREFIJOS = {"Torneo LIVE. ": "live", "Copa en vivo. ": "live", "Ranked. ": "rank
             "Rival al azar. ": "amistoso", "Copa del día. ": "dia", "Copa roguelike. ": "copas", "Liga Bebé. ": "copas", "Copas. ": "copas",
             "Mi colección. ": "coleccion"}
 
-entradas = list(re.finditer(r'\{\s*version: "([^"]*)", fecha: "([^"]*)", titulo: "((?:[^"\\]|\\.)*)",\s*cambios: \[(.*?)\n    \],\s*\},', s, re.S))
+entradas = list(re.finditer(r'\{\s*version: "([^"]*)", fecha: "([^"]*)",(?: hora: "[^"]*",)? titulo: "((?:[^"\\]|\\.)*)",\s*cambios: \[(.*?)\n    \],\s*\},', s, re.S))
 if not entradas:
     raise SystemExit("No encontré entradas en js/novedades.js")
 primera = entradas[0]
@@ -32,7 +32,8 @@ if not cambios:
 anterior = next((e.group(1) for e in entradas[1:] if e.group(1)), "1.0")
 mayor, menor = anterior.split(".")
 nueva = f"{mayor}.{int(menor) + 1}"
-hoy = datetime.datetime.now(ZoneInfo("America/Santiago")).strftime("%Y-%m-%d")
+ahora = datetime.datetime.now(ZoneInfo("America/Santiago"))
+hoy, hora = ahora.strftime("%Y-%m-%d"), ahora.strftime("%H:%M:%S")
 
 if not titulo:
     cuenta = {}
@@ -49,8 +50,8 @@ if not titulo:
     titulo = " y ".join(noms) if len(orden) <= 2 else ", ".join(noms) + " y más"
 
 cerrada = primera.group(0).replace(f'version: "", fecha: "", titulo: "{primera.group(3)}"',
-                                   f'version: "{nueva}", fecha: "{hoy}", titulo: "{titulo}"', 1)
+                                   f'version: "{nueva}", fecha: "{hoy}", hora: "{hora}", titulo: "{titulo}"', 1)
 vacia = '{\n    version: "", fecha: "", titulo: "",\n    cambios: [\n    ],\n  },\n  '
 s = s[:primera.start()] + vacia + cerrada + s[primera.end():]
 archivo.write_text(s, encoding="utf-8")
-print(f"Versión {nueva} ({hoy}) · {titulo} · {len(cambios)} cambios")
+print(f"Versión {nueva} ({hoy} {hora}) · {titulo} · {len(cambios)} cambios")
