@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.2", fecha: "2026-12-06", hora: "20:45:06", titulo: "Torneo LIVE, Pokémon y más",
+    cambios: [
       ["general", "El Torneo LIVE pasa a ser el modo destacado del inicio, junto a la Copa del día. El Amistoso queda en la fila de abajo."],
       ["live", "Una sola sala a la vez. Al entrar a otra sala o ir a otra página, la anterior se apaga entera y ya no pelean por la pantalla."],
       ["live", "Botón Abandonar torneo (también en el draft). Tu equipo sigue en automático y la sala no te vuelve a meter sola."],
