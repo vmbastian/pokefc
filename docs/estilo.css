@@ -221,6 +221,20 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .sub-modos[hidden]{display:none}
 .sub-modos .modo{padding:12px 16px}.sub-modos .modo img{width:48px;height:48px}.sub-modos .modo b{font-size:19px}
 .vidrio .modo.abierto{box-shadow:0 0 0 3px #ffd23f}
+/* Racha de la Copa del día (esquina de su botón) y la píldora de jugar con amigos */
+.vidrio .modo[data-m="dia"]{position:relative}
+.racha-chip{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;font-size:14px;padding:2px 9px;border-radius:999px;
+  background:#fff3d1;color:#9a4a00;box-shadow:0 0 0 1.5px #ffb347}
+.racha-chip.peligro{background:#ffe1d6;color:#b3261e;box-shadow:0 0 0 1.5px #ff7a59;animation:latido-racha 1.8s ease-in-out infinite}
+@keyframes latido-racha{50%{transform:scale(1.08)}}
+.pildora.amigos{background:rgba(255,236,150,.8);box-shadow:0 0 0 2px #ffcb05}
+.pildora.amigos:hover{background:rgba(255,236,150,.95)}
+/* Botones sociales al final de partidos y copas */
+.res-dia,.reto-fin{justify-content:center;gap:10px;margin-top:10px}
+.reto .reto-cancha{width:min(320px,42vh)}
+.btn.latido{animation:latido-racha 1.4s ease-in-out infinite}
+.tl-copiado{margin:6px 0 0;font-weight:600}
+@media (prefers-reduced-motion:reduce){.racha-chip.peligro,.btn.latido{animation:none}}
 @keyframes bajar{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (max-width:700px){
   .estadio .titulo h1{font-size:36px}
@@ -673,7 +687,7 @@ a.sug{text-decoration:none;color:inherit}
 .ya-jugada .carta{margin:0}.ya-jugada .fila{justify-content:center}
 .ya-jugada+.sugerencias{max-width:1040px}
 @media (max-width:900px){.ya-jugada{grid-template-columns:1fr}}
-.ya-res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ya-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .ya-res>div{display:flex;flex-direction:column;align-items:center;padding:12px;border-radius:14px;background:#f5f8f2;box-shadow:inset 0 0 0 1px var(--linea);text-align:center}
 .ya-res small{font-weight:700;font-size:12px;color:var(--suave);text-transform:uppercase;letter-spacing:.05em}
 .ya-res b{font-family:var(--titulo);font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}.ya-res span{font-size:13px;color:var(--suave)}
@@ -1123,3 +1137,134 @@ html.oscuro .pj.sube{animation-name:flash-sube-o}html.oscuro .pj.baja-n{animatio
 html[data-tema="oscuro"] .nombre-dev,html.oscuro .nombre-dev{background-image:linear-gradient(90deg,#c4a1ff,#ff7ab8)}
 @media (prefers-color-scheme:dark){html:not([data-tema="claro"]) .nombre-dev{background-image:linear-gradient(90deg,#c4a1ff,#ff7ab8)}}
 html body .estadio .nombre-dev{background-image:linear-gradient(90deg,#7c3aed,#db2777)}
+
+/* Estadísticas de balance (/stats) */
+.est-pag{max-width:820px;margin:0 auto;text-align:center}
+.est-ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:6px 0 12px}
+.est-buscar{font:inherit;padding:8px 12px;border-radius:10px;border:1.5px solid var(--linea);background:var(--carta);color:var(--tinta);width:200px}
+.est-carta{text-align:left;padding:10px 12px}
+.est-resumen{margin:2px 0 8px;text-align:center}
+.est-tabla{max-height:min(62vh,560px);overflow:auto}
+table.est{width:100%;border-collapse:collapse;font-size:14px}
+table.est th{position:sticky;top:0;background:var(--carta);font:600 12.5px/1.2 var(--texto);color:var(--suave);padding:8px 6px;border-bottom:2px solid var(--linea);cursor:pointer;white-space:nowrap;text-align:center}
+table.est th:first-child{cursor:default}
+table.est th.on{color:var(--tinta)}
+table.est td{padding:3px 6px;border-bottom:1px solid var(--linea);text-align:center;font-variant-numeric:tabular-nums}
+table.est td:first-child{color:var(--suave);width:36px}
+table.est td.on{font-weight:700}
+table.est .izq{text-align:left}
+.est-pk{display:inline-flex;align-items:center;gap:8px}
+.est-pk img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
+@media (max-width:560px){table.est th:first-child,table.est td:first-child{display:none}table.est{font-size:13px}table.est th,table.est td{padding-left:4px;padding-right:4px}.est-pk img{width:30px;height:30px}}
+/* Copa del día destacada en el inicio hasta que se juega */
+.vidrio .modo.dia-destacada{position:relative;background:linear-gradient(100deg,rgba(255,236,150,.8),rgba(255,255,255,.55) 70%);
+  box-shadow:0 0 0 2.5px #ffcb05,0 8px 22px rgba(0,40,10,.18);animation:latido-dia 2.6s ease-in-out infinite}
+.vidrio .modo.dia-destacada:hover{background:linear-gradient(100deg,rgba(255,236,150,.95),rgba(255,255,255,.75) 70%);box-shadow:0 0 0 3px #ffcb05,0 10px 26px rgba(0,40,10,.25)}
+@keyframes latido-dia{0%,100%{box-shadow:0 0 0 2.5px #ffcb05,0 8px 22px rgba(0,40,10,.18)}50%{box-shadow:0 0 0 2.5px #ffcb05,0 0 0 8px rgba(255,203,5,.3),0 8px 22px rgba(0,40,10,.18)}}
+.vidrio .modo.dia-destacada.hecha{background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(255,255,255,.75),0 8px 22px rgba(0,40,10,.18);animation:none}
+@media (prefers-reduced-motion:reduce){.vidrio .modo.dia-destacada{animation:none}}
+/* Retratos de Mundo Misterioso (PMD Sprite Collab). Cuadrados de 40 px con su marco. */
+img.retrato{image-rendering:pixelated;border-radius:6px;box-shadow:0 0 0 2px var(--carta),0 0 0 3px var(--linea);flex:none;background:#20242b}
+.lin:has(.ret-lin){align-items:center}
+.lin .ret-lin{width:34px;height:34px;margin:-4px 0}
+.lin.gol .ret-lin{width:44px;height:44px;box-shadow:0 0 0 2px #fff6cc,0 0 0 4px #e6b800}
+table.notas img.ret-nota{width:32px;height:32px;object-fit:cover}
+img.ret-figura{width:80px;height:80px;margin:5px;box-shadow:0 0 0 3px var(--carta),0 0 0 5px #e6b800}
+.ret-ajuste{align-items:center}
+.ret-muestra{display:inline-flex;gap:8px;margin-right:6px}.ret-muestra img{width:40px;height:40px}
+.caritas{max-width:720px;margin:14px auto 0;text-align:center}
+.caritas-fila{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.caritas figure{margin:0;width:58px;font-size:11px;color:var(--suave)}.caritas img{width:48px;height:48px;display:block;margin:0 auto 4px}
+.caritas .sub{margin-top:8px}
+.cred-ret{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip-ret{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--fondo);box-shadow:0 0 0 1px var(--linea);font-size:13px}
+.chip-ret img{width:26px;height:26px;border-radius:50%;box-shadow:none}
+.chip-ret small{color:var(--suave)}
+html.oscuro .lin.gol .ret-lin{box-shadow:0 0 0 2px #3a3214,0 0 0 4px #e6b800}
+/* Ranked con cara propia. Siempre oscuro, con dorado. */
+body.rk-tema{--fondo:#0e0d16;--carta:#1a1826;--linea:#332d47;--acento:#e6b422;--oscuro:#221c10;
+  background:radial-gradient(ellipse at 50% -10%,#2b2340 0%,#0e0d16 60%) fixed}
+body.rk-tema main h2,body.rk-tema .partido-centro>h3{font-family:var(--titulo);letter-spacing:1px;text-transform:uppercase;
+  background:linear-gradient(180deg,#ffe9a3,#e6b422 55%,#a8780c);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.rk-tema .carta{box-shadow:0 0 0 1px #4a3d1c,0 8px 24px rgba(0,0,0,.35)}
+body.rk-tema .marcador{background:linear-gradient(180deg,#2a2210,#161109);box-shadow:0 0 0 2px #c9971a,0 6px 18px rgba(0,0,0,.4)}
+body.rk-tema .marcador .res{color:#ffd95a}
+body.rk-tema .btn.acento{background:linear-gradient(180deg,#ffd24a,#d89c12);color:#231a00}
+body.rk-tema .rk-elo{color:#ffd95a}
+
+/* Ocasión de Ranked: el partido se detiene y cada uno elige */
+.lin.ocasion{background:#2a2210;color:#ffe08a;font-weight:700;box-shadow:0 0 0 2px #c9971a}
+.ocasion{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(8,7,14,.62);backdrop-filter:blur(2px);animation:entra .2s ease-out}
+.ocasion.fuera{opacity:0;transition:opacity .25s}
+.oc-caja{width:min(460px,100%);background:linear-gradient(180deg,#221d33,#14111f);color:#f1ecdf;border-radius:18px;padding:18px 18px 14px;text-align:center;
+  box-shadow:0 0 0 2px #c9971a,0 18px 50px rgba(0,0,0,.55)}
+.oc-tit{font-family:var(--titulo);font-size:34px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1;
+  background:linear-gradient(180deg,#ffe9a3,#e6b422 55%,#a8780c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.oc-duelo{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 2px}
+.oc-duelo>div{display:flex;flex-direction:column;align-items:center;min-width:96px}
+.oc-duelo img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated}
+.oc-duelo small{font-weight:600;color:#cfc6b0}
+.oc-duelo span{font-family:var(--titulo);font-size:22px;color:#e6b422}
+.oc-sub{margin:6px 0 2px;font-weight:700;font-size:17px}
+.oc-pista{margin:0 0 4px;font-size:13px;color:#b9b0c9}
+.oc-ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.oc-op{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;
+  background:#2c2640;color:#f1ecdf;box-shadow:inset 0 0 0 1.5px #4a4166;transition:transform .1s,box-shadow .1s}
+.oc-op:hover:not([disabled]){transform:translateY(-2px);box-shadow:inset 0 0 0 2px #e6b422}
+.oc-op b{font-family:var(--titulo);font-size:22px;text-transform:uppercase;letter-spacing:.5px;color:#ffd95a}
+.oc-op .oc-mov{font-weight:700}
+.oc-op small{font-size:12px;color:#b9b0c9;line-height:1.3}
+.oc-op[disabled]{cursor:default;opacity:.55}
+.oc-op.on{opacity:1;background:#3a3016;box-shadow:inset 0 0 0 2.5px #e6b422}
+.oc-info{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.oc-ef{font-weight:700;color:#d7d0e3}.oc-ef.bien{color:#6ee08c}.oc-ef.mal{color:#ff8a80}
+.oc-barra{height:6px;border-radius:99px;background:#332d47;overflow:hidden;margin:14px 0 6px}
+.oc-barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e6b422,#ffd95a);transform-origin:left;animation:oc-tiempo linear forwards}
+.ocasion.listo .oc-barra i{animation-play-state:paused;opacity:.4}
+.oc-esp{margin:0;font-size:13px;color:#b9b0c9}
+@keyframes oc-tiempo{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (max-width:420px){.oc-op b{font-size:19px}.oc-duelo img{width:60px;height:60px}}
+/* Íconos propios de cada modo en el inicio */
+.ico-modo{flex:none;width:58px;height:58px;border-radius:17px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(150deg,var(--i1),var(--i2));box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),inset 0 2px 0 rgba(255,255,255,.25),0 4px 10px rgba(0,40,10,.18)}
+.ico-modo svg{width:34px;height:34px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
+.vidrio .modo{align-items:center}
+.vidrio .modo:hover .ico-modo{transform:rotate(-4deg) scale(1.05)}
+.ico-modo{transition:transform .15s}
+.sub-modos .ico-modo{width:46px;height:46px;border-radius:14px}.sub-modos .ico-modo svg{width:27px;height:27px}
+@media (max-width:700px){.vidrio .modo .ico-modo{width:44px;height:44px;border-radius:13px}.vidrio .modo .ico-modo svg{width:26px;height:26px}}
+
+/* Conectados ahora: marcador LED en la galería */
+.en-linea{position:absolute;top:-22px;left:4px;z-index:3;display:flex;align-items:center;gap:7px;white-space:nowrap;
+  padding:5px 13px 5px 11px;border-radius:999px;background:#14191d;color:#e9f5ec;font-size:13px;box-shadow:0 0 0 2px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.25)}
+.en-linea[hidden]{display:none}
+.en-linea b{font:700 15px/1 var(--titulo),sans-serif;color:#ffcb05;text-shadow:0 0 6px rgba(255,203,5,.55);letter-spacing:.04em}
+.en-linea i{width:9px;height:9px;border-radius:50%;background:#2fe06b;box-shadow:0 0 0 0 rgba(47,224,107,.7);animation:latido-linea 2s ease-out infinite}
+@keyframes latido-linea{0%{box-shadow:0 0 0 0 rgba(47,224,107,.7)}80%,100%{box-shadow:0 0 0 8px rgba(47,224,107,0)}}
+@media (prefers-reduced-motion:reduce){.en-linea i{animation:none}}
+@media (max-width:700px){.en-linea{top:-30px;left:62px;font-size:12px;padding:4px 11px 4px 9px}}
+@media (max-width:820px){.vidrio .sec.tres>.modo{flex-direction:row;align-items:center;text-align:left;padding:10px 14px;gap:12px}}
+
+/* Guía de la primera partida: burbuja con flecha y brillo en lo que hay que tocar */
+.guia-burbuja{position:absolute;z-index:260;max-width:min(300px,calc(100vw - 20px));padding:12px 14px;border-radius:14px;background:#ffcb05;color:#1d1a05;
+  font-weight:600;font-size:15px;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.28);animation:guia-entra .25s ease-out;text-align:center}
+.guia-burbuja p{margin:0}
+.guia-burbuja .btn{margin-top:9px;padding:6px 16px;font-size:14px;background:#1d1a05;color:#ffcb05}
+.guia-flecha{position:absolute;left:var(--fx,50%);top:-13px;width:0;height:0;margin-left:-11px;border:11px solid transparent;border-top:0;border-bottom:14px solid #ffcb05;animation:guia-bota 1s ease-in-out infinite}
+.guia-burbuja.arriba .guia-flecha{top:auto;bottom:-13px;border-bottom:0;border-top:14px solid #ffcb05}
+@keyframes guia-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes guia-bota{50%{transform:translateY(-4px)}}
+.guia-burbuja.arriba .guia-flecha{animation-name:guia-bota-ab}
+@keyframes guia-bota-ab{50%{transform:translateY(4px)}}
+.guia-foco{outline:3px solid #ffcb05;outline-offset:4px;border-radius:12px;animation:guia-brillo 1.6s ease-in-out infinite}
+@keyframes guia-brillo{50%{outline-color:rgba(255,203,5,.35);outline-offset:7px}}
+@media (prefers-reduced-motion:reduce){.guia-flecha,.guia-foco,.guia-burbuja{animation:none}}
+html.oscuro .guia-burbuja{box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12)}
+/* Bienvenida y fin del amistoso guiado */
+.bienvenida{text-align:center;max-width:430px}
+.bienvenida h2{margin:10px 0 6px;font-size:30px}
+.bienvenida .fila{justify-content:center;flex-wrap:wrap}
+.bv-iconos{display:flex;justify-content:center;gap:10px}
+.bv-iconos .ico-modo:first-child{transform:rotate(-8deg)}.bv-iconos .ico-modo:last-child{transform:rotate(8deg)}
+.fin-guia .ico-modo{width:76px;height:76px;border-radius:22px;margin-bottom:8px}.fin-guia .ico-modo svg{width:44px;height:44px}
+.fin-guia .sub{max-width:440px}
