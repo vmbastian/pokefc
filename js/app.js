@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052211";
-import * as GUARDADO from "./guardado.js?v=202612052211";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052211";
-import { Azar, derivar } from "./azar.js?v=202612052211";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052212";
+import * as GUARDADO from "./guardado.js?v=202612052212";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052212";
+import { Azar, derivar } from "./azar.js?v=202612052212";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052211";
-import * as COL from "./coleccion.js?v=202612052211";
+  autoAsignar, mejorar } from "./base.js?v=202612052212";
+import * as COL from "./coleccion.js?v=202612052212";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052211";
-import { filtrar, simular } from "./partido.js?v=202612052211";
-import * as NUBE from "./nube.js?v=202612052211";
-import { compartir } from "./compartir.js?v=202612052211";
-import { AVATARES } from "./avatares.js?v=202612052211";
-import * as MUS from "./musica.js?v=202612052211";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052211";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052212";
+import { filtrar, simular } from "./partido.js?v=202612052212";
+import * as NUBE from "./nube.js?v=202612052212";
+import { compartir } from "./compartir.js?v=202612052212";
+import { AVATARES } from "./avatares.js?v=202612052212";
+import * as MUS from "./musica.js?v=202612052212";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052212";
 
 const app = document.getElementById("app");
 
@@ -332,12 +332,12 @@ function capitanPorDefecto(eq) {
 }
 const sinergiaEevee = (eq) => { const n = eq.casillas.filter((c) => c.jug && esEevee(c.jug.p)).length; return n ? `<span class="chip eevee">✨ Sinergia Eevee ×${n} · +${Math.min(8, 2 * n)} a cada una</span>` : ""; };
 
-function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null } = {}) {
+function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null, fijo = false } = {}) {
   capitanPorDefecto(A); capitanPorDefecto(B);
   MUS.tocar([MUS.pistaPueblo(B.ciudad), "previa"]);
   return new Promise((res) => {
     const vA = valoracion(A), vB = valoracion(B);
-    const mio = !A.ciudad;
+    const mio = !A.ciudad && !fijo;
     const selCap = mio ? `<label for="cap" style="margin-top:8px">Capitán <small>(+3 a todo)</small></label><select id="cap">${A.casillas.map((c, i) => c.jug ? `<option value="${i}" ${A.capitan === i ? "selected" : ""}>${c.etq} · ${esc(c.jug.p.n)}</option>` : "").join("")}</select>` : "";
     pantalla(`<h2>${titulo}</h2>${extra}
       <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub">${A.ciudad ? procedencia(A) : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
@@ -350,11 +350,11 @@ function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el par
       $("#ren-eq").style.display = "none";
       const inp = $("#in-eq"); inp.focus(); inp.select();
       let hecho = false;
-      const fin = () => { if (hecho) return; hecho = true; const v = inp.value.trim().slice(0, 30); if (v) A.nombre = v; res(prePartido(A, B, { titulo, boton, extra, onObjetos })); };
+      const fin = () => { if (hecho) return; hecho = true; const v = inp.value.trim().slice(0, 30); if (v) A.nombre = v; res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo })); };
       inp.onkeydown = (e) => { if (e.key === "Enter") fin(); if (e.key === "Escape") { inp.value = A.nombre; fin(); } };
       inp.onblur = fin;
     };
-    if (mio) $("#cap").onchange = (e) => { A.capitan = +e.target.value; res(prePartido(A, B, { titulo, boton, extra, onObjetos })); };
+    if (mio) $("#cap").onchange = (e) => { A.capitan = +e.target.value; res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo })); };
     if (onObjetos) $("#obj").onclick = async () => { await onObjetos(); res(await prePartido(A, B, { titulo, boton, extra, onObjetos })); };
   });
 }
@@ -632,7 +632,7 @@ async function duelo(codigoInicial = null) {
     // Los dos usan exactamente los mismos datos y la misma semilla, así ven el mismo partido
     const A = JSON.parse(d.equipos[d.anfitrion.uid]), B = JSON.parse(d.equipos[d.invitado.uid]);
     const lado = soyAnfitrion ? "A" : "B";
-    await prePartido(A, B, { titulo: `Duelo · ${d.anfitrion.nombre} vs ${d.invitado.nombre}`, boton: "Ver el partido" });
+    await prePartido(A, B, { titulo: `Duelo · ${d.anfitrion.nombre} vs ${d.invitado.nombre}`, boton: "Ver el partido", fijo: true });
     const res = simular(A, B, derivar(d.semilla, "partido"));
     const col = COL.cargar();
     COL.registrarPartido(col, res, lado); COL.guardar(col);
@@ -1545,7 +1545,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052211")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052212")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
