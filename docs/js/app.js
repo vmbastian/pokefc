@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061701";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061701";
-import * as GUARDADO from "./guardado.js?v=202612061701";
-import { NOVEDADES } from "./novedades.js?v=202612061701";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061701";
-import { Azar, derivar } from "./azar.js?v=202612061701";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061703";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061703";
+import * as GUARDADO from "./guardado.js?v=202612061703";
+import { NOVEDADES } from "./novedades.js?v=202612061703";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061703";
+import { Azar, derivar } from "./azar.js?v=202612061703";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061701";
-import * as COL from "./coleccion.js?v=202612061701";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061703";
+import * as COL from "./coleccion.js?v=202612061703";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061701";
-import { filtrar, simular } from "./partido.js?v=202612061701";
-import * as NUBE from "./nube.js?v=202612061701";
-import { compartir } from "./compartir.js?v=202612061701";
-import { AVATARES } from "./avatares.js?v=202612061701";
-import * as MUS from "./musica.js?v=202612061701";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061701";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061703";
+import { filtrar, simular } from "./partido.js?v=202612061703";
+import * as NUBE from "./nube.js?v=202612061703";
+import { compartir } from "./compartir.js?v=202612061703";
+import { AVATARES } from "./avatares.js?v=202612061703";
+import * as MUS from "./musica.js?v=202612061703";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061703";
 
 const app = document.getElementById("app");
 
@@ -232,7 +232,7 @@ function evolucionesHTML(p) {
   const fila = (e) => {
     const mejores = Object.entries(e.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([r, v]) => `<span class="evo-aj">${r} ${v}</span>`).join("");
     return `<div class="evo-it">${img(e)}<div class="evo-txt"><b>${esc(e.n)}</b><div class="tipos">${e.t.map(tipoHTML).join("")}</div>
-      <small>Rol natural <strong>${NOMBRE_ROL[e.r[0]]}</strong> / ${NOMBRE_ROL[e.r[1]]}</small></div><div class="evo-mejor">${mejores}</div></div>`;
+      <small>Rol natural <strong>${NOMBRE_ROL[e.r[0]]}</strong>${e.r[1] ? ` / ${NOMBRE_ROL[e.r[1]]}` : ""}</small></div><div class="evo-mejor">${mejores}</div></div>`;
   };
   return `<details class="evos"><summary>Ver evoluciones</summary>${etapas.map((et, i) =>
     `${etapas.length > 1 ? `<div class="evo-etapa">Etapa ${i + 2}</div>` : ""}${et.map(fila).join("")}`).join("")}</details>`;
@@ -259,7 +259,7 @@ function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", ti
       <div class="meta">${FORMAS_ES[p.f] || p.f} · ${p.h} m · ${p.w} kg</div></div></div>
     <div class="cuerpo">
       <div>${chips.join("")}</div>
-      <p class="nota">Rol natural <strong>${NOMBRE_ROL[p.r[0]]}</strong> / ${NOMBRE_ROL[p.r[1]]}</p>
+      <p class="nota">Rol natural <strong>${NOMBRE_ROL[p.r[0]]}</strong>${p.r[1] ? ` / ${NOMBRE_ROL[p.r[1]]}` : ""}</p>
       ${esFinal(p) ? "" : evolucionesHTML(p)}
       <div class="attrs">${attrs}</div>
       ${p.hab ? `<p class="nota">Habilidad <strong>${esc(p.hab[0])}</strong> (${Object.entries(p.hab[1]).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ")})</p>` : ""}
@@ -3495,7 +3495,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061701")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061703")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

@@ -381,7 +381,7 @@ export const NOMBRES = {
 "Puño Certero": "Focus Punch",
 "Comesueños": "Dream Eater",
 "Premonición": "Future Sight",
-"Robustez": "Sturdy", "Hueso Grueso": "Thick Club", "Armadura Frágil": "Weak Armor", "Faro": "Lighthouse",
+"Robustez": "Sturdy", "Hueso Grueso": "Thick Club", "Armadura Frágil": "Weak Armor", "Alma Errante": "Wandering Spirit", "Faro": "Lighthouse",
 "Regeneración": "Regenerator",
 "Metaláser": "Steel Beam",
 "Sebo": "Thick Fat",
