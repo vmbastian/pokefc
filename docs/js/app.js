@@ -380,7 +380,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = colorValido(e
     if (c.jug) {
       const r = ratingEn(c.jug.p, c, c.jug.perfil);
       const obj = c.jug.obj ? ` · ${OBJETOS[c.jug.obj].n}` : "";
-      return `<div class="slot" style="${pos}" data-ficha="${regFicha(c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, 'class="item-slot"') : ""}<div class="base" style="background:${colorBase}"></div>
+      return `<div class="slot" style="${pos}" data-ficha="${regFicha(c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, "item-slot") : ""}<div class="base" style="background:${colorBase}"></div>
         <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num" title="${SIGLAS[c.etq] || c.etq}">${c.etq} ${r}</span></div>`;
     }
     const puede = clic && oferta && c.rol !== "POR";
@@ -1456,7 +1456,7 @@ const RAREZA_OBJ = { restos: "comun", chaleco_asalto: "comun", cinta_fuerte: "co
 const ITEM_SPRITE = { restos: "leftovers", cinta_eleccion: "choice-band", gafas_eleccion: "choice-specs", panuelo_eleccion: "choice-scarf",
   vidasfera: "life-orb", chaleco_asalto: "assault-vest", banda_focus: "focus-sash", lupa: "wide-lens", polvo_brillo: "bright-powder",
   casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band" };
-const iconoObjeto = (o, extra = "") => `<img class="item-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${ITEM_SPRITE[o]}.png" alt="" ${extra}>`;
+const iconoObjeto = (o, clase = "") => `<img class="item-ico${clase ? " " + clase : ""}" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${ITEM_SPRITE[o]}.png" alt="">`;
 const ICONO = {
   entreno: `<span class="rec-ico">🏋️</span>`,
   global: `<span class="rec-ico">📣</span>`,
