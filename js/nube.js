@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061521";
+import { firebaseConfig } from "./firebase-config.js?v=202612061528";
 
 const V = "13.4.0";
 let fb = null;
@@ -326,7 +326,22 @@ export const marcarTorneo = (codigo, campos) => fb.F.updateDoc(refTorneo(codigo)
   ...campos,
   ...(campos.estado === "jugando" ? { expira: expira(VIDA.torneoJugando) } : campos.estado === "cerrada" ? { expira: expira(0) } : {}),
 });
+// El anfitrión avisa cada 20 s que sigue conectado (en la sala y durante el torneo). Mientras lo haga, el torneo no vence.
 export const latidoTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { ts: Date.now(), expira: expira(VIDA.torneoEspera) }).catch(() => {});
+// Datos del jugador para ponerlo de anfitrión (sin el orden ni el pase)
+const comoAnfitrion = (j) => ({ uid: j.uid, nombre: j.nombre || "Entrenador", foto: j.foto || "", dt: j.dt || "" });
+// Sin latido por un minuto y medio el anfitrión se dio por caído (una pestaña de fondo puede latir solo una vez por minuto)
+export const SIN_ANFITRION = 90000;
+// El anfitrión sale de la sala. Si queda alguien, el que llegó primero pasa a ser el anfitrión. Si no, la sala se cierra.
+export async function salirAnfitrion(codigo, t) {
+  const yoUid = sesion().uid;
+  const otros = Object.values(t.jugadores || {}).filter((j) => j.uid !== yoUid).sort((a, b) => a.orden - b.orden);
+  if (!otros.length) return marcarTorneo(codigo, { estado: "cerrada" });
+  return fb.F.updateDoc(refTorneo(codigo), { anfitrion: comoAnfitrion(otros[0]), [`jugadores.${yoUid}`]: fb.F.deleteField(), ts: Date.now() });
+}
+// Si el anfitrión se cayó (sin latido), un jugador toma su lugar. Las reglas solo lo dejan si de verdad no hay latido.
+export const tomarAnfitrion = (codigo, t) =>
+  fb.F.updateDoc(refTorneo(codigo), { anfitrion: comoAnfitrion(t.jugadores[sesion().uid]), ts: Date.now(), expira: expira(VIDA.torneoEspera) });
 // El anfitrión llegó a la tabla final. Quedan unos minutos para que todos la vean y el Worker lo borra.
 export const terminarTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { expira: expira(VIDA.torneoFinal) }).catch(() => {});
 export const salirTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${sesion().uid}`]: fb.F.deleteField() });

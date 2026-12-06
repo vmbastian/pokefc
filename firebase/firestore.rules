@@ -32,6 +32,12 @@ service cloud.firestore {
       allow create: if cuenta() && request.resource.data.anfitrion.uid == request.auth.uid;
       allow update: if request.auth != null && (
         request.auth.uid == resource.data.anfitrion.uid
+        // Si el anfitrión se cayó (sin latido por un minuto y medio), un jugador puede tomar su lugar
+        || (resource.data.estado != 'cerrada' && request.auth.uid in resource.data.jugadores
+            && resource.data.get('ts', 0) < request.time.toMillis() - 90000
+            && request.resource.data.anfitrion.uid == request.auth.uid
+            && request.resource.data.ts is int
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['anfitrion', 'ts', 'expira']))
         // Durante el torneo cada jugador marca que está listo y vota la velocidad
         || (resource.data.estado == 'jugando' && request.auth.uid in resource.data.jugadores
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listos', 'votos']))
