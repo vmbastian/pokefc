@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612060240";
+import { firebaseConfig } from "./firebase-config.js?v=202612060241";
 
 const V = "13.4.0";
 let fb = null;
