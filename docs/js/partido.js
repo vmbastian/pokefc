@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612061744";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612061744";
-import { R, formato } from "./relato.js?v=202612061744";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612061807";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612061807";
+import { R, formato } from "./relato.js?v=202612061807";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -76,11 +76,12 @@ class Equipo {
 }
 
 export class Partido {
-  constructor(eqA, eqB, rng, { eliminatoria = false } = {}) {
+  // ida = goles del partido de ida [A, B] cuando este es la vuelta. Se define por el global.
+  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null } = {}) {
     this.A = new Equipo(eqA, "A"); this.B = new Equipo(eqB, "B");
     // Plantel completo en orden fijo, para mostrar las notas en vivo durante el relato
     this.plantel = [this.A, this.B].flatMap((eq) => [...eq.cancha, ...eq.banca].map((j) => [eq, j]));
-    this.rng = rng; this.eliminatoria = eliminatoria;
+    this.rng = rng; this.eliminatoria = eliminatoria; this.ida = ida;
     this.lineas = []; this.eventos = []; this._jugada = null; this._nivel = 0; this._previa = true;
     this.stats = { criticos: 0, golesCriticos: 0, evasiones: 0, remates: 0, cambios: 0, golesSuplentes: 0, golesShiny: 0, objetos: 0 };
   }
@@ -319,7 +320,9 @@ export class Partido {
       }
     });
     this.decir(null, `${R.FINAL[0]} ${this.A.nombre} ${this.A.goles} - ${this.B.goles} ${this.B.nombre}.`, {}, { tipo: "final" });
-    if (this.eliminatoria && this.A.goles === this.B.goles) this.tandaPenales();
+    const [ia, ib] = this.ida || [0, 0];
+    if (this.ida) this.decir(null, `Global ${this.A.nombre} ${this.A.goles + ia} - ${this.B.goles + ib} ${this.B.nombre}.`, {}, { tipo: "final" });
+    if (this.eliminatoria && this.A.goles + ia === this.B.goles + ib) this.tandaPenales();
     return this.resumen();
   }
 
@@ -348,7 +351,7 @@ export class Partido {
   }
 
   ganador() {
-    let a = this.A.goles, b = this.B.goles;
+    let a = this.A.goles + (this.ida?.[0] || 0), b = this.B.goles + (this.ida?.[1] || 0);
     if (a === b && this.A.penales !== null) { a = this.A.penales; b = this.B.penales; }
     return a > b ? "A" : b > a ? "B" : null;
   }
@@ -360,6 +363,7 @@ export class Partido {
     return {
       goles: [this.A.goles, this.B.goles],
       penales: this.A.penales !== null ? [this.A.penales, this.B.penales] : null,
+      global: this.ida ? [this.A.goles + this.ida[0], this.B.goles + this.ida[1]] : null,
       ganador: this.ganador(),
       remontada: { A: this.A.peorDiferencia <= -1, B: this.B.peorDiferencia <= -1 },
       figura: fig, jugadores: todos, stats: this.stats,

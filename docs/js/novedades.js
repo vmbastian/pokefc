@@ -16,6 +16,13 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.1.1", fecha: "2026-12-06", hora: "15:07:24", titulo: "Torneo LIVE",
+    cambios: [
+      ["live", "Torneo LIVE en llave. Cuartos y semis ahora son a ida y vuelta (global y, si queda igual, penales en la vuelta). La final sigue a un partido."],
+      ["live", "Torneo LIVE en llave. Sorteo animado de los cruces y una llave de verdad, como la de un Mundial, que se va pintando con el color de cada equipo camino a la copa."],
+    ],
+  },
+  {
     version: "1.5.1", fecha: "2026-12-06", hora: "14:44:24", titulo: "Torneo LIVE, Pokémon y más",
     cambios: [
       ["general", "En Mi cuenta puedes elegir la foto de Google, Discord o X que ven los demás, una por cada cuenta enlazada. Por defecto sigue tu entrenador."],
