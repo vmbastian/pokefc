@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061737";
+import { firebaseConfig } from "./firebase-config.js?v=202612061740";
 
 const V = "13.4.0";
 let fb = null;
@@ -16,7 +16,18 @@ export const esInvitado = () => !!sesion()?.isAnonymous;
 const HUELLAS_DEV = ["884cd97bc7bf8c261df26a6acf04ec2f24d09d0d210386ae5021268e167ac6ca", "d728f3a8805ab04c92e7885b9a0a2c584245959b3586a5b62755128525e7f00a"];
 export async function esDev() {
   const u = usuario();
-  return !!u && HUELLAS_DEV.includes(await sha(`pokefc-dev:${u.uid}`));
+  return !!u && (await revisarDevs([u.uid]), uidDev(u.uid));
+}
+// Para pintar su nombre de otro color donde salga. revisarDevs calcula las huellas que falten y dice si apareció uno nuevo.
+const DEVS = new Map();
+export const uidDev = (uid) => DEVS.get(uid) === true;
+export async function revisarDevs(uids) {
+  let nuevo = false;
+  for (const u of new Set(uids)) if (u && !DEVS.has(u)) {
+    const es = HUELLAS_DEV.includes(await sha(`pokefc-dev:${u}`));
+    DEVS.set(u, es); if (es) nuevo = true;
+  }
+  return nuevo;
 }
 // Invitado: entra a una sala sin cuenta, solo con un nombre
 export async function entrarInvitado(nombre) {
@@ -139,7 +150,9 @@ export async function enviarCopaDia(fecha, { equipo, puntaje, ronda, dif, gf = 0
 export async function rankingCopaDia(fecha, n = 25) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "copaDia", fecha, "resultados"), F.orderBy("puntaje", "desc"), F.limit(n));
-  return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  const filas = (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  await revisarDevs(filas.map((f) => f.uid));
+  return filas;
 }
 
 // ----- Salas online (duelos entre amigos) -----
@@ -258,7 +271,9 @@ export async function miRanked() {
 export async function tablaRanked(n = 10) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "ranked"), F.orderBy("elo", "desc"), F.limit(n));
-  return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  const filas = (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  await revisarDevs(filas.map((f) => f.uid));
+  return filas;
 }
 // Cambio de Elo. s es 1 si gana, 0.5 si empata y 0 si pierde.
 export const deltaElo = (mio, rival, s) => Math.round(K_ELO * (s - 1 / (1 + 10 ** ((rival - mio) / 400))));
