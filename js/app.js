@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060238";
-import * as GUARDADO from "./guardado.js?v=202612060238";
-import { NOVEDADES } from "./novedades.js?v=202612060238";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060238";
-import { Azar, derivar } from "./azar.js?v=202612060238";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060240";
+import * as GUARDADO from "./guardado.js?v=202612060240";
+import { NOVEDADES } from "./novedades.js?v=202612060240";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060240";
+import { Azar, derivar } from "./azar.js?v=202612060240";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060238";
-import * as COL from "./coleccion.js?v=202612060238";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060240";
+import * as COL from "./coleccion.js?v=202612060240";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060238";
-import { filtrar, simular } from "./partido.js?v=202612060238";
-import * as NUBE from "./nube.js?v=202612060238";
-import { compartir } from "./compartir.js?v=202612060238";
-import { AVATARES } from "./avatares.js?v=202612060238";
-import * as MUS from "./musica.js?v=202612060238";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060238";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060240";
+import { filtrar, simular } from "./partido.js?v=202612060240";
+import * as NUBE from "./nube.js?v=202612060240";
+import { compartir } from "./compartir.js?v=202612060240";
+import { AVATARES } from "./avatares.js?v=202612060240";
+import * as MUS from "./musica.js?v=202612060240";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060240";
 
 const app = document.getElementById("app");
 
@@ -1399,6 +1399,28 @@ function juegos() {
     <div class="fila" style="justify-content:center;margin-top:18px"><button class="btn sec" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio;
 }
+// Banner del Pokémon del día al final del inicio, con un dato de su Pokédex (de PokéAPI, en el idioma elegido)
+async function bannerPokemonDia() {
+  const v = $(".vidrio"); if (!v || $("#banner-dia")) return;
+  const p = pokemonDelDia("vitrina"), [rol, media] = Object.entries(p.aj).sort((x, y) => y[1] - x[1])[0];
+  const col = COLOR_TIPO[p.t[0]] || "#888";
+  v.insertAdjacentHTML("beforeend", `<button class="banner-dia" id="banner-dia" style="--t1:${col}">${img(p)}<div>
+    <small>Pokémon del día</small><b>${esc(p.n)} <span>${media} ${rol}</span></b><p id="dato-dia">${esc(p.n)} mide ${p.h} m y pesa ${p.w} kg.</p></div></button>`);
+  $("#banner-dia").onclick = () => ir("pokemon");
+  const dato = await datoPokedex(p.id);
+  if (dato && $("#dato-dia")) $("#dato-dia").textContent = dato;
+}
+const DATOS = new Map();
+async function datoPokedex(id) {
+  const lang = (CONFIG.idioma || "es").slice(0, 2), k = `${id}-${lang}`;
+  if (DATOS.has(k)) return DATOS.get(k);
+  try {
+    const d = await (await fetch(`https://pokeapi.co/api/v2/pokemon-species/${id}/`)).json();
+    const entradas = d.flavor_text_entries.filter((e) => e.language.name === lang);
+    const t = entradas.length ? entradas[entradas.length - 1].flavor_text.replace(/[\f\n\u00ad]+/g, " ").replace(/\s+/g, " ").trim() : null;
+    DATOS.set(k, t); return t;
+  } catch (e) { return null; }
+}
 // Pokémon del día: uno al azar (distinto al del Pokédle), con su ficha y en qué puesto rinde más
 function pokemonDia() {
   const p = pokemonDelDia("vitrina"), [rol, v] = Object.entries(p.aj).sort((a, b) => b[1] - a[1])[0];
@@ -1406,6 +1428,7 @@ function pokemonDia() {
     <div class="pd-dia">${fichaHTML(p, { rinde: v, rindeEtq: rol, tinte: true })}</div>
     <div class="fila" style="justify-content:center;margin-top:14px"><button class="btn acento" id="ir-pd">Más juegos</button><button class="btn sec" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio; $("#ir-pd").onclick = () => ir("games");
+  datoPokedex(p.id).then((t) => { if (t && $(".pd-dia")) $(".pd-dia").insertAdjacentHTML("afterbegin", `<p class="dato-pkdx">“${esc(t)}”</p>`); });
 }
 
 // ---------- Novedades (changelog) ----------
@@ -1651,24 +1674,21 @@ function inicio() {
         <div style="position:absolute;left:calc(50% + 48px);bottom:0">${BALON_SVG}</div>
       </div>
       <div class="vidrio"><div id="continuar"></div>
-        <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU o un amigo online.")}
+        <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU, un rival al azar o un amigo.")}
           ${modo("dia", 251, "Copa del día", "La misma copa para todos hoy.")}
-          <div class="sub-modos" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
+          <div class="sub-modos tres" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
+            ${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}
             ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
-        <div class="sec tres">${modo("g-online", 132, "Online", "Rival al azar o duelo con un amigo.")}
-          ${modo("g-copas", 445, "Copas", "Roguelike, Liga Bebé y Copa en vivo.")}
+        <div class="sec tres">${modo("g-copas", 445, "Copas", "Copa roguelike y Liga Bebé.")}
+          ${modo("vivo", 94, "Copa en vivo", "De 2 a 8 jugadores con vidas o en llave. Por ahora en el mismo dispositivo.")}
           <button class="modo bloqueado" disabled>${img(POR_ID.get(150))}<div><b>Ranked</b><span>Partidas con puntaje y divisiones. Pronto.</span></div><i class="candado">🔒</i></button>
-          <div class="sub-modos" id="sub-g-online" hidden>${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}
-            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div>
           <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
-            ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}
-            ${modo("vivo", 94, "Copa en vivo", "De 2 a 8 jugadores en el mismo dispositivo, con vidas o en llave.")}</div></div>
+            ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div></div>
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(707))} Ajustes</button>
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(35))} Ranking de hoy</button>` : ""}
-          <button class="pildora" data-m="juegos">${img(POR_ID.get(201))} Más juegos</button>
-          <button class="pildora" data-m="pokedia">${img(pokemonDelDia("vitrina"))} Pokémon del día</button>
-          <button class="pildora" data-m="novedades">${img(POR_ID.get(441))} Novedades${CONFIG.novVista !== NOVEDADES[0]?.fecha ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button></div>
+          <button class="pildora" data-m="novedades">${img(POR_ID.get(441))} Novedades${CONFIG.novVista !== NOVEDADES[0]?.fecha ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button>
+          <button class="pildora" data-m="juegos">${img(POR_ID.get(201))} Más juegos</button></div>
         ${TRADUCIDO_CON_IA.includes(CONFIG.idioma) && !CONFIG.avisoTrad ? `<div class="aviso-trad"><span>🌐</span><div><b>¿Nos ayudas a traducir?</b>
           <p>Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.</p></div>
           <a class="btn acento" href="${DISCORD}" target="_blank" rel="noopener">Quiero ayudar</a><button class="btn sec" id="trad-no">Ahora no</button></div>` : ""}
@@ -1689,6 +1709,7 @@ function inicio() {
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
     ir(rutaDe[m], { nuevo: true });
   }));
+  bannerPokemonDia();
   const tradNo = document.getElementById("trad-no");
   if (tradNo) tradNo.onclick = () => { CONFIG.avisoTrad = 1; guardarConfig(); tradNo.closest(".aviso-trad").remove(); };
   // Partida guardada: continuar o abandonar
@@ -2026,7 +2047,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060238")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060240")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
