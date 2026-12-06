@@ -19,12 +19,15 @@ Las salas de duelo, los torneos LIVE y la cola llevan un campo `expira`.
 
 | Colección | Vence | Se renueva con |
 |---|---|---|
-| `cola` | 10 minutos | el latido de quien espera |
-| `salas` | 24 horas | cada revancha |
-| `torneos` | 24 horas | el latido del anfitrión en la sala |
-| `torneos/*/equipos` y `privado` | 3 días, o cuando vence su torneo | no se renueva |
+| `cola` y `colaRanked` | 10 minutos | el latido de quien espera |
+| `salas` | 2 horas | cada equipo subido y cada revancha |
+| `torneos` en espera | 30 minutos | el latido del anfitrión |
+| `torneos` jugando | 3 horas desde que empieza | no se renueva |
+| `torneos` terminados | 20 minutos después de la tabla final | no se renueva |
+| `torneos` cerrados por el anfitrión | al tiro | no se renueva |
+| `torneos/*/equipos` y `privado` | se borran con su torneo | no se renueva |
 
-El TTL de Firestore pide facturación activa y el proyecto está en el plan gratis, así que la limpieza la hace el Worker de Cloudflare (`limpiarVencidos` en `worker/auth.js`). Con el activador cron `17 * * * *` corre cada hora y, con la cuenta de servicio `FIREBASE_SA`, borra lo vencido junto con los equipos y la clave de cada torneo. Los documentos antiguos sin `expira` cuentan como vencidos si se crearon hace más de 2 días (la cola, si no tiene latido hace una hora). Las reglas no cambian.
+El TTL de Firestore pide facturación activa y el proyecto está en el plan gratis, así que la limpieza la hace el Worker de Cloudflare (`limpiarVencidos` en `worker/auth.js`). Con el activador cron `*/10 * * * *` corre cada 10 minutos y, con la cuenta de servicio `FIREBASE_SA`, borra lo vencido junto con los equipos y la clave de cada torneo. Los documentos antiguos sin `expira` cuentan como vencidos si se crearon hace más de 6 horas (la cola, si no tiene latido hace una hora). Las reglas no cambian.
 
 Si algún día el proyecto pasa al plan Blaze, se pueden crear políticas TTL con el campo `expira` para `cola`, `salas`, `torneos`, `equipos` y `privado`, y quitar el cron.
 

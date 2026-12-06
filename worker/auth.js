@@ -17,7 +17,7 @@
 // Armar o corregir el servidor abriendo  /discord/montar?k=ID_DEL_SERVIDOR  (roles, canales, foros, voz, bienvenida)
 // Unirse desde la web  /discord/unirse?l=es  (permiso guilds.join). Entra con idioma, rol de jugador y rango.
 // Activador cron diario "5 0 * * *" (justo después del cambio de día UTC) para publicar el campeón del día anterior.
-// Activador cron "17 * * * *" (cada hora) para borrar salas, torneos y cola vencidos de Firestore (usa FIREBASE_SA).
+// Activador cron "*/10 * * * *" (cada 10 minutos) para borrar salas, torneos y cola vencidos de Firestore (usa FIREBASE_SA).
 
 const VOLVER = "https://pokefc.com/";
 
@@ -200,8 +200,8 @@ async function registrar(env) {
 }
 
 // ----- Limpieza de Firestore -----
-// El plan gratis de Firebase no tiene TTL. Cada hora se borran los documentos con "expira" vencido, y los antiguos
-// sin "expira" (salas y torneos creados hace más de 2 días, cola sin latido hace una hora).
+// El plan gratis de Firebase no tiene TTL. Cada 10 minutos se borran los documentos con "expira" vencido, y los antiguos
+// sin "expira" (salas y torneos creados hace más de 6 horas, cola sin latido hace una hora).
 // Con la cuenta de servicio las reglas no aplican. El plan gratis de Workers permite 50 subpedidos por ejecución.
 // Son 8 consultas (salas, cola, colaRanked y torneos) más una por torneo para listar sus equipos, por eso cada pasada
 // borra a lo más 30 torneos. Lo que falte sale en la siguiente.
@@ -209,18 +209,19 @@ async function limpiarVencidos(env) {
   if (!env.FIREBASE_SA) return;
   const H = { Authorization: `Bearer ${await accesoGoogle(env)}`, "Content-Type": "application/json" };
   const BASE = FIRESTORE.replace(/\/documents$/, "");
-  const ahora = new Date().toISOString(), hace2d = new Date(Date.now() - 2 * 864e5).toISOString();
+  const ahora = new Date().toISOString(), antiguo = new Date(Date.now() - 6 * 3600e3).toISOString();
   const consultar = async (padre, col, campo, valor, limite) => {
     const r = await fetch(`${padre}:runQuery`, { method: "POST", headers: H, body: JSON.stringify({ structuredQuery: {
-      from: [{ collectionId: col }], limit: limite, select: { fields: [{ fieldPath: "__name__" }] },
+      from: [{ collectionId: col }], limit: limite, select: { fields: [{ fieldPath: "__name__" }, { fieldPath: "expira" }] },
       ...(campo ? { where: { fieldFilter: { field: { fieldPath: campo }, op: "LESS_THAN", value: valor } } } : {}) } }) });
     if (!r.ok) throw new Error(`consulta ${col} ${r.status} ${(await r.text()).slice(0, 200)}`);
-    return (await r.json()).filter((x) => x.document).map((x) => x.document.name);
+    // Lo que se encontró por antigüedad pero todavía tiene "expira" vigente (se sigue usando) no se toca
+    return (await r.json()).filter((x) => x.document && !(x.document.fields?.expira?.timestampValue > ahora)).map((x) => x.document.name);
   };
   const vencidos = (col, limite) => Promise.all([
     consultar(FIRESTORE, col, "expira", { timestampValue: ahora }, limite),
     col.startsWith("cola") ? consultar(FIRESTORE, col, "ts", { integerValue: String(Date.now() - 3600e3) }, limite)
-      : consultar(FIRESTORE, col, "creada", { timestampValue: hace2d }, limite),
+      : consultar(FIRESTORE, col, "creada", { timestampValue: antiguo }, limite),
   ]).then(([a, b]) => [...new Set([...a, ...b])]);
   const salas = await vencidos("salas", 200), cola = [...await vencidos("cola", 200), ...await vencidos("colaRanked", 200)], torneos = (await vencidos("torneos", 30)).slice(0, 30);
   const borrar = [...salas, ...cola];
@@ -746,7 +747,8 @@ export default {
     return new Response("Poké FC auth", { status: 404 });
   },
   async scheduled(evento, env, ctx) {
-    if (evento.cron === "17 * * * *") ctx.waitUntil(limpiarVencidos(env).catch((e) => console.log(String(e))));
-    else ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
+    // "5 0 * * *" publica el campeón del día. Cualquier otro activador (hoy "*/10 * * * *") limpia Firestore.
+    if (evento.cron === "5 0 * * *") ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
+    else ctx.waitUntil(limpiarVencidos(env).catch((e) => console.log(String(e))));
   },
 };
