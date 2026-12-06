@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["live", "Si quedan impares, el que no tiene rival juega contra el último equipo de un eliminado en vez de un club de la CPU. Su dueño lo puede mirar de espectador."],
     ],
   },
   {
