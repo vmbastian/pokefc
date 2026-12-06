@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061348";
+import { firebaseConfig } from "./firebase-config.js?v=202612061403";
 
 const V = "13.4.0";
 let fb = null;
@@ -50,7 +50,7 @@ export async function enlazarCon(prov) {
 }
 // Botón de Discord. Entra al servidor con el idioma de la web y, si hay sesión, enlaza la cuenta para dar los roles solo.
 // Se abre en otra pestaña. Si algo falla, el Worker manda a la invitación normal.
-export const UNIRSE_LISTO = false; // pasa a true cuando el Worker nuevo esté publicado (ruta /discord/unirse)
+export const UNIRSE_LISTO = true; // el Worker ya tiene la ruta /discord/unirse
 export async function unirseDiscord(idioma) {
   window.open("about:blank", "pfc_discord"); // se abre al tiro para que el navegador no la bloquee
   const f = document.createElement("form");
