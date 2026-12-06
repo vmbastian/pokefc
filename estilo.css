@@ -563,7 +563,8 @@ body.en-inicio .pie a{color:#fff}
 .crono{position:sticky;top:64px;z-index:20;float:right;margin:0 0 8px 12px;padding:6px 14px;border-radius:999px;background:#1b2a20;color:#fff;font-family:var(--titulo);font-size:22px}
 .crono.urge{background:#e3350d;animation:latido .5s ease-in-out infinite alternate}
 @keyframes latido{to{transform:scale(1.08)}}
-.cola{text-align:center}.cola .balon-cola{width:70px;height:70px;margin:6px auto;animation:girar 1.2s linear infinite}
+.cola{text-align:center}.cola .balon-cola{width:70px;height:70px;margin:6px auto}
+.balon-cola .gira{transform-box:view-box;transform-origin:50px 46px;animation:girar 1.2s linear infinite}   /* gira solo el balón, la sombra queda quieta */
 @keyframes girar{to{transform:rotate(360deg)}}
 .gen-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0}
 .gen-tab{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--linea);cursor:pointer;line-height:1.2}

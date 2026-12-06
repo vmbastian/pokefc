@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060213";
-import * as GUARDADO from "./guardado.js?v=202612060213";
-import { NOVEDADES } from "./novedades.js?v=202612060213";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060213";
-import { Azar, derivar } from "./azar.js?v=202612060213";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060215";
+import * as GUARDADO from "./guardado.js?v=202612060215";
+import { NOVEDADES } from "./novedades.js?v=202612060215";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060215";
+import { Azar, derivar } from "./azar.js?v=202612060215";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612060213";
-import * as COL from "./coleccion.js?v=202612060213";
+  autoAsignar, mejorar } from "./base.js?v=202612060215";
+import * as COL from "./coleccion.js?v=202612060215";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060213";
-import { filtrar, simular } from "./partido.js?v=202612060213";
-import * as NUBE from "./nube.js?v=202612060213";
-import { compartir } from "./compartir.js?v=202612060213";
-import { AVATARES } from "./avatares.js?v=202612060213";
-import * as MUS from "./musica.js?v=202612060213";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060213";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060215";
+import { filtrar, simular } from "./partido.js?v=202612060215";
+import * as NUBE from "./nube.js?v=202612060215";
+import { compartir } from "./compartir.js?v=202612060215";
+import { AVATARES } from "./avatares.js?v=202612060215";
+import * as MUS from "./musica.js?v=202612060215";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060215";
 
 const app = document.getElementById("app");
 
@@ -838,7 +838,7 @@ async function colaAleatoria() {
     return;
   }
   const t0 = Date.now();
-  pantalla(`<h2>Rival al azar</h2><div class="carta sala-espera cola">${BALON_SVG.replace(`class="balon-esc"`, `class="balon-cola"`)}
+  pantalla(`<h2>Rival al azar</h2><div class="carta sala-espera cola">${BALON_SVG.replace(`class="balon-esc"`, `class="balon-cola"`).replace(/(<\/ellipse>|<ellipse[^>]*\/>)/, "$1<g class=\"gira\">").replace("</svg>", "</g></svg>")}
     <p><b>Buscando rival…</b> <span id="cola-t">0:00</span></p>
     <p class="sub">En cuanto aparezca alguien, empieza el draft. Cada elección tiene 25 segundos.</p>
     <div class="fila" style="justify-content:center"><button class="btn sec" id="cola-salir">Salir de la cola</button></div></div>`);
@@ -1912,7 +1912,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060213")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060215")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
