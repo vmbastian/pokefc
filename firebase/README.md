@@ -41,4 +41,4 @@ Si algún día el proyecto pasa al plan Blaze, se pueden crear políticas TTL co
 
 ## Estadísticas de balance
 
-`estadisticas/{AAAA-MM-DD}_{0..3}` junta por día cuántas veces se ofrece y se elige cada Pokémon en el draft, sus partidos y goles, y en el arco sus partidos, atajadas y goles recibidos. Cada navegador suma lo suyo con `increment` cada 3 partidos (o 15 minutos), en uno de 4 documentos al azar para repartir las escrituras. Lo pueden escribir todos, con o sin cuenta, pero las reglas solo dejan sumar (no borrar ni bajar) y como mucho 50 partidos por escritura. No vence. Se ve en pokefc.com/stats.
+`estadisticas/{AAAA-MM-DD}_{0..3}` junta por día cuántas veces se ofrece y se elige cada Pokémon en el draft, sus partidos y goles, y en el arco sus partidos, atajadas y goles recibidos. Cada navegador junta lo suyo y cada 3 partidos (o 15 minutos) lo manda al Worker (`POST https://auth.pokefc.com/estadisticas`). El Worker bota los datos imposibles, limita a 30 envíos por IP por hora y suma con `increment` en uno de 4 documentos al azar. Las reglas no dejan escribir desde el navegador. No vence. Se ve en pokefc.com/stats.

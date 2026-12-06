@@ -17,6 +17,30 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.1", fecha: "2026-12-06", hora: "14:44:24", titulo: "Torneo LIVE, Pokémon y más",
+    cambios: [
+      ["general", "En Mi cuenta puedes elegir la foto de Google, Discord o X que ven los demás, una por cada cuenta enlazada. Por defecto sigue tu entrenador."],
+      ["general", "El nombre del creador del juego ahora sale de otro color en los rankings y en el Torneo LIVE."],
+      ["live", "El creador del juego ahora puede agregar bots a las salas del Torneo LIVE. Juegan solos y se ven con la etiqueta Bot."],
+      ["general", "Partidos más vivos en la cancha. La defensa, el medio y el ataque se mueven cada uno a su ritmo y los dos equipos se juntan alrededor de la pelota, como en un manager. El más cercano sale a presionar."],
+      ["general", "Los cambios salen en un cartel del cuarto árbitro con quién entra y quién sale, y en el relato con las fichas de cada uno."],
+      ["live", "Los resultados de la ronda se ven recién cuando terminan todos los partidos. Así nadie se entera antes del marcador de otro."],
+      ["pokemon", "Runerigus ahora es solo arquero y de los mejores del juego (POR 69→90). Estrena habilidad, Alma Errante (POR +4, DEF +3)."],
+    ],
+  },
+  {
+    version: "1.5.0.1", fecha: "2026-12-06", hora: "14:25:44", titulo: "Pokémon",
+    cambios: [
+      ["pokemon", "El Pokémon del día ahora cambia junto con la Copa del día, a las 12:00 de Chile. Hoy le toca a Chatot."],
+    ],
+  },
+  {
+    version: "1.5", fecha: "2026-12-06", hora: "14:14:13", titulo: "Copa del día",
+    cambios: [
+      ["dia", "La Copa del día ahora cambia a las 12:00 del mediodía, hora de Chile. Salió una copa nueva al tiro. La cuenta regresiva y el ranking siguen ese horario."],
+    ],
+  },
+  {
     version: "1.4", fecha: "2026-12-06", hora: "14:00:15", titulo: "Torneo LIVE, Copas y más",
     cambios: [
       ["general", "El objeto de cada Pokémon sale chico abajo a la derecha, sin mover la formación."],

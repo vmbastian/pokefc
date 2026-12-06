@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061712";
+import { firebaseConfig } from "./firebase-config.js?v=202612061751";
 
 const V = "13.4.0";
 let fb = null;
@@ -11,6 +11,24 @@ export const nubeLista = () => !!fb;
 export const usuario = () => (fb && fb.auth.currentUser && !fb.auth.currentUser.isAnonymous ? fb.auth.currentUser : null);
 export const sesion = () => (fb ? fb.auth.currentUser : null);
 export const esInvitado = () => !!sesion()?.isAnonymous;
+// Cuentas de desarrollador (Bastián). Se guarda solo la huella sha-256 de "pokefc-dev:" + uid, no el uid.
+// La primera es su cuenta de Google en Poké FC y la segunda su Discord, por si entra con Discord sin enlazar.
+const HUELLAS_DEV = ["884cd97bc7bf8c261df26a6acf04ec2f24d09d0d210386ae5021268e167ac6ca", "d728f3a8805ab04c92e7885b9a0a2c584245959b3586a5b62755128525e7f00a"];
+export async function esDev() {
+  const u = usuario();
+  return !!u && (await revisarDevs([u.uid]), uidDev(u.uid));
+}
+// Para pintar su nombre de otro color donde salga. revisarDevs calcula las huellas que falten y dice si apareció uno nuevo.
+const DEVS = new Map();
+export const uidDev = (uid) => DEVS.get(uid) === true;
+export async function revisarDevs(uids) {
+  let nuevo = false;
+  for (const u of new Set(uids)) if (u && !DEVS.has(u)) {
+    const es = HUELLAS_DEV.includes(await sha(`pokefc-dev:${u}`));
+    DEVS.set(u, es); if (es) nuevo = true;
+  }
+  return nuevo;
+}
 // Invitado: entra a una sala sin cuenta, solo con un nombre
 export async function entrarInvitado(nombre) {
   const u = sesion()?.isAnonymous ? sesion() : (await fb.A.signInAnonymously(fb.auth)).user;
@@ -73,7 +91,8 @@ export async function entrarConToken({ t, n, f, p, enl }) {
   // Solo se rellena lo que falta. Si ya tenía nombre o foto (por ejemplo de Google), se respetan.
   if (!enl && ((n && !r.user.displayName) || (f && !r.user.photoURL)))
     await fb.A.updateProfile(r.user, { displayName: r.user.displayName || n || null, photoURL: r.user.photoURL || f || null });
-  if (p) await guardarPerfil({ enlaces: { [p]: true } });
+  // Se guarda la foto de cada cuenta enlazada para poder elegirla en Mi cuenta
+  if (p) await guardarPerfil({ enlaces: { [p]: true }, ...(f ? { fotos: { [p]: String(f).slice(0, 500) } } : {}) });
   return r.user;
 }
 export const conGoogle = () => !!usuario()?.providerData.some((d) => d.providerId === "google.com");
@@ -132,7 +151,9 @@ export async function enviarCopaDia(fecha, { equipo, puntaje, ronda, dif, gf = 0
 export async function rankingCopaDia(fecha, n = 25) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "copaDia", fecha, "resultados"), F.orderBy("puntaje", "desc"), F.limit(n));
-  return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  const filas = (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  await revisarDevs(filas.map((f) => f.uid));
+  return filas;
 }
 
 // ----- Salas online (duelos entre amigos) -----
@@ -144,11 +165,11 @@ const expira = (ms) => fb.F.Timestamp.fromMillis(Date.now() + ms);
 // Vida de cada cosa. La sala de duelo se renueva con cada equipo y revancha. El torneo en espera se renueva con el latido
 // del anfitrión, al empezar tiene 3 horas, al terminar quedan 20 minutos para ver la tabla y si el anfitrión lo cierra vence ya.
 const VIDA = { sala: 2 * HORA, torneoEspera: 30 * MIN, torneoJugando: 3 * HORA, torneoFinal: 20 * MIN, cola: 10 * MIN };
-// Foto que ven los demás (Torneo LIVE, rankings). Por defecto el entrenador. La de la cuenta (Discord o Google)
+// Foto que ven los demás (Torneo LIVE, rankings). Por defecto el entrenador. La de una cuenta enlazada (Google, Discord o X)
 // solo si la persona la elige en Mi cuenta. app.js registra de dónde sale esa elección.
-let prefFoto = () => ({ cuenta: false, dt: "" });
+let prefFoto = () => ({ foto: "", dt: "" });
 export const fijarFoto = (fn) => { prefFoto = fn; };
-const fotoCuenta = (u) => (prefFoto().cuenta && u?.photoURL) || "";
+const fotoCuenta = () => prefFoto().foto || "";
 const fotoVisible = (u) => fotoCuenta(u) || prefFoto().dt || "";
 const yo = () => { const u = sesion(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: fotoCuenta(u) }; };
 export async function crearSala(modo = "normal") {
@@ -251,7 +272,9 @@ export async function miRanked() {
 export async function tablaRanked(n = 10) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "ranked"), F.orderBy("elo", "desc"), F.limit(n));
-  return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  const filas = (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  await revisarDevs(filas.map((f) => f.uid));
+  return filas;
 }
 // Cambio de Elo. s es 1 si gana, 0.5 si empata y 0 si pierde.
 export const deltaElo = (mio, rival, s) => Math.round(K_ELO * (s - 1 / (1 + 10 ** ((rival - mio) / 400))));
@@ -341,7 +364,7 @@ export const SIN_ANFITRION = 90000;
 // El anfitrión sale de la sala. Si queda alguien, el que llegó primero pasa a ser el anfitrión. Si no, la sala se cierra.
 export async function salirAnfitrion(codigo, t) {
   const yoUid = sesion().uid;
-  const otros = Object.values(t.jugadores || {}).filter((j) => j.uid !== yoUid).sort((a, b) => a.orden - b.orden);
+  const otros = Object.values(t.jugadores || {}).filter((j) => j.uid !== yoUid && !j.bot).sort((a, b) => a.orden - b.orden);
   if (!otros.length) return marcarTorneo(codigo, { estado: "cerrada" });
   return fb.F.updateDoc(refTorneo(codigo), { anfitrion: comoAnfitrion(otros[0]), [`jugadores.${yoUid}`]: fb.F.deleteField(), ts: Date.now() });
 }
@@ -361,6 +384,12 @@ export const cambiarAuto = (codigo, uid, fn) => fb.F.runTransaction(fb.db, async
   return !!nuevo;
 });
 export const empezarTorneo = (codigo, lista) => marcarTorneo(codigo, { estado: "jugando", lista, empezo: fb.F.serverTimestamp() });
+// Bots (solo el desarrollador los agrega desde la sala). Juegan en automático desde la ronda 1, así cada
+// dispositivo calcula su draft y sus partidos con la semilla del torneo y nadie tiene que subir nada por ellos.
+export const agregarBotTorneo = (codigo, bot) =>
+  fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${bot.uid}`]: { ...bot, bot: true, orden: Date.now() }, [`auto.${bot.uid}`]: [1] });
+export const quitarBotTorneo = (codigo, uid) =>
+  fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${uid}`]: fb.F.deleteField(), [`auto.${uid}`]: fb.F.deleteField() });
 export const salirTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${sesion().uid}`]: fb.F.deleteField() });
 export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
   fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA), ...(ronda === 0 ? { ts: fb.F.serverTimestamp() } : {}) });
@@ -368,13 +397,11 @@ export const escucharEquiposTorneo = (codigo, cb) =>
   fb.F.onSnapshot(fb.F.collection(fb.db, "torneos", codigo, "equipos"), (s) => cb(s.docs.map((d) => d.data())));
 
 // ----- Estadísticas de balance (js/estadisticas.js) -----
-// Un documento por día y por fragmento (0 a 3, al azar) para repartir las escrituras. Todo se suma con increment.
+// Se manda al Worker (worker/auth.js, recibirEstadisticas), que revisa los datos y los suma en Firestore.
 export async function subirEstadisticas(b) {
-  const F = fb.F, inc = (o) => Object.fromEntries(Object.entries(o).map(([id, x]) => [id, F.increment(x)]));
-  const datos = { n: F.increment(b.n), ts: F.serverTimestamp() };
-  for (const k of ["o", "e", "p", "g", "q", "a", "r"]) if (Object.keys(b[k]).length) datos[k] = inc(b[k]);
-  const id = `${new Date().toISOString().slice(0, 10)}_${Math.floor(Math.random() * 4)}`;
-  await F.setDoc(F.doc(fb.db, "estadisticas", id), datos, { merge: true });
+  const datos = { n: b.n, ...Object.fromEntries(["o", "e", "p", "g", "q", "a", "r"].map((k) => [k, b[k]])) };
+  const r = await fetch(`${AUTH}/estadisticas`, { method: "POST", body: JSON.stringify(datos), keepalive: true, headers: { "Content-Type": "text/plain" } });
+  if (!r.ok && r.status >= 500) throw new Error(`estadisticas ${r.status}`);   // un 4xx no se reintenta (datos raros o muchos envíos)
 }
 // Los documentos entre dos fechas (AAAA-MM-DD), ambas incluidas
 export async function bajarEstadisticas(desde, hasta) {

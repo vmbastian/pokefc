@@ -1,9 +1,9 @@
 // Estadísticas de balance. Cuántas veces sale y se elige cada Pokémon en el draft, sus goles y cómo ataja en el arco.
-// Se juntan en el navegador y se suben de a varios partidos en una sola escritura (Firestore en plan gratis).
+// Se juntan en el navegador y se mandan de a varios partidos al Worker de Cloudflare, que los revisa y los suma en Firestore.
 // En la nube quedan por día en estadisticas/{AAAA-MM-DD}_{0..3}. Cuatro documentos por día para que no choquen.
 // Campos (mapas por id de Pokémon) o ofrecido · e elegido · p partidos · g goles · q partidos en el arco · a atajadas · r goles recibidos.
 // n = partidos contados. Se ven en pokefc.com/stats.
-import * as NUBE from "./nube.js?v=202612061712";
+import * as NUBE from "./nube.js?v=202612061751";
 
 const CLAVE = "pokefc-estadisticas";
 export const CAMPOS = ["o", "e", "p", "g", "q", "a", "r"];
@@ -45,7 +45,8 @@ export async function subir(forzar = false) {
   const b = cargar();
   if (subiendo || !b.n && !CAMPOS.some((k) => Object.keys(b[k]).length)) return;
   if (!forzar && b.n < SUBIR_CADA && Date.now() - b.desde < ESPERA_MAX) return;
-  if (!NUBE.nubeLista()) return;
+  if (!NUBE.nubeActiva()) return;
+  if (b.n > 20) { guardar(vacio()); return; }   // más de lo que acepta el Worker de una vez, se descarta
   subiendo = true; guardar(vacio());
   try { await NUBE.subirEstadisticas(b); }
   catch (e) {   // se devuelve lo que no se pudo subir
