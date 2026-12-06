@@ -280,7 +280,7 @@ export const TEXTOS = {
   "Guardería campeona": "Creche campeã",
   "Gana la Liga Bebé.": "Vença a Liga Bebê.",
   "Créditos": "Créditos",
-  "Créditos y artistas": "Créditos e artistas",
+  "Créditos y artistas": "Créditos e artistas", "Condiciones": "Termos", "Privacidad": "Privacidade",
   "Hecho con IA, contado con transparencia": "Feito com IA, com transparência",
   "Poké FC es un fan game gratuito y sin fines de lucro. La idea, el diseño del juego y cada decisión son de Bastián. El código se escribió con la ayuda de Claude, la IA de Anthropic.": "Poké FC é um fan game gratuito e sem fins lucrativos. A ideia, o design do jogo e cada decisão são do Bastián. O código foi escrito com a ajuda do Claude, a IA da Anthropic.",
   "Si eres artista": "Se você é artista",
