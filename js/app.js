@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060209";
-import * as GUARDADO from "./guardado.js?v=202612060209";
-import { NOVEDADES } from "./novedades.js?v=202612060209";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060209";
-import { Azar, derivar } from "./azar.js?v=202612060209";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060211";
+import * as GUARDADO from "./guardado.js?v=202612060211";
+import { NOVEDADES } from "./novedades.js?v=202612060211";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060211";
+import { Azar, derivar } from "./azar.js?v=202612060211";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612060209";
-import * as COL from "./coleccion.js?v=202612060209";
+  autoAsignar, mejorar } from "./base.js?v=202612060211";
+import * as COL from "./coleccion.js?v=202612060211";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060209";
-import { filtrar, simular } from "./partido.js?v=202612060209";
-import * as NUBE from "./nube.js?v=202612060209";
-import { compartir } from "./compartir.js?v=202612060209";
-import { AVATARES } from "./avatares.js?v=202612060209";
-import * as MUS from "./musica.js?v=202612060209";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060209";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060211";
+import { filtrar, simular } from "./partido.js?v=202612060211";
+import * as NUBE from "./nube.js?v=202612060211";
+import { compartir } from "./compartir.js?v=202612060211";
+import { AVATARES } from "./avatares.js?v=202612060211";
+import * as MUS from "./musica.js?v=202612060211";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060211";
 
 const app = document.getElementById("app");
 
@@ -139,6 +139,7 @@ function confirmar(texto, { si = "Aceptar", no = "Cancelar" } = {}) {
 const PAGINAS = {
   friendly: { m: "cpu", f: () => amistosoCPU() },
   duel: { m: "online", f: () => duelo() },
+  random: { m: "online", f: () => colaAleatoria() },
   daycup: { m: "dia", f: (nuevo) => reanudar("dia", nuevo, (d) => copa(true, d)) },
   cup: { m: "copa", f: (nuevo) => reanudar("copa", nuevo, (d) => copa(false, d)) },
   baby: { m: "liga", f: (nuevo) => reanudar("liga", nuevo, (d) => ligaBebe(d)) },
@@ -334,13 +335,23 @@ function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
 // ---------- Draft ----------
 // Una elección del draft (arquero, titular o suplente). Devuelve una promesa que se cumple al elegir.
 // guardar: se llama cada vez que hay una oferta nueva, para retomar el draft si se recarga (la oferta queda en eq.pend)
-function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null) {
-  return new Promise((resolver) => {
+function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, limite = 0) {
+  return new Promise((resolver0) => {
+    // Tiempo por elección (duelos con desconocidos). Al acabarse, se elige solo.
+    let reloj = null, auto = null;
+    const resolver = () => { clearInterval(reloj); resolver0(); };
+    const cronometro = (fn) => {
+      if (!limite) return "";
+      let t = limite; auto = fn; clearInterval(reloj);
+      reloj = setInterval(() => { t--; const el = $("#crono"); if (el) { el.textContent = `⏱ ${t}`; el.classList.toggle("urge", t <= 5); } if (t <= 0) { clearInterval(reloj); auto(); } }, 1000);
+      return `<div class="crono" id="crono">⏱ ${t}</div>`;
+    };
     const iArq = casillaArquero(eq);
     if (iArq >= 0 && !eq.casillas[iArq].jug) {
       const cands = eq.pendArq || ofertasArquero(POOL, eq, usados, rngDe);
       eq.pendArq = cands; guardar?.();
-      pantalla(`${encabezado}<h2>Elige tu arquero</h2><p class="sub">Tres candidatos. El número es lo que rinde en el arco.</p>
+      const crono = cronometro(() => $$("[data-k]")[0]?.click());
+      pantalla(`${encabezado}${crono}<h2>Elige tu arquero</h2><p class="sub">Tres candidatos. El número es lo que rinde en el arco.</p>
         <div class="arqueros">${cands.map((p, k) => fichaHTML(p, {
           rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR",
           botones: `<button class="btn acento" data-k="${k}">Al arco</button>` })).join("")}</div>`);
@@ -366,7 +377,9 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null) {
       const formas = baseF?.formas ? [baseF.id, ...baseF.formas].map((i) => POR_ID.get(i)).filter(Boolean) : [];
       const elegirForma = formas.length ? `<div class="formas-el"><span>Forma</span>${formas.map((f) =>
         `<button class="forma-btn ${f.id === oferta.id ? "on" : ""}" data-forma="${f.id}" title="${esc(f.n)}">${img(f)}</button>`).join("")}</div>` : "";
-      pantalla(`${encabezado}<div class="draft"><div>${canchaHTML(eq, { oferta, clic: titular })}${bancaHTML(eq)}</div>
+      const mejorCasilla = () => libres(eq).reduce((m, i) => (m < 0 || ratingEn(oferta, eq.casillas[i], pie(oferta)) > ratingEn(oferta, eq.casillas[m], pie(oferta)) ? i : m), -1);
+      const crono = cronometro(() => { const i = mejorCasilla(); if (i >= 0) colocar(eq, i, oferta); else aBanca(eq, oferta); listo(); });
+      pantalla(`${encabezado}${crono}<div class="draft"><div>${canchaHTML(eq, { oferta, clic: titular })}${bancaHTML(eq)}</div>
         <div><h2>${esc(eq.nombre)}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones })}</div></div>`);
       $$("[data-forma]").forEach((b) => (b.onclick = () => {
         oferta = eq.pend = evolucionarA(oferta, POR_ID.get(+b.dataset.forma)); guardar?.(); render();
@@ -381,8 +394,8 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null) {
   });
 }
 
-async function draftCompletoUI(eq, usados, rngDe, encabezado, guardar = null) {
-  while (!draftCompleto(eq)) await turnoDraft(eq, usados, rngDe, encabezado, guardar);
+async function draftCompletoUI(eq, usados, rngDe, encabezado, guardar = null, limite = 0) {
+  while (!draftCompleto(eq)) await turnoDraft(eq, usados, rngDe, encabezado, guardar, limite);
 }
 
 // ---------- Objetos ----------
@@ -775,7 +788,7 @@ async function duelo(codigoInicial = null) {
       const rng = new Azar();
       const { nombre, formacion } = await armarEquipo(`Duelo contra ${rival().nombre}`);
       eq = miEntrenador(nuevoEquipo(nombre, formacion));
-      await draftCompletoUI(eq, new Set(), () => rng);
+      await draftCompletoUI(eq, new Set(), () => rng, "", null, sala.modo === "aleatorio" ? 25 : 0);
       await NUBE.subirEquipoSala(codigo, JSON.stringify(eq));
     }
     pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>Tu equipo está listo.</p><p class="sub">Esperando a que ${esc(rival().nombre)} termine su draft…</p></div>`);
@@ -813,6 +826,32 @@ async function duelo(codigoInicial = null) {
     await cuando((x) => (x.revancha || 0) > nRev);
   }
   quitar(); inicio();
+}
+
+// Cola: busca a cualquier persona que esté esperando. Con desconocidos el draft tiene tiempo por elección.
+async function colaAleatoria() {
+  if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
+  if (!NUBE.usuario()) {
+    pantalla(`<h2>Rival al azar</h2><div class="aviso" id="d-pide-cuenta">Para jugar contra desconocidos tienes que iniciar sesión.</div>
+      <div class="fila"><button class="btn acento" id="d-entrar">Iniciar sesión</button><button class="btn sec" id="d-volver">Volver</button></div>`);
+    $("#d-entrar").onclick = () => menuEntrar(); $("#d-volver").onclick = inicio;
+    return;
+  }
+  const t0 = Date.now();
+  pantalla(`<h2>Rival al azar</h2><div class="carta sala-espera cola">${BALON_SVG.replace(`class="balon-esc"`, `class="balon-cola"`)}
+    <p><b>Buscando rival…</b> <span id="cola-t">0:00</span></p>
+    <p class="sub">En cuanto aparezca alguien, empieza el draft. Cada elección tiene 25 segundos.</p>
+    <div class="fila" style="justify-content:center"><button class="btn sec" id="cola-salir">Salir de la cola</button></div></div>`);
+  const tic = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), el = $("#cola-t"); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; else clearInterval(tic); }, 1000);
+  const b = NUBE.buscarRival();
+  $("#cola-salir").onclick = () => { b.cancelar(); clearInterval(tic); inicio(); };
+  let codigo;
+  try { codigo = await b.promesa; } catch (e) {
+    clearInterval(tic);
+    return pantalla(`<div class="aviso">No se pudo entrar a la cola. Prueba de nuevo en un rato.</div><div class="fila"><button class="btn" id="d-volver">Volver al inicio</button></div>`), ($("#d-volver").onclick = inicio);
+  }
+  clearInterval(tic);
+  return duelo(codigo);
 }
 
 async function amistosoCPU() {
@@ -1482,7 +1521,8 @@ function inicio() {
         <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU o un amigo online.")}
           ${modo("dia", 249, "Copa del día", "La misma copa para todos hoy.")}
           <div class="sub-modos" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
-            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
+            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}
+            ${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}</div></div>
         <h3 class="sec-titulo">Copas</h3>
         <div class="sec">${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
           ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div>
@@ -1497,7 +1537,7 @@ function inicio() {
           <a class="btn acento" href="${DISCORD}" target="_blank" rel="noopener">Quiero ayudar</a><button class="btn sec" id="trad-no">Ahora no</button></div>` : ""}
       </div>
     </section>`);
-  const rutaDe = { cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking", novedades: "news" };
+  const rutaDe = { azar: "random", cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking", novedades: "news" };
   let guardada = null;
   $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
@@ -1846,7 +1886,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060209")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060211")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

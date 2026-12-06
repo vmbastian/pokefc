@@ -24,6 +24,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Cola para jugar contra alguien al azar. Cada uno maneja su entrada (pide cuenta).
+    // Otro jugador solo puede marcar la sala en una entrada que sigue esperando.
+    match /cola/{uid} {
+      allow read: if cuenta();
+      allow create, delete: if cuenta() && request.auth.uid == uid;
+      allow update: if cuenta() && (request.auth.uid == uid
+        || (resource.data.sala == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sala'])));
+    }
+
     // Ranking de la Copa del día. Todos pueden leerlo.
     // Cada cuenta crea un solo resultado por día y no puede cambiarlo ni borrarlo.
     match /copaDia/{fecha}/resultados/{uid} {

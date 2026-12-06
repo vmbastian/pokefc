@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612060209";
+import { firebaseConfig } from "./firebase-config.js?v=202612060211";
 
 const V = "13.4.0";
 let fb = null;
@@ -155,3 +155,53 @@ export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db
 // Marca un campo de la sala (listos para empezar, votos de velocidad)
 export const marcarSala = (codigo, ruta, valor) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [ruta]: valor });
 export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { equipos: {}, revancha: n, semilla: `duelo-${codigo}-${Date.now()}` });
+
+// ----- Cola para jugar contra alguien al azar -----
+// cola/{uid}: quien espera rival. El que encuentra a otro esperando crea la sala (como anfitrión) y le avisa en su documento.
+const VIGENCIA_COLA = 45000;   // una entrada sin latido por 45 s se ignora
+export function buscarRival(alEsperar = () => {}) {
+  const me = yo(), refYo = fb.F.doc(fb.db, "cola", me.uid);
+  let cancelado = false, latido = null, reintento = null, dejar = null;
+  const limpiar = () => { clearInterval(latido); clearInterval(reintento); dejar?.(); };
+  const promesa = new Promise(async (ok, mal) => {
+    try {
+      await fb.F.setDoc(refYo, { u: me, ts: Date.now(), sala: null });
+      latido = setInterval(() => fb.F.updateDoc(refYo, { ts: Date.now() }).catch(() => {}), 15000);
+      // Si otro me encontró, en mi documento aparece la sala
+      dejar = fb.F.onSnapshot(refYo, (s) => {
+        const sala = s.exists() && s.data().sala;
+        if (sala && !cancelado) { limpiar(); fb.F.deleteDoc(refYo).catch(() => {}); ok(sala); }
+      });
+      const intentar = async () => {
+        if (cancelado) return;
+        const q = fb.F.query(fb.F.collection(fb.db, "cola"), fb.F.where("sala", "==", null), fb.F.limit(25));
+        const lista = (await fb.F.getDocs(q)).docs.map((d) => d.data())
+          .filter((d) => d.u.uid !== me.uid && Date.now() - d.ts < VIGENCIA_COLA).sort((a, b) => a.ts - b.ts);
+        for (const otro of lista) {
+          const codigo = await emparejar(me, otro.u).catch(() => null);
+          if (codigo) { limpiar(); fb.F.deleteDoc(refYo).catch(() => {}); return ok(codigo); }
+        }
+        alEsperar();
+      };
+      await intentar();
+      reintento = setInterval(() => intentar().catch(() => {}), 5000);
+    } catch (e) { limpiar(); mal(e); }
+  });
+  const cancelar = () => { cancelado = true; limpiar(); fb.F.deleteDoc(refYo).catch(() => {}); };
+  return { promesa, cancelar };
+}
+// Crea la sala para los dos, solo si ninguno de los dos fue emparejado ya por otro
+async function emparejar(me, otro) {
+  const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const codigo = Array.from({ length: 5 }, () => letras[Math.floor(Math.random() * letras.length)]).join("");
+  const refSala = fb.F.doc(fb.db, "salas", codigo), refOtro = fb.F.doc(fb.db, "cola", otro.uid), refYo = fb.F.doc(fb.db, "cola", me.uid);
+  return fb.F.runTransaction(fb.db, async (tx) => {
+    const [o, y, s] = [await tx.get(refOtro), await tx.get(refYo), await tx.get(refSala)];
+    if (!o.exists() || o.data().sala || (y.exists() && y.data().sala) || s.exists()) return null;
+    tx.set(refSala, { codigo, modo: "aleatorio", anfitrion: me, invitado: otro, semilla: `duelo-${codigo}-${Date.now()}`,
+      equipos: {}, revancha: 0, creada: fb.F.serverTimestamp() });
+    tx.update(refOtro, { sala: codigo });
+    if (y.exists()) tx.update(refYo, { sala: codigo });
+    return codigo;
+  });
+}
