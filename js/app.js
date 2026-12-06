@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052315";
-import * as GUARDADO from "./guardado.js?v=202612052315";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052315";
-import { Azar, derivar } from "./azar.js?v=202612052315";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060150";
+import * as GUARDADO from "./guardado.js?v=202612060150";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060150";
+import { Azar, derivar } from "./azar.js?v=202612060150";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052315";
-import * as COL from "./coleccion.js?v=202612052315";
+  autoAsignar, mejorar } from "./base.js?v=202612060150";
+import * as COL from "./coleccion.js?v=202612060150";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052315";
-import { filtrar, simular } from "./partido.js?v=202612052315";
-import * as NUBE from "./nube.js?v=202612052315";
-import { compartir } from "./compartir.js?v=202612052315";
-import { AVATARES } from "./avatares.js?v=202612052315";
-import * as MUS from "./musica.js?v=202612052315";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052315";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060150";
+import { filtrar, simular } from "./partido.js?v=202612060150";
+import * as NUBE from "./nube.js?v=202612060150";
+import { compartir } from "./compartir.js?v=202612060150";
+import { AVATARES } from "./avatares.js?v=202612060150";
+import * as MUS from "./musica.js?v=202612060150";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060150";
 
 const app = document.getElementById("app");
 
@@ -196,7 +196,7 @@ function piesHTML(perfil) {
   return `<span class="pies" title="${t}" role="img" aria-label="${t}">${pieSVG(izq, true)}${pieSVG(der, false)}</span>`;
 }
 
-function fichaHTML(p, { botones = "", nota = "" } = {}) {
+function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "" } = {}) {
   const chips = [];
   if (p.shiny) chips.push(`<span class="chip shiny">✦ Shiny</span>`);
   if (p.leg) chips.push(`<span class="chip leg">Legendario</span>`);
@@ -211,7 +211,7 @@ function fichaHTML(p, { botones = "", nota = "" } = {}) {
     forma = `<p class="nota"><strong>${esc(p.alt.n)}</strong> ${REGLAS_FORMA[p.alt.r]}. ${cambios}</p>`;
   }
   return `<div class="ficha">
-    <div class="cab">${img(p)}<div><div class="nom">${esc(p.n)}</div>
+    <div class="cab">${rinde != null ? `<div class="rinde" title="Lo que rinde en ese puesto"><b>${rinde}</b><small>${rindeEtq}</small></div>` : ""}${img(p)}<div><div class="nom">${esc(p.n)}</div>
       <div class="tipos">${p.t.map(tipoHTML).join("")}</div>
       <div class="meta">${FORMAS_ES[p.f] || p.f} · ${p.h} m · ${p.w} kg</div></div></div>
     <div class="cuerpo">
@@ -307,6 +307,7 @@ function cabezaArmar(titulo) {
 }
 function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
   MUS.tocar(/Bebé/.test(titulo) ? ["liga-bebe", "draft"] : /del día/.test(titulo) ? ["copa-dia", "draft"] : "draft");
+  if (CONFIG.club) nombreDefecto = CONFIG.club;   // se recuerda el último nombre de club
   return new Promise((res) => {
     let form = CONFIG.formacion && FORMACIONES[CONFIG.formacion] ? CONFIG.formacion : "4-3-3 Contención";
     const render = () => {
@@ -319,7 +320,10 @@ function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
           <div class="fila" style="margin-top:18px"><button class="btn acento" id="ok">Empezar el draft</button></div>
         </div><div class="armar-der">${canchaHTML(nuevoEquipo("", form))}</div></div>`);
       $$("[data-f]").forEach((b) => (b.onclick = () => { nombreDefecto = $("#nom").value; form = b.dataset.f; render(); }));
-      $("#ok").onclick = () => { CONFIG.formacion = form; guardarConfig(); res({ nombre: ($("#nom").value.trim() || "Atlético Paleta").slice(0, 22), formacion: form }); };
+      $("#ok").onclick = () => {
+        const nombre = ($("#nom").value.trim() || "Atlético Paleta").slice(0, 22);
+        CONFIG.formacion = form; CONFIG.club = nombre; guardarConfig(); res({ nombre, formacion: form });
+      };
     };
     render();
   });
@@ -334,7 +338,7 @@ function turnoDraft(eq, usados, rngDe, encabezado = "") {
       const cands = ofertasArquero(POOL, eq, usados, rngDe);
       pantalla(`${encabezado}<h2>Elige tu arquero</h2><p class="sub">Tres candidatos. El número es lo que rinde en el arco.</p>
         <div class="arqueros">${cands.map((p, k) => fichaHTML(p, {
-          nota: `<p class="nota">En el arco rinde <strong>${ratingEn(p, eq.casillas[iArq], pie(p))}</strong></p>`,
+          rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR",
           botones: `<button class="btn acento" data-k="${k}">Al arco</button>` })).join("")}</div>`);
       $$("[data-k]").forEach((b) => (b.onclick = () => {
         const p = cands[+b.dataset.k]; colocar(eq, iArq, p); usados.add(p.id); resolver();
@@ -493,19 +497,26 @@ function panelesEnVivo(res, A, B) {
   for (const [L, eq] of [["A", A], ["B", B]]) {
     const el = document.getElementById(`panel-${L}`);
     if (!el) continue;
-    const fila = ([j, i]) => `<div class="pj" data-i="${i}">${img(j.p)}<span class="pj-n">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nombreCorto(j.p))}<span class="pj-g"></span></span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
+    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.p, perfil: j.perfil }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nombreCorto(j.p))}</span><span class="pj-g"></span></span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
     el.innerHTML = `<h4 style="border-color:var(--${L.toLowerCase()})">${esc(eq.nombre)}</h4>
       <div class="pj-lista">${filas(L).filter(([j]) => j.titular).map(fila).join("")}</div>
       <div class="pj-sub">Banca</div><div class="pj-lista banca-v">${filas(L).filter(([j]) => !j.titular).map(fila).join("")}</div>`;
   }
   const previo = [];
-  return (s) => {
+  return (s, l) => {
+    // Tanda de penales: debajo de cada alineación, quién patea y si la metió
+    if (l?.tipo === "penal" && l.pj) {
+      const el = document.getElementById(`panel-${l.lado}`);
+      let lista = el?.querySelector(".pj-penales");
+      if (el && !lista) { el.insertAdjacentHTML("beforeend", `<div class="pj-sub">Penales</div><div class="pj-penales"></div>`); lista = el.querySelector(".pj-penales"); }
+      lista?.insertAdjacentHTML("beforeend", `<div class="pen ${l.ok ? "ok" : "no"}">${img(l.pj)}<span>${esc(nombreCorto(l.pj))}</span><b>${l.ok ? "✅" : "❌"}</b></div>`);
+    }
     s.forEach((v, i) => {
       if (previo[i] === v) return;
       const el = document.querySelector(`.pj[data-i="${i}"]`);
       if (!el) return;
       const nota = Math.floor(v / 64) / 10, goles = Math.floor(v / 16) % 4, asist = Math.floor(v / 4) % 4, estado = v % 4, antes = previo[i];
-      el.querySelector(".pj-g").innerHTML = `${"⚽".repeat(goles)}${asist ? ` <small>${asist}A</small>` : ""}`;
+      el.querySelector(".pj-g").innerHTML = `${"⚽".repeat(goles)}${"🅰️".repeat(asist)}`;
       const notaEl = el.querySelector(".pj-nota");
       notaEl.textContent = nota.toFixed(1);
       notaEl.className = `pj-nota ${nota >= 7 ? "alta" : nota < 5.5 ? "baja" : ""}`;
@@ -580,7 +591,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "" 
     const deco = l.tipo === "atajada" ? "🧤✨ " : "";
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(l.t)}</span>`;
     cont.appendChild(d);
-    if (l.s) panel(l.s);
+    if (l.s) panel(l.s, l);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
     if (!ctl.saltar) { animar(l); d.scrollIntoView({ block: "end", behavior: "smooth" }); }
     await esperar(0.5 + l.t.length / 40);
@@ -723,7 +734,9 @@ async function duelo(codigoInicial = null) {
     const col = COL.cargar();
     COL.registrarPartido(col, res, lado); COL.guardar(col);
     const nRev = d.revancha || 0;
-    await verPartido(res, A, B, { titulo: "Duelo online", lado });
+    const [g1, g2] = res.goles, mio = lado === "A" ? A : B;
+    await verPartido(res, A, B, { titulo: "Duelo online", lado,
+      extraFinal: enlaceX(`Duelo en Poké FC · ${A.nombre} ${g1} - ${g2} ${B.nombre} ⚽`, mio, "Duelo online", [`${A.nombre} ${g1} - ${g2} ${B.nombre}`]) });
     const otra = await new Promise((ok) => {
       pantalla(`<h2>¿Otro partido?</h2><div class="fila"><button class="btn acento" id="d-rev">Revancha con nuevo draft</button><button class="btn sec" id="d-fin">Salir</button></div>
         <p class="sub" id="d-msg"></p>`);
@@ -749,7 +762,9 @@ async function amistosoCPU() {
   const col = COL.cargar();
   const nuevas = [...COL.registrarEquipo(col, eq), ...COL.registrarPartido(col, res, "A")];
   COL.guardar(col);
-  await verPartido(res, eq, cpu, { extraFinal: insigniasHTML(nuevas) });
+  const [ga, gb] = res.goles;
+  await verPartido(res, eq, cpu, { extraFinal: insigniasHTML(nuevas)
+    + enlaceX(`${eq.nombre} ${ga} - ${gb} ${cpu.nombre} · amistoso en Poké FC ⚽`, eq, ga > gb ? "Victoria en el amistoso" : ga < gb ? "Amistoso" : "Empate en el amistoso", [`${eq.nombre} ${ga} - ${gb} ${cpu.nombre}`]) });
   inicio();
 }
 
@@ -861,8 +876,11 @@ function llaveHTML(eq, rivales, resultados, actual, avanza = false) {
 async function elegirEvoluciones(evos, eq, { piedra = false } = {}) {
   for (const e of evos) {
     const puedeFrenar = piedra && eq.piedras > 0;
-    if (!e.ramas && !puedeFrenar) continue;
-    const formas = e.ramas ? e.ramas.map((o) => evolucionarA(e.antes, o)) : [e.despues];
+    if (!e.ramas && !puedeFrenar) { e.jug.p = e.despues; continue; }
+    // Cada forma una sola vez por equipo (no dos Vaporeon en la lluvia de Eevees), mientras quede alguna libre
+    const enEquipo = new Set([...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p.id), ...eq.banca.map((b) => b.p.id)]);
+    const libresR = e.ramas?.filter((o) => !enEquipo.has(o.id));
+    const formas = e.ramas ? (libresR.length ? libresR : e.ramas).map((o) => evolucionarA(e.antes, o, e.bono)) : [e.despues];
     const cas = eq.casillas.find((c) => c.jug === e.jug);
     const nota = (p) => cas ? `<span class="sub">${ratingEn(p, cas, e.jug.perfil)} en ${cas.etq}</span>` : "";
     const r = await new Promise((ok) => {
@@ -889,8 +907,19 @@ async function copa(delDia = false, rean = null) {
     ({ eq, inventario, rivales, huboPenales, rondaFinal, difTotal, resultadosLlave } = rean);
     usados = new Set(rean.usados); n0 = rean.n; etapa = rean.etapa;
   } else {
+    // La Copa del día se juega una sola vez por día (aunque se abandone a la mitad)
+    const hecha = delDia && col.copasDia?.[fecha];
+    if (hecha) {
+      const falta = Math.ceil((Date.UTC(...fecha.split("-").map((x, i) => +x - (i === 1 ? 1 : 0))) + 864e5 - Date.now()) / 36e5);
+      pantalla(`<div class="armar"><div class="carta armar-izq">${cabezaArmar(`Copa del día · ${fecha}`)}
+        <div class="aviso">Ya jugaste la copa de hoy${hecha.enCurso ? "" : `, con ${hecha.puntaje} puntos`}. La próxima sale en ${falta} hora${falta === 1 ? "" : "s"}.</div>
+        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ver-rank">Ranking de hoy</button><button class="btn sec" id="volver">Volver</button></div></div></div>`);
+      $("#ver-rank").onclick = () => rankingDia(); $("#volver").onclick = inicio;
+      return;
+    }
     const rng = new Azar();
     const { nombre, formacion } = await armarEquipo(delDia ? `Copa del día · ${fecha}` : "Copa roguelike");
+    if (delDia) { col.copasDia = col.copasDia || {}; col.copasDia[fecha] = { puntaje: 0, equipo: nombre, enCurso: true }; COL.guardar(col); }
     eq = miEntrenador(nuevoEquipo(nombre, formacion));
     eq.canteranos = true;
     usados = new Set();
@@ -926,13 +955,13 @@ async function copa(delDia = false, rean = null) {
     if (res.penales) huboPenales = true;
     rondaFinal = n + (res.ganador === "A" && n === RONDAS.length ? 1 : 0);
     difTotal += res.goles[0] - res.goles[1];
-    const evos = revisarEvoluciones(POR_ID, eq, res, derivar(semilla, "evo", n));
+    const evos = revisarEvoluciones(POR_ID, eq, res, derivar(semilla, "evo", n), true);
     const nuevas2 = yaJugado ? [] : COL.registrarPartido(col, res, "A");
     if (evos.length && !yaJugado) COL.dar(col, "evolucion", nuevas2);
     col.mejorCopa = Math.max(col.mejorCopa, n);
     const gane = res.ganador === "A";
     resultadosLlave.push({ gano: gane, gf: res.goles[0], gc: res.goles[1], pen: !!res.penales });
-    let extra = evos.map((e) => `<div class="aviso evo">${img(e.despues, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas2);
+    let extra = evos.map((e) => `<div class="aviso evo">${img(e.antes, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas2);
     if (gane && n === RONDAS.length) {
       const nv = [];
       if (!yaJugado) {
@@ -967,7 +996,7 @@ async function copa(delDia = false, rean = null) {
   COL.guardar(col);
   if (delDia) {
     col.copasDia = col.copasDia || {};
-    const oficial = !col.copasDia[fecha];
+    const oficial = !col.copasDia[fecha] || col.copasDia[fecha].enCurso;
     const puntaje = Math.max(0, rondaFinal * 100 + 50 + difTotal);
     let aviso = "";
     if (oficial) {
@@ -1034,8 +1063,8 @@ function tablaLigaHTML(equipos, tabla) {
 async function ligaBebe(rean = null) {
   const semilla = rean ? rean.semilla : `liga-${Math.random().toString(36).slice(2, 10)}`;
   const col = COL.cargar();
-  let equipos, tabla, region, f0 = 0;
-  if (rean) ({ equipos, tabla, region, f: f0 } = rean);
+  let equipos, tabla, region, f0 = 0, est = {};
+  if (rean) ({ equipos, tabla, region, f: f0, est = {} } = rean);
   else {
     const rng = new Azar();
     const { nombre, formacion } = await armarEquipo("Liga Bebé");
@@ -1064,7 +1093,7 @@ async function ligaBebe(rean = null) {
   for (let f = f0; f < fechas.length; f++) {
     const partidos = fechas[f];
     // Guardado al inicio de cada fecha. Si ya se contó mi partido de esta fecha, no se vuelve a contar.
-    const inicioFecha = { semilla, region, f, equipos: GUARDADO.clonar(equipos), tabla: GUARDADO.clonar(tabla) };
+    const inicioFecha = { semilla, region, f, equipos: GUARDADO.clonar(equipos), tabla: GUARDADO.clonar(tabla), est: GUARDADO.clonar(est) };
     const contado = rean && f === f0 && rean.contado === f;
     GUARDADO.guardar("liga", { ...inicioFecha, contado: contado ? f : null });
     const mio = partidos.find(([a, b]) => a === 0 || b === 0);
@@ -1083,8 +1112,14 @@ async function ligaBebe(rean = null) {
       if (esMio) await prePartido(equipos[a], equipos[b], { titulo: `Fecha ${f + 1} · Liga Bebé` });
       const res = simular(equipos[a], equipos[b], derivar(semilla, "partido", f, a, b));
       anotar(a, res.goles[0], res.goles[1]); anotar(b, res.goles[1], res.goles[0]);
-      const evos = [...revisarEvoluciones(POR_ID, equipos[a], res, derivar(semilla, "evo", f, a)).map((e) => ({ ...e, eq: equipos[a] })),
-        ...revisarEvoluciones(POR_ID, equipos[b], res, derivar(semilla, "evo", f, b)).map((e) => ({ ...e, eq: equipos[b] }))];
+      // Estadísticas de la liga: goles, asistencias y notas de cada jugador
+      for (const [lado, j] of res.jugadores) {
+        const ei = lado === "A" ? a : b, k = `${ei}:${j.p.uid || j.p.id}`;
+        const s = est[k] || (est[k] = { ei, n: j.p.n, id: j.p.id, g: 0, as: 0, nt: 0, pj: 0 });
+        s.n = j.p.n; s.g += j.goles; s.as += j.asist; s.nt += j.nota; s.pj++;
+      }
+      const evos = [...revisarEvoluciones(POR_ID, equipos[a], res, derivar(semilla, "evo", f, a), equipos[a] === eq).map((e) => ({ ...e, eq: equipos[a] })),
+        ...revisarEvoluciones(POR_ID, equipos[b], res, derivar(semilla, "evo", f, b), equipos[b] === eq).map((e) => ({ ...e, eq: equipos[b] }))];
       resultados.push({ a, b, res, evos });
       if (esMio) {
         const lado = a === 0 ? "A" : "B";
@@ -1093,7 +1128,7 @@ async function ligaBebe(rean = null) {
         if (propias.length && !contado) COL.dar(col, "evolucion", nuevas);
         COL.guardar(col);
         GUARDADO.guardar("liga", { ...inicioFecha, contado: f });
-        const extra = propias.map((e) => `<div class="aviso evo">${img(e.despues, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas);
+        const extra = propias.map((e) => `<div class="aviso evo">${img(e.antes, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas);
         await verPartido(res, equipos[a], equipos[b], { titulo: `Fecha ${f + 1}`, extraFinal: extra });
         // Elige la forma si hay varias, o frena la evolución con la Piedra Eterna
         await elegirEvoluciones(propias, eq, { piedra: true });
@@ -1122,8 +1157,21 @@ async function ligaBebe(rean = null) {
   pantalla(`<div class="hero"><div><h1>🏆 ${esc(campeon.nombre)}</h1><p>${orden[0] === 0 ? "¡Campeón de la Liga Bebé!" : `Campeón de la Liga Bebé. Terminaste en el puesto ${orden.indexOf(0) + 1}.`}</p></div></div>
     ${insigniasHTML(nuevas)}
     <div class="vs"><div><h3>Así terminó tu equipo</h3>${canchaHTML(eq)}${bancaHTML(eq)}</div><div class="carta">${tablaLigaHTML(equipos, tabla)}</div></div>
+    ${estadisticasLigaHTML(est, equipos)}
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Volver al inicio</button></div>`);
   $("#ok").onclick = inicio;
+}
+
+// Goleadores, asistentes y mejores promedios de la liga (mínimo 3 partidos para el promedio)
+function estadisticasLigaHTML(est, equipos) {
+  const L = Object.values(est);
+  if (!L.length) return "";
+  const fila = (s, v) => `<div class="it-est">${img(POR_ID.get(s.id) || { id: s.id, n: s.n })}<span><b>${esc(s.n)}</b><small>${esc(equipos[s.ei]?.nombre || "")}</small></span><b class="v">${v}</b></div>`;
+  const top = (arr, f, v) => arr.filter(f).slice(0, 5).map((s) => fila(s, v(s))).join("") || `<p class="sub">Nadie todavía.</p>`;
+  return `<div class="est-liga">
+    <div class="carta"><h3>⚽ Goleadores</h3>${top([...L].sort((x, y) => y.g - x.g || y.as - x.as), (s) => s.g > 0, (s) => s.g)}</div>
+    <div class="carta"><h3>🅰️ Asistencias</h3>${top([...L].sort((x, y) => y.as - x.as || y.g - x.g), (s) => s.as > 0, (s) => s.as)}</div>
+    <div class="carta"><h3>⭐ Mejores notas</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.pj >= 3, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
 }
 
 // ---------- Copa en vivo ----------
@@ -1133,25 +1181,39 @@ const dano = (dif, ronda, penales) => (penales ? 1 : 1 + Math.min(3, dif)) + (ro
 async function copaVivo() {
   const rng = new Azar();
   const conf = await new Promise((ok) => {
-    let n = 2;
+    let n = 2, modo = "vidas";
+    const noms = [], forms = [];
+    const leer = () => { for (let i = 0; i < 8; i++) { const x = $(`#n${i}`), f = $(`#f${i}`); if (x) noms[i] = x.value; if (f) forms[i] = f.value; } };
     const render = () => {
-      pantalla(`<h2>Copa en vivo</h2><p class="sub">De 2 a 8 jugadores en este dispositivo. Todos parten con ${VIDAS} vidas y juegan todas las rondas. El que pierde baja vidas según la diferencia de goles. Gana el último que queda con vidas.</p>
+      if (modo === "llave" && n !== 4 && n !== 8) modo = "vidas";
+      pantalla(`<h2>Copa en vivo</h2><p class="sub">De 2 a 8 jugadores en este dispositivo. Cada uno hace su draft por turnos y después se juega ronda a ronda.</p>
         <div class="carta" style="max-width:640px"><label>Jugadores</label>
         <div class="form-grid">${[2, 3, 4, 5, 6, 7, 8].map((k) => `<button class="form-btn ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div>
+        <label style="margin-top:14px">Formato</label>
+        <div class="variantes"><button class="var-btn ${modo === "vidas" ? "on" : ""}" data-modo="vidas">Con vidas</button>
+          <button class="var-btn ${modo === "llave" ? "on" : ""}" data-modo="llave" ${n === 4 || n === 8 ? "" : "disabled"}>Llave (4 u 8 jugadores)</button></div>
+        <div class="reglas">${modo === "vidas" ? `<b>Con vidas.</b> Todos parten con ${VIDAS} vidas y juegan todas las rondas, con cruces sorteados.
+          El que pierde un partido baja 1 vida más 1 por cada gol de diferencia (máximo 4). Si se define a penales, baja solo 1.
+          Desde la ronda 5 cada derrota quita 1 vida extra, y desde la ronda 9 otra más. Si quedan impares, uno juega contra un club de la CPU.
+          Gana el último que queda con vidas.` : `<b>Llave.</b> Eliminación directa, como un torneo. Los cruces se sortean al inicio y quien gana avanza.
+          Los empates se definen a penales. Gana quien gane la final.`}</div>
         <div style="margin-top:12px" class="grid">${Array.from({ length: n }, (_, i) => `<div class="fila" style="flex-wrap:nowrap">
-          <input type="text" id="n${i}" maxlength="22" value="Equipo ${i + 1}" aria-label="Nombre del equipo ${i + 1}">
-          <select id="f${i}" style="width:170px" aria-label="Formación del equipo ${i + 1}">${Object.keys(FORMACIONES).map((f) => `<option>${f}</option>`).join("")}</select></div>`).join("")}</div>
+          <input type="text" id="n${i}" maxlength="22" value="${esc(noms[i] ?? `Equipo ${i + 1}`)}" aria-label="Nombre del equipo ${i + 1}">
+          <select id="f${i}" style="width:170px" aria-label="Formación del equipo ${i + 1}">${Object.keys(FORMACIONES).map((f) => `<option ${f === forms[i] ? "selected" : ""}>${f}</option>`).join("")}</select></div>`).join("")}</div>
         <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Empezar el draft</button></div></div>`);
-      $$("[data-n]").forEach((b) => (b.onclick = () => { n = +b.dataset.n; render(); }));
-      $("#ok").onclick = () => ok(Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || `Equipo ${i + 1}`).slice(0, 22), formacion: $(`#f${i}`).value })));
+      $$("[data-n]").forEach((b) => (b.onclick = () => { leer(); n = +b.dataset.n; render(); }));
+      $$("[data-modo]").forEach((b) => (b.onclick = () => { leer(); modo = b.dataset.modo; render(); }));
+      $("#ok").onclick = () => ok({ modo, equipos: Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || `Equipo ${i + 1}`).slice(0, 22), formacion: $(`#f${i}`).value })) });
     };
     render();
   });
-  const jug = conf.map((c, i) => {
+  const llave = conf.modo === "llave";
+  const jug = conf.equipos.map((c, i) => {
     const eq = nuevoEquipo(c.nombre, c.formacion); eq.canteranos = true;
     if (i === 0) miEntrenador(eq); else { const [s, n] = rng.choice(ENTRENADORES.slice(0, 20)); eq.entrenador = s; eq.dt = n; }
-    return { eq, vidas: VIDAS, inv: [], dif: 0 };
+    return { eq, vidas: llave ? 1 : VIDAS, inv: [], dif: 0 };
   });
+  if (llave) rng.shuffle(jug);   // la llave se sortea una vez y queda fija
   const usados = new Set();
   let vuelta = 0;
   while (!jug.every((j) => draftCompleto(j.eq))) {
@@ -1167,13 +1229,13 @@ async function copaVivo() {
   jug.forEach((j) => COL.registrarEquipo(col, j.eq));
   COL.guardar(col);
   const tabla = () => `<table class="tabla-vidas">${[...jug].sort((a, b) => b.vidas - a.vidas || b.dif - a.dif).map((j) =>
-    `<tr><td><b>${esc(j.eq.nombre)}</b></td><td>${j.vidas > 0 ? `<span class="corazones">${"♥".repeat(j.vidas)}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
+    `<tr><td><b>${esc(j.eq.nombre)}</b></td><td>${llave ? (j.vidas > 0 ? "Sigue en carrera" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">${"♥".repeat(j.vidas)}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
   let ultimo = new Map();
   for (let ronda = 1; ronda <= 15; ronda++) {
     let vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
-    rng.shuffle(vivos);
-    for (let i = 0; i + 1 < vivos.length; i += 2) {
+    if (!llave) rng.shuffle(vivos);
+    for (let i = 0; !llave && i + 1 < vivos.length; i += 2) {
       if (ultimo.get(vivos[i]) === vivos[i + 1] && i + 2 < vivos.length) [vivos[i + 1], vivos[i + 2]] = [vivos[i + 2], vivos[i + 1]];
     }
     const cruces = [];
@@ -1185,7 +1247,8 @@ async function copaVivo() {
       cruces.push([vivos[vivos.length - 1], { eq: f, cpu: true }]);
     }
     await new Promise((ok) => {
-      pantalla(`<h2>Ronda ${ronda}</h2><div class="carta">${tabla()}</div><h3 style="margin-top:16px">Partidos</h3>
+      const nombreRonda = llave ? ({ 2: "Final", 4: "Semifinal", 8: "Cuartos de final" }[vivos.length] || `Ronda ${ronda}`) : `Ronda ${ronda}`;
+      pantalla(`<h2>${nombreRonda}</h2><div class="carta">${tabla()}</div><h3 style="margin-top:16px">Partidos</h3>
         <div class="lista-j">${cruces.map(([a, b]) => `<div class="it" style="grid-template-columns:1fr auto 1fr"><b>${esc(a.eq.nombre)}</b><span>vs</span><b style="text-align:right">${esc(b.eq.nombre)}</b></div>`).join("")}</div>
         <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Jugar la ronda</button></div>`);
       $("#ok").onclick = ok;
@@ -1195,18 +1258,18 @@ async function copaVivo() {
       const res = simular(a.eq, b.eq, rng, { eliminatoria: true });
       const [ga, gb] = res.goles;
       const [gana, pierde] = res.ganador === "A" ? [a, b] : [b, a];
-      const d = dano(Math.abs(ga - gb), ronda, !!res.penales);
+      const d = llave ? 1 : dano(Math.abs(ga - gb), ronda, !!res.penales);
       if (!a.cpu) a.dif += ga - gb;
       if (!b.cpu) b.dif += gb - ga;
       let extra = "";
       for (const [x, l] of [[a, "A"], [b, "B"]]) {
         if (x.cpu) continue;
         COL.registrarPartido(col, res, l);
-        const ev = revisarEvoluciones(POR_ID, x.eq, res, rng);
+        const ev = revisarEvoluciones(POR_ID, x.eq, res, rng, true);
         ev.forEach((e) => { extra += `<div class="aviso">${esc(x.eq.nombre)} · ${esc(e.texto)}</div>`; });
         x.evos = ev;
       }
-      if (!pierde.cpu) { pierde.vidas -= d; extra += `<div class="aviso">${esc(pierde.eq.nombre)} pierde ${d} vida${d > 1 ? "s" : ""}.</div>`; }
+      if (!pierde.cpu) { pierde.vidas -= d; extra += `<div class="aviso">${llave ? `${esc(pierde.eq.nombre)} queda eliminado.` : `${esc(pierde.eq.nombre)} pierde ${d} vida${d > 1 ? "s" : ""}.`}</div>`; }
       COL.guardar(col);
       await verPartido(res, a.eq, b.eq, { titulo: `Ronda ${ronda}`, extraFinal: extra });
       for (const x of [a, b]) if (!x.cpu && x.evos?.length) { await elegirEvoluciones(x.evos, x.eq); x.evos = null; }
@@ -1214,7 +1277,7 @@ async function copaVivo() {
     vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
     for (const j of [...vivos].sort((x, y) => x.vidas - y.vidas || x.dif - y.dif)) {
-      await overlay(`Recompensa de ${esc(j.eq.nombre)}`, `Tienes ${j.vidas} vidas. Elige primero el que va peor.`);
+      await overlay(`Recompensa de ${esc(j.eq.nombre)}`, llave ? "Pasaste de ronda. Elige tu recompensa." : `Tienes ${j.vidas} vidas. Elige primero el que va peor.`);
       const ops = opcionesRecompensa(rng, j.inv);
       const el = await new Promise((ok) => {
         pantalla(`<h2>${esc(j.eq.nombre)} · recompensa</h2><div class="recompensas">${ops.map((o, i) => {
@@ -1679,7 +1742,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052315")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060150")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));

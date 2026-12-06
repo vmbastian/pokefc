@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, volverShiny } from "./base.js?v=202612052315";
+import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612060150";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -150,20 +150,24 @@ export function valoracion(eq) {
 }
 
 // La forma evolucionada conserva el pie hábil y el shiny del original
-export function evolucionarA(p, destino) {
+// bono: los canteranos de la Copa crecen más que la versión base al evolucionar
+export const BONO_CANTERA = 4;
+export function evolucionarA(p, destino, bono = 0) {
   let nuevo = { ...destino, pie: pie(p) };
   if (p.shiny) { nuevo = volverShiny(nuevo); nuevo.uid = p.uid || nuevo.uid; }
+  if (bono) { nuevo = mejorar(nuevo, bono, Object.keys(nuevo.a)); nuevo.entrenado = p.entrenado || 0; nuevo.cantera = true; }
   return nuevo;
 }
 export const opcionesEvo = (porId, p) => (p.evo || []).map((i) => porId.get(i)).filter(Boolean);
-export function evolucionar(porId, p, rng) {
+export function evolucionar(porId, p, rng, bono = 0) {
   const opciones = opcionesEvo(porId, p);
   if (!opciones.length) return p;
-  return evolucionarA(p, rng.choice(opciones));
+  return evolucionarA(p, rng.choice(opciones), bono);
 }
 
 // Después de un partido, los canteranos que jugaron bien (o que ya suman partidos) evolucionan
-export function revisarEvoluciones(porId, eq, res, rng) {
+// diferir: el equipo del jugador no cambia todavía. Se aplica después del partido, cuando elige (elegirEvoluciones).
+export function revisarEvoluciones(porId, eq, res, rng, diferir = false) {
   const jugaron = new Map(res.jugadores.map(([, j]) => [j.p, j]));
   const msgs = [];
   for (const jug of [...eq.casillas.filter((c) => c.jug).map((c) => c.jug), ...eq.banca]) {
@@ -172,13 +176,15 @@ export function revisarEvoluciones(porId, eq, res, rng) {
     jug.pj = (jug.pj || 0) + 1;
     const nota = jugaron.get(p).nota;
     if (nota >= NOTA_EVOLUCION || jug.pj >= PARTIDOS_EVOLUCION) {
-      const nuevo = evolucionar(porId, p, rng);
+      const bono = eq.canteranos ? BONO_CANTERA : 0;
+      const nuevo = evolucionar(porId, p, rng, bono);
       if (nuevo !== p) {
-        jug.p = nuevo; jug.pj = 0;
+        if (!diferir) jug.p = nuevo;
+        jug.pj = 0;
         // Con varias formas posibles (Eevee, Scyther...) el jugador elige después. La CPU se queda con la sorteada.
         const ramas = opcionesEvo(porId, p);
-        msgs.push({ jug, antes: p, despues: nuevo, ramas: ramas.length > 1 ? ramas : null,
-          texto: ramas.length > 1 ? `¿¡Qué!? ¡${p.n} está evolucionando!` : `¿¡Qué!? ¡${p.n} está evolucionando! ... ¡Ahora es ${nuevo.n}!` });
+        msgs.push({ jug, antes: p, despues: nuevo, bono, ramas: ramas.length > 1 ? ramas : null,
+          texto: ramas.length > 1 || diferir ? `¿¡Qué!? ¡${p.n} está evolucionando!` : `¿¡Qué!? ¡${p.n} está evolucionando! ... ¡Ahora es ${nuevo.n}!` });
       }
     }
   }

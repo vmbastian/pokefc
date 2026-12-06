@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612052315";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612052315";
-import { R, formato } from "./relato.js?v=202612052315";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612060150";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612060150";
+import { R, formato } from "./relato.js?v=202612060150";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -193,7 +193,8 @@ export class Partido {
     if (d.regla === "primer_golpe" && !d.forma) {
       d.forma = true; this.decir(m, R.FORMA_ON.primer_golpe, { a: d.n, f: d.nombreForma }, L);
     }
-    if (rng.random() < PROB_CRITICO / 2 && !d.tocado) {
+    // Las lesiones tempranas son raras: antes del 20' un cuarto de la probabilidad, antes del 45' un 60%
+    if (rng.random() < PROB_CRITICO / 2 * (m < 20 ? .25 : m < 45 ? .6 : 1) && !d.tocado) {
       if (d.golpeCritico()) { this.decir(m, R.CRITICO_DUELO, { d: d.n }, L); this.subir(1); }
       else this.objeto(m, R.OBJ_FOCUS, { d: d.n }, L);
     }
@@ -241,9 +242,9 @@ export class Partido {
     const cands = [];
     for (const j of eq.cancha) {
       if (j.tocado) cands.push([100, "lesion", j]);
-      else if (entretiempo && j.rol !== "POR") {
+      else if (entretiempo && j.rol !== "POR" && !(j.minEntrada > 0)) {
         if (j.nota < NOTA_ENTRETIEMPO) cands.push([100, "rendimiento", j]);
-      } else if (enVentana && j.rol !== "POR") {
+      } else if (enVentana && j.rol !== "POR" && !(j.minEntrada > 0)) {   // al que entró desde la banca no se le saca, salvo lesión
         let urg = 0;
         if (j.aguante < AGUANTE_CAMBIO) urg += (AGUANTE_CAMBIO - j.aguante) * 150;
         if (j.nota < NOTA_CAMBIO) urg += (NOTA_CAMBIO - j.nota) * 25;
@@ -330,8 +331,8 @@ export class Partido {
       for (const [eq, riv] of [[this.A, this.B], [this.B, this.A]]) {
         const j = pat[eq.lado][ronda % pat[eq.lado].length], g = riv.portero();
         const p = Math.max(.55, Math.min(.92, .76 + (j.at("TIR") - g.at("POR")) / 150));
-        if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, ok: 1 }); }
-        else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, ok: 0 });
+        if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 1, pj: j.p } }); }
+        else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 0, pj: j.p } });
       }
       ronda++;
       const rest = Math.max(0, 5 - ronda);
@@ -360,7 +361,7 @@ export class Partido {
       remontada: { A: this.A.peorDiferencia <= -1, B: this.B.peorDiferencia <= -1 },
       figura: fig, jugadores: todos, stats: this.stats,
       lineas: this.lineas, eventos: this.eventos,
-      plantel: this.plantel.map(([eq, j]) => ({ lado: eq.lado, p: j.p, etq: j.titular ? j.c.etq : "", titular: j.titular })),
+      plantel: this.plantel.map(([eq, j]) => ({ lado: eq.lado, p: j.p, etq: j.titular ? j.c.etq : "", titular: j.titular, c: j.titular ? j.c : null, perfil: j.perfil })),
     };
   }
 }
