@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612060223";
+import { firebaseConfig } from "./firebase-config.js?v=202612060225";
 
 const V = "13.4.0";
 let fb = null;
@@ -105,12 +105,12 @@ export async function bajarPartida() {
 
 // ----- Copa del día -----
 // Cada cuenta puede registrar un solo resultado por día (las reglas no permiten editarlo después).
-export async function enviarCopaDia(fecha, { equipo, puntaje, ronda, dif, campeon, foto }) {
+export async function enviarCopaDia(fecha, { equipo, puntaje, ronda, dif, gf = 0, campeon, foto, alineacion = "" }) {
   const u = usuario(); if (!u) return false;
   const ref = fb.F.doc(fb.db, "copaDia", fecha, "resultados", u.uid);
   if ((await fb.F.getDoc(ref)).exists()) return false;
   await fb.F.setDoc(ref, { nombre: (u.displayName || "Entrenador").slice(0, 40), foto: String(foto || u.photoURL || "").slice(0, 500),
-    equipo: String(equipo).slice(0, 30), puntaje, ronda, dif, campeon: !!campeon, ts: fb.F.serverTimestamp() });
+    equipo: String(equipo).slice(0, 30), puntaje, ronda, dif, gf, campeon: !!campeon, alineacion: String(alineacion).slice(0, 400), ts: fb.F.serverTimestamp() });
   return true;
 }
 export async function rankingCopaDia(fecha, n = 25) {

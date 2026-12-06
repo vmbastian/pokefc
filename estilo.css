@@ -19,7 +19,8 @@ a{color:var(--azul)}
 .cuenta img{width:32px;height:32px;border-radius:50%}
 .cuenta .btn{padding:7px 12px;font-size:13px}
 .ranking td{padding:8px 6px;border-bottom:1px solid var(--linea)}
-.ranking img{width:30px;height:30px;border-radius:50%;vertical-align:middle}
+.ranking img{width:76px;height:76px;object-fit:contain;object-position:center bottom;image-rendering:pixelated;vertical-align:middle;background:radial-gradient(circle at 50% 60%,#eef3ea 0 60%,transparent 61%);border-radius:50%}
+.ranking td:nth-child(2){width:88px;padding:2px 6px}
 .marca{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:0;text-align:left}
 .marca b{font-family:var(--titulo);font-size:24px;letter-spacing:.5px;display:block;line-height:1}
 .marca small{font-size:12px;opacity:.7}
@@ -586,3 +587,12 @@ body.en-inicio .pie a{color:#fff}
 .pre-sub .chip{flex:none}
 .vs > div > h3.marca-a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fin .fila .compartir{margin-top:0}
+tr.con-alin{cursor:pointer}tr.con-alin:hover{background:rgba(0,0,0,.03)}
+.alin-rk{max-width:420px;margin:6px auto 12px}
+/* Pantallas cortas centradas, con sugerencias abajo */
+.centrado{display:flex;flex-direction:column;align-items:center;text-align:center;margin:28px auto 8px;max-width:720px}
+.centrado .fila{justify-content:center}
+.sugerencias{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;max-width:900px;margin:26px auto 0}
+.sug{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 14px;border:0;border-radius:var(--radio);background:#fff;box-shadow:0 0 0 1px var(--linea);cursor:pointer;text-align:center;transition:transform .12s,box-shadow .12s}
+.sug:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--acento),0 8px 18px rgba(0,0,0,.1)}
+.sug img{width:76px;height:76px;object-fit:contain;image-rendering:pixelated}.sug b{font-family:var(--titulo);font-size:19px}.sug span{font-size:14px;color:var(--suave)}

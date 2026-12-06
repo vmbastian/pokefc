@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060223";
-import * as GUARDADO from "./guardado.js?v=202612060223";
-import { NOVEDADES } from "./novedades.js?v=202612060223";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060223";
-import { Azar, derivar } from "./azar.js?v=202612060223";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060225";
+import * as GUARDADO from "./guardado.js?v=202612060225";
+import { NOVEDADES } from "./novedades.js?v=202612060225";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060225";
+import { Azar, derivar } from "./azar.js?v=202612060225";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612060223";
-import * as COL from "./coleccion.js?v=202612060223";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060225";
+import * as COL from "./coleccion.js?v=202612060225";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060223";
-import { filtrar, simular } from "./partido.js?v=202612060223";
-import * as NUBE from "./nube.js?v=202612060223";
-import { compartir } from "./compartir.js?v=202612060223";
-import { AVATARES } from "./avatares.js?v=202612060223";
-import * as MUS from "./musica.js?v=202612060223";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060223";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060225";
+import { filtrar, simular } from "./partido.js?v=202612060225";
+import * as NUBE from "./nube.js?v=202612060225";
+import { compartir } from "./compartir.js?v=202612060225";
+import { AVATARES } from "./avatares.js?v=202612060225";
+import * as MUS from "./musica.js?v=202612060225";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060225";
 
 const app = document.getElementById("app");
 
@@ -784,7 +784,7 @@ async function duelo(codigoInicial = null) {
   }
   fijarRuta(`room/${codigo}`);
   const yoUid = NUBE.sesion().uid;
-  let sala = null, esperando = null;
+  let sala = null, esperando = null, irDespues = null;
   const quitar = NUBE.escucharSala(codigo, (d) => { sala = d; if (esperando) esperando(d); });
   const cuando = (cond) => new Promise((ok) => { if (sala && cond(sala)) return ok(sala); esperando = (d) => { if (d && cond(d)) { esperando = null; ok(d); } }; });
   const link = `${location.origin}/room/${codigo}`;
@@ -834,8 +834,11 @@ async function duelo(codigoInicial = null) {
       extraFinal: enlaceX(`Duelo en Poké FC · ${A.nombre} ${g1} - ${g2} ${B.nombre} ⚽`, mio, "Duelo online", [`${A.nombre} ${g1} - ${g2} ${B.nombre}`]) });
     dejar(); CONFIG.velocidad = velAntes;
     const otra = await new Promise((ok) => {
-      pantalla(`<h2>¿Otro partido?</h2><div class="fila"><button class="btn acento" id="d-rev">Revancha con nuevo draft</button><button class="btn sec" id="d-fin">Salir</button></div>
-        <p class="sub" id="d-msg"></p>`);
+      pantalla(`<div class="centrado"><h2>¿Otro partido?</h2>
+        <p class="sub">${esc(A.nombre)} ${g1} - ${g2} ${esc(B.nombre)}</p>
+        <div class="fila"><button class="btn acento" id="d-rev">Revancha con nuevo draft</button><button class="btn sec" id="d-fin">Salir</button></div>
+        <p class="sub" id="d-msg"></p></div>${sugerenciasHTML()}`);
+      $$("[data-sug]").forEach((b) => (b.onclick = () => { irDespues = b.dataset.sug; ok(false); }));
       $("#d-rev").onclick = () => ok(true); $("#d-fin").onclick = () => ok(false);
     });
     if (!otra) break;
@@ -883,6 +886,18 @@ async function colaAleatoria() {
   clearInterval(tic);
   return duelo(codigo);
 }
+
+// Sugerencias para llenar pantallas cortas: la Copa del día si no se ha jugado, un rival al azar y lo último de Novedades
+function sugerenciasHTML() {
+  const fecha = new Date().toISOString().slice(0, 10), col = COL.cargar();
+  const cards = [];
+  if (!col.copasDia?.[fecha]) cards.push(`<button class="sug" data-sug="daycup">${img(POR_ID.get(251))}<b>La Copa del día te espera</b><span>Todavía no la juegas hoy. Una sola oportunidad, la misma para todos.</span></button>`);
+  cards.push(`<button class="sug" data-sug="random">${img(POR_ID.get(132))}<b>Rival al azar</b><span>Entra a la cola y juega contra cualquier persona conectada.</span></button>`);
+  if (NOVEDADES[0]) cards.push(`<button class="sug" data-sug="news">${img(POR_ID.get(137))}<b>Novedades</b><span>${esc(NOVEDADES[0].titulo)}</span></button>`);
+  return `<div class="sugerencias">${cards.join("")}</div>`;
+}
+const activarSugerencias = () => $$("[data-sug]").forEach((b) => (b.onclick = () => { abrirRutaDesdeSug(b.dataset.sug); }));
+const abrirRutaDesdeSug = (r) => { inicio(); setTimeout(() => ir(r, { nuevo: true }), 300); };
 
 async function amistosoCPU() {
   const rng = new Azar();
@@ -1142,7 +1157,9 @@ async function copa(delDia = false, rean = null) {
   if (delDia) {
     col.copasDia = col.copasDia || {};
     const oficial = !col.copasDia[fecha] || col.copasDia[fecha].enCurso;
-    const puntaje = Math.max(0, rondaFinal * 100 + 50 + difTotal);
+    // Puntaje: rondas superadas, más la diferencia de gol, más los goles a favor
+    const gf = resultadosLlave.reduce((s, x) => s + x.gf, 0);
+    const puntaje = Math.max(0, rondaFinal * 100 + 50 + difTotal + gf);
     let aviso = "";
     if (oficial) {
       col.copasDia[fecha] = { puntaje, equipo: eq.nombre };
@@ -1150,7 +1167,8 @@ async function copa(delDia = false, rean = null) {
       if (NUBE.usuario()) {
         try {
           const ok = await NUBE.enviarCopaDia(fecha, { equipo: eq.nombre, puntaje, ronda: Math.min(6, rondaFinal),
-            dif: Math.max(-60, Math.min(60, difTotal)), campeon: rondaFinal > RONDAS.length, foto: urlEntrenador(CONFIG.entrenador || "red") });
+            dif: Math.max(-60, Math.min(60, difTotal)), gf: Math.min(60, gf), campeon: rondaFinal > RONDAS.length, foto: urlEntrenador(CONFIG.entrenador || "red"),
+            alineacion: alineacionCorta(eq) });
           aviso = ok ? "Tu resultado quedó en el ranking de hoy." : "Ya tenías un resultado registrado hoy en tu cuenta.";
         } catch (e) { aviso = "No se pudo enviar el resultado al ranking."; }
       } else if (NUBE.nubeActiva()) aviso = "Entra con Google para que tus copas del día cuenten en el ranking.";
@@ -1159,6 +1177,22 @@ async function copa(delDia = false, rean = null) {
     return;
   }
   inicio();
+}
+
+// Alineación en texto corto para el ranking: "formación|id,id,...|banca" (los shiny van en negativo)
+const alineacionCorta = (eq) => `${eq.formacion}|${eq.casillas.map((c) => (c.jug ? (c.jug.p.shiny ? -c.jug.p.id : c.jug.p.id) : 0)).join(",")}|${eq.banca.map((b) => b.p.id).join(",")}`;
+function equipoDesdeCorta(txt, nombre) {
+  try {
+    const [form, tit, ban] = txt.split("|");
+    if (!FORMACIONES[form]) return null;
+    const eq = nuevoEquipo(nombre, form);
+    tit.split(",").map(Number).forEach((id, i) => {
+      const base = POR_ID.get(Math.abs(id));
+      if (base && eq.casillas[i]) colocar(eq, i, id < 0 ? volverShiny(base) : base);
+    });
+    (ban || "").split(",").map(Number).forEach((id) => { const p = POR_ID.get(id); if (p) aBanca(eq, p); });
+    return eq;
+  } catch (e) { return null; }
 }
 
 async function rankingDia(extra = "") {
@@ -1171,10 +1205,18 @@ async function rankingDia(extra = "") {
     const filas = await NUBE.rankingCopaDia(fecha);
     const yo = NUBE.usuario()?.uid;
     $("#rk").innerHTML = filas.length ? `<table class="ranking" style="width:100%;border-collapse:collapse">${filas.map((r, i) =>
-      `<tr style="${r.uid === yo ? "background:#fff6cc;font-weight:600" : ""}"><td>${i + 1}</td><td>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : ""}</td>
+      `<tr class="${r.alineacion ? "con-alin" : ""}" data-alin="${i}" style="${r.uid === yo ? "background:#fff6cc;font-weight:600" : ""}"><td>${i + 1}</td><td>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : ""}</td>
        <td>${esc(r.nombre)}<br><small style="color:var(--suave)">${esc(r.equipo)}</small></td>
-       <td>${r.campeon ? "🏆" : `Ronda ${r.ronda}`}</td><td>${r.dif > 0 ? "+" : ""}${r.dif}</td><td class="nota-n">${r.puntaje}</td></tr>`).join("")}</table>`
+       <td>${r.campeon ? "🏆" : `Ronda ${r.ronda}`}</td><td>${r.dif > 0 ? "+" : ""}${r.dif}${r.gf != null ? ` <small style="color:var(--suave)">· ${r.gf} GF</small>` : ""}</td><td class="nota-n">${r.puntaje}</td></tr>`).join("")}</table>
+      <p class="sub" style="margin-top:8px">Toca a un jugador para ver su alineación.</p>`
       : `<p class="sub">Todavía nadie juega la copa de hoy. ¡Sé el primero!</p>`;
+    // Ver la alineación de cada uno debajo de su fila
+    $$("tr.con-alin").forEach((tr) => (tr.onclick = () => {
+      const sig = tr.nextElementSibling;
+      if (sig?.classList.contains("fila-alin")) return sig.remove();
+      const r = filas[+tr.dataset.alin], eq = equipoDesdeCorta(r.alineacion, r.equipo);
+      if (eq) tr.insertAdjacentHTML("afterend", `<tr class="fila-alin"><td colspan="6"><div class="alin-rk">${canchaHTML(eq)}</div></td></tr>`);
+    }));
   } catch (e) { $("#rk").innerHTML = `<p class="sub">No se pudo cargar el ranking.</p>`; }
 }
 
@@ -1538,7 +1580,7 @@ const FOCO = (lado) => `<svg class="foco ${lado}" viewBox="0 0 60 200" aria-hidd
   <rect x="8" y="8" width="44" height="30" rx="3" fill="#39434a"/>
   ${[0, 1, 2].map((f) => [0, 1, 2, 3].map((c) => `<circle cx="${15 + c * 10}" cy="${15 + f * 9}" r="3.4" fill="#fffde8"/>`).join("")).join("")}</svg>`;
 const FOCOS_SVG = FOCO("izq") + FOCO("der");
-const CANCHA_SVG = `<svg class="cancha-lineas" viewBox="0 -40 1600 740" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><pattern id="red-i" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern><pattern id="red-d" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern></defs><g fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-linejoin="round"><path d="M160 16 H1440 M160.0 16 L-80.1 700 M1440.0 16 L1680.1 700 M800 16 V700"/><ellipse cx="800" cy="215" rx="190" ry="78"/><ellipse cx="800" cy="215" rx="5" ry="2.5" fill="#fff"/><path d="M148.1 50.0 L378.1 50.0 L269.3 360.0 L39.3 360.0"/><path d="M116.5 140.0 L206.5 140.0 L157.3 280.0 L67.3 280.0"/><ellipse cx="251.9" cy="210" rx="5" ry="2.5" fill="#fff"/><path d="M1451.9 50.0 L1221.9 50.0 L1330.7 360.0 L1560.7 360.0"/><path d="M1483.5 140.0 L1393.5 140.0 L1442.7 280.0 L1532.7 280.0"/><ellipse cx="1348.1" cy="210" rx="5" ry="2.5" fill="#fff"/></g><path d="M105.9 92.0 L77.9 158.0 L31.9 172.0 L59.9 104.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M105.9 170.0 L105.9 92.0 L59.9 104.0 L59.9 164.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M77.9 250.0 L77.9 158.0 L31.9 172.0 L31.9 244.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M59.9 164.0 L59.9 104.0 L31.9 172.0 L31.9 244.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M105.9 170.0 L105.9 92.0 L77.9 158.0 L77.9 250.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M1494.1 92.0 L1522.1 158.0 L1568.1 172.0 L1540.1 104.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1494.1 170.0 L1494.1 92.0 L1540.1 104.0 L1540.1 164.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1522.1 250.0 L1522.1 158.0 L1568.1 172.0 L1568.1 244.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1540.1 164.0 L1540.1 104.0 L1568.1 172.0 L1568.1 244.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1494.1 170.0 L1494.1 92.0 L1522.1 158.0 L1522.1 250.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g class="banderin-sv"><path d="M160 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M160 -34 l18 7 l-18 7Z" fill="#ffcb05"/></g><g class="banderin-sv"><path d="M1440 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M1440 -34 l-18 7 l18 7Z" fill="#ffcb05"/></g></svg>`;
+const CANCHA_SVG = `<svg class="cancha-lineas" viewBox="0 -40 1600 740" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><pattern id="red-i" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern><pattern id="red-d" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern></defs><g fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-linejoin="round"><path d="M160 16 H1440 M160.0 16 L-80.1 700 M1440.0 16 L1680.1 700 M800 16 V700"/><ellipse cx="800" cy="215" rx="190" ry="78"/><ellipse cx="800" cy="215" rx="5" ry="2.5" fill="#fff"/><path d="M139.3 75.0 L369.3 75.0 L267.5 365.0 L37.5 365.0"/><path d="M108.4 163.0 L198.4 163.0 L156.3 283.0 L66.3 283.0"/><ellipse cx="246.6" cy="225" rx="5" ry="2.5" fill="#fff"/><path d="M1460.7 75.0 L1230.7 75.0 L1332.5 365.0 L1562.5 365.0"/><path d="M1491.6 163.0 L1401.6 163.0 L1443.7 283.0 L1533.7 283.0"/><ellipse cx="1353.4" cy="225" rx="5" ry="2.5" fill="#fff"/></g><path d="M92.3 155.0 L71.2 207.0 L27.2 215.0 L48.3 161.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M92.3 209.0 L92.3 155.0 L48.3 161.0 L48.3 203.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M71.2 269.0 L71.2 207.0 L27.2 215.0 L27.2 263.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M48.3 203.0 L48.3 161.0 L27.2 215.0 L27.2 263.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M92.3 209.0 L92.3 155.0 L71.2 207.0 L71.2 269.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M1507.7 155.0 L1528.8 207.0 L1572.8 215.0 L1551.7 161.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1507.7 209.0 L1507.7 155.0 L1551.7 161.0 L1551.7 203.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1528.8 269.0 L1528.8 207.0 L1572.8 215.0 L1572.8 263.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1551.7 203.0 L1551.7 161.0 L1572.8 215.0 L1572.8 263.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1507.7 209.0 L1507.7 155.0 L1528.8 207.0 L1528.8 269.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g class="banderin-sv"><path d="M160 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M160 -34 l18 7 l-18 7Z" fill="#ffcb05"/></g><g class="banderin-sv"><path d="M1440 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M1440 -34 l-18 7 l18 7Z" fill="#ffcb05"/></g></svg>`;
 const BANDERAS = [[9, "#e3350d"], [23, "#ffcb05"], [37, "#2a75bb"], [63, "#ffffff"], [77, "#e3350d"], [91, "#3d7dca"]]
   .map(([x, c], i) => `<i class="bandera-gal" style="left:${x}%;--c:${c};animation-delay:-${i * 0.37}s"></i>`).join("");
 // Cinderace es el emblema (va al centro), el resto se sortea.
@@ -1942,7 +1984,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060223")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060225")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
