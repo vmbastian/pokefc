@@ -85,6 +85,12 @@ export const TEXTOS = {
   "Evoluciones en otros equipos": "Evolutions on other teams", "Así terminó tu equipo": "This is how your team finished",
   "¡Campeón de la Liga Bebé!": "Baby League champion!", "¡Campeón de la Copa en vivo!": "Live Cup champion!",
   "Evolucionar": "Evolve", "Usar Piedra Eterna": "Use Everstone",
+  "Elige en qué evoluciona.": "Choose its evolution.", "¡Lluvia de Eevees!": "Eevee shower!", "¡Vamos!": "Let's go!",
+  "Siete Eevees se colaron en tu draft. Cuando evolucionen, tú eliges en qué eeveelución se convierte cada uno.": "Seven Eevees sneaked into your draft. When they evolve, you pick which Eeveelution each one becomes.",
+  "Arma tu once Pokémon y gana la copa": "Build your Pokémon eleven and win the cup",
+  "¿Salir de aquí? Se pierde la partida en curso.": "Leave this screen? The current run will be lost.",
+  "¿Nos ayudas a traducir?": "Help us translate?", "Quiero ayudar": "I want to help", "Ahora no": "Not now",
+  "Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.": "This translation was made by an AI. We're looking for people to review or redo it. Message us on Discord.",
   "Liga Bebé. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o cuando suman 3 partidos. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.": "Baby League. Only first-stage Pokémon show up. They evolve during the league after a 7+ rating or after 3 matches. You have 1 Everstone to stop an evolution you don't want.",
   // Collection and badges
   "Pokédex": "Pokédex", "Todavía ninguno. Salen 1 de cada 256.": "None yet. They show up 1 in 256.", "Nueva insignia": "New badge",
@@ -196,6 +202,7 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Canterano · evoluciona a (.+)$/, (m, x) => `Academy player · evolves into ${x.replace(/ o /g, " or ")}`],
   [/^Sala ([A-Z0-9]{5})$/, "Room $1"],
   [/^Duelo · sala ([A-Z0-9]{5})$/, "Duel · room $1"],
   [/^Duelo contra (.+)$/, "Duel vs $1"],
@@ -235,6 +242,10 @@ export const PATRONES = [
   [/^(.+) · (Primera ronda|Octavos de final|Cuartos de final|Semifinal|Final|Fecha \d+) · guardada (.+)$/, (m, a, b, c) => `${a} · ${b.replace(/^Fecha/, "Matchday").replace("Primera ronda", "First round").replace("Octavos de final", "Round of 16").replace("Cuartos de final", "Quarterfinals")} · saved ${c.replace("recién", "just now").replace(/^hace (\d+) min$/, "$1 min ago").replace(/^hace (\d+) horas?$/, "$1 h ago")}`],
   [/^¡(.+) está evolucionando!$/, "$1 is evolving!"],
   [/^¿¡Qué!\? ¡(.+) está evolucionando! \.\.\. ¡Ahora es (.+)!$/, "What!? $1 is evolving! ... It's now $2!"],
+  [/^¿¡Qué!\? ¡(.+) está evolucionando!$/, "What!? $1 is evolving!"],
+  [/^Toca a (.+) para evolucionar\.$/, "Tap $1 to evolve."],
+  [/^Hoy rinde (\d+) en (\S+)\.$/, "Rating today: $1 at $2."],
+  [/^(\d+) en (\S+)$/, "$1 at $2"],
   [/^Te queda (\d+) Piedra Eterna\. Si la usas, (.+) no volverá a evolucionar en esta liga\.$/, "You have $1 Everstone left. If you use it, $2 won't evolve again this league."],
   [/^El jugador que elijas suma \+(\d+) en los dos atributos clave de su puesto\.$/, "The player you pick gets +$1 in the two key stats for their position."],
   [/^Entrenado (.+)$/, "Trained $1"],
@@ -242,12 +253,21 @@ export const PATRONES = [
   [/^Entrando al gimnasio de (.+)…$/, "Entering the $1 gym…"],
   [/^✨ Sinergia Eevee ×(\d+) · \+(\d+) a cada una$/, "✨ Eevee synergy ×$1 · +$2 each"],
   [/^· (.+) · potencia (\d+)$/, "· $1 · power $2"],
-  [/^(\S+) · ([\d.]+) m · ([\d.]+) kg$/, (m, f, h, w) => `${{ bola: "ball", serpentino: "serpentine", pez: "fish", "con brazos": "armed", amorfo: "blob", erguido: "upright", "con patas": "legged", cuadrúpedo: "quadruped", alado: "winged", tentáculos: "tentacles", "varias cabezas": "multi-headed", humanoide: "humanoid", "insecto alado": "winged insect", acorazado: "armored" }[f] || f} · ${(+h * 3.281).toFixed(1)} ft · ${(+w * 2.205).toFixed(1)} lb`],
+  [/^(.+?) · ([\d.]+) m · ([\d.]+) kg$/, (m, f, h, w) => `${{ bola: "ball", serpentino: "serpentine", pez: "fish", "con brazos": "armed", amorfo: "blob", erguido: "upright", "con patas": "legged", cuadrúpedo: "quadruped", alado: "winged", tentáculos: "tentacles", "varias cabezas": "multi-headed", humanoide: "humanoid", "insecto alado": "winged insect", acorazado: "armored" }[f] || f} · ${(+h * 3.281).toFixed(1)} ft · ${(+w * 2.205).toFixed(1)} lb`],
   [/^Español$/, "Español"],
 ];
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Defensa central": "Center back",
+  "Volante de contención": "Defensive midfielder",
+  "Volante mixto": "Central midfielder",
+  "Volante por banda": "Wide midfielder",
+  "Enganche": "Attacking midfielder",
+  "Extremo": "Winger",
+  "Delantero": "Striker",
+  "Arquero": "Goalkeeper",
+  "Carrilero": "Wingback",
 "Lluevehojas": "Leaf Storm",
 "Clorofila": "Chlorophyll",
 "Planta Feroz": "Frenzy Plant",

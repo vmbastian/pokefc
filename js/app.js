@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052311";
-import * as GUARDADO from "./guardado.js?v=202612052311";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052311";
-import { Azar, derivar } from "./azar.js?v=202612052311";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052315";
+import * as GUARDADO from "./guardado.js?v=202612052315";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052315";
+import { Azar, derivar } from "./azar.js?v=202612052315";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052311";
-import * as COL from "./coleccion.js?v=202612052311";
+  autoAsignar, mejorar } from "./base.js?v=202612052315";
+import * as COL from "./coleccion.js?v=202612052315";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052311";
-import { filtrar, simular } from "./partido.js?v=202612052311";
-import * as NUBE from "./nube.js?v=202612052311";
-import { compartir } from "./compartir.js?v=202612052311";
-import { AVATARES } from "./avatares.js?v=202612052311";
-import * as MUS from "./musica.js?v=202612052311";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052311";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052315";
+import { filtrar, simular } from "./partido.js?v=202612052315";
+import * as NUBE from "./nube.js?v=202612052315";
+import { compartir } from "./compartir.js?v=202612052315";
+import { AVATARES } from "./avatares.js?v=202612052315";
+import * as MUS from "./musica.js?v=202612052315";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052315";
 
 const app = document.getElementById("app");
 
@@ -62,13 +62,13 @@ let modoActual = null; // las copas y la Liga Bebé se guardan solas, así que n
 const sePierde = () => enJuego && !["copa", "dia", "liga"].includes(modoActual);
 
 // ---------- Configuración ----------
-// Idioma por defecto según el navegador: España → es-ES, resto de Latinoamérica → es-MX, lo demás → en-US
+// Idioma por defecto según el navegador: España → es-ES, resto de Latinoamérica → es-MX, portugués → pt-BR, lo demás → en-US
 function idiomaNavegador() {
   for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || ""]) {
     const [a, b] = l.toLowerCase().split("-");
     if (a === "es") return !b || b === "es" ? "es-ES" : "es-MX";
     if (a === "en") return "en-US";
-    if (a === "pt") return "en-US";   // cambiar a "pt-BR" cuando esté la traducción
+    if (a === "pt") return "pt-BR";
   }
   return "en-US";
 }
@@ -867,7 +867,8 @@ async function elegirEvoluciones(evos, eq, { piedra = false } = {}) {
     const nota = (p) => cas ? `<span class="sub">${ratingEn(p, cas, e.jug.perfil)} en ${cas.etq}</span>` : "";
     const r = await new Promise((ok) => {
       pantalla(`<h2>¡${esc(e.antes.n)} está evolucionando!</h2>
-        <p class="sub">${e.ramas ? "Elige en qué evoluciona." : `Toca a ${esc(e.despues.n)} para evolucionar.`}${cas ? ` Hoy rinde <b>${ratingEn(e.antes, cas, e.jug.perfil)}</b> en ${cas.etq}.` : ""}</p>
+        <p class="sub">${e.ramas ? "Elige en qué evoluciona." : `Toca a ${esc(e.despues.n)} para evolucionar.`}</p>
+        ${cas ? `<p class="sub">Hoy rinde ${ratingEn(e.antes, cas, e.jug.perfil)} en ${cas.etq}.</p>` : ""}
         <div class="evo-ramas">${formas.map((p, i) => `<button class="evo-rama" data-i="${i}">${img(p)}<b>${esc(p.n)}</b>${nota(p)}</button>`).join("")}</div>
         ${puedeFrenar ? `<p class="sub" style="margin-top:14px">Te queda ${eq.piedras} Piedra Eterna. Si la usas, ${esc(e.antes.n)} no volverá a evolucionar en esta liga.</p>
           <div class="fila"><button class="btn sec" id="evo-no">Usar Piedra Eterna</button></div>` : ""}`);
@@ -1324,6 +1325,9 @@ function inicio() {
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(137))} Ajustes</button>
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(249))} Ranking de hoy</button>` : ""}</div>
+        ${TRADUCIDO_CON_IA.includes(CONFIG.idioma) && !CONFIG.avisoTrad ? `<div class="aviso-trad"><span>🌐</span><div><b>¿Nos ayudas a traducir?</b>
+          <p>Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.</p></div>
+          <a class="btn acento" href="${DISCORD}" target="_blank" rel="noopener">Quiero ayudar</a><button class="btn sec" id="trad-no">Ahora no</button></div>` : ""}
       </div>
     </section>`);
   const rutaDe = { cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking" };
@@ -1338,6 +1342,8 @@ function inicio() {
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
     ir(rutaDe[m], { nuevo: true });
   }));
+  const tradNo = document.getElementById("trad-no");
+  if (tradNo) tradNo.onclick = () => { CONFIG.avisoTrad = 1; guardarConfig(); tradNo.closest(".aviso-trad").remove(); };
   // Partida guardada: continuar o abandonar
   GUARDADO.cargar().then((p) => {
     const caja = document.getElementById("continuar");
@@ -1552,7 +1558,10 @@ const BANDERA = {
   mx: `<svg viewBox="0 0 30 20" class="flag"><rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="2.6" fill="#8c5a2b"/></svg>`,
   en: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#b22234"/><rect y="3.08" width="30" height="1.54" fill="#b22234"/><rect y="6.15" width="30" height="1.54" fill="#b22234"/><rect y="9.23" width="30" height="1.54" fill="#b22234"/><rect y="12.31" width="30" height="1.54" fill="#b22234"/><rect y="15.38" width="30" height="1.54" fill="#b22234"/><rect y="18.46" width="30" height="1.54" fill="#b22234"/><rect width="12" height="10.77" fill="#3c3b6e"/></svg>`,
 };
-const IDIOMAS = [["es-ES", BANDERA.es, "Español (España)"], ["es-MX", BANDERA.mx, "Español (Latinoamérica)"], ["en-US", BANDERA.en, "English (US)"], ["pt-BR", BANDERA.br, "Português (Brasil)", true]];
+// Idiomas traducidos con IA: muestran un aviso pidiendo revisores
+const DISCORD = "https://discord.gg/qGCtRj6CcD";
+const TRADUCIDO_CON_IA = ["en-US", "pt-BR"];
+const IDIOMAS = [["es-ES", BANDERA.es, "Español (España)"], ["es-MX", BANDERA.mx, "Español (Latinoamérica)"], ["en-US", BANDERA.en, "English (US)"], ["pt-BR", BANDERA.br, "Português (Brasil)"]];
 if (!IDIOMAS.some(([k]) => k === CONFIG.idioma)) CONFIG.idioma = { es: "es-ES", "es-419": "es-MX", en: "en-US" }[CONFIG.idioma] || "es-ES";
 function pintarBandera() {
   const b = document.getElementById("ir-idioma");
@@ -1565,7 +1574,8 @@ document.getElementById("ir-idioma").onclick = (ev) => {
   cerrarMenus();
   const m = document.createElement("div");
   m.id = "menu-idioma"; m.className = "menu-flot";
-  m.innerHTML = IDIOMAS.map(([k, f, n, pronto]) => `<button class="idioma ${CONFIG.idioma === k ? "on" : ""}" data-l="${k}" ${pronto ? "disabled" : ""}>${f} ${n}${pronto ? " <small>pronto</small>" : ""}</button>`).join("");
+  m.innerHTML = IDIOMAS.map(([k, f, n, pronto]) => `<button class="idioma ${CONFIG.idioma === k ? "on" : ""}" data-l="${k}" ${pronto ? "disabled" : ""}>${f} ${n}${pronto ? " <small>pronto</small>" : ""}</button>`).join("")
+    + `<a class="idioma-ayuda" href="${DISCORD}" target="_blank" rel="noopener">🌐 ¿Nos ayudas a traducir?</a>`;
   document.body.appendChild(m);
   m.onclick = (e) => e.stopPropagation();
   m.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => {
@@ -1669,7 +1679,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052311")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052315")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));

@@ -1,15 +1,15 @@
-// Idiomas de Poké FC (es-ES, es-MX, en-US y pronto pt-BR). El juego está escrito en español y cada idioma tiene su archivo en js/lang/.
+// Idiomas de Poké FC (es-ES, es-MX, en-US y pt-BR). El juego está escrito en español y cada idioma tiene su archivo en js/lang/.
 // Solo se descarga el archivo del idioma elegido. Lo que no esté traducido se queda en español.
-import { usarRelato } from "./relato.js?v=202612052311";
+import { usarRelato } from "./relato.js?v=202612052315";
 
-export const IDIOMAS_DISPONIBLES = { "es-ES": null, "es-MX": "es-MX", "en-US": "en-US" };
+export const IDIOMAS_DISPONIBLES = { "es-ES": null, "es-MX": "es-MX", "en-US": "en-US", "pt-BR": "pt-BR" };
 let L = null;          // módulo del idioma activo
 let exactos = null, patrones = [], tokens = null, cod = "es-ES";
 
 export const idioma = () => cod;
 
 export async function cargarIdioma(k) {
-  cod = { es: "es-ES", "es-419": "es-MX", en: "en-US" }[k] || (k in IDIOMAS_DISPONIBLES ? k : "es-ES");
+  cod = { es: "es-ES", "es-419": "es-MX", en: "en-US", pt: "pt-BR" }[k] || (k in IDIOMAS_DISPONIBLES ? k : "es-ES");
   const archivo = IDIOMAS_DISPONIBLES[cod];
   L = archivo ? await import(`./lang/${archivo}.js${new URL(import.meta.url).search}`) : null;
   exactos = L?.TEXTOS ? new Map(Object.entries(L.TEXTOS)) : null;
