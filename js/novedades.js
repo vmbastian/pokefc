@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      "Partido. Los paneles de cada equipo muestran la media de cada Pokémon (en su puesto, o en su puesto natural si está en la banca).",
+      "Modo oscuro. Cuando sube o baja la nota de un jugador en el panel, el nombre ya no se pierde sobre el verde claro.",
       "Si aprietas el logo de Poké FC con la rueda del mouse, el inicio se abre en otra pestaña. Lo mismo con los modos del inicio y los links de créditos, condiciones y privacidad.",
       "Elige el color de tu equipo al armarlo. Se ve en la cancha y en los partidos, y si los dos equipos tienen el mismo, la visita usa otro.",
       "Torneo LIVE. Al terminar el draft se presentan todos los equipos, con los Pokémon entrando a la cancha uno por uno.",

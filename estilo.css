@@ -442,7 +442,7 @@ body.en-inicio .pie a{color:#fff}
   .panel-eq{display:block;position:sticky;top:76px;background:var(--carta);border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);max-height:calc(100vh - 92px);overflow:auto}
 }
 .panel-eq h4{margin:0 0 8px;padding-left:8px;border-left:5px solid;font-family:var(--titulo);font-size:19px;line-height:1.1}
-.pj{display:grid;grid-template-columns:46px 1fr 14px 38px;align-items:center;gap:6px;padding:2px 4px;border-radius:8px;font-size:14px;transition:background .3s;cursor:help}
+.pj{display:grid;grid-template-columns:46px 1fr auto 14px 38px;align-items:center;gap:6px;padding:2px 4px;border-radius:8px;font-size:14px;transition:background .3s;cursor:help}
 .pj img{width:46px;height:46px;object-fit:contain;image-rendering:pixelated}
 .pj-n{display:flex;flex-direction:column;min-width:0;line-height:1.2}.pj-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pj-n small{color:var(--suave);font-size:10px;font-weight:600}
@@ -1027,3 +1027,9 @@ button.dex-p:hover,.banca button.s:hover,.mote-chip:hover{box-shadow:0 0 0 2px v
 .tl-cambio li{margin:1px 0}
 @media (prefers-reduced-motion:reduce){.revela .slot img,.revela .banca .s img,.revela .slot *{animation:none}}
 .slot .base,.mj .sb{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.pj-media{font:700 12px/1 var(--titulo);background:var(--linea);color:inherit;border-radius:6px;padding:3px 6px;min-width:26px;text-align:center;opacity:.85}
+html.oscuro .pj-media{background:#2b363b;color:#e7ede8}
+/* En oscuro el destello de la nota no deja el texto blanco sobre verde claro */
+html.oscuro .pj.sube{animation-name:flash-sube-o}html.oscuro .pj.baja-n{animation-name:flash-baja-o}
+@keyframes flash-sube-o{0%{background:rgba(46,204,85,.32)}100%{background:transparent}}
+@keyframes flash-baja-o{0%{background:rgba(229,72,77,.32)}100%{background:transparent}}
