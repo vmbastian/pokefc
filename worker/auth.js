@@ -17,6 +17,7 @@
 // Armar o corregir el servidor abriendo  /discord/montar?k=ID_DEL_SERVIDOR  (roles, canales, foros, voz, bienvenida)
 // Unirse desde la web  /discord/unirse?l=es  (permiso guilds.join). Entra con idioma, rol de jugador y rango.
 // Activador cron diario "5 0 * * *" (justo después del cambio de día UTC) para publicar el campeón del día anterior.
+// Activador cron "* * * * *" (cada minuto) para dar la bienvenida en el canal y el rol 🧢 Entrenador a quien entra.
 // Activador cron "*/10 * * * *" (cada 10 minutos) para borrar salas, torneos y cola vencidos de Firestore (usa FIREBASE_SA).
 
 const VOLVER = "https://pokefc.com/";
@@ -334,6 +335,7 @@ const IDIOMAS = [
 const ROLES_EQUIPO = [
   { k: "dev", n: "🛠️ Dev", antes: ["Dev", "Creador"], c: 0xee1515, hoist: true, permisos: PERM_ARBITRO },
   { k: "arbitro", n: "🟨 Árbitro", antes: ["Árbitro", "Mod", "Moderador"], c: 0xf5b700, hoist: true, permisos: PERM_ARBITRO },
+  { k: "entrenador", n: "🧢 Entrenador", antes: ["Entrenador"], c: 0x9aa5b1, hoist: true }, // todas las personas, así los bots quedan al final de la lista
   { k: "bots", n: "🤖 Bots", antes: ["Bots", "Bot"], c: 0x5865f2, hoist: true },
 ];
 const ROLES_ACTIVIDAD = [["Fan", "Hincha", 0x1abc9c], ["Ultra", "Socio del Club", 0xe67e22], ["VIP", "Barra Brava", 0xe74c3c], ["Icon", "Leyenda del Club", 0xf1c40f]];
@@ -405,6 +407,54 @@ const REGLAS = {
     "", "🇧🇷 **Português**", "1. Respeito acima de tudo. Sem insultos, ódio ou assédio.", "2. Sem spam nem propaganda.", "3. Cada assunto no seu canal. Ideias em 💡・sugerencias e bugs em 🐛・bugs.", "4. Nada de conteúdo NSFW.", "5. Os 🟨 Árbitros têm a palavra final.",
   ].join("\n"),
 };
+const BOTONES_IDIOMA = [{ type: 1, components: [
+  { type: 2, style: 1, label: "Español", emoji: { name: "🇪🇸" }, custom_id: "idioma:es" },
+  { type: 2, style: 1, label: "English", emoji: { name: "🇺🇸" }, custom_id: "idioma:en" },
+  { type: 2, style: 1, label: "Português", emoji: { name: "🇧🇷" }, custom_id: "idioma:pt" },
+  { type: 2, style: 5, label: "Jugar · Play · Jogar", emoji: { name: "⚽" }, url: "https://pokefc.com" },
+] }];
+// Tarjeta para cada persona que entra (va en el canal de bienvenida, con los botones de idioma)
+const TARJETA = (m) => {
+  const u = m.user, nombre = u.global_name || u.username;
+  const avatar = u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=256` : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(u.id) >> 22n) % 6}.png`;
+  return {
+    content: `<@${u.id}>`, allowed_mentions: { users: [u.id] },
+    embeds: [{
+      title: `⚽ ¡${nombre} llegó a Poké FC!`, color: AMARILLO, thumbnail: { url: avatar },
+      description: [
+        "🇪🇸 ¡Bienvenido al club! Elige tu idioma abajo para ver tus canales.",
+        "🇺🇸 Welcome to the club! Pick your language below to see your channels.",
+        "🇧🇷 Bem-vindo ao clube! Escolha seu idioma abaixo para ver seus canais.",
+      ].join("\n"),
+      image: { url: "https://pokefc.com/img/bienvenida.jpg" },
+    }],
+    components: BOTONES_IDIOMA,
+  };
+};
+// Revisa quién entró desde la última pasada (activador "* * * * *"). Necesita "Server Members Intent" en el portal.
+async function bienvenidas(env) {
+  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID || !env.ENLACES) return;
+  const g = env.DISCORD_GUILD_ID, kv = env.ENLACES;
+  const ids = (await kv.get("canales", "json")) || {}, desde = await kv.get("ultima-bienvenida");
+  const roles = await (await bot(env, `/guilds/${g}/roles`)).json();
+  const entrenador = rolPorNombre(roles, "🧢 Entrenador", ["Entrenador"])?.id;
+  let miembros = [], ultimo = "0";
+  for (let i = 0; i < 5; i++) { // hasta 5000 miembros
+    const r = await bot(env, `/guilds/${g}/members?limit=1000&after=${ultimo}`);
+    if (!r.ok) throw new Error(`miembros ${r.status} ${(await r.text()).slice(0, 120)}`);
+    const pag = await r.json(); miembros.push(...pag);
+    if (pag.length < 1000) break; ultimo = pag[pag.length - 1].user.id;
+  }
+  const personas = miembros.filter((m) => !m.user.bot);
+  const ahora = new Date().toISOString();
+  if (!desde) { await kv.put("ultima-bienvenida", ahora); return; } // primera vez, no saluda a los que ya estaban
+  const nuevos = personas.filter((m) => m.joined_at > desde).sort((a, b) => (a.joined_at < b.joined_at ? -1 : 1)).slice(0, 10);
+  for (const m of nuevos) if (ids.bienvenida) await bot(env, `/channels/${ids.bienvenida}/messages`, { method: "POST", body: JSON.stringify(TARJETA(m)) });
+  if (nuevos.length) await kv.put("ultima-bienvenida", nuevos[nuevos.length - 1].joined_at);
+  // Todas las personas con el rol de entrenador (de a 20 por pasada)
+  if (entrenador) for (const m of personas.filter((x) => !x.roles.includes(entrenador)).slice(0, 20))
+    await bot(env, `/guilds/${g}/members/${m.user.id}/roles/${entrenador}`, { method: "PUT", headers: { "X-Audit-Log-Reason": "Miembro de Poké FC" } });
+}
 const BIENVENIDA = (rolJugador) => ({
   embeds: [{
     title: "⚽ ¡Bienvenido a Poké FC! · Welcome! · Bem-vindo!", color: AMARILLO,
@@ -418,12 +468,7 @@ const BIENVENIDA = (rolJugador) => ({
       "💡 Ideas → sugerencias · 🐛 Errores → bugs",
     ].join("\n"),
   }],
-  components: [{ type: 1, components: [
-    { type: 2, style: 1, label: "Español", emoji: { name: "🇪🇸" }, custom_id: "idioma:es" },
-    { type: 2, style: 1, label: "English", emoji: { name: "🇺🇸" }, custom_id: "idioma:en" },
-    { type: 2, style: 1, label: "Português", emoji: { name: "🇧🇷" }, custom_id: "idioma:pt" },
-    { type: 2, style: 5, label: "pokefc.com", emoji: { name: "⚽" }, url: "https://pokefc.com/account" },
-  ] }],
+  components: BOTONES_IDIOMA,
 });
 
 // Busca un rol por su nombre nuevo o uno viejo
@@ -498,14 +543,23 @@ async function montar(env) {
     // Orden de nuestros roles entre ellos (solo se reparten los puestos que ya ocupan, no se toca a los demás)
     // Los roles de jugador van sobre los bots
     const orden = [rol.dev, rol.arbitro, ...["Legend", "MVP", "Crack", "Pro", "Rookie"].map((n) => roles.find((x) => x.name === n)?.id),
-      ...["Icon", "VIP", "Ultra", "Fan"].map((n) => rol[n]), env.DISCORD_ROL_JUGADOR, rol.bots, rol.es, rol.en, rol.pt].filter(Boolean);
+      ...["Icon", "VIP", "Ultra", "Fan"].map((n) => rol[n]), env.DISCORD_ROL_JUGADOR, rol.entrenador, rol.bots, rol.es, rol.en, rol.pt].filter(Boolean);
     const nuestros = orden.map((id) => roles.find((x) => x.id === id)).filter(Boolean);
-    let puestos = nuestros.map((x) => x.position).sort((a, b) => b - a);
-    // Si hay empates (roles nuevos quedan todos abajo), se reparten puestos seguidos desde el más alto
-    if (new Set(puestos).size !== puestos.length) puestos = puestos.map((_, i) => Math.max(puestos[0], puestos.length) - i);
-    if (nuestros.some((x, i) => x.position !== puestos[i])) {
-      const res = await api(`/guilds/${g}/roles`, { method: "PATCH", body: JSON.stringify(nuestros.map((x, i) => ({ id: x.id, position: puestos[i] }))) });
-      log.push(res.ok ? "roles ordenados" : `⚠️ no pude ordenar los roles (${res.status}). Arrastra el rol del bot arriba de todo y vuelve a abrir este link.`);
+    // Se rehace la lista completa: nuestros roles van en bloque donde estaba el más alto de ellos, y se numera todo de nuevo.
+    // Solo se mandan los que cambian y quedan bajo el rol más alto del bot (los de arriba no los puede mover).
+    const porPuesto = (a, b) => b.position - a.position || (BigInt(a.id) < BigInt(b.id) ? 1 : -1);
+    const todos = roles.filter((x) => x.id !== g).sort(porPuesto);
+    const techo = Math.max(...roles.filter((x) => x.tags?.bot_id === yo.id).map((x) => x.position), 0);
+    const mios = new Set(nuestros.map((x) => x.id));
+    const inicio = todos.findIndex((x) => mios.has(x.id));
+    const resto = todos.filter((x) => !mios.has(x.id));
+    const nueva = [...resto.slice(0, inicio), ...nuestros, ...resto.slice(inicio)];
+    const cambios = nueva.map((x, i) => ({ id: x.id, position: nueva.length - i, antes: x.position, managed: x.managed }))
+      .filter((x) => x.position !== x.antes && x.antes < techo && x.position < techo);
+    const fueraDeOrden = nuestros.some((x, i) => i && porPuesto(nuestros[i - 1], x) > 0);
+    if (inicio >= 0 && (fueraDeOrden || cambios.length) && cambios.length) {
+      const res = await api(`/guilds/${g}/roles`, { method: "PATCH", body: JSON.stringify(cambios.map(({ id, position }) => ({ id, position }))) });
+      log.push(res.ok ? "roles ordenados" : `⚠️ no pude ordenar los roles (${res.status} ${(await res.text()).slice(0, 160)})`);
     }
 
     // --- Canales ---
@@ -591,8 +645,10 @@ async function montar(env) {
     if (desordenado) { const res = await api(`/guilds/${g}/channels`, { method: "PATCH", body: JSON.stringify(posiciones) }); log.push(res.ok ? "canales ordenados" : `⚠️ orden ${res.status}`); }
 
     // Canal AFK del servidor y notificaciones solo con menciones
-    if (hechos.afk && (guild.afk_channel_id !== hechos.afk || guild.default_message_notifications !== 1)) {
-      const res = await api(`/guilds/${g}`, { method: "PATCH", body: JSON.stringify({ afk_channel_id: hechos.afk, afk_timeout: 900, default_message_notifications: 1 }) });
+    // Los avisos de Discord al entrar se apagan, porque el bot da la bienvenida en su canal
+    const flags = (guild.system_channel_flags || 0) | 1 | 8;
+    if (hechos.afk && (guild.afk_channel_id !== hechos.afk || guild.default_message_notifications !== 1 || guild.system_channel_flags !== flags)) {
+      const res = await api(`/guilds/${g}`, { method: "PATCH", body: JSON.stringify({ afk_channel_id: hechos.afk, afk_timeout: 900, default_message_notifications: 1, system_channel_flags: flags }) });
       log.push(res.ok ? "AFK a los 15 min y notificaciones solo con menciones" : `⚠️ ajustes ${res.status}`);
     }
 
@@ -747,8 +803,9 @@ export default {
     return new Response("Poké FC auth", { status: 404 });
   },
   async scheduled(evento, env, ctx) {
-    // "5 0 * * *" publica el campeón del día. Cualquier otro activador (hoy "*/10 * * * *") limpia Firestore.
+    // "5 0 * * *" publica el campeón del día, "* * * * *" da la bienvenida y cualquier otro (hoy "*/10 * * * *") limpia Firestore.
     if (evento.cron === "5 0 * * *") ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
+    else if (evento.cron === "* * * * *") ctx.waitUntil(bienvenidas(env).catch((e) => console.log(String(e))));
     else ctx.waitUntil(limpiarVencidos(env).catch((e) => console.log(String(e))));
   },
 };
