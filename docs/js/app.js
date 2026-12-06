@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061822";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061822";
-import * as GUARDADO from "./guardado.js?v=202612061822";
-import { NOVEDADES } from "./novedades.js?v=202612061822";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061822";
-import { Azar, derivar } from "./azar.js?v=202612061822";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061902";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061902";
+import * as GUARDADO from "./guardado.js?v=202612061902";
+import { NOVEDADES } from "./novedades.js?v=202612061902";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061902";
+import { Azar, derivar } from "./azar.js?v=202612061902";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061822";
-import * as COL from "./coleccion.js?v=202612061822";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061902";
+import * as COL from "./coleccion.js?v=202612061902";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061822";
-import { filtrar, simular } from "./partido.js?v=202612061822";
-import * as NUBE from "./nube.js?v=202612061822";
-import { compartir } from "./compartir.js?v=202612061822";
-import { AVATARES } from "./avatares.js?v=202612061822";
-import * as MUS from "./musica.js?v=202612061822";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061822";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061902";
+import { filtrar, simular } from "./partido.js?v=202612061902";
+import * as NUBE from "./nube.js?v=202612061902";
+import { compartir } from "./compartir.js?v=202612061902";
+import { AVATARES } from "./avatares.js?v=202612061902";
+import * as MUS from "./musica.js?v=202612061902";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061902";
 
 const app = document.getElementById("app");
 
@@ -149,6 +149,7 @@ function confirmar(texto, { si = "Aceptar", no = "Cancelar" } = {}) {
 // ---------- Rutas: cada menú tiene su dirección (pokefc.com/daycup, /cup, /baby...) ----------
 // La flecha atrás del navegador va retrocediendo menú por menú. Dentro de una partida no cambia la dirección.
 // "n" es la profundidad en el historial. El inicio es 0 y cada menú suma 1.
+const HASH_INICIAL = location.hash;   // el link de un reto trae el equipo después del #
 const PAGINAS = {
   friendly: { m: "cpu", f: () => amistosoCPU() },
   duel: { m: "online", f: () => duelo() },
@@ -168,6 +169,8 @@ const PAGINAS = {
   news: { f: () => novedades() },
   games: { f: () => juegos() },
   pokemon: { f: () => pokemonDia() },
+  challenge: { m: "reto", f: () => reto() },
+  friends: { m: "vivo", f: () => salaAmigos() },
 };
 // Copas y Liga Bebé: si hay una partida guardada de ese modo, se retoma
 async function reanudar(modo, nuevo, abrir) {
@@ -1353,8 +1356,16 @@ async function duelo(codigoInicial = null) {
       await NUBE.subirEquipoSala(codigo, JSON.stringify(eq));
       try { localStorage.removeItem(clave); } catch (e) { /* nada */ }
     }
-    pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>Tu equipo está listo.</p><p class="sub">Esperando a que ${esc(rival().nombre)} termine su draft…</p></div>`);
+    pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>Tu equipo está listo.</p><p class="sub" id="d-esp">Esperando a que ${esc(rival().nombre)} termine su draft…</p></div>
+      <div class="fila"><button class="btn sec" id="d-salir2">Salir</button></div>`);
+    $("#d-salir2").onclick = () => { quitar(); dejarEsp(); inicio(); };
+    // Si el rival dijo que no a la revancha, se avisa en vez de esperar para siempre
+    const dejarEsp = NUBE.escucharSala(codigo, (x) => {
+      const el = document.getElementById("d-esp");
+      if (el && x?.pide?.[`r${(x.revancha || 0) - 1}`]?.[rival().uid] === false) el.textContent = `${rival().nombre} se fue de la sala.`;
+    });
     const d = await cuando((x) => x.invitado && x.equipos?.[x.anfitrion.uid] && x.equipos?.[x.invitado.uid]);
+    dejarEsp();
     // Los dos usan exactamente los mismos datos y la misma semilla, así ven el mismo partido
     const A = JSON.parse(d.equipos[d.anfitrion.uid]), B = JSON.parse(d.equipos[d.invitado.uid]);
     const lado = soyAnfitrion ? "A" : "B";
@@ -1387,6 +1398,7 @@ async function duelo(codigoInicial = null) {
       extraFinal: enlaceX(`Duelo en Poké FC · ${A.nombre} ${g1} - ${g2} ${B.nombre} ⚽`, mio, "Duelo online", [`${A.nombre} ${g1} - ${g2} ${B.nombre}`]) });
     dejar(); CONFIG.velocidad = velAntes;
     if (d.modo === "ranked") { quitar(); return finRanked(rk, `${A.nombre} ${g1} - ${g2} ${B.nombre}`, res.ganador === lado ? "Ganaste" : res.ganador ? "Perdiste" : "Empate"); }
+    let dejarPide = null;
     const otra = await new Promise((ok) => {
       pantalla(`<div class="centrado"><h2>¿Otro partido?</h2>
         <p class="sub">${esc(A.nombre)} ${g1} - ${g2} ${esc(B.nombre)}</p>
@@ -1394,7 +1406,16 @@ async function duelo(codigoInicial = null) {
         <p class="sub" id="d-msg"></p></div>${sugerenciasHTML()}`);
       $$("[data-sug]").forEach((b) => (b.onclick = () => { irDespues = b.dataset.sug; ok(false); }));
       $("#d-rev").onclick = () => ok(true); $("#d-fin").onclick = () => ok(false);
+      // Qué quiere el rival: revancha o se fue
+      dejarPide = NUBE.escucharSala(codigo, (x) => {
+        const el = document.getElementById("d-msg"), v = x?.pide?.[r]?.[rivalUid];
+        if (!el) return;
+        if ((x?.revancha || 0) > nRev || v === true) { el.innerHTML = `🔥 <b>${esc(rival().nombre)}</b> quiere la revancha.`; $("#d-rev")?.classList.add("latido"); }
+        else if (v === false) el.textContent = `${rival().nombre} se fue de la sala.`;
+      });
     });
+    dejarPide?.();
+    NUBE.marcarSala(codigo, `pide.${r}.${yoUid}`, otra).catch(() => {});
     if (!otra) break;
     // El primero que pide revancha reinicia la sala; el otro solo sigue
     if ((sala.revancha || 0) === nRev) await NUBE.revanchaSala(codigo, nRev + 1);
@@ -1523,7 +1544,8 @@ function finCopaDia(fecha) {
 function sugerenciasHTML() {
   const fecha = fechaCopaDia(), col = COL.cargar();
   const cards = [];
-  if (!col.copasDia?.[fecha]) cards.push(`<button class="sug" data-sug="daycup">${img(POR_ID.get(251))}<b>La Copa del día te espera</b><span>Todavía no la juegas hoy. Una sola oportunidad, la misma para todos.</span></button>`);
+  const { n: dias } = COL.racha(col, fecha);
+  if (!col.copasDia?.[fecha]) cards.push(`<button class="sug" data-sug="daycup">${img(POR_ID.get(251))}<b>${dias ? `🔥 No pierdas tu racha de ${dias}` : "La Copa del día te espera"}</b><span>${dias ? "Juega la Copa del día hoy para seguir sumando días." : "Todavía no la juegas hoy. Una sola oportunidad, la misma para todos."}</span></button>`);
   cards.push(`<button class="sug" data-sug="random">${img(POR_ID.get(132))}<b>Rival al azar</b><span>Entra a la cola y juega contra cualquier persona conectada.</span></button>`);
   cards.push(`<button class="sug" data-sug="pokemon">${img(pokemonDelDia("vitrina"))}<b>Pokémon del día</b><span>${esc(pokemonDelDia("vitrina").n)} y su ficha de futbolista.</span></button>`);
   const nv = versionesNov()[0];
@@ -1547,7 +1569,7 @@ async function amistosoCPU() {
   COL.guardar(col);
   const [ga, gb] = res.goles;
   await verPartido(res, eq, cpu, { extraFinal: insigniasHTML(nuevas)
-    + enlaceX(`${eq.nombre} ${ga} - ${gb} ${cpu.nombre} · amistoso en Poké FC ⚽`, eq, ga > gb ? "Victoria en el amistoso" : ga < gb ? "Amistoso" : "Empate en el amistoso", [`${eq.nombre} ${ga} - ${gb} ${cpu.nombre}`]) });
+    + `<div class="fila reto-fin">${enlaceX(`${eq.nombre} ${ga} - ${gb} ${cpu.nombre} · amistoso en Poké FC ⚽`, eq, ga > gb ? "Victoria en el amistoso" : ga < gb ? "Amistoso" : "Empate en el amistoso", [`${eq.nombre} ${ga} - ${gb} ${cpu.nombre}`])}${botonReto(eq)}</div>` });
   inicio();
 }
 
@@ -1712,10 +1734,14 @@ async function copa(delDia = false, rean = null) {
       // Ya jugada: cuenta regresiva, tu equipo de hoy, el top del ranking y otras cosas para hacer
       const fin = finCopaDia(fecha);
       const eqHoy = hecha.alin ? equipoDesdeCorta(hecha.alin, hecha.equipo) : null;
+      if (eqHoy) miEntrenador(eqHoy);
+      const racha = COL.racha(col, fecha);
       MUS.tocar(["copa-dia", "menu"]);
       pantalla(`<div class="ya-jugada"><div class="carta">${cabezaArmar(`Copa del día · ${fecha}`)}
           <div class="ya-res"><div><small>Tu resultado</small><b>${hecha.enCurso ? "—" : hecha.puntaje}</b><span>${hecha.enCurso ? "La dejaste a medias" : "puntos"}</span></div>
-            <div><small>La próxima copa sale en</small><b id="cuenta">--:--:--</b><span>Una por día, la misma para todos</span></div></div>
+            <div><small>La próxima copa sale en</small><b id="cuenta">--:--:--</b><span>Una por día, la misma para todos</span></div>
+            ${racha.n ? `<div><small>Tu racha</small><b>🔥 ${racha.n}</b><span>${racha.n === 1 ? "día" : "días seguidos"}</span></div>` : ""}</div>
+          ${hecha.enCurso ? "" : `<div class="fila res-dia">${botonResultadoDia(fecha)}${eqHoy ? botonReto(eqHoy, "⚔️ Retar con mi equipo de hoy") : ""}</div>`}
           ${eqHoy ? `<h3 style="margin:14px 0 6px">Tu equipo de hoy · ${esc(hecha.equipo)}</h3><div class="alin-rk">${canchaHTML(eqHoy)}</div>` : ""}
           <div class="fila" style="margin-top:14px"><button class="btn acento" id="ver-rank">Ranking completo</button><button class="btn sec" id="volver">Volver</button></div></div>
         <div class="carta"><h3 style="margin-top:0">🏆 Top de hoy</h3><div id="top-hoy"><p class="sub">Cargando...</p></div></div></div>
@@ -1827,10 +1853,16 @@ async function copa(delDia = false, rean = null) {
     // Puntaje: rondas superadas, más la diferencia de gol, más los goles a favor
     const gf = resultadosLlave.reduce((s, x) => s + x.gf, 0);
     const puntaje = Math.max(0, rondaFinal * 100 + 50 + difTotal + gf);
-    let aviso = "";
+    let aviso = "", rachaAviso = "";
     if (oficial) {
-      col.copasDia[fecha] = { puntaje, equipo: eq.nombre, alin: alineacionCorta(eq) };
+      col.copasDia[fecha] = { puntaje, equipo: eq.nombre, alin: alineacionCorta(eq), ronda: rondaFinal,
+        r: resultadosLlave.map((x) => (x.gano ? (x.pen ? "P" : "G") : "L")).join("") };
+      // Racha de días seguidos. A los 7 y a los 30 hay insignia.
+      const { n: dias } = COL.racha(col, fecha), nvR = [];
+      if (dias >= 7) COL.dar(col, "racha_7", nvR);
+      if (dias >= 30) COL.dar(col, "racha_30", nvR);
       COL.guardar(col);
+      rachaAviso = (dias > 1 ? ` 🔥 Llevas ${dias} días seguidos.` : "") + insigniasHTML(nvR);
       if (NUBE.usuario()) {
         try {
           const ok = await NUBE.enviarCopaDia(fecha, { equipo: eq.nombre, puntaje, ronda: Math.min(6, rondaFinal),
@@ -1840,7 +1872,8 @@ async function copa(delDia = false, rean = null) {
         } catch (e) { aviso = "No se pudo enviar el resultado al ranking."; }
       } else if (NUBE.nubeActiva()) aviso = "Entra con Google para que tus copas del día cuenten en el ranking.";
     } else aviso = "Este intento fue de práctica. El oficial de hoy ya estaba registrado.";
-    await rankingDia(`<div class="aviso">Puntaje ${puntaje}. ${aviso}</div>`);
+    await rankingDia(`<div class="aviso">Puntaje ${puntaje}. ${aviso}${rachaAviso}</div>
+      ${oficial ? `<div class="fila res-dia">${botonResultadoDia(fecha)}${botonReto(eq, "⚔️ Retar a un amigo con este equipo")}</div>` : ""}`);
     return;
   }
   inicio();
@@ -2539,7 +2572,7 @@ const fotoJugador = (j) => j.foto ? `<img src="${esc(j.foto)}" alt="${esc(j.nomb
 async function sesionParaSala(titulo, crear) {
   if (NUBE.sesion() && !(crear && NUBE.esInvitado())) return true;
   if (crear) {
-    pantalla(`<div class="centrado"><h2>${titulo}</h2><div class="aviso">Para crear una sala tienes que iniciar sesión. Así los demás saben quién organiza.</div>
+    pantalla(`<div class="centrado"><h2>${titulo}</h2><div class="aviso" id="d-pide-cuenta">Para crear una sala tienes que iniciar sesión. Así los demás saben quién organiza.</div>
       <div class="fila"><button class="btn acento" id="d-entrar">Iniciar sesión</button><button class="btn sec" id="d-unir2">Tengo un código</button><button class="btn sec" id="d-volver">Volver</button></div></div>`);
     $("#d-entrar").onclick = () => menuEntrar(); $("#d-volver").onclick = inicio;
     return new Promise((ok) => { $("#d-unir2").onclick = () => ok("codigo"); });
@@ -2757,7 +2790,7 @@ const cambiosRondaHTML = (calc, idx, yoUid) => {
 const ordenTorneo = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;
 const tablaTorneo = (jug, llave, yoUid) => tablaStats(jug, llave, ordenTorneo, { yoUid, nombre: (j) => j.eq?.nombre || j.ultimo?.nombre || j.nombre, dueno: (j) => j.nombre });
 
-async function torneoOnline(codigo = null, { clave = "" } = {}) {
+async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) {
   if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
   if (!codigo) return torneoLive();
   // Link de una sala privada con la clave incluida (/live/CODIGO#clave=...)
@@ -2814,6 +2847,9 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     const fila = Object.values(t.jugadores || {}).filter((j) => j.uid !== t.anfitrion.uid && !j.bot).sort((a, b) => a.orden - b.orden).findIndex((j) => j.uid === yoUid);
     if (fila >= 0 && Date.now() - (t.ts || 0) > NUBE.SIN_ANFITRION + fila * 20000) NUBE.tomarAnfitrion(codigo, t).catch(() => {});
   }, 20000);
+  // Sala rápida (Jugar con amigos): el link queda copiado (o se abre el menú de compartir en el celular)
+  let avisoLink = "";
+  if (rapida) { compartirTexto(`🏟️ Juguemos Poké FC. Entra a mi sala.\n${link}`); avisoLink = matchMedia("(pointer:coarse)").matches ? "" : "✅ Link copiado. Pégalo en tu grupo y espera a que entren."; }
   // ----- Sala de espera -----
   await esperar(() => t && t.estado !== "sala", () => {
     const soyAnf = t.anfitrion.uid === yoUid;
@@ -2824,15 +2860,21 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
         <div class="tl-lista">${js.map(([uid, j]) => `<div class="tl-j">${fotoJugador(j)}<b>${nomJ(j.nombre, uid)}</b>${uid === t.anfitrion.uid ? `<small>Anfitrión</small>` : ""}${uid === yoUid ? `<small class="tu">Tú</small>` : ""}${j.bot ? `<small class="bot">Bot</small>` : ""}${j.bot && soyAnf && dev ? `<button class="tl-quitar" data-quitar="${esc(uid)}" title="Quitar bot">✕</button>` : ""}</div>`).join("")}</div>
         ${soyAnf && dev ? `<div class="fila tl-bots"><button class="btn sec" id="tl-bot" ${n >= 8 ? "disabled" : ""}>🤖 Agregar bot</button>${n < 8 ? `<button class="btn sec" id="tl-llenar">Llenar sala</button>` : ""}</div>` : ""}</div>
       <div class="tl-sala-der"><div class="carta sala-espera"><p class="sub" style="margin:0">${t.privada ? "Sala privada. El link ya lleva la clave." : "Sala pública. Aparece en la lista de salas abiertas."}</p><div class="codigo-sala">${codigo}</div>
-        <div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div></div>
+        <div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div>${avisoLink ? `<p class="sub tl-copiado">${avisoLink}</p>` : ""}</div>
       <div class="carta tl-formato"><label>Formato</label>
         <div class="variantes" style="justify-content:center"><button class="var-btn ${t.modo === "vidas" ? "on" : ""}" data-modo="vidas" ${soyAnf ? "" : "disabled"}>Con vidas</button>
           <button class="var-btn ${t.modo === "llave" ? "on" : ""}" data-modo="llave" ${soyAnf && llaveOk ? "" : "disabled"}>Llave (4 u 8 jugadores)</button></div>
         <p class="sub" style="margin:8px 0 0">${t.modo === "llave" ? "Eliminación directa. Cuartos y semis a ida y vuelta, la final a un partido." : `Todos parten con ${VIDAS} vidas. Perder quita vidas según la diferencia. Si quedan impares, uno juega contra la CPU.`}</p></div></div></div>
-      ${soyAnf ? `<div class="fila tl-botones"><button class="btn acento" id="tl-empezar" ${puede ? "" : "disabled"}>Empezar el torneo</button><button class="btn sec" id="tl-salir">Salir</button></div>
+      ${soyAnf ? `<div class="fila tl-botones"><button class="btn acento" id="tl-empezar" ${puede ? "" : "disabled"}>Empezar el torneo</button>${n === 2 ? `<button class="btn acento" id="tl-duelo">Son dos. Jugar un duelo</button>` : ""}<button class="btn sec" id="tl-salir">Salir</button></div>
         <p class="sub">${n < 3 ? "Faltan jugadores. Se necesitan al menos 3." : t.modo === "llave" && !llaveOk ? "La llave necesita 4 u 8 jugadores." : "Cuando estén todos, empieza. Cada elección del draft tiene 30 segundos."}</p>`
         : `<p class="sub">Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…</p><div class="fila tl-botones"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
+    // Con dos personas no alcanza para un torneo: se pasan los dos a un duelo
+    if ($("#tl-duelo")) $("#tl-duelo").onclick = async () => {
+      $("#tl-duelo").disabled = true;
+      try { const sala = await NUBE.crearSala("normal"); await NUBE.marcarTorneo(codigo, { duelo: sala, estado: "cerrada" }); }
+      catch (e) { $("#tl-duelo").disabled = false; }
+    };
     $("#tl-salir").onclick = () => { clearInterval(latido); (soyAnf ? NUBE.salirAnfitrion(codigo, t) : NUBE.salirTorneo(codigo)).catch(() => {}); cerrar(); torneoLive(); };
     if (soyAnf && dev) {
       // Cada bot recibe un Pokémon de nombre y un entrenador al azar. Juega solo con la semilla del torneo.
@@ -2860,6 +2902,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   // El anfitrión cerró la sala antes de empezar
   if (t.estado === "cerrada" || !t.lista) {
     clearInterval(latido); cerrar();
+    if (t.duelo) { modoActual = "online"; return duelo(t.duelo); }
     pantalla(`<div class="centrado"><div class="aviso">${esc(t.anfitrion.nombre)} cerró la sala.</div><div class="fila"><button class="btn" id="d-volver">Ver salas abiertas</button></div></div>`);
     $("#d-volver").onclick = torneoLive; return;
   }
@@ -3147,10 +3190,29 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     <div class="tl-fila ${llave ? "lv-fin" : ""}">
       <div class="tl-col-cancha">${eqC ? canchaHTML(eqC) : ""}</div>
       <div class="carta tl-col-tabla"><h3>${llave ? "La llave" : "Tabla final"}</h3>${llave ? verLlave(calc.ll) : tablaTorneo(calc.jug, llave, yoUid)}
-        <div class="fila" style="margin-top:14px;justify-content:center"><button class="btn acento" id="ok">Volver al inicio</button></div></div>
+        <div class="fila" style="margin-top:14px;justify-content:center"><button class="btn acento" id="tl-rev" ${soyAnf() ? "" : "hidden"}>Otro torneo con los mismos</button><button class="btn ${soyAnf() ? "sec" : "acento"}" id="ok">Volver al inicio</button></div>
+        <p class="sub" id="tl-rev-msg" style="text-align:center">${soyAnf() ? "" : `Si ${esc(t.anfitrion.nombre)} arma otro, aparece aquí para entrar.`}</p></div>
     </div>
     ${estadisticasHTML(calc.est)}</div>`);
-  $("#ok").onclick = inicio;
+  // Revancha. El anfitrión arma otra sala igual y deja el código en esta. Los demás lo ven y entran con un toque.
+  let dejarRev = null;
+  $("#ok").onclick = () => { dejarRev?.(); inicio(); };
+  $("#tl-rev").onclick = async () => {
+    $("#tl-rev").disabled = true;
+    try {
+      const nuevo = await NUBE.crearTorneo(t.modo, { nombre: t.nombreSala || "", clave, foto2: urlEntrenador(CONFIG.entrenador || "red") });
+      await NUBE.marcarTorneo(codigo, { siguiente: nuevo });
+      dejarRev?.(); torneoOnline(nuevo, { clave });
+    } catch (e) { $("#tl-rev").disabled = false; $("#tl-rev-msg").textContent = "No se pudo crear la sala. Prueba de nuevo."; }
+  };
+  if (!soyAnf()) dejarRev = NUBE.escucharTorneo(codigo, (d) => {
+    const b = document.getElementById("tl-rev");
+    if (!b) { dejarRev?.(); dejarRev = null; return; }
+    if (!d?.siguiente) return;
+    b.hidden = false; b.textContent = "Entrar a la revancha"; b.classList.add("latido");
+    $("#tl-rev-msg").innerHTML = `🔥 <b>${esc(d.anfitrion.nombre)}</b> armó otro torneo.`;
+    b.onclick = () => { dejarRev?.(); dejarRev = null; torneoOnline(d.siguiente, { clave }); };
+  });
   clearInterval(latido);
   if (t.anfitrion.uid === yoUid) NUBE.terminarTorneo(codigo);
   try { localStorage.removeItem(`pfc_torneo_${codigo}`); } catch (e) { /* nada */ }
@@ -3292,7 +3354,7 @@ function inicio() {
           ${modo("ranked", 150, "Ranked", "1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo.")}
           <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
             ${modo("liga", 172, "Liga Bebé", "6 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div></div>
-        <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
+        <div class="pildoras">${NUBE.nubeActiva() ? `<button class="pildora amigos" data-m="amigos">${img(POR_ID.get(39))} Jugar con amigos</button>` : ""}<button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(707))} Ajustes</button>
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(35))} Ranking de hoy</button>` : ""}
           <button class="pildora" data-m="novedades">${img(POR_ID.get(441))} Novedades${CONFIG.novVista !== claveNov() ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button>
@@ -3302,7 +3364,10 @@ function inicio() {
           <a class="btn acento" href="${DISCORD}" target="_blank" rel="noopener">Quiero ayudar</a><button class="btn sec" id="trad-no">Ahora no</button></div>` : ""}
       </div>
     </section>`);
-  const rutaDe = { azar: "random", cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking", ranked: "ranked", novedades: "news", juegos: "games", pokedia: "pokemon" };
+  // Racha de la Copa del día en su botón. Si hoy no se juega todavía, avisa que se puede perder.
+  const rch = rachaDia(), bDia = $('[data-m="dia"]');
+  if (rch.n && bDia) bDia.insertAdjacentHTML("beforeend", `<em class="racha-chip ${rch.hoyJugada ? "" : "peligro"}" title="${rch.hoyJugada ? "Días seguidos jugando la Copa del día" : "Juega hoy para no perder tu racha"}">🔥 ${rch.n}</em>`);
+  const rutaDe = { amigos: "friends", azar: "random", cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking", ranked: "ranked", novedades: "news", juegos: "games", pokedia: "pokemon" };
   let guardada = null;
   $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
@@ -3612,6 +3677,114 @@ document.addEventListener("click", (e) => {
   else window.open(`https://x.com/intent/post?text=${encodeURIComponent(d.texto)}&url=${encodeURIComponent("https://pokefc.com")}`, "_blank", "noopener");
 });
 
+// ---------- Social ----------
+// Copiar o compartir un texto. En el celular abre el menú de compartir, en el PC lo copia.
+async function compartirTexto(texto, boton, listo = "¡Copiado!") {
+  const movil = matchMedia("(pointer:coarse)").matches;
+  try {
+    if (movil && navigator.share) { await navigator.share({ text: texto }); return; }
+    await navigator.clipboard.writeText(texto);
+  } catch (e) { if (e?.name === "AbortError") return; }
+  if (boton) { const antes = boton.innerHTML; boton.textContent = listo; setTimeout(() => { if (boton.isConnected) boton.innerHTML = antes; }, 2200); }
+}
+// Racha de la Copa del día
+const rachaDia = () => COL.racha(COL.cargar(), fechaCopaDia());
+// Resultado de la Copa del día para pegar en un grupo. Un cuadrito por partido de la llave.
+function textoCopaDia(fecha, h) {
+  const r = h.r || "", { n } = rachaDia();
+  const cuadros = r ? RONDAS.map((_, i) => ({ G: "🟩", P: "🟨", L: "🟥" })[r[i]] || "⬛").join("") : "";
+  const hasta = h.ronda > RONDAS.length ? "🏆 Campeón" : h.ronda ? `Hasta ${RONDAS[h.ronda - 1][0].toLowerCase()}` : "";
+  return [`Poké FC ⚽ Copa del día ${fecha}`, [hasta, `${h.puntaje} pts`].filter(Boolean).join(" · "), cuadros, n > 1 ? `🔥 ${n} días seguidos` : "", "pokefc.com/daycup"]
+    .filter(Boolean).join("\n");
+}
+const botonResultadoDia = (fecha) => `<button class="btn acento" data-res-dia="${fecha}">📋 Copiar resultado</button>`;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-res-dia]");
+  if (!b) return;
+  const h = COL.cargar().copasDia?.[b.dataset.resDia];
+  if (h) compartirTexto(textoCopaDia(b.dataset.resDia, h), b);
+});
+
+// Reto. Un link con tu equipo para que un amigo juegue contra él cuando quiera, sin estar los dos conectados.
+const aB64 = (t) => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const deB64 = (t) => decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/"))));
+function linkReto(eq) {
+  const d = { n: eq.nombre, j: (NUBE.usuario()?.displayName || CONFIG.nombreInvitado || "").slice(0, 20), a: alineacionCorta(eq),
+    e: eq.entrenador || CONFIG.entrenador || "red", c: eq.color || "", k: eq.capitan ?? -1, s: Math.random().toString(36).slice(2, 8) };
+  return `${location.origin}/challenge#r=${aB64(JSON.stringify(d))}`;
+}
+const PARA_RETO = new Map();
+const botonReto = (eq, texto = "⚔️ Retar a un amigo") => {
+  const id = `r${PARA_RETO.size}`;
+  PARA_RETO.set(id, JSON.parse(JSON.stringify(eq)));
+  return `<button class="btn sec" data-reto="${id}">${texto}</button>`;
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-reto]");
+  if (!b) return;
+  const eq = PARA_RETO.get(b.dataset.reto);
+  if (eq) compartirTexto(`⚔️ Te reto en Poké FC. Arma tu once y juega contra ${eq.nombre}.\n${linkReto(eq)}`, b, "¡Link copiado!");
+});
+function leerReto() {
+  try {
+    const h = (`${location.hash}&${HASH_INICIAL}`.match(/[#&]r=([^&]+)/) || [])[1] || "";
+    history.replaceState({ r: "challenge", n: prof }, "", `/challenge#r=${h}`);   // al recargar sigue el mismo reto
+    const d = JSON.parse(deB64(h));
+    const eq = equipoDesdeCorta(d.a, String(d.n || "Rival").slice(0, 30));
+    if (!eq || eq.casillas.some((c) => !c.jug)) return null;
+    eq.entrenador = String(d.e || "red"); eq.dt = nombreAvatar(eq.entrenador);
+    if (colorValido(d.c)) eq.color = d.c;
+    if (eq.casillas[d.k]?.jug && eq.casillas[d.k].rol !== "POR") eq.capitan = d.k;
+    return { eq, jugador: String(d.j || "").slice(0, 20), semilla: `reto-${d.s}-${d.a}` };
+  } catch (e) { return null; }
+}
+async function reto() {
+  const r = leerReto();
+  if (!r) {
+    pantalla(`<div class="centrado"><div class="aviso">Este link de reto no funciona. Pide que te lo manden de nuevo.</div><div class="fila"><button class="btn" id="volver">Volver al inicio</button></div></div>`);
+    $("#volver").onclick = inicio; return;
+  }
+  const quien = r.jugador ? esc(r.jugador) : "Un amigo";
+  const acepta = await new Promise((ok) => {
+    pantalla(`<div class="centrado reto"><h2>⚔️ ${quien} te reta</h2>
+      <p class="sub">Arma tu once y juega contra <b>${esc(r.eq.nombre)}</b>. Es al tiro, no hace falta que esté conectado.</p>
+      <div class="alin-rk reto-cancha">${canchaHTML(r.eq)}</div>
+      <div class="fila"><button class="btn acento" id="si">Aceptar el reto</button><button class="btn sec" id="no">Volver</button></div></div>`);
+    $("#si").onclick = () => ok(true); $("#no").onclick = () => ok(false);
+  });
+  if (!acepta) return inicio();
+  const rng = new Azar();
+  const { nombre, formacion } = await armarEquipo(`Reto contra ${r.eq.nombre}`);
+  const eq = miEntrenador(nuevoEquipo(nombre, formacion));
+  await draftCompletoUI(eq, new Set(), () => rng);
+  await prePartido(eq, r.eq, { titulo: `Reto de ${quien}` });
+  // La semilla sale del link y de tu equipo: el mismo once contra el mismo reto da el mismo partido
+  const res = simular(eq, r.eq, derivar(r.semilla, alineacionCorta(eq)));
+  const col = COL.cargar();
+  const nuevas = [...COL.registrarEquipo(col, eq), ...COL.registrarPartido(col, res, "A")];
+  COL.guardar(col);
+  const [ga, gb] = res.goles;
+  await verPartido(res, eq, r.eq, { titulo: "Reto", extraFinal: insigniasHTML(nuevas)
+    + `<div class="fila reto-fin">${botonReto(eq, "⚔️ Retar de vuelta")}${enlaceX(`${eq.nombre} ${ga} - ${gb} ${r.eq.nombre} · reto en Poké FC ⚽`, eq, "Reto", [`${eq.nombre} ${ga} - ${gb} ${r.eq.nombre}`])}</div>` });
+  inicio();
+}
+
+// Jugar con amigos. Crea una sala de Torneo LIVE con todo por defecto y deja el link listo para mandar.
+async function salaAmigos() {
+  if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
+  const ok = await sesionParaSala("Jugar con amigos", true);
+  if (ok === "codigo") return torneoLive();
+  if (!ok) return;
+  pantalla(`<div class="centrado"><h2>Jugar con amigos</h2><p class="sub">Armando tu sala…</p></div>`);
+  try {
+    const codigo = await NUBE.crearTorneo("vidas", { foto2: urlEntrenador(CONFIG.entrenador || "red") });
+    torneoOnline(codigo, { rapida: true });
+  } catch (e) {
+    pantalla(`<div class="centrado"><div class="aviso">No se pudo crear la sala. Prueba de nuevo.</div><div class="fila"><button class="btn" id="volver">Volver</button></div></div>`);
+    $("#volver").onclick = inicio;
+  }
+}
+
 // ---------- Arranque ----------
 // Ajustes rápidos en un desplegable bajo la ruedita. Lo demás (sprites, avatar) sigue en la página de Ajustes.
 document.getElementById("ir-ajustes").onclick = (ev) => {
@@ -3774,7 +3947,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061822")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061902")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
@@ -3787,7 +3960,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
     rutaInicial = viejaSala ? `room/${viejaSala}` : decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "");
     history.replaceState({ r: "", n: 0 }, "", "/" + (viejaSala ? "" : location.hash));
     inicio();
-    if (rutaInicial && !/^(room\/|live\/[A-Z0-9]{5}$|account$)/.test(rutaInicial)) ir(rutaInicial);
+    if (rutaInicial && !/^(room\/|live\/[A-Z0-9]{5}$|account$|friends$)/.test(rutaInicial)) ir(rutaInicial);
   } catch (e) {
     pantallaCarga.cerrar();
     pantalla(`<div class="aviso">No se pudieron cargar los datos. Recarga la página.</div>`);
@@ -3802,7 +3975,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
     subida = setTimeout(() => NUBE.subirColeccion(c).catch(() => {}), 1500);
   });
   // Sala (/room/CODIGO) y cuenta: se abren cuando la sesión esté lista
-  if (/^(room\/|live\/[A-Z0-9]{5}$|account$)/.test(rutaInicial)) {
+  if (/^(room\/|live\/[A-Z0-9]{5}$|account$|friends$)/.test(rutaInicial)) {
     let intentos = 0;
     const abrir = () => { if (NUBE.sesion() || ++intentos >= 20) ir(rutaInicial); else setTimeout(abrir, 300); };
     setTimeout(abrir, 600);

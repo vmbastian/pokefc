@@ -13,6 +13,14 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Nuevo botón Jugar con amigos en el inicio. Crea una sala de Torneo LIVE y deja el link copiado para mandarlo al grupo."],
+      ["live", "Torneo LIVE. Si en la sala quedan solo dos, el anfitrión puede pasarlos a un duelo con un toque."],
+      ["live", "Torneo LIVE. Al terminar, el anfitrión puede armar otro torneo con los mismos y los demás entran con un toque."],
+      ["amistoso", "Retos. Al terminar un amistoso o la Copa del día puedes mandar un link con tu equipo. Tu amigo arma su once y juega contra él al tiro, sin estar los dos conectados."],
+      ["amistoso", "Duelos. Al terminar ves si tu rival quiere la revancha o si se fue de la sala."],
+      ["dia", "Racha de la Copa del día. Cuenta los días seguidos que la juegas, se ve en el inicio y avisa si hoy la puedes perder. Hay insignias a los 7 y a los 30 días."],
+      ["dia", "Copiar resultado de la Copa del día, con un cuadrito por partido, tu puntaje y tu racha, listo para pegar en WhatsApp o Discord."],
+      ["general", "En Discord el bot anuncia al campeón con un botón para jugar la copa nueva y a las 20:00 recuerda quién va primero."],
     ],
   },
   {

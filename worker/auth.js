@@ -17,6 +17,7 @@
 // Armar o corregir el servidor abriendo  /discord/montar?k=ID_DEL_SERVIDOR  (roles, canales, foros, voz, bienvenida)
 // Unirse desde la web  /discord/unirse?l=es  (permiso guilds.join). Entra con idioma, rol de jugador y rango.
 // El campeón de la Copa del día se publica en la pasada de las 12:00 a 12:09 de Chile del cron de limpieza (la copa cambia a mediodía).
+// A las 20:00 de Chile, en la misma pasada, se recuerda la copa de hoy con quién va primero.
 // Activador cron "* * * * *" (cada minuto) para dar la bienvenida en el canal y el rol 🧢 Entrenador a quien entra.
 // Activador cron "*/10 * * * *" (cada 10 minutos) para borrar salas, torneos y cola vencidos de Firestore (usa FIREBASE_SA).
 
@@ -130,21 +131,27 @@ const TX = {
     nadieHoy: "Nadie la ha jugado todavía hoy.", ya: "Jugar ahora", fecha: "Usa la fecha como AAAA-MM-DD.", error: "No pude leer el ranking ahora. Inténtalo en un rato.",
     gano: (n, f) => `👑 ${n} ganó la Copa del ${f}`, termino: "¡Terminó la Copa del día! Ya está la de hoy en https://pokefc.com",
     rango: (r, p, c) => `Eres **${r}** 🏅 con ${p} partidos y ${c} copas.`, sinRango: "Todavía no tienes partidos guardados. Entra a https://pokefc.com con Discord, juega y vuelve a usar `/nivel`.",
-    inactivo: "Los rangos no están activos todavía.", desconocido: "No conozco ese comando." },
+    inactivo: "Los rangos no están activos todavía.", desconocido: "No conozco ese comando.",
+    boton: "Jugar la copa de hoy", recordar: "⏰ ¿Ya jugaste la Copa del día? Quedan pocas horas.",
+    vaPrimero: (l, n) => `Va primero **${l.nombre}** con ${l.equipo} (${l.puntaje} pts). La han jugado **${n}** entrenadores.`, nadieAun: "Nadie la ha jugado todavía. ¡Puedes ser el primero!" },
   en: { nadie: (f) => `Nobody has played the ${f} Daily Cup yet.\n[Be the first!](https://pokefc.com)`, pie: (f) => `Daily Cup ${f} · pokefc.com`,
     ranking: "🏆 Daily Cup leaderboard", copa: (f) => `📅 Daily Cup ${f}`, jugar: "⚽ Build your eleven and play at **https://pokefc.com**",
     resumen: (n, c, l) => `**${n}** trainers played it today and **${c}** won it.\n**${l.nombre}** leads with ${l.equipo} (${l.puntaje} pts).`,
     nadieHoy: "Nobody has played it yet today.", ya: "Play now", fecha: "Use the date as YYYY-MM-DD.", error: "I couldn't read the leaderboard right now. Try again soon.",
     gano: (n, f) => `👑 ${n} won the ${f} Daily Cup`, termino: "The Daily Cup is over! Today's cup is live at https://pokefc.com",
     rango: (r, p, c) => `You are **${r}** 🏅 with ${p} matches and ${c} cups.`, sinRango: "You have no saved matches yet. Log in at https://pokefc.com with Discord, play, and use `/nivel` again.",
-    inactivo: "Ranks aren't active yet.", desconocido: "I don't know that command." },
+    inactivo: "Ranks aren't active yet.", desconocido: "I don't know that command.",
+    boton: "Play today's cup", recordar: "⏰ Have you played the Daily Cup yet? Only a few hours left.",
+    vaPrimero: (l, n) => `**${l.nombre}** leads with ${l.equipo} (${l.puntaje} pts). **${n}** trainers have played it.`, nadieAun: "Nobody has played it yet. You can be the first!" },
   pt: { nadie: (f) => `Ninguém jogou a Copa do dia ${f} ainda.\n[Seja o primeiro!](https://pokefc.com)`, pie: (f) => `Copa do dia ${f} · pokefc.com`,
     ranking: "🏆 Ranking da Copa do dia", copa: (f) => `📅 Copa do dia ${f}`, jugar: "⚽ Monte seu time e jogue em **https://pokefc.com**",
     resumen: (n, c, l) => `**${n}** treinadores jogaram hoje e **${c}** venceram.\n**${l.nombre}** lidera com ${l.equipo} (${l.puntaje} pts).`,
     nadieHoy: "Ninguém jogou ainda hoje.", ya: "Jogar agora", fecha: "Use a data como AAAA-MM-DD.", error: "Não consegui ler o ranking agora. Tente daqui a pouco.",
     gano: (n, f) => `👑 ${n} venceu a Copa do dia ${f}`, termino: "A Copa do dia acabou! A de hoje já está em https://pokefc.com",
     rango: (r, p, c) => `Você é **${r}** 🏅 com ${p} partidas e ${c} copas.`, sinRango: "Você ainda não tem partidas salvas. Entre em https://pokefc.com com o Discord, jogue e use `/nivel` de novo.",
-    inactivo: "Os rankings ainda não estão ativos.", desconocido: "Não conheço esse comando." },
+    inactivo: "Os rankings ainda não estão ativos.", desconocido: "Não conheço esse comando.",
+    boton: "Jogar a copa de hoje", recordar: "⏰ Já jogou a Copa do dia? Faltam poucas horas.",
+    vaPrimero: (l, n) => `**${l.nombre}** lidera com ${l.equipo} (${l.puntaje} pts). **${n}** treinadores já jogaram.`, nadieAun: "Ninguém jogou ainda. Você pode ser o primeiro!" },
 };
 const idiomaDe = (loc = "") => (loc.startsWith("pt") ? "pt" : loc.startsWith("es") ? "es" : "en");
 function embedRanking(fecha, filas, titulo, L = TX.es) {
@@ -188,7 +195,7 @@ async function interaccion(req, env) {
       const fecha = fechaCopa(), filas = await ranking(fecha, 50), lider = filas[0];
       const campeones = filas.filter((f) => f.campeon).length;
       const desc = filas.length ? L.resumen(`${filas.length}${filas.length === 50 ? "+" : ""}`, campeones, lider) : L.nadieHoy;
-      return responder({ embeds: [{ title: L.copa(fecha), description: `${desc}\n\n[${L.ya}](https://pokefc.com)`, color: AMARILLO }] });
+      return responder({ embeds: [{ title: L.copa(fecha), description: `${desc}\n\n[${L.ya}](https://pokefc.com/daycup)`, color: AMARILLO }] });
     }
   } catch (e) {
     console.log(String(e));
@@ -243,22 +250,37 @@ async function limpiarVencidos(env) {
   console.log(`limpieza ${salas.length} salas, ${torneos.length} torneos, ${cola.length} cola`);
 }
 
+// Botón con link directo a la copa de hoy
+const botonCopa = (L) => [{ type: 1, components: [{ type: 2, style: 5, label: L.boton, emoji: { name: "⚽" }, url: "https://pokefc.com/daycup" }] }];
+// El canal general de cada idioma (es, en, pt)
+async function generales(env) {
+  const canales = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/channels`)).json();
+  const ids = (env.ENLACES && (await env.ENLACES.get("canales", "json"))) || {};
+  return [["es", "general"], ["en", "general-en"], ["pt", "geral"]].map(([k, nombre]) =>
+    [k, canales.find((x) => x.id === ids[`general_${k}`]) || canales.find((x) => x.type === 0 && (x.name === nombre || x.name === `💬・${nombre}`))]).filter(([, c]) => c);
+}
 async function publicarCampeon(env) {
   if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID) return;
   const fecha = fechaCopa(Date.now() - 36e5), filas = await ranking(fecha, 10);   // la copa que terminó hace un rato
-  const canales = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/channels`)).json();
-  const ids = (env.ENLACES && (await env.ENLACES.get("canales", "json"))) || {};
-  // Cada comunidad lo recibe en su idioma, y #copa-del-dia queda como archivo
-  const destinos = [["es", "general"], ["en", "general-en"], ["pt", "geral"]];
-  for (const [k, nombre] of destinos) {
-    const c = canales.find((x) => x.id === ids[`general_${k}`]) || canales.find((x) => x.type === 0 && (x.name === nombre || x.name === `💬・${nombre}`));
-    if (!c) continue;
+  // Cada comunidad lo recibe en su idioma, con el botón para jugar la nueva, y #copa-del-dia queda como archivo
+  for (const [k, c] of await generales(env)) {
     const L = TX[k], embed = embedRanking(fecha, filas, filas.length ? L.gano(filas[0].nombre, fecha) : L.copa(fecha), L);
-    await bot(env, `/channels/${c.id}/messages`, { method: "POST", body: JSON.stringify({ content: L.termino, embeds: [embed] }) });
+    await bot(env, `/channels/${c.id}/messages`, { method: "POST", body: JSON.stringify({ content: L.termino, embeds: [embed], components: botonCopa(L) }) });
   }
   if (env.DISCORD_CANAL_COPA) {
     const embed = embedRanking(fecha, filas, filas.length ? `👑 ${filas[0].nombre} · ${fecha}` : TX.es.copa(fecha), TX.es);
     await bot(env, `/channels/${env.DISCORD_CANAL_COPA}/messages`, { method: "POST", body: JSON.stringify({ embeds: [embed] }) });
+  }
+}
+
+// Recordatorio de la tarde (20:00 de Chile). Cuenta cómo va la copa de hoy y deja el botón para jugarla.
+async function recordarCopa(env) {
+  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID) return;
+  const fecha = fechaCopa(), filas = await ranking(fecha, 50), lider = filas[0];
+  const n = `${filas.length}${filas.length === 50 ? "+" : ""}`;
+  for (const [k, c] of await generales(env)) {
+    const L = TX[k];
+    await bot(env, `/channels/${c.id}/messages`, { method: "POST", body: JSON.stringify({ content: `${L.recordar}\n${lider ? L.vaPrimero(lider, n) : L.nadieAun}`, components: botonCopa(L) }) });
   }
 }
 
@@ -811,6 +833,7 @@ export default {
     // El de cada 10 minutos además publica el campeón en la primera pasada desde las 12:00 de Chile, cuando cambia la copa.
     const h = horaChile(evento.scheduledTime);
     if (evento.cron !== "* * * * *" && h.hour === 12 && h.minute < 10) ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
+    if (evento.cron !== "* * * * *" && h.hour === 20 && h.minute < 10) ctx.waitUntil(recordarCopa(env).catch((e) => console.log(String(e))));
     if (evento.cron === "* * * * *") ctx.waitUntil(bienvenidas(env).catch((e) => console.log(String(e))));
     else ctx.waitUntil(limpiarVencidos(env).catch((e) => console.log(String(e))));
   },
