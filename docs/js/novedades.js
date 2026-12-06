@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.1.2", fecha: "2026-12-06", hora: "15:22:06", titulo: "Arreglos y mejoras",
+    cambios: [
       ["general", "Los jugadores se mueven de forma continua y suave en la cancha, cada línea a su ritmo, sin saltos. Ya no se tapan unos con otros y el 9 espera el contragolpe cerca de la mitad."],
     ],
   },
