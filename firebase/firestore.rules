@@ -7,12 +7,6 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Partida en curso de cada jugador (para seguirla en otro dispositivo). Solo el dueño.
-    match /partidas/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.json is string && request.resource.data.json.size() < 400000;
-    }
 
     // Ranking de la Copa del día. Todos pueden leerlo.
     // Cada cuenta crea un solo resultado por día y no puede cambiarlo ni borrarlo.
