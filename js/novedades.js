@@ -1,11 +1,12 @@
 // Novedades de Poké FC. Lo más nuevo va primero. Se muestra en pokefc.com/news.
 export const NOVEDADES = [
   {
-    fecha: "2026-12-06", titulo: "Partidos vivos y duelos sincronizados",
+    fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
       "El relato va en cascada, con lo último siempre arriba.",
       "Los jugadores se mueven en la cancha. Corren, saltan al rematar, el arquero se estira y el equipo celebra los goles.",
       "Un defensa ya no remata desde su campo. Primero llega al borde del área.",
+      "Rival al azar: entra a la cola y juega contra cualquier persona conectada, con 25 segundos por elección en el draft.",
       "Duelos con botón \"Estoy listo\" y velocidad por votación.",
       "Rotom puede elegir su forma en el draft (Calor, Lavado, Frío, Ventilador o Corte).",
       "El draft se guarda paso a paso. Si recargas, sigues con la misma oferta.",
