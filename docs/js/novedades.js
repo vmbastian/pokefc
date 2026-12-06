@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Si el ataque de un Pokémon no le hace nada al rival (como Rayo contra un tipo Tierra), ya no lo usa. Le da un pase a un compañero que sí pueda y ese es el que remata. Pasa igual en el mano a mano si el que marca es inmune."],
     ],
   },
   {

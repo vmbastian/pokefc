@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612061822";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612061822";
-import { R, formato } from "./relato.js?v=202612061822";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612062233";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612062233";
+import { R, formato } from "./relato.js?v=202612062233";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -83,7 +83,7 @@ export class Partido {
     this.plantel = [this.A, this.B].flatMap((eq) => [...eq.cancha, ...eq.banca].map((j) => [eq, j]));
     this.rng = rng; this.eliminatoria = eliminatoria; this.ida = ida;
     this.lineas = []; this.eventos = []; this._jugada = null; this._nivel = 0; this._previa = true;
-    this.stats = { criticos: 0, golesCriticos: 0, evasiones: 0, remates: 0, cambios: 0, golesSuplentes: 0, golesShiny: 0, objetos: 0 };
+    this.stats = { criticos: 0, golesCriticos: 0, evasiones: 0, remates: 0, cambios: 0, golesSuplentes: 0, golesShiny: 0, objetos: 0, pasesInmune: 0 };
   }
 
   decir(m, plantilla, kw = {}, { nivel = 2, tipo = "normal", lado = null, extra = null } = {}) {
@@ -101,6 +101,11 @@ export class Partido {
   elegir(js, pesos, excluir = null) {
     const c = js.filter((j) => j !== excluir && (pesos[j.rol] || 0) > 0);
     return this.rng.choices(c, c.map((j) => pesos[j.rol]));
+  }
+  // Compañero para descargar cuando el rival es inmune al tipo del que tiene la pelota. Null si nadie le hace nada.
+  companeroUtil(at, a, rival) {
+    const pesos = at.cancha.map((j) => (j === a || j.rol === "POR" || efectividad(j.p.em[1], rival.tipos) === 0 ? 0 : (PESO_FINALIZA[j.rol] || 0) + .3));
+    return pesos.some((x) => x > 0) ? this.rng.choices(at.cancha, pesos) : null;
   }
   marcador() { return [this.A.goles, this.B.goles]; }
 
@@ -125,7 +130,7 @@ export class Partido {
   _llegada(m, at, de) {
     const rng = this.rng, L = { lado: at.lado };
     let a = this.elegir(at.cancha, PESO_FINALIZA);
-    const c = this.elegir(at.cancha, PESO_CREA, a);
+    let c = this.elegir(at.cancha, PESO_CREA, a);
     const d = this.elegir(de.cancha, PESO_DEFIENDE);
     const g = de.portero();
     const xy = (j, propio) => (propio ? [j.c.x, j.c.y] : [100 - j.c.x, 100 - j.c.y]);
@@ -152,6 +157,16 @@ export class Partido {
     } else {
       tipo = "jugada"; this.decir(m, R.JUGADA, { a: a.n, d: d.n }, L);
       vAt = a.at("REG"); vDe = d.at("DEF");
+    }
+    // Si el rival que lo marca es inmune a su tipo, no se mete al mano a mano. Descarga con un compañero que sí le haga algo.
+    if (efectividad(a.p.em[1], d.tipos) === 0) {
+      const b = this.companeroUtil(at, a, d);
+      if (b) {
+        this.stats.pasesInmune++;
+        this.decir(m, R.PASE_DUELO_INMUNE, { a: a.n, b: b.n, d: d.n }, L);
+        c = a; a = b; tipo = "jugada"; bonusTiro = 0;
+        vAt = a.at("REG"); vDe = d.at("DEF");
+      }
     }
     Object.assign(this._ev, { tipo, finaliza: a.p, finalizaXY: xy(a, true) });
     this._fase = "duelo";
@@ -202,9 +217,25 @@ export class Partido {
     }
 
     // Remate
-    this.stats.remates++; this.subir(1); this._previa = false; this._rematador = a; this._fase = "remate";
+    this.stats.remates++; this.subir(1); this._previa = false;
+    let usaEmblema = a.tiene("cinta_eleccion") || rng.random() < 0.35;
+    // Si su ataque no le hace nada al arquero (Rayo contra un tipo Tierra), no lo usa. Se la toca a un compañero que sí pueda.
+    if (usaEmblema && efectividad(a.p.em[1], g.tipos) === 0) {
+      const b = this.companeroUtil(at, a, g);
+      this._fase = "pase";
+      if (b) {
+        this.stats.pasesInmune++;
+        this.decir(m, R.PASE_INMUNE, { a: a.n, b: b.n, g: g.n, m: a.p.em[0] }, L);
+        c = a; a = b; bonusTiro = 0; tipo = "pase";
+        this._ev.remata = a.p; this._ev.remataXY = xy(a, true);
+        usaEmblema = a.tiene("cinta_eleccion") || rng.random() < 0.35;
+      } else {
+        this.decir(m, R.SIN_PASE_INMUNE, { a: a.n, g: g.n, m: a.p.em[0] }, L);
+        usaEmblema = false;
+      }
+    }
+    this._rematador = a; this._fase = "remate";
     const [emN, emT, emP] = a.p.em;
-    const usaEmblema = a.tiene("cinta_eleccion") || rng.random() < 0.35;
     if (usaEmblema) this.decir(m, R.EMBLEMA, { a: a.n, m: emN }, L);
     else this.decir(m, R.REMATE, { a: a.n }, L);
     let q = a.at("TIR") + bonusTiro + factorDuelo(emT, g.tipos) * .5;
