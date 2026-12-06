@@ -33,6 +33,19 @@ export function efectividad(tipoAtaque, tiposDef) {
   return m;
 }
 
+// Ranked. Cada Pokémon suma un segundo ataque (tiro colocado) de su otro tipo, o uno Normal si su tipo es el del emblema.
+export const ATAQUE_TIPO = {
+  normal: "Golpe Cuerpo", fire: "Lanzallamas", water: "Surf", electric: "Chispazo", grass: "Energibola", ice: "Rayo Hielo",
+  fighting: "Demolición", poison: "Bomba Lodo", ground: "Tierra Viva", flying: "Golpe Aéreo", psychic: "Psíquico", bug: "Tijera X",
+  rock: "Avalancha", ghost: "Bola Sombra", dragon: "Pulso Dragón", dark: "Triturar", steel: "Cabeza de Hierro", fairy: "Fuerza Lunar",
+};
+export function segundoAtaque(p) {
+  const emT = p.em[1], t = p.t.find((x) => x !== emT) || "normal";
+  let n = ATAQUE_TIPO[t];
+  if (n === p.em[0]) n = "Ataque Rápido";
+  return [n, t];
+}
+
 export function factorDuelo(tipoAtaque, tiposDef) {
   const m = efectividad(tipoAtaque, tiposDef);
   if (m === 0) return -10;

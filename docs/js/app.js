@@ -11,7 +11,7 @@ import * as COL from "./coleccion.js?v=202612061751";
 import * as EST from "./estadisticas.js?v=202612061751";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
   evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061751";
-import { filtrar, simular } from "./partido.js?v=202612061751";
+import { OC, filtrar, simular } from "./partido.js?v=202612061751";
 import * as NUBE from "./nube.js?v=202612061751";
 import { compartir } from "./compartir.js?v=202612061751";
 import { AVATARES } from "./avatares.js?v=202612061751";
@@ -180,6 +180,7 @@ async function reanudar(modo, nuevo, abrir) {
 }
 let prof = 0, ignorarPop = false;
 function abrirRuta(ruta, nuevo = false) {
+  temaRanked = ruta === "ranked";
   document.querySelectorAll(".modal, .modal-fondo, .overlay, .menu-flot").forEach((x) => x.remove());
   const sala = ruta.match(/^room\/([A-Z0-9]{5})$/);
   if (sala) { enJuego = true; modoActual = "online"; return duelo(sala[1]); }
@@ -206,7 +207,12 @@ window.addEventListener("popstate", async (e) => {
   prof = n;
   if (r) abrirRuta(r); else inicio();
 });
-function pantalla(html) { app.style.removeProperty("--a"); app.style.removeProperty("--b"); app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
+// Ranked tiene su propia cara. Oscuro con dorado en todas sus pantallas, aunque el resto del sitio esté en claro.
+let temaRanked = false;
+function pantalla(html) {
+  document.body.classList.toggle("rk-tema", temaRanked);
+  if (document.documentElement.classList.contains("rk-forzado") !== temaRanked) aplicarTema();
+  app.style.removeProperty("--a"); app.style.removeProperty("--b"); app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
 
 const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -920,17 +926,22 @@ function animador(res, A, B, lineas = res.lineas) {
       setTimeout(() => el.querySelector(".marca-c")?.remove(), 9000 / vel());
     }, 420);
   };
-  const mostrados = new Set(lineas.filter((l) => l.sale && l.entra).map(claveCambio));
-  const cambiosOcultos = res.lineas.filter((l) => l.sale && l.entra && !mostrados.has(claveCambio(l)))
-    .map((l) => [l.m === "ET" ? 45 : minutoNum(l.m), l]);
-  const evVistos = new Set(lineas.map((l) => l.ev).filter((x) => x !== null && x !== undefined));
-  const ocultosPorMin = new Map();
-  res.eventos.forEach((ev, i) => {
-    if (evVistos.has(i)) return;
-    const m = minutoNum(ev.min);
-    if (!ocultosPorMin.has(m)) ocultosPorMin.set(m, []);
-    ocultosPorMin.get(m).push(ev);
-  });
+  // Cambios y jugadas que no salen en el relato. Se rearman si el partido cambia (Ranked, después de cada ocasión).
+  let cambiosOcultos = [], ocultosPorMin = new Map();
+  const preparar = (lineas) => {
+    const mostrados = new Set(lineas.filter((l) => l.sale && l.entra).map(claveCambio));
+    cambiosOcultos = res.lineas.filter((l) => l.sale && l.entra && !mostrados.has(claveCambio(l)))
+      .map((l) => [l.m === "ET" ? 45 : minutoNum(l.m), l]);
+    const evVistos = new Set(lineas.map((l) => l.ev).filter((x) => x !== null && x !== undefined));
+    ocultosPorMin = new Map();
+    res.eventos.forEach((ev, i) => {
+      if (evVistos.has(i)) return;
+      const m = minutoNum(ev.min);
+      if (!ocultosPorMin.has(m)) ocultosPorMin.set(m, []);
+      ocultosPorMin.get(m).push(ev);
+    });
+  };
+  preparar(lineas);
 
   // Pases. Solo es dibujo, no toca el motor. Usa su propio sorteo, igual en todos los dispositivos.
   let h = (res.eventos.length * 7919 + res.goles[0] * 31 + res.goles[1]) >>> 0;
@@ -1053,6 +1064,7 @@ function animador(res, A, B, lineas = res.lineas) {
     }
     pase();
   };
+  linea.actualizar = preparar;
   return linea;
 }
 
@@ -1144,7 +1156,8 @@ function conMotes(texto) {
 }
 const nomPartido = (p) => conMotes(nombreCorto(p));
 
-async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null } = {}) {
+// ocasion (Ranked): se llama en cada ocasión clara. Devuelve el partido recalculado con las elecciones, o null.
+async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null } = {}) {
   if (sync) CONFIG.velocidad = 1;   // en un duelo los dos parten en x1
   prepararMotes(A, B, mio);
   const esFinal = /^Final/.test(titulo);
@@ -1209,7 +1222,8 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
     let t = seg * 1000;
     while (t > 0 && !ctl.saltar) { await dormir(Math.min(60, t)); t -= 60 * CONFIG.velocidad; }
   };
-  for (const l of lineas) {
+  for (let i = 0; i < lineas.length; i++) {
+    const l = lineas[i];
     let destino = minutoNum(l.m);
     if (l.tipo === "entretiempo") destino = 45;
     if (l.tipo === "final") destino = 90;
@@ -1226,6 +1240,16 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
     if (l.s) panel(l.s, l);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
     if (!ctl.saltar) animar(l);
+    if (l.tipo === "ocasion" && ocasion) {
+      // El partido se detiene. Lo que pasó antes no cambia, así que se sigue desde esta misma línea.
+      const nuevo = await ocasion(l);
+      if (nuevo) {
+        Object.assign(res, nuevo);
+        lineas.splice(0, lineas.length, ...filtrar(res.lineas, CONFIG.detalle));
+        animar.actualizar(lineas);
+      }
+      continue;
+    }
     await esperar(0.5 + l.t.length / 40);
   }
   resEl.textContent = `${res.goles[0]} - ${res.goles[1]}` + (res.penales ? ` (${res.penales[0]}-${res.penales[1]} p)` : "");
@@ -1336,7 +1360,15 @@ async function duelo(codigoInicial = null) {
   fijarRuta(`room/${codigo}`);
   const yoUid = NUBE.sesion().uid;
   let sala = null, esperando = null, irDespues = null;
-  const quitar = NUBE.escucharSala(codigo, (d) => { sala = d; if (esperando) esperando(d); });
+  const vigias = new Set();   // esperas con tiempo límite (ocasiones de Ranked)
+  const quitar = NUBE.escucharSala(codigo, (d) => { sala = d; if (esperando) esperando(d); vigias.forEach((f) => f(d)); });
+  const cuandoT = (cond, ms) => new Promise((ok) => {
+    if (sala && cond(sala)) return ok(sala);
+    const f = (d) => { if (d && cond(d)) { fin(); ok(d); } };
+    const t = setTimeout(() => { fin(); ok(null); }, ms);
+    const fin = () => { clearTimeout(t); vigias.delete(f); };
+    vigias.add(f);
+  });
   const cuando = (cond) => new Promise((ok) => { if (sala && cond(sala)) return ok(sala); esperando = (d) => { if (d && cond(d)) { esperando = null; ok(d); } }; });
   const link = `${location.origin}/room/${codigo}`;
   // Sala de espera hasta que entre el amigo
@@ -1350,6 +1382,7 @@ async function duelo(codigoInicial = null) {
   }
   const rival = () => (sala.anfitrion.uid === yoUid ? sala.invitado : sala.anfitrion);
   const soyAnfitrion = sala.anfitrion.uid === yoUid;
+  if (sala.modo === "ranked") { temaRanked = true; document.body.classList.add("rk-tema"); aplicarTema(); }
   let eq = null;
   for (;;) {
     // Draft propio (cada uno arma su equipo por separado)
@@ -1379,18 +1412,49 @@ async function duelo(codigoInicial = null) {
     await NUBE.marcarSala(codigo, `listos.${r}.${yoUid}`, true);
     pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>¡Listo!</p><p class="sub">Esperando a que ${esc(rival().nombre)} diga listo…</p></div>`);
     await cuando((x) => x.listos?.[r]?.[x.anfitrion.uid] && x.listos?.[r]?.[x.invitado.uid]);
-    const res = simular(A, B, derivar(d.semilla, "partido"));
-    // Ranked: el resultado se registra antes de ver el partido, así salir a mitad no lo borra
-    let rk = null;
-    if (d.modo === "ranked") {
-      const sR = res.ganador === lado ? 1 : res.ganador ? 0 : 0.5;
-      const eloYo = (soyAnfitrion ? d.anfitrion : d.invitado).elo ?? NUBE.ELO_INICIAL, eloRival = (soyAnfitrion ? d.invitado : d.anfitrion).elo ?? NUBE.ELO_INICIAL;
-      rk = await NUBE.registrarRanked(codigo, NUBE.deltaElo(eloYo, eloRival, sR), sR).catch(() => null);
-    }
-    const col = COL.cargar();
-    registrarPartido(col, res, lado);
-    if (res.ganador === lado && d.modo !== "cpu") COL.dar(col, "duelista", []);
-    COL.guardar(col);
+    const esRanked = d.modo === "ranked";
+    // Ranked: en cada ocasión clara los dos eligen (ataque y arquero) y el partido se recalcula con esas elecciones
+    const elecciones = [];
+    let res = esRanked ? simular(A, B, derivar(d.semilla, "partido"), { ocasiones: true, elecciones }) : simular(A, B, derivar(d.semilla, "partido"));
+    let rk = null, rkPromesa = null, completo = true;
+    const eloYo = (soyAnfitrion ? d.anfitrion : d.invitado).elo ?? NUBE.ELO_INICIAL, eloRival = (soyAnfitrion ? d.invitado : d.anfitrion).elo ?? NUBE.ELO_INICIAL;
+    const registrarCol = () => {
+      const col = COL.cargar();
+      registrarPartido(col, res, lado);
+      if (res.ganador === lado && d.modo !== "cpu") COL.dar(col, "duelista", []);
+      COL.guardar(col);
+    };
+    let ocasion = null;
+    if (esRanked) {
+      // Si se sale a mitad, el resultado se cuenta igual la próxima vez que entre a Ranked (con elecciones automáticas)
+      guardarPendienteRanked({ codigo, r, lado, eloYo, eloRival, ts: Date.now() });
+      const rivalUid = rival().uid;
+      let ausente = false;
+      ocasion = async (l) => {
+        if (!document.body.contains($("#res"))) { completo = false; return null; }   // ya no está mirando el partido
+        const n = l.oc, base = `oc.${r}.${n}`, ataco = l.lado === lado;
+        const cartel = cartelOcasion(l, ataco);
+        const mia = await cartel.elegir(SEG_OCASION);
+        cartel.esperando();
+        const v = mia || "-", sal = Math.random().toString(36).slice(2, 12);
+        try {
+          await NUBE.ponerSiFalta(codigo, `${base}.h.${yoUid}`, await huella(`${codigo}|${r}|${n}|${v}|${sal}`));
+          const oc = (x) => x.oc?.[r]?.[n] || {};
+          // Se espera la huella del rival. Si no llega, juega en automático (y la próxima vez se le espera menos).
+          let x = await cuandoT((y) => oc(y).h?.[rivalUid], ausente ? 4000 : 14000);
+          if (!x) await NUBE.ponerSiFalta(codigo, `${base}.h.${rivalUid}`, "-");
+          ausente = !x;
+          await NUBE.ponerSiFalta(codigo, `${base}.r.${yoUid}`, `${v}:${sal}`);
+          x = await cuandoT((y) => oc(y).h?.[rivalUid] === "-" || oc(y).r?.[rivalUid], 10000);
+          if (!x) await NUBE.ponerSiFalta(codigo, `${base}.r.${rivalUid}`, "-");
+          const fin = await cuandoT((y) => [yoUid, rivalUid].every((u) => oc(y).h?.[u] === "-" || oc(y).r?.[u]), 8000) || sala;
+          const [eA, eG] = await eleccionesDe(oc(fin), codigo, r, n, l.lado === "A" ? fin.anfitrion.uid : fin.invitado.uid, l.lado === "A" ? fin.invitado.uid : fin.anfitrion.uid);
+          elecciones[n] = [eA, eG];
+        } catch (e) { elecciones[n] = [null, null]; }
+        cartel.cerrar(elecciones[n], ataco);
+        return simular(A, B, derivar(d.semilla, "partido"), { ocasiones: true, elecciones });
+      };
+    } else registrarCol();
     // Velocidad por votación: cambia cuando los dos eligen lo mismo
     let alVoto = null;
     const rivalUid = rival().uid;
@@ -1398,10 +1462,22 @@ async function duelo(codigoInicial = null) {
     const sync = { votar: (v) => NUBE.marcarSala(codigo, `votos.${r}.${yoUid}`, v), escuchar: (cb) => { alVoto = cb; } };
     const [g1, g2] = res.goles, mio = lado === "A" ? A : B;
     const velAntes = CONFIG.velocidad;
-    await verPartido(res, A, B, { titulo: d.modo === "ranked" ? "Ranked" : "Duelo online", lado, sync,
-      extraFinal: enlaceX(`Duelo en Poké FC · ${A.nombre} ${g1} - ${g2} ${B.nombre} ⚽`, mio, "Duelo online", [`${A.nombre} ${g1} - ${g2} ${B.nombre}`]) });
+    // Ranked: el Elo se registra apenas termina el relato, con el resultado ya final
+    const alTerminar = esRanked ? () => {
+      if (!completo) return;
+      const sR = res.ganador === lado ? 1 : res.ganador ? 0 : 0.5;
+      rkPromesa = NUBE.registrarRanked(codigo, NUBE.deltaElo(eloYo, eloRival, sR), sR).catch(() => null)
+        .then((x) => { guardarPendienteRanked(null); return x; });
+      registrarCol();
+    } : null;
+    await verPartido(res, A, B, { titulo: esRanked ? "Ranked" : "Duelo online", lado, sync, ocasion, alTerminar,
+      extraFinal: esRanked ? "" : enlaceX(`Duelo en Poké FC · ${A.nombre} ${g1} - ${g2} ${B.nombre} ⚽`, mio, "Duelo online", [`${A.nombre} ${g1} - ${g2} ${B.nombre}`]) });
     dejar(); CONFIG.velocidad = velAntes;
-    if (d.modo === "ranked") { quitar(); return finRanked(rk, `${A.nombre} ${g1} - ${g2} ${B.nombre}`, res.ganador === lado ? "Ganaste" : res.ganador ? "Perdiste" : "Empate"); }
+    if (esRanked) {
+      quitar(); rk = await rkPromesa;
+      const [f1, f2] = res.goles;
+      return finRanked(rk, `${A.nombre} ${f1} - ${f2} ${B.nombre}`, res.ganador === lado ? "Ganaste" : res.ganador ? "Perdiste" : "Empate");
+    }
     const otra = await new Promise((ok) => {
       pantalla(`<div class="centrado"><h2>¿Otro partido?</h2>
         <p class="sub">${esc(A.nombre)} ${g1} - ${g2} ${esc(B.nombre)}</p>
@@ -1441,6 +1517,7 @@ async function colaAleatoria({ ranked = false, elo = 1000 } = {}) {
     }
   }
   const t0 = Date.now();
+  temaRanked = ranked;
   pantalla(`<h2>${ranked ? "Ranked" : "Rival al azar"}</h2><div class="carta sala-espera cola">${BALON_SVG.replace(`class="balon-esc"`, `class="balon-cola"`).replace(/(<\/ellipse>|<ellipse[^>]*\/>)/, "$1<g class=\"gira\">").replace("</svg>", "</g></svg>")}
     <p><b>${ranked ? "Buscando rival de tu nivel…" : "Buscando rival…"}</b> <span id="cola-t">0:00</span></p>
     <p class="sub">En cuanto aparezca alguien, empieza el draft. Cada elección tiene 25 segundos.</p>
@@ -1488,11 +1565,12 @@ async function ranked() {
       <div class="fila" style="justify-content:center"><button class="btn acento" id="rk-entrar">Iniciar sesión</button></div>`;
     $("#rk-entrar").onclick = () => menuEntrar();
   } else {
+    await resolverPendienteRanked().catch(() => {});
     NUBE.miRanked().then((r) => {
       $("#rk-yo").innerHTML = `${divisionHTML(r.elo, "grande")}<div class="rk-elo">${r.elo}<small> Elo</small></div>${progresoDiv(r.elo)}
         <p class="sub">${r.pj ? `${r.pj} ${r.pj === 1 ? "partida" : "partidas"} · ${r.pg} G · ${r.pe} E · ${r.pp} P` : "Todavía no juegas Ranked. Partes con 1000."}</p>
         <div class="fila" style="justify-content:center"><button class="btn acento" id="rk-buscar">Buscar partida</button></div>
-        <p class="sub">Draft con 25 segundos por elección y un solo partido. Ganar suma puntos y perder resta.</p>`;
+        <p class="sub">Draft con 25 segundos por elección y un solo partido. En las ocasiones claras eliges el tiro o lo que hace tu arquero.</p>`;
       $("#rk-buscar").onclick = () => { enJuego = true; modoActual = "online"; colaAleatoria({ ranked: true, elo: r.elo }); };
     }).catch(() => { $("#rk-yo").innerHTML = `<p class="sub">No se pudo cargar tu Elo. Prueba de nuevo en un rato.</p>`; });
   }
@@ -1503,6 +1581,79 @@ async function ranked() {
       : `<p class="sub">Todavía nadie juega Ranked. ¡Sé el primero!</p>`;
   }).catch(() => { $("#rk-tabla").innerHTML = `<p class="sub">No se pudo cargar la tabla.</p>`; });
 }
+// ----- Ocasiones de Ranked -----
+// En cada ocasión clara el que ataca elige tiro potente o colocado y el arquero rival elige achicar o esperar.
+// Cada uno sube primero una huella de su elección y después la revela, así nadie ve lo que eligió el otro antes de elegir.
+const SEG_OCASION = 8;
+const huella = async (texto) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+// Elección de cada uno a partir de lo que quedó en la sala. Si falta o no calza con su huella, la elige el motor (null).
+async function eleccionesDe(oc, codigo, r, n, uidAt, uidArq) {
+  const una = async (uid, validas) => {
+    const h = oc.h?.[uid], rv = oc.r?.[uid];
+    if (!h || h === "-" || !rv || rv === "-") return null;
+    const [v, sal] = rv.split(":");
+    if (!validas.includes(v)) return null;
+    return (await huella(`${codigo}|${r}|${n}|${v}|${sal}`)) === h ? v : null;
+  };
+  return [await una(uidAt, ["P", "C"]), await una(uidArq, ["A", "E"])];
+}
+const EFECTO = (x) => (x === 0 ? "No le afecta" : x >= 2 ? "Súper eficaz" : x < 1 ? "Poco eficaz" : "Eficacia normal");
+function cartelOcasion(l, ataco) {
+  document.querySelector(".ocasion")?.remove();
+  const [[n1, t1, e1], [n2, t2, e2]] = l.ataques;
+  const op = (k, titulo, mov, extra, desc, off = false) => `<button class="oc-op" data-e="${k}"${off ? " disabled" : ""}><b>${titulo}</b><span class="oc-mov">${mov}</span>${extra}<small>${desc}</small></button>`;
+  const ef = (t, e) => `<span class="oc-info">${tipoHTML(t)}<small class="oc-ef ${e >= 2 ? "bien" : e < 1 ? "mal" : ""}">${EFECTO(e)}</small></span>`;
+  const opciones = ataco
+    ? op("P", "Potente", esc(n1), ef(t1, e1), "Pega fuerte y puede ser crítico. Le gana al arquero que espera.")
+      + op("C", "Colocado", esc(n2), ef(t2, e2), l.cinta ? "Bloqueado por la Cinta Elección." : "Más seguro si el arquero adivina. Le gana al que achica.", l.cinta)
+    : op("A", "Achicar", "Salir a tapar", "", "Le gana al tiro potente.") + op("E", "Esperar", "Quedarse en la línea", "", "Le gana al tiro colocado.");
+  const el = document.createElement("div");
+  el.className = "ocasion"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Ocasión de gol");
+  el.innerHTML = `<div class="oc-caja"><div class="oc-tit">¡Ocasión!</div>
+    <div class="oc-duelo"><div>${img(l.a)}<small>${esc(nomPartido(l.a))}</small></div><span>vs</span><div>${img(l.g)}<small>${esc(nomPartido(l.g))}</small></div></div>
+    <p class="oc-sub">${ataco ? "Elige tu tiro" : "Tu arquero decide"}</p>
+    ${ataco ? "" : `<p class="oc-pista">Puede tirar ${esc(n1)} (potente) o ${esc(n2)} (colocado)</p>`}
+    <div class="oc-ops">${opciones}</div>
+    <div class="oc-barra"><i style="animation-duration:${SEG_OCASION}s"></i></div><p class="oc-esp">Si no eliges, se elige solo.</p></div>`;
+  document.body.appendChild(el);
+  return {
+    elegir: (seg) => new Promise((ok) => {
+      const t = setTimeout(() => ok(null), seg * 1000);
+      el.querySelectorAll(".oc-op:not([disabled])").forEach((b) => (b.onclick = () => {
+        clearTimeout(t); b.classList.add("on"); ok(b.dataset.e);
+      }));
+    }),
+    esperando: () => {
+      el.querySelectorAll(".oc-op").forEach((b) => (b.disabled = true));
+      el.classList.add("listo");
+      el.querySelector(".oc-esp").textContent = el.querySelector(".oc-op.on") ? "Esperando a tu rival…" : "Se eligió solo. Esperando a tu rival…";
+    },
+    cerrar: () => { el.classList.add("fuera"); setTimeout(() => el.remove(), 250); },
+  };
+}
+// Si alguien sale a mitad de un partido ranked, el resultado se cuenta la próxima vez que entra a Ranked.
+const CLAVE_PEND = "pfc_ranked_pend";
+function guardarPendienteRanked(x) { try { if (x) localStorage.setItem(CLAVE_PEND, JSON.stringify(x)); else localStorage.removeItem(CLAVE_PEND); } catch (e) { /* nada */ } }
+async function resolverPendienteRanked() {
+  let p = null; try { p = JSON.parse(localStorage.getItem(CLAVE_PEND) || "null"); } catch (e) { /* nada */ }
+  if (!p || Date.now() - p.ts < 8 * 60000) return;   // el partido todavía puede estar en curso
+  const d = await NUBE.leerSala(p.codigo).catch(() => null);
+  if (!d || d.modo !== "ranked" || !d.invitado || !d.equipos?.[d.anfitrion.uid] || !d.equipos?.[d.invitado.uid]) return guardarPendienteRanked(null);
+  const A = JSON.parse(d.equipos[d.anfitrion.uid]), B = JSON.parse(d.equipos[d.invitado.uid]);
+  const elecciones = [];
+  let res = simular(A, B, derivar(d.semilla, "partido"), { ocasiones: true, elecciones });
+  for (let n = 0; n < OC.MAX; n++) {
+    const l = res.lineas.find((x) => x.tipo === "ocasion" && x.oc === n);
+    if (!l) break;
+    const oc = d.oc?.[p.r]?.[n] || {};
+    elecciones[n] = await eleccionesDe(oc, p.codigo, p.r, n, l.lado === "A" ? d.anfitrion.uid : d.invitado.uid, l.lado === "A" ? d.invitado.uid : d.anfitrion.uid);
+    res = simular(A, B, derivar(d.semilla, "partido"), { ocasiones: true, elecciones });
+  }
+  const sR = res.ganador === p.lado ? 1 : res.ganador ? 0 : 0.5;
+  await NUBE.registrarRanked(p.codigo, NUBE.deltaElo(p.eloYo, p.eloRival, sR), sR);
+  guardarPendienteRanked(null);
+}
+
 // Pantalla final de una partida ranked, con el cambio de Elo
 async function finRanked(rk, marcador, titulo) {
   enJuego = false;
@@ -2130,11 +2281,13 @@ function caritasHTML(p) {
 const oscuroSistema = matchMedia("(prefers-color-scheme: dark)");
 const temaEfectivo = () => CONFIG.tema === "claro" || CONFIG.tema === "oscuro" ? CONFIG.tema : oscuroSistema.matches ? "oscuro" : "claro";
 function aplicarTema() {
-  if (CONFIG.tema === "claro" || CONFIG.tema === "oscuro") document.documentElement.dataset.tema = CONFIG.tema;
+  if (temaRanked) document.documentElement.dataset.tema = "oscuro";
+  else if (CONFIG.tema === "claro" || CONFIG.tema === "oscuro") document.documentElement.dataset.tema = CONFIG.tema;
   else delete document.documentElement.dataset.tema;
+  document.documentElement.classList.toggle("rk-forzado", temaRanked);
   const b = document.getElementById("ir-tema");
   // Guiño: el botón muestra el modo actual. Lunatone de noche, Solrock de día.
-  const oscuro = temaEfectivo() === "oscuro";
+  const oscuro = temaRanked || temaEfectivo() === "oscuro";
   document.documentElement.classList.toggle("oscuro", oscuro);
   if (b) b.innerHTML = `<img src="${BASE}${oscuro ? 337 : 338}.png" alt="${oscuro ? "Lunatone" : "Solrock"}">`;
   if (b) b.title = oscuro ? "Modo oscuro (Lunatone). Toca para pasar a claro" : "Modo claro (Solrock). Toca para pasar a oscuro";
@@ -3358,7 +3511,7 @@ function inicio() {
   document.title = "Poké FC · Fútbol Pokémon";   // si se entró por una ruta, su título queda atrás
   document.querySelectorAll(".modal, .modal-fondo, .overlay").forEach((x) => x.remove());
   MUS.tocar("menu");
-  enJuego = false;
+  enJuego = false; temaRanked = false;
   const r = new Azar();
   const ids = r.sample([...new Set(PORTADA)].filter((i) => POR_ID.has(i) && i !== EMBLEMA), 4);
   const [p1, p2, p3, p4] = ids.map((i) => POR_ID.get(i));

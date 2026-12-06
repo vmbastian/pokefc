@@ -13,6 +13,9 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["ranked", "Ranked. Ahora tiene su propia cara, oscura y dorada."],
+      ["ranked", "Ranked. En las ocasiones claras el partido se detiene. El que ataca elige tiro potente (su ataque emblema) o colocado (un segundo ataque de su otro tipo) y el arquero rival elige achicar o esperar. Hay 8 segundos y si no eliges se elige solo."],
+      ["ranked", "Ranked. El Elo se cuenta al final del partido. Si sales a mitad, el partido sigue con elecciones automáticas y el resultado se cuenta igual."],
       ["general", "Retratos de Mundo Misterioso. Las caras de los Pokémon salen en el relato (felices al marcar, tristes si la tiran afuera, llorando si fallan el penal), en la figura y en las notas del partido según cómo jugaron. Se apagan en Ajustes. Créditos a PMD Sprite Collab y sus artistas en /credits."],
       ["pokemon", "El Pokémon del día muestra sus caras de Mundo Misterioso con el nombre de quien las dibujó."],
       ["dia", "La Copa del día destaca en el inicio con un brillo dorado hasta que la juegas."],

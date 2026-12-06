@@ -1,11 +1,15 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612061839";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612061839";
-import { R, formato } from "./relato.js?v=202612061839";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612061849";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612061849";
+import { R, formato } from "./relato.js?v=202612061849";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
 const PROB_CRITICO = 1 / 16, PROB_EVASION = 0.04, DESGASTE = 0.0072, CAMBIOS_MAX = 3;
+// Ranked. En las ocasiones claras el que ataca elige tiro potente (emblema) o colocado (segundo ataque)
+// y el arquero elige achicar o esperar. Achicar le gana al potente y esperar al colocado.
+// El potente pega más y puede ser crítico. El colocado arriesga menos si el arquero adivina.
+export const OC = { UMBRAL: 3, MAX: 6, COLOCADO: 2, P_ACIERTA: -9, P_FALLA: 5, C_ACIERTA: -6, C_FALLA: 4 };
 const UMBRAL_FORMA_CANSANCIO = 0.6, UMBRAL_BANCO = 0.4;
 // Ventana de cambios. Del 55' al 85'. Después del 85' solo por lesión.
 // En el entretiempo solo sale alguien que esté jugando muy mal (máximo uno por equipo).
@@ -78,7 +82,9 @@ class Equipo {
 
 export class Partido {
   // ida = goles del partido de ida [A, B] cuando este es la vuelta. Se define por el global.
-  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null } = {}) {
+  // ocasiones = Ranked con elecciones. elecciones[n] = [ataque "P"|"C"|null, arquero "A"|"E"|null], null = la elige el motor.
+  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null, ocasiones = false, elecciones = [] } = {}) {
+    this.ocasiones = ocasiones; this.elecciones = elecciones || []; this.nOc = 0;
     this.A = new Equipo(eqA, "A"); this.B = new Equipo(eqB, "B");
     // Plantel completo en orden fijo, para mostrar las notas en vivo durante el relato
     this.plantel = [this.A, this.B].flatMap((eq) => [...eq.cancha, ...eq.banca].map((j) => [eq, j]));
@@ -205,12 +211,32 @@ export class Partido {
     // Remate
     this.stats.remates++; this.subir(1); this._previa = false; this._rematador = a; this._fase = "remate";
     const [emN, emT, emP] = a.p.em;
-    const usaEmblema = a.tiene("cinta_eleccion") || rng.random() < 0.35;
-    if (usaEmblema) this.decir(m, R.EMBLEMA, { a: a.n, m: emN }, L);
-    else this.decir(m, R.REMATE, { a: a.n }, L);
-    let q = a.at("TIR") + bonusTiro + factorDuelo(emT, g.tipos) * .5;
-    if (usaEmblema) q += (emP - 80) / 8;
+    let usaEmblema, q, ajuste = 0;
+    if (this.ocasiones && this.nOc < OC.MAX && a.at("TIR") + bonusTiro - g.at("POR") >= OC.UMBRAL) {
+      // Ocasión clara. Los dos sorteos se hacen siempre, así el relato previo no cambia al elegir.
+      const n = this.nOc++, rA = rng.random(), rG = rng.random();
+      const [n2, t2] = segundoAtaque(a.p), cinta = a.tiene("cinta_eleccion");
+      const el = this.elecciones[n] || [];
+      const atq = cinta ? "P" : el[0] || (rA < .5 ? "P" : "C"), arq = el[1] || (rG < .5 ? "A" : "E");
+      this.subir(2);
+      this.decir(m, R.OCASION, { a: a.n, g: g.n }, { ...L, tipo: "ocasion", extra: { oc: n, a: a.p, g: g.p, cinta,
+        ataques: [[emN, emT, efectividad(emT, g.tipos)], [n2, t2, efectividad(t2, g.tipos)]] } });
+      usaEmblema = atq === "P";
+      this.decir(m, usaEmblema ? R.EMBLEMA : R.COLOCADO, { a: a.n, m: usaEmblema ? emN : n2 }, L);
+      const acierta = usaEmblema === (arq === "A");
+      this.decir(m, arq === "A" ? R.ACHICA : R.ESPERA, { g: g.n }, { ...L, extra: { oc: n, atq, arq } });
+      q = a.at("TIR") + bonusTiro + factorDuelo(usaEmblema ? emT : t2, g.tipos) * .5;
+      if (usaEmblema) q += (emP - 80) / 8; else q += OC.COLOCADO;
+      ajuste = usaEmblema ? (acierta ? OC.P_ACIERTA : OC.P_FALLA) : (acierta ? OC.C_ACIERTA : OC.C_FALLA);
+    } else {
+      usaEmblema = a.tiene("cinta_eleccion") || rng.random() < 0.35;
+      if (usaEmblema) this.decir(m, R.EMBLEMA, { a: a.n, m: emN }, L);
+      else this.decir(m, R.REMATE, { a: a.n }, L);
+      q = a.at("TIR") + bonusTiro + factorDuelo(emT, g.tipos) * .5;
+      if (usaEmblema) q += (emP - 80) / 8;
+    }
     if (tipo === "centro") q = q * .6 + a.at("AER") * .4;
+    q += ajuste;
     const critico = usaEmblema && rng.random() < PROB_CRITICO * (a.tiene("lupa") ? 1.5 : 1);
     let gol;
     if (critico) {
