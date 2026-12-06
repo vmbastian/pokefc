@@ -15,6 +15,7 @@
 // Comandos con  /discord/interacciones  (Interactions Endpoint URL en el portal de Discord)
 // Registrar comandos una vez abriendo  /discord/registrar
 // Activador cron diario "5 0 * * *" (justo después del cambio de día UTC) para publicar el campeón del día anterior.
+// Activador cron "17 * * * *" (cada hora) para borrar salas, torneos y cola vencidos de Firestore (usa FIREBASE_SA).
 
 const VOLVER = "https://pokefc.com/";
 
@@ -194,6 +195,43 @@ const bot = (env, ruta, init = {}) => fetch(`${API}${ruta}`, { ...init, headers:
 async function registrar(env) {
   const r = await bot(env, `/applications/${env.DISCORD_CLIENT_ID}/commands`, { method: "PUT", body: JSON.stringify(COMANDOS) });
   return new Response(r.ok ? "Comandos registrados ✔" : `Error ${r.status} ${await r.text()}`, { status: r.ok ? 200 : 500, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
+
+// ----- Limpieza de Firestore -----
+// El plan gratis de Firebase no tiene TTL. Cada hora se borran los documentos con "expira" vencido, y los antiguos
+// sin "expira" (salas y torneos creados hace más de 2 días, cola sin latido hace una hora).
+// Con la cuenta de servicio las reglas no aplican. El plan gratis de Workers permite 50 subpedidos por ejecución,
+// por eso cada pasada borra a lo más 30 torneos (cada uno pide listar sus equipos). Lo que falte sale en la siguiente.
+async function limpiarVencidos(env) {
+  if (!env.FIREBASE_SA) return;
+  const H = { Authorization: `Bearer ${await accesoGoogle(env)}`, "Content-Type": "application/json" };
+  const BASE = FIRESTORE.replace(/\/documents$/, "");
+  const ahora = new Date().toISOString(), hace2d = new Date(Date.now() - 2 * 864e5).toISOString();
+  const consultar = async (padre, col, campo, valor, limite) => {
+    const r = await fetch(`${padre}:runQuery`, { method: "POST", headers: H, body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: col }], limit: limite, select: { fields: [{ fieldPath: "__name__" }] },
+      ...(campo ? { where: { fieldFilter: { field: { fieldPath: campo }, op: "LESS_THAN", value: valor } } } : {}) } }) });
+    if (!r.ok) throw new Error(`consulta ${col} ${r.status} ${(await r.text()).slice(0, 200)}`);
+    return (await r.json()).filter((x) => x.document).map((x) => x.document.name);
+  };
+  const vencidos = (col, limite) => Promise.all([
+    consultar(FIRESTORE, col, "expira", { timestampValue: ahora }, limite),
+    col === "cola" ? consultar(FIRESTORE, col, "ts", { integerValue: String(Date.now() - 3600e3) }, limite)
+      : consultar(FIRESTORE, col, "creada", { timestampValue: hace2d }, limite),
+  ]).then(([a, b]) => [...new Set([...a, ...b])]);
+  const salas = await vencidos("salas", 200), cola = await vencidos("cola", 200), torneos = (await vencidos("torneos", 30)).slice(0, 30);
+  const borrar = [...salas, ...cola];
+  for (const t of torneos) {
+    // Firestore no borra subcolecciones solo, así que van primero los equipos y la clave
+    borrar.push(...await consultar(`${BASE}/documents/${t.slice(t.indexOf("/documents/") + 11)}`, "equipos", null, null, 100));
+    borrar.push(`${t}/privado/clave`, t);
+  }
+  for (let i = 0; i < borrar.length; i += 500) {
+    const r = await fetch(`${BASE}/documents:batchWrite`, { method: "POST", headers: H,
+      body: JSON.stringify({ writes: borrar.slice(i, i + 500).map((n) => ({ delete: n })) }) });
+    if (!r.ok) throw new Error(`borrar ${r.status} ${(await r.text()).slice(0, 200)}`);
+  }
+  console.log(`limpieza ${salas.length} salas, ${torneos.length} torneos, ${cola.length} cola`);
 }
 
 async function publicarCampeon(env) {
@@ -451,6 +489,7 @@ export default {
     return new Response("Poké FC auth", { status: 404 });
   },
   async scheduled(evento, env, ctx) {
-    ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
+    if (evento.cron === "17 * * * *") ctx.waitUntil(limpiarVencidos(env).catch((e) => console.log(String(e))));
+    else ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
   },
 };
