@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061623";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061623";
-import * as GUARDADO from "./guardado.js?v=202612061623";
-import { NOVEDADES } from "./novedades.js?v=202612061623";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061623";
-import { Azar, derivar } from "./azar.js?v=202612061623";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061641";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061641";
+import * as GUARDADO from "./guardado.js?v=202612061641";
+import { NOVEDADES } from "./novedades.js?v=202612061641";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061641";
+import { Azar, derivar } from "./azar.js?v=202612061641";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612061623";
-import * as COL from "./coleccion.js?v=202612061623";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612061641";
+import * as COL from "./coleccion.js?v=202612061641";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061623";
-import { filtrar, simular } from "./partido.js?v=202612061623";
-import * as NUBE from "./nube.js?v=202612061623";
-import { compartir } from "./compartir.js?v=202612061623";
-import { AVATARES } from "./avatares.js?v=202612061623";
-import * as MUS from "./musica.js?v=202612061623";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061623";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061641";
+import { filtrar, simular } from "./partido.js?v=202612061641";
+import * as NUBE from "./nube.js?v=202612061641";
+import { compartir } from "./compartir.js?v=202612061641";
+import { AVATARES } from "./avatares.js?v=202612061641";
+import * as MUS from "./musica.js?v=202612061641";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061641";
 
 const app = document.getElementById("app");
 
@@ -1056,7 +1056,8 @@ function sugerenciasHTML() {
   if (!col.copasDia?.[fecha]) cards.push(`<button class="sug" data-sug="daycup">${img(POR_ID.get(251))}<b>La Copa del día te espera</b><span>Todavía no la juegas hoy. Una sola oportunidad, la misma para todos.</span></button>`);
   cards.push(`<button class="sug" data-sug="random">${img(POR_ID.get(132))}<b>Rival al azar</b><span>Entra a la cola y juega contra cualquier persona conectada.</span></button>`);
   cards.push(`<button class="sug" data-sug="pokemon">${img(pokemonDelDia("vitrina"))}<b>Pokémon del día</b><span>${esc(pokemonDelDia("vitrina").n)} y su ficha de futbolista.</span></button>`);
-  if (NOVEDADES[0]) cards.push(`<button class="sug" data-sug="news">${img(POR_ID.get(441))}<b>Novedades</b><span>${esc(NOVEDADES[0].titulo)}</span></button>`);
+  const nv = versionesNov()[0];
+  if (nv) cards.push(`<button class="sug" data-sug="news">${img(POR_ID.get(441))}<b>Novedades · ${nombreVersion(nv)}</b><span>${esc(nv.titulo || cambioNov(nv.cambios[0]).txt)}</span></button>`);
   return `<div class="sugerencias">${cards.join("")}</div>`;
 }
 const activarSugerencias = () => $$("[data-sug]").forEach((b) => (b.onclick = () => { abrirRutaDesdeSug(b.dataset.sug); }));
@@ -1635,13 +1636,49 @@ document.getElementById("ir-tema").onclick = () => { CONFIG.tema = temaEfectivo(
 aplicarTema();
 
 // ---------- Novedades (changelog) ----------
+// Secciones según los botones del inicio, con el mismo sprite
+const SECCIONES_NOV = [
+  ["live", "Torneo LIVE", 94], ["ranked", "Ranked", 150], ["amistoso", "Amistoso", 700], ["dia", "Copa del día", 251],
+  ["copas", "Copas", 445], ["coleccion", "Mi colección", 143], ["pokemon", "Pokémon", 25], ["general", "General", 441],
+];
+// Un texto suelto que parte con el nombre de un modo cae en su sección
+const PREFIJOS_NOV = [["Torneo LIVE. ", "live"], ["Copa en vivo. ", "live"], ["Ranked. ", "ranked"], ["Amistoso. ", "amistoso"], ["Duelos. ", "amistoso"],
+  ["Rival al azar. ", "amistoso"], ["Copa del día. ", "dia"], ["Copa roguelike. ", "copas"], ["Liga Bebé. ", "copas"], ["Copas. ", "copas"], ["Mi colección. ", "coleccion"]];
+const cambioNov = (c) => {
+  if (Array.isArray(c)) return { sec: SECCIONES_NOV.some(([k]) => k === c[0]) ? c[0] : "general", txt: c[1] };
+  const p = PREFIJOS_NOV.find(([pre]) => c.startsWith(pre));
+  return p ? { sec: p[1], txt: c.slice(p[0].length) } : { sec: "general", txt: c };
+};
+const versionesNov = () => NOVEDADES.filter((v) => v.cambios?.length);
+const claveNov = () => { const v = versionesNov()[0]; return v ? v.version || v.fecha || "nuevo" : ""; };
+const nombreVersion = (v) => (v.version ? `Versión ${v.version}` : "Lo más nuevo");
+let filtroNov = "todo";
 function novedades() {
-  CONFIG.novVista = NOVEDADES[0]?.fecha; guardarConfig();
+  CONFIG.novVista = claveNov(); guardarConfig();
   const fmt = (f) => new Intl.DateTimeFormat(document.documentElement.lang || "es", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${f}T12:00:00Z`));
-  pantalla(`<h2>Novedades</h2><p class="sub">Lo que va cambiando en Poké FC. Si encuentras un error o tienes una idea, cuéntanos en Discord.</p>
-    <div class="novedades">${NOVEDADES.map((v) => `<div class="carta nov"><div class="nov-cab"><b>${esc(v.titulo)}</b><span>${fmt(v.fecha)}</span></div>
-      <ul>${v.cambios.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}</div>
-    <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver al inicio</button></div>`);
+  const vers = versionesNov().map((v) => ({ ...v, items: v.cambios.map(cambioNov) }));
+  const hay = new Set(vers.flatMap((v) => v.items.map((i) => i.sec)));
+  const secs = SECCIONES_NOV.filter(([k]) => hay.has(k));
+  if (filtroNov !== "todo" && !hay.has(filtroNov)) filtroNov = "todo";
+  const filtros = `<div class="nov-filtros">${[["todo", "Todo", null], ...secs].map(([k, n, sp]) =>
+    `<button class="pildora${filtroNov === k ? " on" : ""}" data-nov="${k}">${sp ? img(POR_ID.get(sp)) : `<span class="nov-todo">★</span>`} ${n}</button>`).join("")}</div>`;
+  const lista = () => vers.map((v) => {
+    const solo = filtroNov !== "todo";
+    const grupos = secs.filter(([k]) => !solo || filtroNov === k)
+      .map(([k, n, sp]) => [n, sp, v.items.filter((i) => i.sec === k)]).filter((g) => g[2].length);
+    if (!grupos.length) return "";
+    return `<div class="carta nov"><div class="nov-cab"><div><span class="nov-ver">${nombreVersion(v)}</span>${v.titulo ? `<b>${esc(v.titulo)}</b>` : ""}</div>${v.fecha ? `<span>${fmt(v.fecha)}</span>` : ""}</div>
+      ${grupos.map(([n, sp, it]) => `<div class="nov-sec">${solo ? "" : `<h4>${img(POR_ID.get(sp))}${n}</h4>`}
+        <ul>${it.map((i) => `<li>${esc(i.txt)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+  }).join("");
+  pantalla(`<div class="nov-pag"><h2>Novedades</h2><p class="sub">Lo que va cambiando en Poké FC, versión por versión. Si encuentras un error o tienes una idea, cuéntanos en Discord.</p>
+    ${filtros}<div class="novedades" id="nov-lista">${lista()}</div>
+    <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver al inicio</button></div></div>`);
+  $$("[data-nov]").forEach((b) => (b.onclick = () => {
+    filtroNov = b.dataset.nov;
+    $$("[data-nov]").forEach((x) => x.classList.toggle("on", x === b));
+    $("#nov-lista").innerHTML = lista();
+  }));
   $("#volver").onclick = inicio; scrollTo(0, 0);
 }
 
@@ -2481,7 +2518,7 @@ function inicio() {
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(707))} Ajustes</button>
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(35))} Ranking de hoy</button>` : ""}
-          <button class="pildora" data-m="novedades">${img(POR_ID.get(441))} Novedades${CONFIG.novVista !== NOVEDADES[0]?.fecha ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button>
+          <button class="pildora" data-m="novedades">${img(POR_ID.get(441))} Novedades${CONFIG.novVista !== claveNov() ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button>
           <button class="pildora" data-m="juegos">${img(POR_ID.get(201))} Más juegos</button></div>
         ${TRADUCIDO_CON_IA.includes(CONFIG.idioma) && !CONFIG.avisoTrad ? `<div class="aviso-trad"><span>🌐</span><div><b>¿Nos ayudas a traducir?</b>
           <p>Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.</p></div>
@@ -2928,7 +2965,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061623")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061641")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
