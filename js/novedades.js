@@ -3,6 +3,12 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Ranked, rival al azar y duelos sincronizados",
     cambios: [
+      "Cambios desde la banca. En la previa de la Copa y la Liga Bebé, y entre rondas de los torneos, puedes subir a alguien de la banca al equipo titular. Al elegir a un suplente ves cuánto rendiría en cada puesto.",
+      "Puedes elegir si en el partido el DT hace entrar primero a los canteranos, a los experimentados o al que mejor rinde.",
+      "Los canteranos de la banca también evolucionan. Suman medio partido aunque no entren.",
+      "El capitán se elige tocándolo en la formación, en una ventana, en vez de la lista de antes.",
+      "Objetos nuevos. Se arrastran (o se tocan) sobre la formación y la ficha muestra cómo le cambian las stats y el rendimiento en su puesto.",
+      "Animación del partido. Los equipos se mueven en bloque, hay pases antes de cada jugada, el arquero saca después de atajar y la pelota ya no queda pegada a un jugador. Los cambios se ven con el que sale y el que entra.",
       "Torneo LIVE. Si te pasaron a automático y vuelves a entrar, retomas el control desde la próxima ronda.",
       "Torneo LIVE. La clave de las salas privadas sale con puntos y un ojo para verla. Arreglada la tarjeta de sala privada en la lista, que se veía apretada.",
       "Modo oscuro. Tu fila en el ranking de la Copa del día ya se lee bien, la formación elegida se marca en amarillo y los botones simples se ven.",

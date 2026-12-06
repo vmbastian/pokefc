@@ -172,9 +172,10 @@ export function revisarEvoluciones(porId, eq, res, rng, diferir = false) {
   const msgs = [];
   for (const jug of [...eq.casillas.filter((c) => c.jug).map((c) => c.jug), ...eq.banca]) {
     const p = jug.p;
-    if (esFinal(p) || !jugaron.has(p) || jug.eterna) continue;
-    jug.pj = (jug.pj || 0) + 1;
-    const nota = jugaron.get(p).nota;
+    if (esFinal(p) || jug.eterna) continue;
+    // Los de la banca que no entraron también crecen, pero a la mitad (entrenan aunque no jueguen)
+    jug.pj = (jug.pj || 0) + (jugaron.has(p) ? 1 : 0.5);
+    const nota = jugaron.has(p) ? jugaron.get(p).nota : 0;
     if (nota >= NOTA_EVOLUCION || jug.pj >= PARTIDOS_EVOLUCION) {
       const bono = eq.canteranos ? BONO_CANTERA : 0;
       const nuevo = evolucionar(porId, p, rng, bono);

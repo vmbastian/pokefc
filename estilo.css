@@ -234,6 +234,11 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .mj.B img{scale:-1 1}
 .mj.on{transform:translate(-50%,-62%) scale(1.55);z-index:5}
 .mj.cambio{animation:destello .8s}
+.mj.sale-c{animation:sale-c .42s ease-in forwards}
+.mj.entra-c{animation:entra-c .9s ease-out;z-index:6}
+.mj.entra-c::after{content:"⇅";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:700 11px/1 var(--titulo);color:#14261b;background:#f2b400;border-radius:6px;padding:2px 4px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+@keyframes sale-c{to{opacity:0;transform:translate(-50%,-62%) scale(.4) translateY(20px)}}
+@keyframes entra-c{0%{opacity:0;transform:translate(-50%,-62%) scale(.4)}55%{opacity:1;transform:translate(-50%,-62%) scale(1.5);filter:brightness(1.8)}100%{opacity:1;transform:translate(-50%,-62%) scale(1);filter:none}}
 @keyframes destello{0%,100%{filter:none}50%{filter:brightness(2.2)}}
 .bal{position:absolute;width:min(13px,2.8vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);z-index:6;transition:left .55s ease-in-out,top .55s ease-in-out;
   background:radial-gradient(circle at 50% 50%,#111 0 28%,transparent 30%),#fff;box-shadow:0 0 0 1.5px #111,0 2px 3px rgba(0,0,0,.4)}
@@ -870,3 +875,62 @@ html,body{overflow-x:clip;max-width:100%}
 .ranking tr.mio td{background:color-mix(in srgb,var(--acento) 22%,transparent);font-weight:600}
 html.oscuro .form-btn.on{background:var(--acento);color:#231a00;box-shadow:none}
 html.oscuro .btn:not(.acento):not(.sec){background:#2b363b;color:#e7ede8}
+/* Capitán y cambios en ventana, sobre la formación */
+.caja-equipo{max-width:440px;text-align:center;padding:16px 18px;max-height:calc(100vh - 24px);overflow:auto}
+.caja-equipo h3{margin:0}.caja-equipo .sub{margin:4px 0 10px}
+.caja-equipo .fila{justify-content:center;margin-top:12px}
+.cancha.mod{width:min(100%,calc(52vh * 3 / 4));max-height:none;margin:0 auto}
+.slot.ed{cursor:pointer;font:inherit}
+.slot.ed:disabled{cursor:default;opacity:.55}
+.slot.ed:not(:disabled):hover img{transform:scale(1.1)}
+.slot.ed.sel img{filter:drop-shadow(0 0 6px #f2b400) drop-shadow(0 0 2px #f2b400)}
+.slot.ed.sel .base{background:#f2b400!important}
+.slot.ed .num small,.ed-banca .num-b small{font-size:11px;margin-left:2px}
+.slot.ed .num small.mejora,.ed-banca small.mejora{color:#1f8a3a}.slot.ed .num small.empeora,.ed-banca small.empeora{color:#c0392b}
+.ed-banca{justify-content:center}
+.ed-banca .s{position:relative;cursor:pointer;border:0;padding:0;flex-direction:column}
+.ed-banca .s:hover{box-shadow:0 0 0 2px var(--acento)}
+.ed-banca .s.sel{box-shadow:0 0 0 3px #f2b400;background:rgba(242,180,0,.15)}
+.ed-banca .num-b{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font:700 12px/1.2 var(--titulo);background:#fff;color:#14261b;border-radius:6px;padding:0 5px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pre-botones{justify-content:center;margin-top:10px;gap:8px}
+.pre-botones .btn{display:inline-flex;align-items:center;gap:6px}
+.pre-botones .btn img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;margin:-6px 0}
+.pre-botones small{opacity:.7;font-weight:500}
+.pre-cambios{width:min(100%,380px);margin:0 auto}
+.pre-cambios .cancha{max-height:56vh;width:min(100%,calc(56vh * 3 / 4));margin:0 auto}
+.pre-cambios .banca{justify-content:center}
+/* Objetos sobre la formación */
+.obj-titulo{text-align:center;margin-bottom:2px}.obj-sub{text-align:center;margin-top:0}
+.obj-editor{display:grid;grid-template-columns:minmax(0,auto) minmax(280px,380px);gap:16px;justify-content:center;align-items:start}
+.obj-cancha{width:calc(64vh * 3 / 4);max-width:100%;max-height:none}
+.obj-lado{display:flex;flex-direction:column;gap:10px}
+.obj-lado .carta{padding:12px}
+.obj-lado h3{margin:0 0 6px;font-size:16px}
+.obj-lado .fila{justify-content:center;margin:0}
+.obj-lista{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.obj-chip{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--linea);background:var(--carta);color:inherit;border-radius:10px;padding:6px 8px;cursor:grab;font:inherit}
+.obj-chip .item-ico{width:28px;height:28px}
+.obj-chip span{display:flex;flex-direction:column;line-height:1.2}.obj-chip small{color:var(--suave);font-size:11.5px}
+.obj-chip em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--suave);white-space:nowrap}
+.obj-chip.usado em{color:#1f8a3a}
+.obj-chip:hover{border-color:var(--acento)}
+.obj-chip.sel{border-color:#f2b400;box-shadow:0 0 0 2px #f2b400;background:rgba(242,180,0,.12)}
+.obj-slot .obj-en{position:absolute;top:20px;left:6px;cursor:grab;line-height:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.obj-slot .obj-en .item-ico{width:24px;height:24px}
+.obj-slot.ideal img{filter:drop-shadow(0 0 5px #7cf29a)}
+.obj-slot.encima img{transform:scale(1.18);filter:drop-shadow(0 0 7px #f2b400)}
+.obj-ficha-cab{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;margin-bottom:6px}
+.obj-ficha-cab img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}
+.obj-ficha-cab .nota{margin:2px 0 0;font-size:12px}
+.obj-rinde{font-size:13px}.obj-rinde .mejora,.obj-ficha .mejora{color:#1f8a3a}.obj-rinde .empeora{color:#c0392b}
+.obj-ficha .barra{position:relative}
+.obj-ficha .barra i.extra{position:absolute;top:0;background:#34c759;border-radius:0 9px 9px 0;animation:aparece .3s}
+html.oscuro .obj-chip.usado em,html.oscuro .obj-ficha .mejora,html.oscuro .obj-rinde .mejora{color:#5ad17a}
+@media (max-width:820px){.obj-editor{grid-template-columns:1fr}.obj-cancha{width:min(100%,420px);margin:0 auto}.obj-lista{max-height:none}}
+.obj-ficha .at{grid-template-columns:34px 1fr 48px}
+.pref-c{margin-top:14px;font-size:13px;color:var(--suave);display:flex;flex-direction:column;align-items:center;gap:6px}
+.seg{display:inline-flex;border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--carta);color:inherit;font:600 12.5px/1 inherit;padding:8px 10px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--linea)}
+.seg button.on{background:var(--acento);color:#231a00}
+.obj-ficha .item-ico{width:22px;height:22px}
