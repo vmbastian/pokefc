@@ -202,8 +202,9 @@ async function registrar(env) {
 // ----- Limpieza de Firestore -----
 // El plan gratis de Firebase no tiene TTL. Cada hora se borran los documentos con "expira" vencido, y los antiguos
 // sin "expira" (salas y torneos creados hace más de 2 días, cola sin latido hace una hora).
-// Con la cuenta de servicio las reglas no aplican. El plan gratis de Workers permite 50 subpedidos por ejecución,
-// por eso cada pasada borra a lo más 30 torneos (cada uno pide listar sus equipos). Lo que falte sale en la siguiente.
+// Con la cuenta de servicio las reglas no aplican. El plan gratis de Workers permite 50 subpedidos por ejecución.
+// Son 8 consultas (salas, cola, colaRanked y torneos) más una por torneo para listar sus equipos, por eso cada pasada
+// borra a lo más 30 torneos. Lo que falte sale en la siguiente.
 async function limpiarVencidos(env) {
   if (!env.FIREBASE_SA) return;
   const H = { Authorization: `Bearer ${await accesoGoogle(env)}`, "Content-Type": "application/json" };
@@ -218,10 +219,10 @@ async function limpiarVencidos(env) {
   };
   const vencidos = (col, limite) => Promise.all([
     consultar(FIRESTORE, col, "expira", { timestampValue: ahora }, limite),
-    col === "cola" ? consultar(FIRESTORE, col, "ts", { integerValue: String(Date.now() - 3600e3) }, limite)
+    col.startsWith("cola") ? consultar(FIRESTORE, col, "ts", { integerValue: String(Date.now() - 3600e3) }, limite)
       : consultar(FIRESTORE, col, "creada", { timestampValue: hace2d }, limite),
   ]).then(([a, b]) => [...new Set([...a, ...b])]);
-  const salas = await vencidos("salas", 200), cola = await vencidos("cola", 200), torneos = (await vencidos("torneos", 30)).slice(0, 30);
+  const salas = await vencidos("salas", 200), cola = [...await vencidos("cola", 200), ...await vencidos("colaRanked", 200)], torneos = (await vencidos("torneos", 30)).slice(0, 30);
   const borrar = [...salas, ...cola];
   for (const t of torneos) {
     // Firestore no borra subcolecciones solo, así que van primero los equipos y la clave
