@@ -694,3 +694,9 @@ main:has(> .centrado) .pd-dia,main:has(> .ya-jugada) .ya-jugada,main:has(> .cent
   .vivo-conf .armar-der .cancha{height:min(calc(100vh - 230px),560px)}
   main:has(> .vivo-conf){padding-top:10px;padding-bottom:10px}
 }
+/* Ambas columnas centradas a la misma altura, con algo más de aire entre ellas */
+.armar.vivo-conf{align-items:center;column-gap:40px;justify-content:center;grid-template-columns:minmax(0,680px) auto}
+.vivo-conf .armar-der{position:relative;top:0}
+.vivo-conf .vivo-ver{position:absolute;bottom:100%;left:0;right:0;margin-bottom:6px}
+@media (min-width:900px) and (max-height:900px){.armar.vivo-conf{grid-template-columns:minmax(0,760px) auto}}
+.vivo-ops .variantes{flex-wrap:nowrap;white-space:nowrap}
