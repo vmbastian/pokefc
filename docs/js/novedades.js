@@ -13,6 +13,9 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Rotom y sus formas suben harto y cada una tiene su puesto. Rotom es un extremo flecha, Frío y Lavado son defensas, Corte y Calor son volantes de contención y Ventilador puede ir al arco."],
+      ["pokemon", "Tynamo, Eelektrik y Eelektross ahora son extremos o laterales, y Eelektross quedó de los mejores extremos del juego."],
+      ["pokemon", "Suben Primarina (y su línea), Kilowattrel y Scrafty."],
     ],
   },
   {
