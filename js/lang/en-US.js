@@ -211,6 +211,7 @@ export const TEXTOS = {
   // Loading screen
   "Inflando la pelota…": "Pumping up the ball…", "Marcando la cancha…": "Lining the field…", "Atando los botines…": "Lacing up the cleats…",
   "Calentando en la banca…": "Warming up on the bench…", "Revisando el VAR…": "Checking VAR…", "Cortando el pasto…": "Mowing the grass…", "Leyendo la alineación…": "Reading the lineup…",
+  "Los equipos": "The teams", "A jugar": "Let's play", "Color del equipo": "Team color", "Cambios desde la ronda anterior": "Changes since the last round", "Salir del torneo": "Leave the tournament", "Eres espectador. Toca un partido para mirarlo en vivo.": "You're a spectator. Tap a match to watch it live.", "Todo el plantel mejora": "The whole squad improves", "Morado": "Purple", "Naranjo": "Orange", "Azul": "Blue", "Rojo": "Red", "Verde": "Green", "Amarillo": "Yellow", "Rosado": "Pink", "Celeste": "Sky blue", "Café": "Brown", "Negro": "Black", "Blanco": "White", "Vidas": "Lives", "Estado": "Status",
 };
 
 // Texts with values inside (regex over the full text)

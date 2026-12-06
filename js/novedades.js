@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      "Elige el color de tu equipo al armarlo. Se ve en la cancha y en los partidos, y si los dos equipos tienen el mismo, la visita usa otro.",
+      "Torneo LIVE. Al terminar el draft se presentan todos los equipos, con los Pokémon entrando a la cancha uno por uno.",
+      "Torneo LIVE. La tabla trae partidos jugados, ganados, empatados y perdidos, penales ganados y perdidos, goles a favor, en contra y diferencia.",
+      "Torneo LIVE. Antes de cada ronda ves qué cambió en cada equipo (evoluciones, fichajes, cambios desde la banca, objetos y entrenamientos).",
+      "Torneo LIVE. Si quedas eliminado sigues como espectador y puedes mirar en vivo el partido que quieras, o salir del torneo cuando quieras.",
       "Polteageist mejora (más tiro, pase y regate) y estrena habilidad, Armadura Frágil (RIT +4, REG +3).",
       "Meowscarada ahora sale como extremo y delantero en vez de lateral, con un poco más de tiro.",
       "Cambios desde la banca. En la previa de la Copa y la Liga Bebé, y entre rondas de los torneos, puedes subir a alguien de la banca al equipo titular. Al elegir a un suplente ves cuánto rendiría en cada puesto.",

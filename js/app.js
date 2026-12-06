@@ -38,7 +38,19 @@ function baseDe(id) { let x = id; while (PREVIA.has(x)) x = PREVIA.get(x); retur
 function miEntrenador(eq) {
   const s = CONFIG.entrenador || "red";
   eq.entrenador = s; eq.dt = nombreAvatar(s);
+  if (CONFIG.colorEq) eq.color = CONFIG.colorEq;
   return eq;
+}
+// Colores de equipo. El primero y el segundo son los de siempre (local y visita).
+const COLORES_EQ = [["#6d5bd0", "Morado"], ["#e0623a", "Naranjo"], ["#2c6fd6", "Azul"], ["#d64545", "Rojo"], ["#2f9e4f", "Verde"],
+  ["#f2b705", "Amarillo"], ["#e05fa8", "Rosado"], ["#16a3b8", "Celeste"], ["#8a5a2b", "Café"], ["#2b2b2b", "Negro"], ["#f4f4f4", "Blanco"]];
+const colorValido = (c) => (COLORES_EQ.some(([x]) => x === c) ? c : null);
+// Si los dos equipos eligieron el mismo color, la visita usa otro
+function coloresPartido(A, B) {
+  const a = colorValido(A?.color) || COLORES_EQ[0][0];
+  let b = colorValido(B?.color) || COLORES_EQ[1][0];
+  if (b === a) b = [COLORES_EQ[1][0], COLORES_EQ[0][0], COLORES_EQ[2][0]].find((c) => c !== a);
+  app.style.setProperty("--a", a); app.style.setProperty("--b", b);
 }
 const SILUETA = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='24' r='14' fill='%23889'/><path d='M14 76c2-22 14-32 26-32s24 10 26 32z' fill='%23889'/></svg>`).replace(/%2523/g, "%23").replace(/'/g, "%27");
 const imgEntrenador = (s, extra = "") => { const a = artistaDe(s); return `<img src="${urlEntrenador(s)}" alt="" ${a ? `data-by="${esc(a)}"` : ""} ${extra} onerror="this.onerror=null;this.src='${SILUETA}'">`; };
@@ -190,7 +202,7 @@ window.addEventListener("popstate", async (e) => {
   prof = n;
   if (r) abrirRuta(r); else inicio();
 });
-function pantalla(html) { app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
+function pantalla(html) { app.style.removeProperty("--a"); app.style.removeProperty("--b"); app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
 
 const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -359,7 +371,7 @@ document.addEventListener("click", (e) => {
 const LINEAS_CANCHA = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
     <div class="l" style="left:calc(50% - 15%);width:30%;aspect-ratio:1;top:50%;transform:translateY(-50%);border-radius:50%"></div>
     <div class="l" style="left:22%;right:22%;bottom:-2px;height:15%"></div><div class="l" style="left:22%;right:22%;top:-2px;height:15%"></div>`;
-function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } = {}) {
+function canchaHTML(eq, { oferta = null, clic = false, colorBase = colorValido(eq.color) || "var(--a)" } = {}) {
   const lineas = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
     <div class="l" style="left:calc(50% - 15%);width:30%;aspect-ratio:1;top:50%;transform:translateY(-50%);border-radius:50%"></div>
     <div class="l" style="left:22%;right:22%;bottom:-2px;height:15%"></div><div class="l" style="left:22%;right:22%;top:-2px;height:15%"></div>`;
@@ -374,7 +386,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } 
     const puede = clic && oferta && c.rol !== "POR";
     const r = oferta ? ratingEn(oferta, c, pie(oferta)) : null;
     return `<button class="slot ${puede ? "puede" : ""}" style="${pos}" data-slot="${i}" ${puede ? "" : "disabled"}>
-      <div class="hueco" title="${SIGLAS[c.etq] || c.etq}">${c.etq}</div>${r !== null && c.rol !== "POR" ? `<span class="num ${r >= 80 ? "alto" : ""}">${r}</span>` : ""}</button>`;
+      <div class="hueco" title="${SIGLAS[c.etq] || c.etq}"${colorValido(eq.color) ? ` style="background:color-mix(in srgb,${eq.color} 55%,transparent)"` : ""}>${c.etq}</div>${r !== null && c.rol !== "POR" ? `<span class="num ${r >= 80 ? "alto" : ""}">${r}</span>` : ""}</button>`;
   }).join("");
   return `<div class="cancha">${lineas}${slots}</div>`;
 }
@@ -496,6 +508,7 @@ function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
   if (CONFIG.club) nombreDefecto = CONFIG.club;   // se recuerda el último nombre de club
   return new Promise((res) => {
     let form = CONFIG.formacion && FORMACIONES[CONFIG.formacion] ? CONFIG.formacion : "4-3-3 Contención";
+    let color = colorValido(CONFIG.colorEq) || COLORES_EQ[0][0];
     const render = () => {
       pantalla(`<div class="armar"><div class="carta armar-izq">${cabezaArmar(titulo)}
           <label for="nom">Nombre del equipo</label><input type="text" id="nom" maxlength="22" value="${esc(nombreDefecto)}">
@@ -503,12 +516,15 @@ function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
           <div class="form-grid">${Object.keys(VARIANTES).map((b) => `<button class="form-btn ${b === baseFormacion(form) ? "on" : ""}" data-f="${VARIANTES[b][0]}">${b}</button>`).join("")}</div>
           ${VARIANTES[baseFormacion(form)].length > 1 ? `<div class="variantes">${VARIANTES[baseFormacion(form)].map((v) => `<button class="var-btn ${v === form ? "on" : ""}" data-f="${v}">${v.slice(baseFormacion(v).length + 1)}</button>`).join("")}</div>` : ""}
           <p class="sub" style="margin:8px 0 0">${DESC_VARIANTE[form] || ""}</p>
+          <label style="margin-top:14px">Color del equipo</label>
+          <div class="colores-eq">${COLORES_EQ.map(([c, n]) => `<button class="color-eq ${c === color ? "on" : ""}" data-c="${c}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>
           <div class="fila" style="margin-top:18px"><button class="btn acento" id="ok">Empezar el draft</button></div>
-        </div><div class="armar-der">${canchaHTML(nuevoEquipo("", form))}</div></div>`);
+        </div><div class="armar-der">${canchaHTML({ ...nuevoEquipo("", form), color })}</div></div>`);
       $$("[data-f]").forEach((b) => (b.onclick = () => { nombreDefecto = $("#nom").value; form = b.dataset.f; render(); }));
+      $$("[data-c]").forEach((b) => (b.onclick = () => { nombreDefecto = $("#nom").value; color = b.dataset.c; render(); }));
       $("#ok").onclick = () => {
         const nombre = ($("#nom").value.trim() || "Atlético Paleta").slice(0, 22);
-        CONFIG.formacion = form; CONFIG.club = nombre; guardarConfig(); res({ nombre, formacion: form });
+        CONFIG.formacion = form; CONFIG.club = nombre; CONFIG.colorEq = color; guardarConfig(); res({ nombre, formacion: form, color });
       };
     };
     render();
@@ -685,6 +701,7 @@ function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el par
       <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL} ${botonAyuda()}</h3><p class="sub pre-sub">${A.ciudad ? procedencia(A) : fijo ? "Local" : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub pre-sub">${B.ciudad ? procedencia(B) : fijo ? "Visita" : "Rival"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""} ${sinergiaEevee(B)}</p>${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
+    coloresPartido(A, B);
     $("#ok").onclick = () => res();
     if (mio) $("#ren-eq").onclick = () => {
       const h = $("#nom-eq");
@@ -1034,6 +1051,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
       <button class="btn sec ver-cancha" id="vercancha">${CONFIG.sinCancha ? "Ver cancha" : "Sin cancha"}</button></div></div>
     <div id="fin"></div><div class="relato" id="relato"></div></div><aside class="panel-eq" id="panel-B"></aside></div>`);
   app.classList.add("partido-ancho");
+  coloresPartido(A, B);
   const panel = panelesEnVivo(res, A, B);
   if (CONFIG.sinCancha) $("#mini").classList.add("oculta");
   $("#vercancha").onclick = () => {
@@ -2105,8 +2123,7 @@ async function copaVivo() {
   jug.forEach((j) => COL.registrarEquipo(col, j.eq));
   COL.guardar(col);
   const orden = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;   // vivos por vidas, el resto por diferencia de goles
-  const tabla = () => `<table class="tabla-vidas">${[...jug].sort(orden).map((j) =>
-    `<tr><td><b>${esc(j.eq.nombre)}</b></td><td>${llave ? (j.vidas > 0 ? "Sigue en carrera" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">${"♥".repeat(j.vidas)}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
+  const tabla = () => tablaStats(jug, llave, orden);
   let ultimo = new Map();
   const est = {};
   for (let ronda = 1; ronda <= 15; ronda++) {
@@ -2142,6 +2159,7 @@ async function copaVivo() {
       const d = llave ? 1 : dano(Math.abs(ga - gb), ronda, !!res.penales);
       if (!a.cpu) a.dif += ga - gb;
       if (!b.cpu) b.dif += gb - ga;
+      anotarStats(a, b, res);
       let extra = "";
       for (const [x, l] of [[a, "A"], [b, "B"]]) {
         if (x.cpu) continue;
@@ -2365,6 +2383,23 @@ const tramosAuto = (t, uid) => { const a = t?.auto?.[uid]; return Array.isArray(
 const autoEnRonda = (t, uid, r) => tramosAuto(t, uid).filter((x) => x <= r).length % 2 === 1;
 const autoAhora = (t, uid) => tramosAuto(t, uid).length % 2 === 1;
 
+// Estadísticas de cada equipo en el torneo. PE son los empates que se definieron a penales.
+const anotarStats = (a, b, res) => {
+  const [ga, gb] = res.goles;
+  for (const [x, f, c, l] of [[a, ga, gb, "A"], [b, gb, ga, "B"]]) {
+    if (x.cpu) continue;
+    const s = x.s || (x.s = { pj: 0, pg: 0, pe: 0, pp: 0, png: 0, pnp: 0, gf: 0, gc: 0 });
+    s.pj++; s.gf += f; s.gc += c;
+    if (f > c) s.pg++; else if (f < c) s.pp++;
+    else { s.pe++; if (res.ganador === l) s.png++; else s.pnp++; }
+  }
+};
+const COLS_TABLA = [["pj", "PJ", "Partidos jugados"], ["pg", "PG", "Partidos ganados"], ["pe", "PE", "Empates (se definen a penales)"], ["pp", "PP", "Partidos perdidos"],
+  ["png", "PnG", "Penales ganados"], ["pnp", "PnP", "Penales perdidos"], ["gf", "GF", "Goles a favor"], ["gc", "GC", "Goles en contra"]];
+const tablaStats = (jug, llave, orden, { yoUid = null, nombre = (j) => j.eq.nombre, dueno = null } = {}) =>
+  `<div class="tabla-scroll"><table class="tabla-vidas tabla-stats"><thead><tr><th class="izq">Equipo</th><th>${llave ? "Estado" : "Vidas"}</th>${COLS_TABLA.map(([k, c, t]) => `<th class="st st-${k}" title="${t}">${c}</th>`).join("")}<th title="Diferencia de goles">DG</th></tr></thead><tbody>${[...jug].sort(orden).map((j) =>
+    `<tr class="${yoUid && j.uid === yoUid ? "mio" : ""}"><td class="izq"><b>${esc(nombre(j))}</b>${dueno ? `<small class="tl-dueno"> ${esc(dueno(j))}</small>` : ""}</td><td>${llave ? (j.vidas > 0 ? "Sigue" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">♥</span> ${j.vidas}` : "Eliminado"}</td>${COLS_TABLA.map(([k]) => `<td class="st st-${k}">${j.s?.[k] || 0}</td>`).join("")}<td><b>${j.dif > 0 ? "+" : ""}${j.dif}</b></td></tr>`).join("")}</tbody></table></div>`;
+
 function calcularTorneo(t, docs, hasta) {
   const llave = t.modo === "llave";
   const enAuto = (uid, r) => autoEnRonda(t, uid, r);
@@ -2402,6 +2437,7 @@ function calcularTorneo(t, docs, hasta) {
       autoAsignar(f, rc.sample(Object.keys(OBJETOS), Math.min(14, r)));
       cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, nombre: f.nombre, eq: f, vidas: 1 }]);
     }
+    const antes = new Map(jug.map((j) => [j.uid, { vidas: j.vidas, dif: j.dif, s: j.s && { ...j.s } }]));   // la tabla como estaba al empezar la ronda
     const partidos = cruces.map(([a, b], i) => {
       ultimo.set(a.uid, b.uid); ultimo.set(b.uid, a.uid);
       const antes = { A: a.vidas, B: b.vidas };
@@ -2412,19 +2448,59 @@ function calcularTorneo(t, docs, hasta) {
       if (!a.cpu) a.dif += ga - gb;
       if (!b.cpu) b.dif += gb - ga;
       if (!pierde.cpu) pierde.vidas -= d;
+      anotarStats(a, b, res);
       for (const x of [a, b]) if (!x.cpu) sumarEst(est, res, a.eq, b.eq, x.eq);
       return { a, b, A: a.eq, B: b.eq, res, d, pierde, antes };
     });
     // Quien sigue en automático evoluciona y elige su recompensa al azar para la ronda siguiente
     for (const p of partidos) for (const [x, lado] of [[p.a, "A"], [p.b, "B"]])
       if (!x.cpu && x.vidas > 0 && enAuto(x.uid, r + 1)) x.auto = avanzarAutomatico(t, x.uid, r, x.eq, p.res, lado);
-    rondas.push({ r, partidos, nombre: llave ? ({ 2: "Final", 4: "Semifinal", 8: "Cuartos de final" }[vivos.length] || `Ronda ${r}`) : `Ronda ${r}` });
+    rondas.push({ r, partidos, antes, equipos: new Map(vivos.map((j) => [j.uid, j.eq])), nombre: llave ? ({ 2: "Final", 4: "Semifinal", 8: "Cuartos de final" }[vivos.length] || `Ronda ${r}`) : `Ronda ${r}` });
   }
   return { jug, rondas, est, falta: [], fin: jug.filter((j) => j.vidas > 0).length <= 1 || rondas.length >= 15 };
 }
+// Qué cambió en un equipo de una ronda a otra (evoluciones, cambios desde la banca, fichajes, objetos y entrenamientos)
+function cambiosEquipo(e0, e1) {
+  if (!e0 || !e1) return [];
+  const out = [], suma = (p) => Object.values(p.a || {}).reduce((x, y) => x + y, 0);
+  const n = (p) => `<b>${esc(nombreCorto(p))}</b>`;
+  const antes = [...e0.casillas.map((c) => c.jug), ...e0.banca], ahora = [...e1.casillas.map((c) => c.jug), ...e1.banca];
+  const idsAntes = new Set(antes.map((j) => j?.p.id)), idsTit = new Set(e0.casillas.map((c) => c.jug?.p.id));
+  if (e0.formacion !== e1.formacion) out.push(`Cambia a la formación <b>${esc(e1.formacion)}</b>`);
+  // Mejora general (recompensa para todo el plantel)
+  const pares = [];
+  const mismaForm = e0.formacion === e1.formacion && e0.casillas.length === e1.casillas.length;
+  if (mismaForm) ahora.forEach((j, i) => pares.push([antes[i], j, i >= e1.casillas.length]));
+  else ahora.forEach((j) => pares.push([antes.find((x) => x?.p.id === j?.p.id) || null, j, false]));
+  const subidas = pares.filter(([a, b]) => a && b && a.p.id === b.p.id).map(([a, b]) => suma(b.p) - suma(a.p));
+  const base = subidas.length === ahora.length && subidas.every((d) => d > 0) ? Math.min(...subidas) : 0;
+  if (base) out.push(`Todo el plantel mejora`);
+  for (const [a, b, enBanca] of pares) {
+    if (!b) continue;
+    if (!a) { if (!idsAntes.has(b.p.id)) out.push(`Llega ${n(b.p)}`); continue; }
+    if (a.p.id !== b.p.id) {
+      const evo = POR_ID.get(a.p.id)?.evo || a.p.evo || [];
+      if (evo.includes(b.p.id)) out.push(`${n(a.p)} evolucionó a ${n(b.p)}`);
+      else if (!idsAntes.has(b.p.id)) out.push(`Ficha a ${n(b.p)}${enBanca ? " para la banca" : ""} y sale ${n(a.p)}`);
+      else if (!enBanca && !idsTit.has(b.p.id)) out.push(`Entra ${n(b.p)} por ${n(a.p)}`);
+      continue;
+    }
+    if ((b.obj || null) !== (a.obj || null)) out.push(b.obj ? `${n(b.p)} lleva ${esc(OBJETOS[b.obj]?.n || b.obj)}` : `${n(b.p)} deja ${esc(OBJETOS[a.obj]?.n || a.obj)}`);
+    if (suma(b.p) - suma(a.p) > base) out.push(`${n(b.p)} entrenó`);
+  }
+  if (e0.capitan !== e1.capitan && e1.capitan != null && e1.casillas[e1.capitan]?.jug) out.push(`Nuevo capitán ${n(e1.casillas[e1.capitan].jug.p)}`);
+  return out;
+}
+const cambiosRondaHTML = (calc, idx, yoUid) => {
+  const r0 = calc.rondas[idx - 1], r1 = calc.rondas[idx];
+  if (!r0 || !r1) return "";
+  const filas = [...r1.equipos].map(([uid, eq]) => ({ uid, eq, c: cambiosEquipo(r0.equipos.get(uid), eq) })).filter((x) => x.c.length);
+  if (!filas.length) return "";
+  return `<h3 style="margin-top:14px">Cambios desde la ronda anterior</h3><div class="tl-cambios">${filas.map((x) =>
+    `<div class="tl-cambio ${x.uid === yoUid ? "mio" : ""}" style="--c:${colorValido(x.eq.color) || "var(--linea)"}"><b>${esc(x.eq.nombre)}</b> <small class="tl-dueno">${esc(calc.jug.find((j) => j.uid === x.uid)?.nombre || "")}</small><ul>${x.c.map((t) => `<li>${t}</li>`).join("")}</ul></div>`).join("")}</div>`;
+};
 const ordenTorneo = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;
-const tablaTorneo = (jug, llave, yoUid) => `<table class="tabla-vidas">${[...jug].sort(ordenTorneo).map((j) =>
-  `<tr class="${j.uid === yoUid ? "mio" : ""}"><td><b>${esc(j.eq?.nombre || j.ultimo?.nombre || j.nombre)}</b><small class="tl-dueno"> ${esc(j.nombre)}</small></td><td>${llave ? (j.vidas > 0 ? "Sigue en carrera" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">${"♥".repeat(Math.max(0, j.vidas))}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
+const tablaTorneo = (jug, llave, yoUid) => tablaStats(jug, llave, ordenTorneo, { yoUid, nombre: (j) => j.eq?.nombre || j.ultimo?.nombre || j.nombre, dueno: (j) => j.nombre });
 
 async function torneoOnline(codigo = null, { clave = "" } = {}) {
   if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
@@ -2610,6 +2686,36 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     chip.textContent = `⏱ ${s}`;
     return () => { clearInterval(tic); chip.parentNode?.removeChild(chip); };
   };
+  // Al terminar el draft se presentan los equipos uno por uno, con los Pokémon entrando a la cancha
+  const presentarEquipos = (ronda) => new Promise((ok) => {
+    const lista = t.lista.filter((u) => ronda.equipos.has(u));
+    if (!lista.length) return ok();
+    let i = Math.max(0, lista.indexOf(yoUid)), auto = null;
+    const fin = plazo(45);
+    const salir = () => { clearTimeout(auto); fin(); ok(); };
+    const ver = (k) => {
+      i = (k + lista.length) % lista.length;
+      const u = lista[i], eq = ronda.equipos.get(u), j = t.jugadores[u] || { nombre: "?" };
+      pantalla(`<div class="centrado tl-presenta"><h2>Los equipos</h2>
+        <div class="tl-squad" style="--c:${colorValido(eq.color) || "var(--a)"}">
+          <div class="tl-squad-cab">${fotoJugador(j)}<div><b>${esc(eq.nombre)}</b><small>${esc(j.nombre)} · ${esc(eq.formacion)} · rating ${valoracion(eq).TOTAL}</small></div></div>
+          <div class="tl-squad-cuerpo revela">${canchaHTML(eq)}${bancaHTML(eq)}</div></div>
+        <div class="tl-puntos">${lista.map((x, k) => `<button class="${k === i ? "on" : ""}" data-k="${k}" aria-label="${esc(t.jugadores[x]?.nombre || "")}"></button>`).join("")}</div>
+        <div class="fila" style="margin-top:10px">${lista.length > 1 ? `<button class="btn sec" id="ant">‹</button><button class="btn sec" id="sig">›</button>` : ""}<button class="btn acento" id="ok">A jugar</button></div></div>`);
+      $$(".revela .slot").forEach((el, k) => el.style.setProperty("--d", `${0.15 + k * 0.09}s`));
+      $$(".revela .banca .s").forEach((el, k) => el.style.setProperty("--d", `${1.2 + k * 0.12}s`));
+      $$("[data-k]").forEach((b) => (b.onclick = () => ver(+b.dataset.k)));
+      if ($("#ant")) { $("#ant").onclick = () => ver(i - 1); $("#sig").onclick = () => ver(i + 1); }
+      $("#ok").onclick = salir;
+      clearTimeout(auto);
+      if (lista.length > 1) auto = setTimeout(() => ver(i + 1), 6000);
+    };
+    ver(i);
+  });
+  // Quien queda eliminado sigue mirando el torneo, pero puede irse cuando quiera
+  const eliminado = (calc) => (calc?.jug.find((j) => j.uid === yoUid)?.vidas ?? 1) <= 0;
+  const botonSalir = (calc) => (eliminado(calc) ? `<button class="btn sec" id="salir-t">Salir del torneo</button>` : "");
+  const atarSalir = () => { const b = $("#salir-t"); if (b) b.onclick = () => { cerrar(); clearInterval(vigia); clearInterval(tictac); clearInterval(latido); inicio(); }; };
   const col = COL.cargar();
   let visto = 0;
   // ----- Rondas -----
@@ -2624,22 +2730,29 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       pantalla(`<div class="centrado tl-espera"><h2>${visto ? `Ronda ${visto + 1}` : "Draft"} · esperando</h2>
         <p class="sub">${miDoc(visto + 1) ? "Tu equipo está listo." : "Esperando…"} ${visto ? "Cada uno elige su recompensa." : "Cada elección tiene 30 segundos."} Si alguien se va, sigue en automático.</p>
         <div class="tl-paneles">${panelesEspera(calc)}</div>
-        ${calc.jug.some((j) => j.eq) && visto ? `<div class="carta" style="margin-top:14px">${tablaTorneo(calc.jug, llave, yoUid)}</div>` : ""}</div>`);
-      relojesEspera();
+        ${calc.jug.some((j) => j.eq) && visto ? `<div class="carta" style="margin-top:14px">${tablaTorneo(calc.jug, llave, yoUid)}</div>` : ""}
+        ${eliminado(calc) ? `<div class="fila" style="margin-top:14px">${botonSalir(calc)}</div>` : ""}</div>`);
+      relojesEspera(); atarSalir();
     });
     clearInterval(tictac);
     if (calc.rondas.length <= visto) break;   // terminó
     const ronda = calc.rondas[visto];
+    if (!visto) await presentarEquipos(ronda);
     visto++;
     const mio = ronda.partidos.find((p) => p.a.uid === yoUid || p.b.uid === yoUid);
-    // Antes del partido: la ronda completa
+    // Antes del partido: la ronda completa. Quien no juega elige qué partido mirar.
+    let mirar = null;
     await new Promise((ok) => {
-      pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta">${tablaTorneo(calc.jug.map((j) => ({ ...j, vidas: j.vidas + (ronda.partidos.find((p) => p.pierde === j)?.d || 0) })), llave, yoUid)}</div>
+      pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta">${tablaTorneo(calc.jug.map((j) => ({ ...j, ...ronda.antes.get(j.uid) })), llave, yoUid)}</div>
         <h3 style="margin-top:14px">Partidos</h3>
-        <div class="lista-j" style="width:100%">${ronda.partidos.map((p) => `<div class="it ${p === mio ? "mio" : ""}" style="grid-template-columns:1fr auto 1fr"><b>${esc(p.A.nombre)}</b><span>vs</span><b style="text-align:right">${esc(p.B.nombre)}</b></div>`).join("")}</div>
-        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">${mio ? "Estoy listo" : "Ver resultados"}</button></div></div>`);
+        ${mio ? "" : `<p class="sub" style="margin:0 0 8px">Eres espectador. Toca un partido para mirarlo en vivo.</p>`}
+        <div class="lista-j" style="width:100%">${ronda.partidos.map((p, i) => `<${mio ? "div" : `button data-mirar="${i}"`} class="it ${p === mio ? "mio" : ""} ${mio ? "" : "tl-mirar"}" style="grid-template-columns:1fr auto 1fr"><b>${esc(p.A.nombre)}<small class="tl-dueno"> ${esc(p.a.nombre)}</small></b><span>${mio ? "vs" : "👁 Mirar"}</span><b style="text-align:right">${esc(p.B.nombre)}<small class="tl-dueno"> ${esc(p.b.nombre)}</small></b></${mio ? "div" : "button"}>`).join("")}</div>
+        ${cambiosRondaHTML(calc, visto - 1, yoUid)}
+        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">${mio ? "Estoy listo" : "Solo resultados"}</button>${botonSalir(calc)}</div></div>`);
       const fin = mio ? plazo(30) : () => {};
       $("#ok").onclick = () => { fin(); ok(); };
+      $$("[data-mirar]").forEach((b) => (b.onclick = () => { mirar = ronda.partidos[+b.dataset.mirar]; ok(); }));
+      atarSalir();
     });
     // Los partidos de la ronda parten a la vez, cuando todos los que juegan dicen listo
     const rk = `r${ronda.r}`;
@@ -2652,6 +2765,16 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
           <p class="sub">Los partidos parten todos juntos. Falta${faltan.length > 1 ? "n" : ""} ${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(", ")}.</p>
           <p class="sub" style="font-size:13px">Quien no diga listo en 30 segundos entra igual.</p></div></div>`);
       });
+    }
+    if (!mio && mirar) {
+      await esperar(() => jugando.every((u) => t.listos?.[rk]?.[u] || autoAhora(t, u)), () => {
+        pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>Mirando ${esc(mirar.A.nombre)} vs ${esc(mirar.B.nombre)}</p>
+          <p class="sub">Los partidos parten cuando todos digan listo.</p></div></div>`);
+      });
+      const velAntes = CONFIG.velocidad;
+      await verPartido(mirar.res, mirar.A, mirar.B, { titulo: `${ronda.nombre} · espectador`, lado: mirar.res.ganador,
+        etiquetas: llave ? null : { A: mirar.a.cpu ? "" : `♥ ${mirar.antes.A}`, B: mirar.b.cpu ? "" : `♥ ${mirar.antes.B}` } });
+      CONFIG.velocidad = velAntes;
     }
     let evos = [];
     if (mio) {
