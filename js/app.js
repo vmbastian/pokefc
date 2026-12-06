@@ -308,6 +308,35 @@ function verInsignia(k) {
   document.body.appendChild(m);
   m.onclick = (e) => { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); };
 }
+// Ponerle mote a un Pokémon con el que ya jugaste. Se abre desde la Pokédex, los shinies o la lista de motes.
+function verMote(id, alCerrar) {
+  const p = POR_ID.get(id); if (!p) return;
+  const c = COL.cargar(), sh = c.shinies.some((s) => s.id === id), mote = COL.moteDe(c, id);
+  const m = document.createElement("div"); m.className = "modal-fondo";
+  m.innerHTML = `<div class="caja-confirmar mote-caja">${img(sh ? { ...p, shiny: true } : p)}
+    <h3>${esc(mote || p.n)}</h3>${mote ? `<p class="sub">${esc(p.n)}</p>` : ""}
+    <p class="sub">Ponle un mote. Se ve en tu colección y en tus partidos.</p>
+    <input type="text" id="mote-txt" maxlength="${COL.LARGO_MOTE}" value="${esc(mote)}" placeholder="${esc(p.n)}" autocomplete="off">
+    <p class="mote-error" id="mote-error" hidden>Ese mote no se puede. Prueba con otro.</p>
+    <div class="fila" style="justify-content:center">${mote ? `<button class="btn sec" data-a="quitar">Quitar mote</button>` : ""}<button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn acento" data-a="guardar">Guardar</button></div></div>`;
+  document.body.appendChild(m);
+  const inp = m.querySelector("#mote-txt"); inp.focus(); inp.select();
+  const cerrar = (cambio) => { m.remove(); if (cambio && alCerrar) alCerrar(); };
+  const guardar = (txt) => {
+    const c2 = COL.cargar();
+    if (COL.ponerMote(c2, id, txt) === null) { m.querySelector("#mote-error").hidden = false; inp.focus(); return; }
+    COL.guardar(c2); cerrar(true);
+  };
+  inp.oninput = () => { m.querySelector("#mote-error").hidden = true; };
+  inp.onkeydown = (e) => { if (e.key === "Enter") guardar(inp.value); if (e.key === "Escape") cerrar(false); };
+  m.onclick = (e) => {
+    if (e.target === m) return cerrar(false);
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (a === "cerrar") cerrar(false);
+    if (a === "quitar") guardar("");
+    if (a === "guardar") guardar(inp.value);
+  };
+}
 function ayudaPuestos() {
   const m = document.createElement("div"); m.className = "modal-fondo";
   m.innerHTML = `<div class="caja-confirmar ayuda-puestos"><h3 style="margin-top:0">Puestos</h3>
@@ -626,7 +655,7 @@ function panelesEnVivo(res, A, B) {
   for (const [L, eq] of [["A", A], ["B", B]]) {
     const el = document.getElementById(`panel-${L}`);
     if (!el) continue;
-    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.p, perfil: j.perfil }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nombreCorto(j.p))}</span><span class="pj-g"></span></span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
+    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.p, perfil: j.perfil }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nomPartido(j.p))}</span><span class="pj-g"></span></span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
     el.innerHTML = `<h4 style="border-color:var(--${L.toLowerCase()})"><span class="pj-club">${esc(eq.nombre)}</span><span class="pj-prom" id="prom-${L}" title="Nota promedio del equipo">6.0</span></h4>
       <div class="pj-lista">${filas(L).filter(([j]) => j.titular).map(fila).join("")}</div>
       <div class="pj-sub">Banca</div><div class="pj-lista banca-v">${filas(L).filter(([j]) => !j.titular).map(fila).join("")}</div>`;
@@ -638,7 +667,7 @@ function panelesEnVivo(res, A, B) {
       const el = document.getElementById(`panel-${l.lado}`);
       let lista = el?.querySelector(".pj-penales");
       if (el && !lista) { el.insertAdjacentHTML("beforeend", `<div class="pj-sub">Penales</div><div class="pj-penales"></div>`); lista = el.querySelector(".pj-penales"); }
-      lista?.insertAdjacentHTML("beforeend", `<div class="pen ${l.ok ? "ok" : "no"}">${img(l.pj)}<span>${esc(nombreCorto(l.pj))}</span><b>${l.ok ? "✅" : "❌"}</b></div>`);
+      lista?.insertAdjacentHTML("beforeend", `<div class="pen ${l.ok ? "ok" : "no"}">${img(l.pj)}<span>${esc(nomPartido(l.pj))}</span><b>${l.ok ? "✅" : "❌"}</b></div>`);
     }
     s.forEach((v, i) => {
       if (previo[i] === v) return;
@@ -677,8 +706,36 @@ function panelesEnVivo(res, A, B) {
 }
 
 // etiquetas: texto junto al nombre de cada equipo (por ejemplo las vidas en la Copa en vivo)
-async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "", etiquetas = null, sync = null } = {}) {
+// Motes en los partidos. Solo se ven en tu pantalla y solo en tu equipo (el rival no los ve).
+// Si la misma especie juega en los dos equipos no se usa el mote, para no confundir.
+let MOTES_PARTIDO = null;
+function prepararMotes(A, B, mio) {
+  MOTES_PARTIDO = null;
+  if (mio !== "A" && mio !== "B") return;
+  const c = COL.cargar(); if (!c.motes) return;
+  const pks = (eq) => [...eq.casillas.filter((x) => x.jug).map((x) => x.jug.p), ...eq.banca.map((b) => b.p)];
+  const mios = pks(mio === "A" ? A : B), otros = new Set(pks(mio === "A" ? B : A).map((p) => p.n));
+  const mapa = new Map();
+  for (const p of mios) { const t = COL.moteDe(c, p.id); if (t && !otros.has(p.n)) mapa.set(p.n, t); }
+  if (!mapa.size) return;
+  const nombres = [...mapa.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  // Los nombres de los equipos se protegen para no cambiarles nada
+  const clubes = [A.nombre, B.nombre].filter(Boolean).sort((a, b) => b.length - a.length);
+  MOTES_PARTIDO = { mapa, clubes, re: new RegExp(`(?<![\\p{L}])(${nombres.join("|")})(?![\\p{L}])`, "gu") };
+}
+function conMotes(texto) {
+  if (!MOTES_PARTIDO || !texto) return texto;
+  const { mapa, clubes, re } = MOTES_PARTIDO, guardados = [];
+  let t = texto;
+  clubes.forEach((cl, i) => { t = t.split(cl).join(`\u0000${i}\u0000`); guardados[i] = cl; });
+  t = t.replace(re, (m) => mapa.get(m) ?? m);
+  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => guardados[+i]);
+}
+const nomPartido = (p) => conMotes(nombreCorto(p));
+
+async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null } = {}) {
   if (sync) CONFIG.velocidad = 1;   // en un duelo los dos parten en x1
+  prepararMotes(A, B, mio);
   const esFinal = /^Final/.test(titulo);
   MUS.tocar(esFinal ? ["final", "partido"] : B.lider ? ["partido-lider", "partido"] : "partido");
   const lineas = filtrar(res.lineas, CONFIG.detalle);
@@ -750,7 +807,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "",
     const clase = l.tipo === "marcador" ? "marcador-l" : l.tipo;
     d.className = `lin ${l.lado || ""} ${clase}`;
     const deco = l.tipo === "atajada" ? "🧤✨ " : "";
-    d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(l.t)}</span>`;
+    d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(conMotes(l.t))}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba
     if (l.s) panel(l.s, l);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
@@ -764,12 +821,12 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "",
   $$(".controles [data-v], #saltar").forEach((b) => b.remove());
   const [ladoFig, fig] = res.figura;
   const tabla = (L) => `<table class="notas">${res.jugadores.filter(([x]) => x === L).map(([, j]) =>
-    `<tr><td>${img(j.p)}</td><td>${j.c.etq} ${esc(nombreCorto(j.p))}${j.titular ? "" : " <small>(entró)</small>"}</td>
+    `<tr><td>${img(j.p)}</td><td>${j.c.etq} ${esc(nomPartido(j.p))}${j.titular ? "" : " <small>(entró)</small>"}</td>
     <td>${"⚽".repeat(j.goles)}${j.asist ? ` <small>${j.asist} asist.</small>` : ""}</td><td class="nota-n">${Math.max(1, Math.min(10, j.nota)).toFixed(1)}</td></tr>`).join("")}</table>`;
   return new Promise((ok) => {
     $("#fin").innerHTML = `<div class="carta" style="margin-top:14px">
       <div class="fila">${img(fig.p, 'style="width:90px;height:90px;object-fit:contain;image-rendering:pixelated"')}
-      <div><h3 style="margin:0">Figura del partido</h3><b>${esc(fig.n)}</b> (${esc(ladoFig === "A" ? A.nombre : B.nombre)}) · nota ${Math.min(10, fig.nota).toFixed(1)}</div></div>
+      <div><h3 style="margin:0">Figura del partido</h3><b>${esc(conMotes(fig.n))}</b> (${esc(ladoFig === "A" ? A.nombre : B.nombre)}) · nota ${Math.min(10, fig.nota).toFixed(1)}</div></div>
       ${extraFinal}
       <div class="vs fin-tablas" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)}</h3>${tabla("B")}</div></div>
@@ -1505,7 +1562,7 @@ async function ligaBebe(rean = null) {
         COL.guardar(col);
         GUARDADO.guardar("liga", { ...inicioFecha, contado: f });
         const extra = propias.map((e) => `<div class="aviso evo">${img(e.antes, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas);
-        await verPartido(res, equipos[a], equipos[b], { titulo: `Fecha ${f + 1}`, extraFinal: extra });
+        await verPartido(res, equipos[a], equipos[b], { titulo: `Fecha ${f + 1}`, lado, extraFinal: extra });
         // Elige la forma si hay varias, o frena la evolución con la Piedra Eterna
         await elegirEvoluciones(propias, eq, { piedra: true });
       }
@@ -1812,7 +1869,7 @@ async function copaVivo() {
       COL.guardar(col);
       const vid = (x) => (x.cpu || llave ? "" : `♥ ${x.vidas + (x === pierde ? d : 0)}`);   // vidas con que entraron al partido
       if (verRapido) resumen.push({ a, b, res, extra });
-      else await verPartido(res, a.eq, b.eq, { titulo: `Ronda ${ronda}`, extraFinal: extra, etiquetas: { A: vid(a), B: vid(b) } });
+      else await verPartido(res, a.eq, b.eq, { titulo: `Ronda ${ronda}`, mio: null, extraFinal: extra, etiquetas: { A: vid(a), B: vid(b) } });
       if (!verRapido) for (const x of [a, b]) if (!x.cpu && x.evos?.length) { await elegirEvoluciones(x.evos, x.eq); x.evos = null; }
     }
     if (verRapido) {
@@ -2392,16 +2449,22 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
 function coleccion() {
   const c = COL.cargar();
   const finales = POOL.length;
+  const shinies = new Set(c.shinies.map((s) => s.id));
+  const motes = Object.entries(c.motes || {}).filter(([id, t]) => t && POR_ID.get(+id)).sort((a, b) => a[1].localeCompare(b[1]));
   pantalla(`<h2>Mi colección</h2><p class="sub">Se guarda en este navegador. No da ventaja en la cancha.</p>
     <div class="grid modos"><div class="carta"><b>Pokédex</b><h1>${c.pokedex.length}<small style="font-size:18px">/${finales}</small></h1></div>
     <div class="carta"><b>Partidos</b><h1>${c.partidos}</h1><span class="nota">${c.victorias} victorias · ${c.goles} goles</span></div>
     <div class="carta"><b>Copas</b><h1>${c.copas}</h1><span class="nota">Mejor ronda alcanzada ${c.mejorCopa}</span></div></div>
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="ver-dex">📕 Ver Pokédex</button></div>
     <h3 style="margin-top:18px">Shinies (${c.shinies.length})</h3>
-    <div class="banca">${c.shinies.length ? c.shinies.map((s) => `<div class="s" title="${esc(s.n)} · ${s.fecha}">${img({ ...POR_ID.get(s.id), shiny: true })}</div>`).join("") : "<span class='nota'>Todavía ninguno.</span>"}</div>
+    <div class="banca">${c.shinies.length ? c.shinies.map((s) => `<button class="s mote-btn" data-mote="${s.id}" title="${esc(COL.moteDe(c, s.id) || s.n)} · ${s.fecha}">${img({ ...POR_ID.get(s.id), shiny: true })}</button>`).join("") : "<span class='nota'>Todavía ninguno.</span>"}</div>
+    <h3 style="margin-top:18px">Motes (${motes.length})</h3>
+    <p class="sub">Toca un Pokémon de tu Pokédex para ponerle mote.</p>
+    ${motes.length ? `<div class="motes">${motes.map(([id, t]) => `<button class="mote-chip" data-mote="${id}">${img(shinies.has(+id) ? { ...POR_ID.get(+id), shiny: true } : POR_ID.get(+id))}<span><b>${esc(t)}</b><small>${esc(POR_ID.get(+id).n)}</small></span></button>`).join("")}</div>` : ""}
     <h3 style="margin-top:18px">Insignias (${Object.keys(c.insignias).length}/${Object.keys(COL.INSIGNIAS).length})</h3>
     <div class="insignias">${Object.entries(COL.INSIGNIAS).map(([k, [n, d]]) => `<button class="insignia ${c.insignias[k] ? "" : "no"}" data-ins="${k}"><img class="ins-ico" src="${COL.iconoInsignia(k)}" alt="" loading="lazy"><div><b>${n}</b><span class="nota">${d}</span>${c.insignias[k] ? `<span class="ins-fecha">✓ ${c.insignias[k]}</span>` : ""}</div></button>`).join("")}</div>`);
   $("#ver-dex").onclick = () => pokedex(1);
+  $$("[data-mote]").forEach((b) => (b.onclick = () => verMote(+b.dataset.mote, coleccion)));
 }
 
 // Pokédex por generación: en color los que tienes, en gris los que faltan, y los variocolor en su versión shiny
@@ -2419,12 +2482,15 @@ function pokedex(gen) {
     <p class="sub">Generación ${gen} · ${region} · Tienes ${cuenta} de ${ids.length}</p>
     <div class="dex">${ids.map((i) => {
       const p = POR_ID.get(i); if (!p) return "";
-      const sh = shinies.has(i), si = tengo.has(i);
-      return `<div class="dex-p ${si ? "" : "falta"} ${sh ? "sh" : ""}" title="#${String(i).padStart(4, "0")} ${esc(p.n)}${sh ? " · Variocolor obtenido" : ""}">
-        ${img(sh ? { ...p, shiny: true } : p)}<small>${String(i).padStart(4, "0")}</small>${sh ? `<i>✦</i>` : ""}</div>`;
+      const sh = shinies.has(i), si = tengo.has(i), mote = si ? COL.moteDe(c, i) : "";
+      const tag = si ? "button" : "div";
+      return `<${tag} class="dex-p ${si ? "mote-btn" : "falta"} ${sh ? "sh" : ""}" ${si ? `data-mote="${i}"` : ""} title="#${String(i).padStart(4, "0")} ${esc(p.n)}${mote ? ` · ${esc(mote)}` : ""}${sh ? " · Variocolor obtenido" : ""}">
+        ${img(sh ? { ...p, shiny: true } : p)}<small>${String(i).padStart(4, "0")}</small>${mote ? `<em class="dex-mote">${esc(mote)}</em>` : ""}${sh ? `<i>✦</i>` : ""}</${tag}>`;
     }).join("")}</div>
+    <p class="sub" style="margin-top:10px">Toca un Pokémon que tengas para ponerle mote.</p>
     <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver a mi colección</button></div>`);
   $$("[data-gen]").forEach((b) => (b.onclick = () => pokedex(+b.dataset.gen)));
+  $$("[data-mote]").forEach((b) => (b.onclick = () => verMote(+b.dataset.mote, () => pokedex(gen))));
   $("#volver").onclick = coleccion;
 }
 

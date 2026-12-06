@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["coleccion", "En tu colección puedes ponerle un mote a cualquier Pokémon con el que ya jugaste (toca uno en la Pokédex o en tus shinies). El mote sale en tus partidos, en el relato y en las notas. Solo lo ves tú y no se aceptan malas palabras."],
       ["general", "Las novedades ahora van por versión y separadas por modo, con botones para ver solo lo que te interesa."],
     ],
   },

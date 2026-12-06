@@ -1,4 +1,5 @@
 // Colección. Lo único que se acumula entre partidas; se guarda en este navegador y no da ventaja en la cancha.
+import { esGrosero } from "./filtro.js?v=202612061640";
 const CLAVE = "p11_coleccion";
 
 // Cada insignia es un guiño a un objeto de los juegos (el tercer valor es su sprite de PokéAPI)
@@ -65,7 +66,20 @@ export function fusionar(a, b) {
   for (const [k, v] of Object.entries(a.insignias || {})) if (!c.insignias[k] || v < c.insignias[k]) c.insignias[k] = v;
   for (const k of ["partidos", "victorias", "goles", "copas", "mejorCopa"]) c[k] = Math.max(a[k] || 0, b[k] || 0);
   c.copasDia = { ...(b.copasDia || {}), ...(a.copasDia || {}) };
+  c.motes = { ...(b.motes || {}), ...(a.motes || {}) };
   return c;
+}
+
+// Motes. Solo para Pokémon con los que ya jugaste (los que están en tu Pokédex). Un mote por especie.
+export const LARGO_MOTE = 12;
+export const moteDe = (c, id) => { const t = (c.motes || {})[id] || ""; return t && !esGrosero(t) ? t : ""; };
+// Devuelve el mote guardado, o null si tiene malas palabras (y no guarda nada)
+export function ponerMote(c, id, texto) {
+  const t = String(texto || "").replace(/\s+/g, " ").trim().slice(0, LARGO_MOTE).trim();
+  if (t && esGrosero(t)) return null;
+  c.motes = { ...(c.motes || {}) };
+  c.motes[id] = t;   // vacío borra (se guarda vacío para que la nube no lo devuelva al fusionar)
+  return t;
 }
 
 export function dar(c, k, nuevas) { if (!c.insignias[k]) { c.insignias[k] = hoy(); nuevas.push(k); } }

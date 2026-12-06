@@ -4,6 +4,9 @@ export const HTML_LANG = "en-US";
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
+  // Motes
+  "Ponle un mote. Se ve en tu colección y en tus partidos.": "Give it a nickname. It shows in your collection and your matches.", "Ese mote no se puede. Prueba con otro.": "That nickname isn't allowed. Try another one.",
+  "Ponle un mote. Se ve en tu colección.": "Give it a nickname. It shows in your collection.", "Quitar mote": "Remove nickname", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Tap a Pokémon in your Pokédex to give it a nickname.", "Toca un Pokémon que tengas para ponerle mote.": "Tap a Pokémon you have to give it a nickname.",
   // Ranked
   "Mejores 10": "Top 10", "Inicia sesión para jugar": "Log in to play", "Ranked es 1 vs 1 contra alguien de tu nivel. Ganar suma puntos y perder resta. Tu Elo queda en tu cuenta.": "Ranked is 1 vs 1 against someone at your level. Winning adds points and losing takes them away. Your Elo stays on your account.", "Buscar partida": "Find match", "Buscar otra partida": "Find another match", "Draft con 25 segundos por elección y un solo partido. Ganar suma puntos y perder resta.": "Draft with 25 seconds per pick and a single match. Winning adds points and losing takes them away.", "Todavía no juegas Ranked. Partes con 1000.": "You haven't played Ranked yet. You start at 1000.", "Estás en la división más alta.": "You're in the top division.", "Todavía nadie juega Ranked. ¡Sé el primero!": "Nobody has played Ranked yet. Be the first!", "No se pudo cargar tu Elo. Prueba de nuevo en un rato.": "Couldn't load your Elo. Try again in a while.", "No se pudo cargar la tabla.": "Couldn't load the table.", "Buscando rival de tu nivel…": "Looking for an opponent at your level…", "Ganaste": "You won", "Perdiste": "You lost", "Empate": "Draw", "No se pudo registrar este resultado.": "This result couldn't be recorded.", "1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo.": "1 vs 1 against someone at your level. Climb divisions with your Elo.",
   "Tu club": "Your club", "El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.": "The name prefilled in every draft. You can still change it each time.",
@@ -241,6 +244,7 @@ export const PATRONES = [
   [/^Cambiar \((\d+)\)$/, "Reroll ($1)"],
   [/^Insignias \((\d+)\/(\d+)\)$/, "Badges ($1/$2)"],
   [/^Shinies \((\d+)\)$/, "Shinies ($1)"],
+  [/^Motes \((\d+)\)$/, "Nicknames ($1)"],
   [/^Mejor ronda alcanzada (\d+)$/, "Best round reached $1"],
   [/^(\d+) victorias · (\d+) goles$/, "$1 wins · $2 goals"],
   [/^(\d+) asist\.$/, "$1 ast."],

@@ -906,3 +906,17 @@ html.oscuro .tl-p-est.ok{color:#5fd07a}html.oscuro .tl-p-est.auto{color:#f0c040}
 .tl-panel.listo .tl-p-barra i{background:#2ecc55}
 .tl-p-reloj{font-family:var(--titulo);font-size:18px;font-weight:700;color:var(--tinta)}.tl-p-reloj.urge{color:#e5484d}
 .crono-fijo{position:fixed;top:84px;right:18px;z-index:60}
+/* Motes */
+button.dex-p,.banca button.s{font:inherit;border:0;cursor:pointer;padding:4px}
+button.dex-p:hover,.banca button.s:hover,.mote-chip:hover{box-shadow:0 0 0 2px var(--acento)}
+.dex-p .dex-mote{font-style:normal;font-size:11px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.dex-p.sh .dex-mote,.dex-p.sh small{color:#5a4600}
+.motes{display:flex;flex-wrap:wrap;gap:8px}
+.mote-chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:0;border-radius:12px;background:var(--carta);color:var(--tinta);box-shadow:0 0 0 1px var(--linea);font:inherit;cursor:pointer;text-align:left}
+.mote-chip img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+.mote-chip span{display:flex;flex-direction:column;line-height:1.15}.mote-chip small{font-size:11px;color:var(--suave)}
+.mote-caja{text-align:center;max-width:340px}
+.mote-caja img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
+.mote-caja h3{margin:4px 0 0}.mote-caja .sub{margin:4px 0}
+.mote-caja input{text-align:center;margin:8px 0 12px;color:var(--tinta)}
+.mote-error{color:#e0464b;font-weight:700;font-size:14px;margin:-4px 0 10px}
