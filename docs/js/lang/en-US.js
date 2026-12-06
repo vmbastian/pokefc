@@ -3,6 +3,8 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Torneo LIVE (abandonar, hinchas)
+  "De 3 a 8 jugadores, online o en un mismo dispositivo.": "3 to 8 players, online or on a single device.", "Abandonar torneo": "Leave tournament", "Ver resultados ya": "See results now", "Volver a entrar": "Rejoin", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "You left this tournament. Your team keeps playing on autopilot.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Leave the tournament? Your team keeps playing on its own, on autopilot.", "Seguir jugando": "Keep playing", "1 hincha mirando": "1 fan watching",
   // Estadísticas de balance
   "Estadísticas de balance": "Balance stats", "Picks, goles y arqueros de los partidos jugados. Toca una columna para ordenar, y otra vez para verla al revés.": "Picks, goals and keepers from the matches played. Tap a column to sort, and again to flip it.", "Hoy": "Today", "7 días": "7 days", "30 días": "30 days", "Draft": "Draft", "Goles": "Goals", "Arqueros": "Keepers", "Buscar Pokémon": "Search Pokémon", "Ofrecido": "Offered", "Elegido": "Picked", "% elegido": "% picked", "Goles/PJ": "Goals/MP", "Atajadas": "Saves", "Recibidos": "Conceded", "% atajadas": "% saves", "Recibidos/PJ": "Conceded/MP", "No se pudieron cargar las estadísticas.": "Couldn't load the stats.", "Las estadísticas necesitan la nube.": "Stats need the cloud.",
   "¡Ocasión!": "Chance!",

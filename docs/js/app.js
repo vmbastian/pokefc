@@ -1,23 +1,23 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612062233";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612062233";
-import * as GUARDADO from "./guardado.js?v=202612062233";
-import { NOVEDADES } from "./novedades.js?v=202612062233";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612062233";
-import { Azar, derivar } from "./azar.js?v=202612062233";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612062303";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612062303";
+import * as GUARDADO from "./guardado.js?v=202612062303";
+import { NOVEDADES } from "./novedades.js?v=202612062303";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612062303";
+import { Azar, derivar } from "./azar.js?v=202612062303";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612062233";
-import * as COL from "./coleccion.js?v=202612062233";
-import * as EST from "./estadisticas.js?v=202612062233";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612062303";
+import * as COL from "./coleccion.js?v=202612062303";
+import * as EST from "./estadisticas.js?v=202612062303";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612062233";
-import { OC, filtrar, simular } from "./partido.js?v=202612062233";
-import * as NUBE from "./nube.js?v=202612062233";
-import { compartir } from "./compartir.js?v=202612062233";
-import { AVATARES } from "./avatares.js?v=202612062233";
-import * as MUS from "./musica.js?v=202612062233";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612062233";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612062233";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612062303";
+import { OC, filtrar, simular } from "./partido.js?v=202612062303";
+import * as NUBE from "./nube.js?v=202612062303";
+import { compartir } from "./compartir.js?v=202612062303";
+import { AVATARES } from "./avatares.js?v=202612062303";
+import * as MUS from "./musica.js?v=202612062303";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612062303";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612062303";
 
 const app = document.getElementById("app");
 
@@ -134,6 +134,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (sel, raiz = app) => raiz.querySelector(sel);
 const $$ = (sel, raiz = app) => [...raiz.querySelectorAll(sel)];
+// Un solo Torneo LIVE a la vez. Al entrar a otra sala o ir a otra página, el anterior se apaga entero
+// (deja de escuchar, de latir y de pintar), así dos salas no pelean por la pantalla.
+let torneoVigente = null;
+const detenerTorneo = () => { const v = torneoVigente; torneoVigente = null; v?.parar(); };
 // Confirmación dentro de la propia web (en vez del cuadro del navegador)
 function confirmar(texto, { si = "Aceptar", no = "Cancelar" } = {}) {
   return new Promise((ok) => {
@@ -185,6 +189,7 @@ async function reanudar(modo, nuevo, abrir) {
 }
 let prof = 0, ignorarPop = false;
 function abrirRuta(ruta, nuevo = false) {
+  detenerTorneo();
   temaRanked = ruta === "ranked";
   document.querySelectorAll(".modal, .modal-fondo, .overlay, .menu-flot").forEach((x) => x.remove());
   const sala = ruta.match(/^room\/([A-Z0-9]{5})$/);
@@ -635,8 +640,15 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, limite =
     const cronometro = (fn) => {
       if (!limite) return "";
       let t = limite; auto = fn; clearInterval(reloj);
-      reloj = setInterval(() => { t--; const el = $("#crono"); if (el) { el.textContent = `⏱ ${t}`; el.classList.toggle("urge", t <= 5); } if (t <= 0) { clearInterval(reloj); auto(); } }, 1000);
-      return `<div class="crono" id="crono">⏱ ${t}</div>`;
+      // Cada reloj conoce su propia pantalla. Si ya no está (se fue a otra página o a otra sala), se apaga sin elegir nada.
+      const tok = `${Date.now()}${Math.random()}`.replace(".", "");
+      reloj = setInterval(() => {
+        const el = document.querySelector(`#crono[data-tok="${tok}"]`);
+        if (!el) { clearInterval(reloj); return; }
+        t--; el.textContent = `⏱ ${Math.max(0, t)}`; el.classList.toggle("urge", t <= 5);
+        if (t <= 0) { clearInterval(reloj); auto(); }
+      }, 1000);
+      return `<div class="crono" id="crono" data-tok="${tok}">⏱ ${t}</div>`;
     };
     const iArq = casillaArquero(eq);
     if (iArq >= 0 && !eq.casillas[iArq].jug) {
@@ -1256,7 +1268,7 @@ function conMotes(texto) {
 const nomPartido = (p) => conMotes(nombreCorto(p));
 
 // ocasion (Ranked): se llama en cada ocasión clara. Devuelve el partido recalculado con las elecciones, o null.
-async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null } = {}) {
+async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null, grada = null } = {}) {
   if (sync) CONFIG.velocidad = 1;   // en un duelo los dos parten en x1
   prepararMotes(A, B, mio);
   const esFinal = /^Final/.test(titulo);
@@ -1266,7 +1278,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
   pantalla(`<div class="partido-grid"><aside class="panel-eq" id="panel-A"></aside><div class="partido-centro">${titulo ? `<h3>${titulo}</h3>` : ""}
     <div class="tablero"><div class="marcador"><div class="eq marca-a">${esc(A.nombre)}${etiquetas?.A ? ` <span class="etq-eq">${etiquetas.A}</span>` : ""}</div>
       <div><div class="res" id="res">0 - 0</div><div class="reloj" id="reloj">0'</div></div>
-      <div class="eq b marca-b">${etiquetas?.B ? `<span class="etq-eq">${etiquetas.B}</span> ` : ""}${esc(B.nombre)}</div></div>${miniCancha(A, B)}
+      <div class="eq b marca-b">${etiquetas?.B ? `<span class="etq-eq">${etiquetas.B}</span> ` : ""}${esc(B.nombre)}</div></div>${grada ? `<div class="grada" id="grada" hidden></div>` : ""}${miniCancha(A, B)}
     <div class="controles">${[1, 2, 4].map((v) => `<button class="btn sec ${CONFIG.velocidad === v ? "on" : ""}" data-v="${v}">x${v}</button>`).join("")}
       <button class="btn sec" id="saltar" title="Saltar al final">Saltar ⏭</button>
       <button class="btn sec ver-cancha" id="vercancha">${CONFIG.sinCancha ? "Ver cancha" : "Sin cancha"}</button></div></div>
@@ -1282,6 +1294,16 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
   };
   const animar = animador(res, A, B, lineas);
   const ctl = { saltar: false };
+  // Grada con los hinchas neutrales que están mirando (Torneo LIVE). Cada uno con su entrenador.
+  if (grada) {
+    const g = $("#grada");
+    grada.escuchar((hinchas) => {
+      if (!g.isConnected) return;
+      g.hidden = !hinchas.length;
+      g.innerHTML = `<span class="grada-tit">${hinchas.length === 1 ? "1 hincha mirando" : `${hinchas.length} hinchas mirando`}</span><div class="grada-gente">${hinchas.map((h) =>
+        `<span class="hincha" title="${esc(h.nombre || "")}">${h.dt ? `<img src="${esc(h.dt)}" alt="">` : h.foto ? `<img class="foto" src="${esc(h.foto)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((h.nombre || "?")[0])}</i>`}<small>${nomJ(h.nombre || "", h.uid)}</small></span>`).join("")}</div>`;
+    });
+  }
   if (sync) {
     // Duelo: cada botón es un voto. Se aplica cuando los dos votan lo mismo.
     $(".controles").insertAdjacentHTML("beforeend", `<span class="voto-info" id="voto-info">La velocidad cambia cuando los dos eligen la misma.</span>`);
@@ -1323,6 +1345,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
   };
   for (let i = 0; i < lineas.length; i++) {
     const l = lineas[i];
+    if (!cont.isConnected) return new Promise(() => {});   // se fue a otra pantalla: el partido se apaga aquí
     let destino = minutoNum(l.m);
     if (l.tipo === "entretiempo") destino = 45;
     if (l.tipo === "final") destino = 90;
@@ -1351,6 +1374,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
     }
     await esperar(0.5 + l.t.length / 40);
   }
+  if (!cont.isConnected) return new Promise(() => {});
   resEl.textContent = `${res.goles[0]} - ${res.goles[1]}` + (res.penales ? ` (${res.penales[0]}-${res.penales[1]} p)` : "");
   if (res.global) resEl.insertAdjacentHTML("beforeend", `<small class="res-global">Global ${res.global[0]}-${res.global[1]}</small>`);
   reloj.textContent = "Final";
@@ -2847,6 +2871,7 @@ document.addEventListener("click", (e) => {
 });
 
 function torneoLive() {
+  detenerTorneo();
   let dejar = null;
   const salir = () => { dejar?.(); dejar = null; };
   const nube = NUBE.nubeActiva();
@@ -3020,6 +3045,28 @@ const tablaStats = (jug, llave, orden, { yoUid = null, nombre = (j) => j.eq.nomb
   `<div class="tabla-scroll"><table class="tabla-vidas tabla-stats"><thead><tr><th class="izq">Equipo</th><th>${llave ? "Estado" : "Vidas"}</th>${COLS_TABLA.map(([k, c, t]) => `<th class="st st-${k}" title="${t}">${c}</th>`).join("")}<th title="Diferencia de goles">DG</th></tr></thead><tbody>${[...jug].sort(orden).map((j) =>
     `<tr class="${yoUid && j.uid === yoUid ? "mio" : ""}"><td class="izq"><b>${esc(nombre(j))}</b>${dueno ? `<small class="tl-dueno"> ${nomJ(dueno(j), j.uid)}</small>` : ""}</td><td>${llave ? (j.vidas > 0 ? "Sigue" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">♥</span> ${j.vidas}` : "Eliminado"}</td>${COLS_TABLA.map(([k]) => `<td class="st st-${k}">${j.s?.[k] || 0}</td>`).join("")}<td><b>${j.dif > 0 ? "+" : ""}${j.dif}</b></td></tr>`).join("")}</tbody></table></div>`;
 
+// Ordena a los vivos en parejas (0-1, 2-3, ...) sin repetir el rival de la ronda pasada, partiendo del orden sorteado.
+// Si son impares, el último juega contra la CPU, y se evita que sea el mismo de la ronda pasada.
+// Busca en orden (siempre igual en todos los dispositivos). Si no hay forma (por ejemplo quedan dos), deja el sorteo.
+function emparejar(vivos, ultimo, sinRival) {
+  const choca = (a, b) => ultimo.get(a.uid) === b.uid;
+  const armar = (resto) => {
+    if (!resto.length) return [];
+    const [a, ...otros] = resto;
+    for (let k = 0; k < otros.length; k++) {
+      if (choca(a, otros[k])) continue;
+      const sub = armar(otros.filter((_, i) => i !== k));
+      if (sub) return [a, otros[k], ...sub];
+    }
+    return null;
+  };
+  const libres = vivos.length % 2 ? [...vivos].reverse().filter((j) => j.uid !== sinRival).concat(vivos.filter((j) => j.uid === sinRival)) : [null];
+  for (const bye of libres) {
+    const sub = armar(vivos.filter((j) => j !== bye));
+    if (sub) return bye ? [...sub, bye] : sub;
+  }
+  return vivos;
+}
 function calcularTorneo(t, docs, hasta) {
   const llave = t.modo === "llave";
   const enAuto = (uid, r) => autoEnRonda(t, uid, r);
@@ -3038,17 +3085,14 @@ function calcularTorneo(t, docs, hasta) {
   const ll = llave ? nuevaLlave(jug) : null;
   const rondas = [], est = {};
   const ultimo = new Map();
+  let sinRival = null;   // quien jugó contra la CPU (o un eliminado) la ronda pasada
   for (let r = 1; r <= Math.min(hasta, 15); r++) {
     for (const j of jug) if (j.vidas > 0) { j.eq = equipoDe(j, r); if (j.eq) j.ultimo = j.eq; }
     let vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
     if (vivos.some((j) => !j.eq)) return { jug, rondas, est, ll, falta: vivos.filter((j) => !j.eq).map((j) => j.uid), r };
     const rng = derivar(t.semilla, "ronda", r);
-    if (!llave) {
-      rng.shuffle(vivos);
-      for (let i = 0; i + 1 < vivos.length; i += 2)
-        if (ultimo.get(vivos[i].uid) === vivos[i + 1].uid && i + 2 < vivos.length) [vivos[i + 1], vivos[i + 2]] = [vivos[i + 2], vivos[i + 1]];
-    }
+    if (!llave) { rng.shuffle(vivos); vivos = emparejar(vivos, ultimo, sinRival); }
     const cruces = [], cl = llave ? crucesLlave(ll, vivos) : null;
     if (cl) cl.cruces.forEach((c) => cruces.push([c.a, c.b, c]));
     else for (let i = 0; i + 1 < vivos.length; i += 2) cruces.push([vivos[i], vivos[i + 1]]);
@@ -3066,7 +3110,8 @@ function calcularTorneo(t, docs, hasta) {
         autoAsignar(f, rc.sample(Object.keys(OBJETOS), Math.min(14, r)));
         cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, nombre: f.nombre, eq: f, vidas: 1 }]);
       }
-    }
+      sinRival = vivos[vivos.length - 1].uid;
+    } else sinRival = null;
     const antes = new Map(jug.map((j) => [j.uid, { vidas: j.vidas, dif: j.dif, s: j.s && { ...j.s } }]));   // la tabla como estaba al empezar la ronda
     const llAntes = ll && fotoLlave(ll);
     const partidos = cruces.map(([a, b, c], i) => {
@@ -3133,13 +3178,40 @@ const cambiosRondaHTML = (calc, idx, yoUid) => {
 const ordenTorneo = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;
 const tablaTorneo = (jug, llave, yoUid) => tablaStats(jug, llave, ordenTorneo, { yoUid, nombre: (j) => j.eq?.nombre || j.ultimo?.nombre || j.nombre, dueno: (j) => j.nombre });
 
-async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) {
+const pantallaBase = (h) => pantalla(h), $base = (s) => $(s), $$base = (s) => $$(s);
+// Un torneo apagado (se fue a otra sala o página) corta su propio hilo con este error, sin tocar la pantalla nueva
+function torneoOnline(codigo = null, opts = {}) {
+  return torneoOnline0(codigo, opts).catch((e) => { if (e?.message !== "torneo-apagado") throw e; });
+}
+async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {}) {
+  detenerTorneo();
+  const inst = { apagado: false, limpiar: [] };
+  inst.parar = () => { inst.apagado = true; for (const f of inst.limpiar.splice(0)) try { f(); } catch (e) { /* nada */ } };
+  torneoVigente = inst;
+  const corte = () => { if (inst.apagado) throw new Error("torneo-apagado"); };
+  // Mientras siga vigente pinta y busca en la pantalla. Apagado, corta.
+  const pantalla = (h) => { corte(); pantallaBase(h); };
+  const $ = (s) => { corte(); return $base(s); };
+  const $$ = (s) => { corte(); return $$base(s); };
   if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
   if (!codigo) return torneoLive();
   // Link de una sala privada con la clave incluida (/live/CODIGO#clave=...)
   const enLink = (location.hash.match(/clave=([^&]+)/) || [])[1];
   if (!clave && enLink) clave = decodeURIComponent(enLink);
   if (!NUBE.sesion() && !(await sesionParaSala("Te invitaron a un Torneo LIVE", false))) return;
+  corte();
+  // Si abandonó este torneo, no se vuelve a meter solo. Tiene que pedirlo.
+  const local0 = JSON.parse(localStorage.getItem(`pfc_torneo_${codigo}`) || "{}");
+  if (local0.abandonado) {
+    const volver = await new Promise((ok) => {
+      pantalla(`<div class="centrado"><h2>Torneo LIVE · sala ${codigo}</h2><div class="aviso">Abandonaste este torneo. Tu equipo sigue jugando en automático.</div>
+        <div class="fila"><button class="btn acento" id="tl-volver-a">Volver a entrar</button><button class="btn sec" id="tl-otras">Ver salas</button></div></div>`);
+      $("#tl-volver-a").onclick = () => ok(true); $("#tl-otras").onclick = () => ok(false);
+    });
+    if (!volver) { fijarRuta("live"); return torneoLive(); }
+    delete local0.abandonado;
+    try { localStorage.setItem(`pfc_torneo_${codigo}`, JSON.stringify(local0)); } catch (e) { /* sin espacio */ }
+  }
   let r0 = await NUBE.unirseTorneo(codigo, { clave, foto2: urlEntrenador(CONFIG.entrenador || "red") }).catch(() => "error");
   while (r0 === "clave" || r0 === "clave-mala") {
     const k = await new Promise((ok) => {
@@ -3155,6 +3227,7 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
     clave = k;
     r0 = await NUBE.unirseTorneo(codigo, { clave, foto2: urlEntrenador(CONFIG.entrenador || "red") }).catch(() => "error");
   }
+  corte();
   if (r0 !== "ok") {
     pantalla(`<div class="centrado"><div class="aviso">${r0 === "llena" ? "Esa sala ya tiene 8 jugadores." : r0 === "empezado" ? "Ese torneo ya empezó." : r0 === "no-existe" ? "No existe una sala con ese código." : "No se pudo entrar a la sala."}</div>
       <div class="fila"><button class="btn" id="d-volver">Volver</button></div></div>`);
@@ -3163,7 +3236,8 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
   fijarRuta(`live/${codigo}`);
   const yoUid = NUBE.sesion().uid;
   const dev = await NUBE.esDev().catch(() => false);   // el desarrollador puede llenar la sala con bots
-  let t = null, docs = [], avisar = null;
+  corte();
+  let t = null, docs = [], avisar = null, alTorneo = null;
   // desfase: diferencia entre la hora del servidor y la de este dispositivo (sale de mi propio latido)
   let desfase = 0, ultVivo = 0;
   const dejar1 = NUBE.escucharTorneo(codigo, (d) => {
@@ -3171,16 +3245,19 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
     NUBE.revisarDevs(Object.keys(d?.jugadores || {})).then((n) => n && avisar?.());
     const v = d?.vivo?.[yoUid]?.toMillis?.();
     if (v && v !== ultVivo) { ultVivo = v; desfase = v - Date.now(); }
+    alTorneo?.();
     avisar?.();
   });
   let docsOk = false;
   const dejar2 = NUBE.escucharEquiposTorneo(codigo, (l) => { docs = l; docsOk = true; avisar?.(); });
-  const cerrar = () => { dejar1(); dejar2(); avisar = null; };
+  const cerrar = () => { dejar1(); dejar2(); avisar = null; alTorneo = null; };
+  inst.limpiar.push(cerrar);
   // Espera hasta que se cumpla la condición; mientras, vuelve a pintar con cada cambio
   const esperar = (cond, pintar = null) => new Promise((ok) => {
-    const ver = () => { if (!t) return; if (cond()) { avisar = null; ok(); } else pintar?.(); };
+    corte();
+    const ver = () => { if (!t || inst.apagado) return; if (cond()) { avisar = null; ok(); } else pintar?.(); };
     avisar = ver; ver();
-  });
+  }).then((v) => { corte(); return v; });
   const link = `${location.origin}/live/${codigo}${clave ? `#clave=${encodeURIComponent(clave)}` : ""}`;
   // El anfitrión avisa cada 20 s que sigue ahí (en la sala así aparece en la lista de salas abiertas).
   // Si se cae, el jugador que llegó primero toma su lugar. Los demás esperan un poco más por si ese también se fue.
@@ -3190,6 +3267,7 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
     const fila = Object.values(t.jugadores || {}).filter((j) => j.uid !== t.anfitrion.uid && !j.bot).sort((a, b) => a.orden - b.orden).findIndex((j) => j.uid === yoUid);
     if (fila >= 0 && Date.now() - (t.ts || 0) > NUBE.SIN_ANFITRION + fila * 20000) NUBE.tomarAnfitrion(codigo, t).catch(() => {});
   }, 20000);
+  inst.limpiar.push(() => clearInterval(latido));
   // Sala rápida (Jugar con amigos): el link queda copiado (o se abre el menú de compartir en el celular)
   let avisoLink = "";
   if (rapida) { compartirTexto(`🏟️ Juguemos Poké FC. Entra a mi sala.\n${link}`); avisoLink = matchMedia("(pointer:coarse)").matches ? "" : "✅ Link copiado. Pégalo en tu grupo y espera a que entren."; }
@@ -3276,6 +3354,7 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
   };
   NUBE.vivoTorneo(codigo);
   const vigia = setInterval(() => { NUBE.vivoTorneo(codigo); revisarAusentes(); }, 20000);
+  inst.limpiar.push(() => clearInterval(vigia));
   const local = JSON.parse(localStorage.getItem(`pfc_torneo_${codigo}`) || "{}");   // objetos ganados y Pokémon ya usados
   const inv = local.inv || [], usados = new Set(local.usados || []);
   const guardarLocal = () => { try { localStorage.setItem(`pfc_torneo_${codigo}`, JSON.stringify({ ...local, inv, usados: [...usados] })); } catch (e) { /* sin espacio */ } };
@@ -3297,10 +3376,13 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
     let eq = local.draft;
     if (!eq) {
       const { nombre, formacion } = await armarEquipo(`Torneo LIVE · sala ${codigo}`);
+      corte();
       eq = miEntrenador(nuevoEquipo(nombre, formacion)); eq.canteranos = true;
     }
     const rngDe = (e) => derivar(t.semilla, "oferta", yoUid, e.nOferta, e.banca.length, libres(e).map((i) => e.casillas[i].rol).join());
-    await draftCompletoUI(eq, usados, rngDe, `<p class="sub">Torneo LIVE · sala ${codigo}</p>`, () => { local.draft = eq; guardarLocal(); NUBE.subirEquipoTorneo(codigo, 0, JSON.stringify(eq)).catch(() => {}); }, 30);
+    corte();
+    await draftCompletoUI(eq, usados, rngDe, `<p class="sub tl-draft-cab">Torneo LIVE · sala ${codigo} <button class="btn-link" data-abandonar>Abandonar</button></p>`, () => { local.draft = eq; guardarLocal(); NUBE.subirEquipoTorneo(codigo, 0, JSON.stringify(eq)).catch(() => {}); }, 30);
+    corte();
     delete local.draft; guardarLocal();
     await NUBE.subirEquipoTorneo(codigo, 1, JSON.stringify(eq));
   }
@@ -3338,12 +3420,16 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
     });
     pintar(); tictac = setInterval(pintar, 1000);
   };
+  inst.limpiar.push(() => clearInterval(tictac));
   // Tiempo para decidir. Al acabarse se elige solo lo primero que haya en pantalla (como el reloj del draft).
+  // Cada plazo es de una sola etapa y se apaga con ella (o con el torneo), así nunca queda un reloj en 0 eligiendo por uno.
   const plazo = (seg) => {
     const chip = document.createElement("div");
     chip.className = "crono crono-fijo"; document.body.appendChild(chip);
-    let s = seg;
-    const tic = setInterval(() => {
+    let s = seg, tic = null;
+    const fin = () => { clearInterval(tic); chip.parentNode?.removeChild(chip); const k = inst.limpiar.indexOf(fin); if (k >= 0) inst.limpiar.splice(k, 1); };
+    tic = setInterval(() => {
+      if (inst.apagado) return fin();
       s--; chip.textContent = `⏱ ${Math.max(0, s)}`; chip.classList.toggle("urge", s <= 10);
       if (s <= 0) for (const sel of [".recompensa[data-i]", ".evo-rama", "#ok", "#seguir", ".lista-j button[data-i]", "#cancelar"]) {
         const b = document.querySelector(`#app ${sel}`);
@@ -3351,7 +3437,8 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
       }
     }, 1000);
     chip.textContent = `⏱ ${s}`;
-    return () => { clearInterval(tic); chip.parentNode?.removeChild(chip); };
+    inst.limpiar.push(fin);
+    return fin;
   };
   // Al terminar el draft se presentan los equipos uno por uno, con los Pokémon entrando a la cancha
   const presentarEquipos = (ronda) => new Promise((ok) => {
@@ -3361,6 +3448,7 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
     const fin = plazo(45);
     const salir = () => { clearTimeout(auto); fin(); ok(); };
     const ver = (k) => {
+      if (inst.apagado) return clearTimeout(auto);
       i = (k + lista.length) % lista.length;
       const u = lista[i], eq = ronda.equipos.get(u), j = t.jugadores[u] || { nombre: "?" };
       pantalla(`<div class="centrado tl-presenta"><h2>Los equipos</h2>
@@ -3381,8 +3469,26 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
   });
   // Quien queda eliminado sigue mirando el torneo, pero puede irse cuando quiera
   const eliminado = (calc) => (calc?.jug.find((j) => j.uid === yoUid)?.vidas ?? 1) <= 0;
-  const botonSalir = (calc) => (eliminado(calc) ? `<button class="btn sec" id="salir-t">Salir del torneo</button>` : "");
-  const atarSalir = () => { const b = $("#salir-t"); if (b) b.onclick = () => { cerrar(); clearInterval(vigia); clearInterval(tictac); clearInterval(latido); inicio(); }; };
+  // Quien sigue vivo puede abandonar. Su equipo sigue en automático para que nadie lo espere, y no vuelve a entrar solo.
+  const botonSalir = (calc) => (eliminado(calc) ? `<button class="btn sec" data-salir-t>Salir del torneo</button>` : `<button class="btn sec" data-abandonar>Abandonar torneo</button>`);
+  const abandonar = async () => {
+    const calc0 = calcularTorneo(t, docs, 15), vivo = (calc0.jug.find((j) => j.uid === yoUid)?.vidas ?? 0) > 0 && !calc0.fin;
+    if (vivo) {
+      if (!(await confirmar("¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.", { si: "Abandonar", no: "Seguir jugando" }))) return;
+      const r = Math.max(calc0.rondas.length + 1, ...docs.filter((d) => d.uid === yoUid && d.ronda >= 1).map((d) => d.ronda + 1));
+      await NUBE.cambiarAuto(codigo, yoUid, (d) => (autoAhora(d, yoUid) ? null : [...tramosAuto(d, yoUid), r])).catch(() => {});
+      local.abandonado = true; guardarLocal();
+    }
+    if (inst.apagado) return;
+    detenerTorneo(); fijarRuta("live"); torneoLive();
+  };
+  const alClic = (e) => {
+    if (inst.apagado) return;
+    if (e.target.closest("#app [data-abandonar]")) abandonar();
+    else if (e.target.closest("#app [data-salir-t]")) { detenerTorneo(); inicio(); }
+  };
+  document.addEventListener("click", alClic);
+  inst.limpiar.push(() => document.removeEventListener("click", alClic));
   const col = COL.cargar();
   let visto = 0;
   // ----- Rondas -----
@@ -3398,14 +3504,16 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
         <p class="sub">${miDoc(visto + 1) ? "Tu equipo está listo." : "Esperando…"} ${visto ? "Cada uno elige su recompensa." : "Cada elección tiene 30 segundos."} Si alguien se va, sigue en automático.</p>
         <div class="tl-paneles">${panelesEspera(calc)}</div>
         ${calc.jug.some((j) => j.eq) && visto ? (llave ? verLlave(calc.ll) : `<div class="carta" style="margin-top:14px">${tablaTorneo(calc.jug, llave, yoUid)}</div>`) : ""}
-        ${eliminado(calc) ? `<div class="fila" style="margin-top:14px">${botonSalir(calc)}</div>` : ""}</div>`);
-      relojesEspera(); atarSalir();
+        <div class="fila" style="margin-top:14px">${botonSalir(calc)}</div></div>`);
+      relojesEspera();
     });
     clearInterval(tictac);
     if (calc.rondas.length <= visto) break;   // terminó
     const ronda = calc.rondas[visto];
     if (!visto) await presentarEquipos(ronda);
+    corte();
     if (!visto && llave) await sorteoLlave(calc.ll, infoLl, { trofeo: trofeoT, plazo: () => plazo(40) });
+    corte();
     visto++;
     const mio = ronda.partidos.find((p) => p.a.uid === yoUid || p.b.uid === yoUid);
     // Antes del partido: la ronda completa. Quien no juega elige qué partido mirar.
@@ -3416,33 +3524,54 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
         ${mio ? "" : `<p class="sub" style="margin:0 0 8px">Eres espectador. Toca un partido para mirarlo en vivo.</p>`}
         <div class="lista-j" style="width:100%">${ronda.partidos.map((p, i) => `<${mio ? "div" : `button data-mirar="${i}"`} class="it ${p === mio || p.b.fantasma === yoUid ? "mio" : ""} ${mio ? "" : "tl-mirar"}" style="grid-template-columns:1fr auto 1fr"><b>${esc(p.A.nombre)}<small class="tl-dueno"> ${nomJ(p.a.nombre, p.a.uid)}</small></b><span>${mio ? "vs" : "👁 Mirar"}</span><b style="text-align:right">${esc(p.B.nombre)}<small class="tl-dueno"> ${nomJ(p.b.nombre, p.b.uid)}</small></b></${mio ? "div" : "button"}>`).join("")}</div>
         ${cambiosRondaHTML(calc, visto - 1, yoUid)}
-        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">${mio ? "Estoy listo" : "Solo resultados"}</button>${botonSalir(calc)}</div></div>`);
+        <div class="fila" style="margin-top:14px"><button class="btn acento" id="${mio ? "ok" : "solo-res"}">${mio ? "Estoy listo" : "Solo resultados"}</button>${botonSalir(calc)}</div></div>`);
       const fin = mio ? plazo(30) : () => {};
-      $("#ok").onclick = () => { fin(); ok(); };
-      $$("[data-mirar]").forEach((b) => (b.onclick = () => { mirar = ronda.partidos[+b.dataset.mirar]; ok(); }));
-      atarSalir();
+      $(mio ? "#ok" : "#solo-res").onclick = () => { fin(); ok(); };
+      $$("[data-mirar]").forEach((b) => (b.onclick = () => {
+        mirar = ronda.partidos[+b.dataset.mirar];
+        // Se anota como hincha de ese partido (sale en la grada de los que lo están viendo)
+        NUBE.marcarTorneo(codigo, { [`listos.m${ronda.r}.${yoUid}`]: +b.dataset.mirar }).catch(() => {});
+        ok();
+      }));
     });
     // Los partidos de la ronda parten a la vez, cuando todos los que juegan dicen listo
     const rk = `r${ronda.r}`;
     const jugando = ronda.partidos.flatMap((p) => [p.a, p.b]).filter((x) => !x.cpu && !autoEnRonda(t, x.uid, ronda.r)).map((x) => x.uid);
+    // Si alguien no dice listo (se le cortó o quedó en otra pantalla), a los 40 segundos parten igual
+    let topeListo = false;
+    const relojListo = setTimeout(() => { topeListo = true; avisar?.(); }, 40000);
+    inst.limpiar.push(() => clearTimeout(relojListo));
+    const todosListos = () => topeListo || jugando.every((u) => t.listos?.[rk]?.[u] || autoAhora(t, u));
     if (mio) {
       await NUBE.marcarTorneo(codigo, { [`listos.${rk}.${yoUid}`]: true }).catch(() => {});
-      await esperar(() => jugando.every((u) => t.listos?.[rk]?.[u] || autoAhora(t, u)), () => {
+      await esperar(todosListos, () => {
         const faltan = jugando.filter((u) => !t.listos?.[rk]?.[u] && !autoAhora(t, u));
         pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>¡Listo!</p>
           <p class="sub">Los partidos parten todos juntos. Falta${faltan.length > 1 ? "n" : ""} ${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(", ")}.</p>
-          <p class="sub" style="font-size:13px">Quien no diga listo en 30 segundos entra igual.</p></div></div>`);
+          <p class="sub" style="font-size:13px">Quien no diga listo en 30 segundos entra igual.</p></div>
+          <div class="fila" style="margin-top:14px">${botonSalir(calc)}</div></div>`);
       });
     }
+    // Los que miran un partido salen en la grada como hinchas neutrales, con su entrenador
+    const grada = (p) => ({ escuchar: (cb) => {
+      const iP = ronda.partidos.indexOf(p);
+      alTorneo = () => {
+        const m = t?.listos?.[`m${ronda.r}`] || {};
+        cb(Object.keys(m).filter((u) => m[u] === iP && t.jugadores[u]).sort().map((u) => ({ uid: u, ...t.jugadores[u] })));
+      };
+      alTorneo();
+    } });
     if (!mio && mirar) {
-      await esperar(() => jugando.every((u) => t.listos?.[rk]?.[u] || autoAhora(t, u)), () => {
+      await esperar(todosListos, () => {
         pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>Mirando ${esc(mirar.A.nombre)} vs ${esc(mirar.B.nombre)}</p>
           <p class="sub">Los partidos parten cuando todos digan listo.</p></div></div>`);
       });
+      corte();
       const velAntes = CONFIG.velocidad;
-      await verPartido(mirar.res, mirar.A, mirar.B, { titulo: `${ronda.nombre} · espectador`, lado: mirar.res.ganador,
+      await verPartido(mirar.res, mirar.A, mirar.B, { titulo: `${ronda.nombre} · espectador`, lado: mirar.res.ganador, grada: grada(mirar),
         etiquetas: llave ? null : { A: mirar.a.cpu ? "" : `♥ ${mirar.antes.A}`, B: mirar.b.cpu ? "" : `♥ ${mirar.antes.B}` } });
-      CONFIG.velocidad = velAntes;
+      alTorneo = null; CONFIG.velocidad = velAntes;
+      corte();
     }
     // Cada uno avisa cuando su partido terminó. Los resultados de la ronda no se ven hasta que terminan todos los que juegan.
     const fk = `f${ronda.r}`;
@@ -3464,44 +3593,51 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
         alVoto?.(v[yoUid], todos ?? (otros.length ? null : v[yoUid]),
           v[yoUid] && !(todos && todos === v[yoUid]) ? `Votaron igual que tú ${conMio} de ${otros.length}. Cambia cuando todos elijan lo mismo.` : null);
       });
+      inst.limpiar.push(dejarV);
       const velAntes = CONFIG.velocidad; CONFIG.velocidad = 1;
       const sync = { votar: (v) => NUBE.marcarTorneo(codigo, { [`votos.${rk}.${yoUid}`]: v }), escuchar: (cb) => { alVoto = cb; },
         info: "Todos juegan a la vez. La velocidad cambia cuando todos eligen la misma." };
       await verPartido(mio.res, mio.A, mio.B, { titulo: `${ronda.nombre} · Torneo LIVE`, lado, sync, extraFinal: extra, etiquetas: { A: vid(mio.a, "A"), B: vid(mio.b, "B") },
-        alTerminar: avisarFin });
-      dejarV(); CONFIG.velocidad = velAntes;
+        alTerminar: avisarFin, grada: grada(mio) });
+      alTorneo = null; dejarV(); CONFIG.velocidad = velAntes;
+      corte();
       evos = revisarEvoluciones(POR_ID, yo.eq, mio.res, derivar(t.semilla, "evo", ronda.r, yoUid), true);
     }
     if (mio) avisarFin();   // por si salió del partido antes del final
     {
-      // Si alguien quedó pegado (pestaña en segundo plano), a los 2 minutos se muestran igual
+      // Si alguien quedó pegado (pestaña en segundo plano o se fue), al minuto y medio se muestran igual.
+      // También se pueden ver altiro con el botón (solo cambia tu pantalla).
       let tope = false;
-      const reloj = setTimeout(() => { tope = true; avisar?.(); }, 120000);
+      const reloj = setTimeout(() => { tope = true; avisar?.(); }, 90000);
+      inst.limpiar.push(() => clearTimeout(reloj));
       await esperar(() => tope || jugando.every((u) => t.listos?.[fk]?.[u] || autoAhora(t, u)), () => {
         const faltan = jugando.filter((u) => !t.listos?.[fk]?.[u] && !autoAhora(t, u));
         pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>Esperando que terminen los partidos</p>
           <p class="sub">Los resultados se ven cuando todos terminen de jugar.</p>
           <p class="sub tl-faltan">Siguen jugando<br>${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(" · ")}</p></div>
-          ${botonSalir(calc) ? `<div class="fila" style="margin-top:14px">${botonSalir(calc)}</div>` : ""}</div>`);
-        atarSalir();
+          <div class="fila" style="margin-top:14px"><button class="btn acento" id="tl-ver-ya">Ver resultados ya</button>${botonSalir(calc)}</div></div>`);
+        $("#tl-ver-ya").onclick = () => { tope = true; avisar?.(); };
       });
       clearTimeout(reloj);
     }
     const yoJ = calc.jug.find((j) => j.uid === yoUid);
     const sigue = yoJ.vidas > 0 && calc.jug.filter((j) => j.vidas > 0).length > 1 && visto < 15 && !autoEnRonda(t, yoUid, visto + 1);
-    // Desde los resultados hay un minuto para seguir y elegir la recompensa
-    const finPlazo = sigue && !miDoc(visto + 1) ? plazo(60) : () => {};
+    // 30 segundos para mirar los resultados, y después otro plazo propio para elegir la recompensa
+    const finRes = sigue && !miDoc(visto + 1) ? plazo(30) : () => {};
     // Resultados de todos
     await new Promise((ok) => {
       pantalla(`<div class="centrado ${llave ? "lv-pant" : ""}"><h2>${ronda.nombre} · resultados</h2>
         <div class="lista-j" style="width:100%">${ronda.partidos.map((p) => `<div class="it ${p === mio ? "mio" : ""}" style="grid-template-columns:1fr auto 1fr"><b>${esc(p.A.nombre)}</b><span class="tl-res">${marcadorRes(p.res)}</span><b style="text-align:right">${esc(p.B.nombre)}</b></div>`).join("")}</div>
         ${llave ? verLlave(ronda.llDespues, ronda.ida ? -1 : ronda.etapa) : `<div class="carta" style="margin-top:14px">${tablaTorneo(calc.jug, llave, yoUid)}</div>`}
-        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Seguir</button></div></div>`);
+        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Seguir</button>${eliminado(calc) ? botonSalir(calc) : ""}</div></div>`);
       $("#ok").onclick = ok;
     });
+    finRes();
     if (sigue && !miDoc(visto + 1)) {
+      const finPlazo = plazo(45);
       const eq = yoJ.eq;
       if (evos.length) await elegirEvoluciones(evos, eq);
+      corte();
       const rr = derivar(t.semilla, "recompensa", visto, yoUid);
       const ops = opcionesRecompensa(rr, inv);
       const elegida = local.rec?.[visto];
@@ -3510,13 +3646,15 @@ async function torneoOnline(codigo = null, { clave = "", rapida = false } = {}) 
           <div class="recompensas">${ops.map((o, i) => tarjetaRec(o, i)).join("")}</div></div>`);
         $$("[data-i]").forEach((b) => (b.onclick = () => { local.rec = { ...(local.rec || {}), [visto]: +b.dataset.i }; guardarLocal(); ok(ops[+b.dataset.i]); }));
       });
+      corte();
       await aplicarRecompensa(el, eq, inv, usados, rr);
+      corte();
       await pantallaCambios(eq);
+      corte();
       guardarLocal();
       finPlazo();
       await NUBE.subirEquipoTorneo(codigo, visto + 1, JSON.stringify(eq));
     }
-    finPlazo();
   }
   // ----- Final -----
   const calc = calcularTorneo(t, docs, 15);
@@ -3676,7 +3814,7 @@ const ICONOS_MODO = {
   copa: ["#b197fc", "#6741d9", `<path d="M4.5 20.5c1-3.5 4.5-3.6 7-5s3-3.8 1.5-5.5" stroke-dasharray="2.2 2.4"/><circle cx="4.5" cy="20.5" r="1.4" fill="currentColor"/><path d="M13.5 11V3.5l6 2.4-6 2.4"/>`],
   liga: ["#4fd8b0", "#0b8a6b", `<path d="M12 3c3.6 0 6.5 5.2 6.5 9.6a6.5 6.5 0 0 1-13 0C5.5 8.2 8.4 3 12 3z"/><path d="m7.1 12.6 2.4 1.6 2.4-2 2.4 2 2.5-1.6"/>`],
 };
-const iconoModo = (id) => { const [c1, c2, d] = ICONOS_MODO[id];
+const iconoModo = (id) => { const [c1, c2, d] = ICONOS_MODO[id] || ICONOS_MODO[id.replace("g-", "")];
   return `<span class="ico-modo" style="--i1:${c1};--i2:${c2}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`; };
 
 // Contador de conectados en el inicio. Se pide al abrir el inicio y cada minuto mientras sigue a la vista.
@@ -3699,6 +3837,7 @@ function copaDiaBoton(html) {
   return html.replace('class="modo"', `class="modo dia-destacada${jugada ? " hecha" : ""}"`);
 }
 function inicio() {
+  detenerTorneo();
   if (prof > 0) { ignorarPop = true; history.go(-prof); prof = 0; }
   document.title = "Poké FC · Fútbol Pokémon";   // si se entró por una ruta, su título queda atrás
   document.querySelectorAll(".modal, .modal-fondo, .overlay").forEach((x) => x.remove());
@@ -3727,14 +3866,14 @@ function inicio() {
         <div class="en-linea" id="en-linea" hidden><i></i><b></b><span></span></div>
       </div>
       <div class="vidrio"><div id="continuar"></div>
-        <div class="sec">${modo("amistoso", "Amistoso", "CPU, al azar o amigos")}
-          ${copaDiaBoton(modo("dia", "Copa del día", "La misma para todos"))}
-          <div class="sub-modos tres" id="sub-amistoso" hidden>${modo("cpu", "Contra la CPU", "Un club al azar")}
-            ${modo("azar", "Rival al azar", "Alguien conectado ahora")}
-            ${modo("online", "Duelo con un amigo", "Sala con código")}</div></div>
+        <div class="sec">${modo("vivo", "Torneo LIVE", "De 3 a 8 jugadores")}
+          ${copaDiaBoton(modo("dia", "Copa del día", "La misma para todos"))}</div>
         <div class="sec tres">${modo("g-copas", "Copas", "Roguelike y Liga Bebé")}
-          ${modo("vivo", "Torneo LIVE", "De 3 a 8 jugadores")}
+          ${modo("g-amistoso", "Amistoso", "CPU, al azar o amigos")}
           ${modo("ranked", "Ranked", "1 vs 1 por Elo")}
+          <div class="sub-modos tres" id="sub-g-amistoso" hidden>${modo("cpu", "Contra la CPU", "Un club al azar")}
+            ${modo("azar", "Rival al azar", "Alguien conectado ahora")}
+            ${modo("online", "Duelo con un amigo", "Sala con código")}</div>
           <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", "Copa roguelike", "Cinco rondas y premios")}
             ${modo("liga", "Liga Bebé", "Tus bebés evolucionan")}</div></div>
         <div class="pildoras">${NUBE.nubeActiva() ? `<button class="pildora amigos" data-m="amigos">${img(POR_ID.get(39))} Jugar con amigos</button>` : ""}<button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
@@ -3754,7 +3893,7 @@ function inicio() {
   let guardada = null;
   $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
-    if (m === "amistoso" || m.startsWith("g-")) { // grupos: abren sus opciones justo debajo, sin cambiar de pantalla
+    if (m.startsWith("g-")) { // grupos: abren sus opciones justo debajo, sin cambiar de pantalla
       const sub = $(`#sub-${m}`), abrir = sub.hidden;
       // en la fila de tres, solo un grupo abierto a la vez
       if (m.startsWith("g-")) $$(".sec.tres .sub-modos").forEach((s) => { s.hidden = true; }), $$(".sec.tres .modo").forEach((x) => x.classList.remove("abierto"));
@@ -4343,7 +4482,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612062233").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612062303").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
