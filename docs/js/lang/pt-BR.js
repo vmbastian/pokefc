@@ -6,6 +6,9 @@ export const HTML_LANG = "pt-BR";
 export const TEXTOS = {
   "Su mejor puesto": "Melhor posição", "Media en su mejor puesto": "Média na melhor posição",
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
+  // Partido
+  "Siguen jugando": "Ainda jogando",
+  "Cambio": "Substituição", "Entró": "Entrou", "Esperando que terminen los partidos": "Esperando os jogos terminarem", "Los resultados se ven cuando todos terminen de jugar.": "Os resultados aparecem quando todos terminarem de jogar.",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Dê um apelido. Ele aparece na sua coleção e nas suas partidas.", "Ese mote no se puede. Prueba con otro.": "Esse apelido não pode. Tente outro.",
   "Ponle un mote. Se ve en tu colección.": "Dê um apelido. Ele aparece na sua coleção.", "Quitar mote": "Tirar apelido", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Toque um Pokémon da sua Pokédex para dar um apelido.", "Toca un Pokémon que tengas para ponerle mote.": "Toque um Pokémon que você tem para dar um apelido.",
