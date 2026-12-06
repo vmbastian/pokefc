@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060303";
-import * as GUARDADO from "./guardado.js?v=202612060303";
-import { NOVEDADES } from "./novedades.js?v=202612060303";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060303";
-import { Azar, derivar } from "./azar.js?v=202612060303";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060304";
+import * as GUARDADO from "./guardado.js?v=202612060304";
+import { NOVEDADES } from "./novedades.js?v=202612060304";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060304";
+import { Azar, derivar } from "./azar.js?v=202612060304";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060303";
-import * as COL from "./coleccion.js?v=202612060303";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060304";
+import * as COL from "./coleccion.js?v=202612060304";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060303";
-import { filtrar, simular } from "./partido.js?v=202612060303";
-import * as NUBE from "./nube.js?v=202612060303";
-import { compartir } from "./compartir.js?v=202612060303";
-import { AVATARES } from "./avatares.js?v=202612060303";
-import * as MUS from "./musica.js?v=202612060303";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060303";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060304";
+import { filtrar, simular } from "./partido.js?v=202612060304";
+import * as NUBE from "./nube.js?v=202612060304";
+import { compartir } from "./compartir.js?v=202612060304";
+import { AVATARES } from "./avatares.js?v=202612060304";
+import * as MUS from "./musica.js?v=202612060304";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060304";
 
 const app = document.getElementById("app");
 
@@ -1321,7 +1321,7 @@ async function ligaBebe(rean = null) {
       () => GUARDADO.guardar("liga", { semilla, eq: eq0, usados: [...usados], etapa: "draft", f: 0 }));
     region = rng.choice(REGIONES);
     eq0.ligaRegion = region;
-    equipos = [eq0, ...sortearClubes(rng, 4, region).map((c) => equipoClub(c, rng, usados, 1, { soloBebes: true }))];
+    equipos = [eq0, ...sortearClubes(rng, 5, region).map((c) => equipoClub(c, rng, usados, 1, { soloBebes: true }))];
     tabla = equipos.map(() => ({ pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, pts: 0 }));
     COL.registrarEquipo(col, equipos[0]); COL.guardar(col);
   }
@@ -1767,7 +1767,7 @@ function inicio() {
           ${modo("vivo", 94, "Copa en vivo", "De 3 a 8 jugadores con vidas o en llave. Por ahora en el mismo dispositivo.")}
           <button class="modo bloqueado" disabled>${img(POR_ID.get(150))}<div><b>Ranked</b><span>Partidas con puntaje y divisiones. Pronto.</span></div><i class="candado">🔒</i></button>
           <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
-            ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div></div>
+            ${modo("liga", 172, "Liga Bebé", "6 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div></div>
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(707))} Ajustes</button>
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(35))} Ranking de hoy</button>` : ""}
@@ -2136,7 +2136,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060303")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060304")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

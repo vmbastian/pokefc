@@ -22,7 +22,7 @@ export const TEXTOS = {
   "Copa roguelike": "Copa Roguelike",
   "Cinco eliminatorias, recompensas y canteranos.": "Cinco mata-matas, recompensas e jogadores da base.",
   "Liga Bebé": "Liga Bebê",
-  "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.": "5 times, ida e volta. Seus bebês evoluem partida a partida.",
+  "6 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.": "6 times, ida e volta. Seus bebês evoluem partida a partida.",
   "Online": "Online",
   "Copa en vivo": "Copa ao Vivo",
   "De 2 a 8 jugadores con vidas. Por ahora en el mismo dispositivo.": "De 2 a 8 jogadores com vidas. Por enquanto no mesmo dispositivo.",

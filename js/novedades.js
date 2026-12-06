@@ -3,6 +3,9 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
+      "La Liga Bebé ahora es de 6 equipos. Nadie descansa y juegas todas las fechas.",
+      "Copa en vivo de 3 a 8 jugadores, con la cancha de cada equipo a la derecha.",
+      "Las insignias ahora son objetos de los juegos, como el Amuleto Iris del variocolor.",
       "El relato va en cascada, con lo último siempre arriba.",
       "Los jugadores se mueven en la cancha. Corren, saltan al rematar, el arquero se estira y el equipo celebra los goles.",
       "Un defensa ya no remata desde su campo. Primero llega al borde del área.",

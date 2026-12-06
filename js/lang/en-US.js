@@ -14,7 +14,7 @@ export const TEXTOS = {
   "Amistoso": "Friendly", "Draft y partido contra la CPU.": "Draft and play against the CPU.", "Contra la CPU o un amigo online.": "Against the CPU or a friend online.", "Amistoso contra la CPU": "Friendly vs. CPU",
   "Copa del día": "Daily Cup", "La misma copa para todos hoy.": "Same cup for everyone today.",
   "Copas": "Cups", "Copa roguelike": "Roguelike Cup", "Cinco eliminatorias, recompensas y canteranos.": "Five knockout rounds, rewards and academy players.",
-  "Liga Bebé": "Baby League", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.": "5 teams, home and away. Your babies evolve match by match.",
+  "Liga Bebé": "Baby League", "6 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.": "6 teams, home and away. Your babies evolve match by match.",
   "Online": "Online", "Copa en vivo": "Live Cup", "De 2 a 8 jugadores con vidas. Por ahora en el mismo dispositivo.": "2 to 8 players with lives. Same device for now.",
   "Mi colección": "My collection", "Ajustes": "Settings", "Ranking de hoy": "Today's leaderboard", "Más ajustes": "More settings",
   "Continuar": "Continue", "Abandonar": "Abandon", "Volver al inicio": "Back to home", "Siguiente": "Next", "Anterior": "Previous", "Listo": "Done",
