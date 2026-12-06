@@ -254,6 +254,10 @@ async function montar(env) {
   const g = env.DISCORD_GUILD_ID, log = [];
   const roles = await (await bot(env, `/guilds/${g}/roles`)).json();
   const rid = await rolesIdioma(env, roles);
+  // Roles por actividad en la comunidad (los entrega Arcane según el nivel de chat)
+  for (const [n, c] of [["Hincha", 0x1abc9c], ["Socio del Club", 0xe67e22], ["Barra Brava", 0xe74c3c], ["Leyenda del Club", 0xf1c40f]]) {
+    if (!roles.some((x) => x.name === n)) { await bot(env, `/guilds/${g}/roles`, { method: "POST", body: JSON.stringify({ name: n, color: c }) }); log.push(`rol ${n}`); }
+  }
   const yo = await (await bot(env, "/users/@me")).json();
   let canales = await (await bot(env, `/guilds/${g}/channels`)).json();
   const crear = async (datos) => { const r = await bot(env, `/guilds/${g}/channels`, { method: "POST", body: JSON.stringify(datos) }); const c = await r.json(); if (!r.ok) throw new Error(`${datos.name} ${r.status} ${JSON.stringify(c).slice(0, 160)}`); canales.push(c); log.push(`creado ${datos.name}`); return c; };
