@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052222";
-import * as GUARDADO from "./guardado.js?v=202612052222";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052222";
-import { Azar, derivar } from "./azar.js?v=202612052222";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052229";
+import * as GUARDADO from "./guardado.js?v=202612052229";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052229";
+import { Azar, derivar } from "./azar.js?v=202612052229";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052222";
-import * as COL from "./coleccion.js?v=202612052222";
+  autoAsignar, mejorar } from "./base.js?v=202612052229";
+import * as COL from "./coleccion.js?v=202612052229";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052222";
-import { filtrar, simular } from "./partido.js?v=202612052222";
-import * as NUBE from "./nube.js?v=202612052222";
-import { compartir } from "./compartir.js?v=202612052222";
-import { AVATARES } from "./avatares.js?v=202612052222";
-import * as MUS from "./musica.js?v=202612052222";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052222";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052229";
+import { filtrar, simular } from "./partido.js?v=202612052229";
+import * as NUBE from "./nube.js?v=202612052229";
+import { compartir } from "./compartir.js?v=202612052229";
+import { AVATARES } from "./avatares.js?v=202612052229";
+import * as MUS from "./musica.js?v=202612052229";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052229";
 
 const app = document.getElementById("app");
 
@@ -56,11 +56,22 @@ const imgEntrenador = (s, extra = "") => { const a = artistaDe(s); return `<img 
 }
 let POOL = [], POR_ID = new Map(), ESTILOS = [];
 let enJuego = false;   // para avisar antes de abandonar una partida
+let rutaInicial = "";
 let modoActual = null; // las copas y la Liga Bebé se guardan solas, así que no hace falta avisar
 const sePierde = () => enJuego && !["copa", "dia", "liga"].includes(modoActual);
 
 // ---------- Configuración ----------
-const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: "es-ES" },
+// Idioma por defecto según el navegador: España → es-ES, resto de Latinoamérica → es-MX, lo demás → en-US
+function idiomaNavegador() {
+  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || ""]) {
+    const [a, b] = l.toLowerCase().split("-");
+    if (a === "es") return !b || b === "es" ? "es-ES" : "es-MX";
+    if (a === "en") return "en-US";
+    if (a === "pt") return "en-US";   // cambiar a "pt-BR" cuando esté la traducción
+  }
+  return "en-US";
+}
+const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: idiomaNavegador() },
   (() => { try { return JSON.parse(localStorage.getItem("p11_config")) || {}; } catch (e) { return {}; } })());
 if (!CONFIG.v2) { CONFIG.detalle = "resumen"; CONFIG.v2 = 1; }  // el resumen pasa a ser el relato por defecto
 if (!CONFIG.v3) { CONFIG.vol = 0.3; CONFIG.mudo = false; CONFIG.v3 = 1; }  // volumen moderado por defecto
@@ -120,26 +131,54 @@ function confirmar(texto, { si = "Aceptar", no = "Cancelar" } = {}) {
   });
 }
 
-// Flecha "atrás" del navegador: dentro de cualquier pantalla vuelve al inicio en vez de salir del sitio
-let dentro = false, ignorarPop = false;
-function marcarHistoria(esInicio) {
-  if (esInicio && dentro) { dentro = false; ignorarPop = true; history.back(); }
-  else if (!esInicio && !dentro) { dentro = true; history.pushState({ pfc: 1 }, "", location.href); }
+// ---------- Rutas: cada menú tiene su dirección (pokefc.com/daycup, /cup, /baby...) ----------
+// La flecha atrás del navegador va retrocediendo menú por menú. Dentro de una partida no cambia la dirección.
+// "n" es la profundidad en el historial. El inicio es 0 y cada menú suma 1.
+const PAGINAS = {
+  friendly: { m: "cpu", f: () => amistosoCPU() },
+  duel: { m: "online", f: () => duelo() },
+  daycup: { m: "dia", f: (nuevo) => reanudar("dia", nuevo, (d) => copa(true, d)) },
+  cup: { m: "copa", f: (nuevo) => reanudar("copa", nuevo, (d) => copa(false, d)) },
+  baby: { m: "liga", f: (nuevo) => reanudar("liga", nuevo, (d) => ligaBebe(d)) },
+  live: { m: "vivo", f: () => copaVivo() },
+  collection: { f: () => coleccion() },
+  settings: { f: () => ajustes() },
+  ranking: { f: () => rankingDia() },
+  account: { f: () => miCuenta() },
+  credits: { f: () => { creditos(); scrollTo(0, 0); } },
+};
+// Copas y Liga Bebé: si hay una partida guardada de ese modo, se retoma
+async function reanudar(modo, nuevo, abrir) {
+  const g = nuevo ? null : await GUARDADO.cargar().catch(() => null);
+  abrir(g?.modo === modo ? g.datos : null);
 }
+let prof = 0, ignorarPop = false;
+function abrirRuta(ruta, nuevo = false) {
+  document.querySelectorAll(".modal, .modal-fondo, .overlay, .menu-flot").forEach((x) => x.remove());
+  const sala = ruta.match(/^room\/([A-Z0-9]{5})$/);
+  if (sala) { enJuego = true; modoActual = "online"; return duelo(sala[1]); }
+  const R = PAGINAS[ruta];
+  if (!R) { history.replaceState({ r: "", n: prof }, "", "/"); return inicio(); }
+  enJuego = !!R.m; modoActual = R.m || null;
+  R.f(nuevo);
+}
+function ir(ruta, { nuevo = false } = {}) {
+  prof++;
+  history.pushState({ r: ruta, n: prof }, "", "/" + ruta);
+  abrirRuta(ruta, nuevo);
+}
+// Cambia la dirección sin crear otro paso en el historial (la sala, cuando ya tiene código)
+const fijarRuta = (ruta) => history.replaceState({ r: ruta, n: prof }, "", "/" + ruta);
 window.addEventListener("popstate", async (e) => {
   if (ignorarPop) { ignorarPop = false; return; }
-  const adentro = e.state?.pfc === 1;
-  if (adentro && !dentro) { ignorarPop = true; history.back(); return; } // "adelante" desde el inicio: nos quedamos
-  if (adentro || !dentro) return;
-  if (sePierde() && !(await confirmar("¿Salir al inicio? Se pierde la partida en curso."))) {
-    history.pushState({ pfc: 1 }, "", location.href); return;
+  const n = e.state?.n ?? 0, r = e.state?.r ?? "";
+  if (sePierde() && !(await confirmar("¿Salir de aquí? Se pierde la partida en curso."))) {
+    ignorarPop = true; history.go(prof - n); return;   // se queda donde estaba
   }
-  dentro = false;
-  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-  document.querySelectorAll(".modal, .modal-fondo, .overlay").forEach((x) => x.remove());
-  inicio();
+  prof = n;
+  if (r) abrirRuta(r); else inicio();
 });
-function pantalla(html) { if (html) marcarHistoria(html.includes('class="estadio"')); app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
+function pantalla(html) { app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
 
 const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -628,19 +667,19 @@ async function duelo(codigoInicial = null) {
     const r = await NUBE.unirseSala(codigo).catch(() => "error");
     if (r !== "ok") return pantalla(`<div class="aviso">${r === "llena" ? "Esa sala ya está llena." : "No existe una sala con ese código."}</div><div class="fila"><button class="btn" id="d-volver">Volver al inicio</button></div>`), ($("#d-volver").onclick = inicio);
   }
-  history.replaceState(history.state, "", `#sala=${codigo}`);
+  fijarRuta(`room/${codigo}`);
   const yoUid = NUBE.usuario().uid;
   let sala = null, esperando = null;
   const quitar = NUBE.escucharSala(codigo, (d) => { sala = d; if (esperando) esperando(d); });
   const cuando = (cond) => new Promise((ok) => { if (sala && cond(sala)) return ok(sala); esperando = (d) => { if (d && cond(d)) { esperando = null; ok(d); } }; });
-  const link = `${location.origin}/#sala=${codigo}`;
+  const link = `${location.origin}/room/${codigo}`;
   // Sala de espera hasta que entre el amigo
   if (!(sala && sala.invitado)) {
     pantalla(`<h2>Sala ${codigo}</h2><div class="carta sala-espera"><p>Comparte este código o el link con tu amigo.</p>
       <div class="codigo-sala">${codigo}</div><div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div>
       <p class="sub">Esperando a que entre tu rival…</p></div><div class="fila"><button class="btn sec" id="d-salir">Salir</button></div>`);
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
-    $("#d-salir").onclick = () => { quitar(); history.replaceState(history.state, "", location.pathname + location.search); inicio(); };
+    $("#d-salir").onclick = () => { quitar(); inicio(); };
     await cuando((d) => !!d.invitado);
   }
   const rival = () => (sala.anfitrion.uid === yoUid ? sala.invitado : sala.anfitrion);
@@ -676,7 +715,7 @@ async function duelo(codigoInicial = null) {
     if ((sala.revancha || 0) === nRev) await NUBE.revanchaSala(codigo, nRev + 1);
     await cuando((x) => (x.revancha || 0) > nRev);
   }
-  quitar(); history.replaceState(history.state, "", location.pathname + location.search); inicio();
+  quitar(); inicio();
 }
 
 async function amistosoCPU() {
@@ -1197,6 +1236,8 @@ const arte = (p) => `<img src="${BASE}other/official-artwork/${p.id}.png" alt="$
 
 const canchaMini = (eq) => `<div class="continuar-sp">${eq.casillas.filter((c) => c.jug).slice(-5).map((c) => img(c.jug.p)).join("")}</div>`;
 function inicio() {
+  if (prof > 0) { ignorarPop = true; history.go(-prof); prof = 0; }
+  document.querySelectorAll(".modal, .modal-fondo, .overlay").forEach((x) => x.remove());
   MUS.tocar("menu");
   enJuego = false;
   const r = new Azar();
@@ -1231,8 +1272,7 @@ function inicio() {
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(249))} Ranking de hoy</button>` : ""}</div>
       </div>
     </section>`);
-  const acciones = { cpu: amistosoCPU, online: () => duelo(), copa: () => copa(false), dia: () => copa(true), liga: ligaBebe, vivo: copaVivo, coleccion, ajustes, ranking: () => rankingDia() };
-  const juegos = ["cpu", "online", "copa", "dia", "liga", "vivo"];
+  const rutaDe = { cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking" };
   let guardada = null;
   $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
@@ -1242,7 +1282,7 @@ function inicio() {
     if (guardada && ["copa", "dia", "liga"].includes(m)
       && !(await confirmar(`Tienes una ${GUARDADO.NOMBRE_MODO[guardada.modo]} guardada. Si empiezas otra, se pierde. ¿Seguir?`))) return;
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
-    enJuego = juegos.includes(m); modoActual = m; acciones[m]();
+    ir(rutaDe[m], { nuevo: true });
   }));
   // Partida guardada: continuar o abandonar
   GUARDADO.cargar().then((p) => {
@@ -1254,10 +1294,7 @@ function inicio() {
     caja.innerHTML = `<div class="continuar">${eqG ? canchaMini(eqG) : ""}<div class="continuar-txt"><b>Continuar ${GUARDADO.NOMBRE_MODO[p.modo]}</b>
       <span>${esc(eqG?.nombre || "")} · ${donde} · guardada ${GUARDADO.hace(p.ts)}</span></div>
       <button class="btn acento" id="continuar-btn">Continuar</button><button class="btn sec" id="abandonar">Abandonar</button></div>`;
-    $("#continuar-btn").onclick = () => {
-      enJuego = true; modoActual = p.modo;
-      if (p.modo === "liga") ligaBebe(d); else copa(p.modo === "dia", d);
-    };
+    $("#continuar-btn").onclick = () => ir({ liga: "baby", dia: "daycup", copa: "cup" }[p.modo]);
     $("#abandonar").onclick = async () => {
       if (!(await confirmar("¿Abandonar la partida guardada? No se puede deshacer."))) return;
       GUARDADO.borrar(); guardada = null; caja.innerHTML = "";
@@ -1362,7 +1399,7 @@ async function menuPerfil() {
     }));
     m.querySelector("#p-editar").onclick = async () => {
       if (sePierde() && !(await confirmar("¿Ir a tu perfil? Se pierde la partida en curso."))) return;
-      m.remove(); enJuego = false; miCuenta();
+      m.remove(); ir("account");
     };
     m.querySelector("#p-salir").onclick = async () => { m.remove(); await NUBE.salir(); inicio(); };
   };
@@ -1450,7 +1487,7 @@ document.getElementById("ir-ajustes").onclick = (ev) => {
   m.querySelector("#m-vel").onchange = (e) => { CONFIG.velocidad = +e.target.value; guardarConfig(); $$("[data-v]").forEach((x) => x.classList.toggle("on", +x.dataset.v === CONFIG.velocidad)); };
   m.querySelector("#m-mas").onclick = async () => {
     if (sePierde() && !(await confirmar("¿Ir a ajustes? Se pierde la partida en curso."))) return;
-    m.remove(); enJuego = false; ajustes();
+    m.remove(); ir("settings");
   };
 };
 // Idioma. Por ahora solo español. El inglés llega cuando estén las traducciones.
@@ -1564,7 +1601,7 @@ pintarBandera();
 document.getElementById("ver-creditos").onclick = async (e) => {
   e.preventDefault();
   if (sePierde() && !(await confirmar("¿Ver los créditos? Se pierde la partida en curso."))) return;
-  creditos(); scrollTo(0, 0);
+  ir("credits");
 };
 document.getElementById("ir-inicio").onclick = async () => {
   if (sePierde() && !(await confirmar("¿Salir al inicio? Se pierde la partida en curso."))) return;
@@ -1578,14 +1615,19 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052222")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052229")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));
     PREVIA = new Map(POOL.flatMap((p) => (p.evo || []).map((h) => [h, p.id])));
     for (const p of POOL) p.bebe = !!p.evo && !destinos.has(p.id);   // primera etapa evolutiva
+    // El inicio queda siempre como primer paso del historial, aunque se entre directo a /daycup
+    const viejaSala = (location.hash.match(/^#sala=([A-Z0-9]{5})$/) || [])[1];
+    rutaInicial = viejaSala ? `room/${viejaSala}` : decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "");
+    history.replaceState({ r: "", n: 0 }, "", "/" + (viejaSala ? "" : location.hash));
     inicio();
+    if (rutaInicial && !/^(room\/|account$)/.test(rutaInicial)) ir(rutaInicial);
   } catch (e) {
     pantallaCarga.cerrar();
     pantalla(`<div class="aviso">No se pudieron cargar los datos. Recarga la página.</div>`);
@@ -1599,11 +1641,10 @@ document.getElementById("ir-inicio").onclick = async () => {
     clearTimeout(subida);
     subida = setTimeout(() => NUBE.subirColeccion(c).catch(() => {}), 1500);
   });
-  // Link de sala (#sala=CODIGO): se abre el duelo cuando la cuenta esté lista
-  const salaLink = (location.hash.match(/^#sala=([A-Z0-9]{5})$/) || [])[1];
-  if (salaLink) {
+  // Sala (/room/CODIGO) y cuenta: se abren cuando la sesión esté lista
+  if (/^(room\/|account$)/.test(rutaInicial)) {
     let intentos = 0;
-    const abrir = () => { if (NUBE.usuario()) duelo(salaLink); else if (++intentos < 20) setTimeout(abrir, 300); else duelo(salaLink); };
+    const abrir = () => { if (NUBE.usuario() || ++intentos >= 20) ir(rutaInicial); else setTimeout(abrir, 300); };
     setTimeout(abrir, 600);
   }
   // Vuelta del inicio de sesión con X o Discord (el token viene en el # y no sale del navegador)

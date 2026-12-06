@@ -9,4 +9,6 @@ for f in [raiz / "index.html", *sorted((raiz / "js").glob("*.js"))]:
     s = re.sub(r'(src="js/app\.js|href="estilo\.css)(\?v=\d+)?"', rf'\1?v={v}"', s)
     s = re.sub(r'(fetch\("data/pokemon\.json)(\?v=\d+)?"', rf'\1?v={v}"', s)
     f.write_text(s, encoding="utf-8")
+# GitHub Pages no conoce las rutas (/daycup, /room/CODIGO...): su 404 es una copia de la página principal
+(raiz / "404.html").write_text((raiz / "index.html").read_text(encoding="utf-8"), encoding="utf-8")
 print("versión", v)
