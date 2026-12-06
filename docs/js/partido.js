@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612061822";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612061822";
-import { R, formato } from "./relato.js?v=202612061822";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612061839";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612061839";
+import { R, formato } from "./relato.js?v=202612061839";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -197,7 +197,7 @@ export class Partido {
     }
     // Las lesiones tempranas son raras: antes del 20' un cuarto de la probabilidad, antes del 45' un 60%
     if (rng.random() < PROB_CRITICO / 2 * (m < 20 ? .25 : m < 45 ? .6 : 1) && !d.tocado) {
-      if (d.golpeCritico()) { this.decir(m, R.CRITICO_DUELO, { d: d.n }, L); this.subir(1); }
+      if (d.golpeCritico()) { this.decir(m, R.CRITICO_DUELO, { d: d.n }, { ...L, extra: { r: [d.p, "Pain"] } }); this.subir(1); }
       else this.objeto(m, R.OBJ_FOCUS, { d: d.n }, L);
     }
 
@@ -217,7 +217,7 @@ export class Partido {
       if (a.tiene("lupa")) this.objeto(m, R.OBJ_LUPA, { a: a.n }, L);
       gol = true;
     } else if (rng.random() < PROB_EVASION * .75 * (g.tiene("polvo_brillo") ? 2 : 1)) {
-      this.stats.evasiones++; this._fase = "atajada"; this.decir(m, R.ATAJADA_IMPOSIBLE, { g: g.n }, { ...L, tipo: "atajada" });
+      this.stats.evasiones++; this._fase = "atajada"; this.decir(m, R.ATAJADA_IMPOSIBLE, { g: g.n }, { ...L, tipo: "atajada", extra: { r: [g.p, "Inspired"] } });
       this.subir(2); g.nota += .6; return;
     } else gol = rng.random() < BASE_GOL * log((q - g.at("POR")) / ESCALA_REMATE);
 
@@ -227,14 +227,14 @@ export class Partido {
       g.nota -= .4; d.nota -= .2;
       if (critico) {
         this.stats.golesCriticos++; a.golesCriticos++;
-        this.decir(m, R.GOL_CRITICO, { a: a.n, m: emN }, { ...L, tipo: "gol" });
-      } else this.decir(m, R.GOL, { a: a.n, g: g.n }, { ...L, tipo: "gol" });
+        this.decir(m, R.GOL_CRITICO, { a: a.n, m: emN }, { ...L, tipo: "gol", extra: { r: [a.p, "Joyous"] } });
+      } else this.decir(m, R.GOL, { a: a.n, g: g.n }, { ...L, tipo: "gol", extra: { r: [a.p, "Joyous"] } });
       if (a.p.shiny) { this.stats.golesShiny++; this.decir(m, R.GOL_SHINY, { a: a.p.n }, L); }
       if (!a.titular) { this.stats.golesSuplentes++; this.decir(m, R.ENTRA_HEROE, { a: a.n }, L); }
       this.decir(m, `${this.A.nombre} ${this.A.goles} - ${this.B.goles} ${this.B.nombre}`, {}, { tipo: "marcador" });
       de.peorDiferencia = Math.min(de.peorDiferencia, de.goles - at.goles);
     } else {
-      this._fase = "atajada"; this.decir(m, R.ATAJADA, { g: g.n }, L); g.nota += .3;
+      this._fase = "atajada"; this.decir(m, R.ATAJADA, { g: g.n }, { ...L, extra: { r: [a.p, "Sad"] } });   // atajada o afuera, el que remató queda triste g.nota += .3;
     }
   }
 
@@ -337,8 +337,8 @@ export class Partido {
       for (const [eq, riv] of [[this.A, this.B], [this.B, this.A]]) {
         const j = pat[eq.lado][ronda % pat[eq.lado].length], g = riv.portero();
         const p = Math.max(.55, Math.min(.92, .76 + (j.at("TIR") - g.at("POR")) / 150));
-        if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 1, pj: j.p } }); }
-        else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 0, pj: j.p } });
+        if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 1, pj: j.p, r: [j.p, "Joyous"] } }); }
+        else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 0, pj: j.p, r: [j.p, "Crying"] } });
       }
       ronda++;
       const rest = Math.max(0, 5 - ronda);
@@ -387,7 +387,7 @@ export function filtrar(lineas, detalle) {
       const juntar = ultimo && ultimo.m === l.m && l.m !== null &&
         ((l.tipo === "normal" && ultimo.tipo === "normal") || (l.tipo === "cambio" && ultimo.tipo === "cambio" && ultimo.sale && !l.sale));   // el motivo va en la misma línea del cambio
       if (juntar) {
-        ultimo.t += " " + l.t;
+        ultimo.t += " " + l.t; if (l.r) ultimo.r = l.r;   // la cara es la del que cierra la jugada
       } else { const c = { ...l }; out.push(c); ultimo = c; }
     }
   }

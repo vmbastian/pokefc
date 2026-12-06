@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Retratos de Mundo Misterioso. Las caras de los Pokémon salen en el relato (felices al marcar, tristes si la tiran afuera, llorando si fallan el penal), en la figura y en las notas del partido según cómo jugaron. Se apagan en Ajustes. Créditos a PMD Sprite Collab y sus artistas en /credits."],
+      ["pokemon", "El Pokémon del día muestra sus caras de Mundo Misterioso con el nombre de quien las dibujó."],
     ],
   },
   {

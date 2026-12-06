@@ -72,6 +72,7 @@ firebase/                   reglas de Firestore y guía del proyecto
 worker/auth.js              Worker de Cloudflare (login con Discord y X, bot)
 tools/version.py            prepara cada publicación (ver abajo)
 tools/novedades.py          cierra la versión de las novedades al publicar
+tools/retratos.py           arma data/retratos.json (caras de Mundo Misterioso y sus artistas)
 tools/servidor.py           servidor para probar en tu computador
 ```
 
