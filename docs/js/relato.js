@@ -13,7 +13,10 @@ const R_ES = {
   EVASION: ["¡EVASIÓN! {d} se tira al piso y {a} simplemente ya no estaba ahí.", "¡Lo esquivó como si fuera Doble Equipo! {a} se escapa de {d}."],
   EFICAZ: ["Y se nota la tabla de tipos, a {d} no le gusta nada marcar a un tipo {t}.", "Es súper eficaz. {d} sufre con el tipo {t} de {a}."],
   POCO_EFICAZ: ["Y eso que el tipo {t} le hace poco a {d}."],
-  INMUNE: ["¡{d} es inmune y {a} lo atraviesa como si nada... pero no lo puede pasar!"],
+  INMUNE: ["{d} es inmune al tipo de {a} y le quita la pelota sin despeinarse."],
+  PASE_DUELO_INMUNE: ["{a} ve que {d} es inmune a su tipo y no se complica. ¡Descarga con {b}!", "Contra {d} su tipo no sirve, así que {a} abre para {b}.", "{a} amaga, pero {d} es inmune a su tipo. Mejor tocarla para {b}."],
+  PASE_INMUNE: ["{a} iba a usar {m}, pero {g} es inmune. ¡Levanta la cabeza y se la toca a {b}!", "{a} sabe que {m} no le hace nada a {g}. ¡Pase atrás para {b}!", "Nada de {m} contra {g}. {a} la cede a {b}, que llega sin marca."],
+  SIN_PASE_INMUNE: ["{a} sabe que {m} no le hace nada a {g} y le pega a la antigua, con el empeine."],
   REMATE: ["¡Remata {a}!", "{a} saca el remate...", "¡{a} le pega!"],
   EMBLEMA: ["¡{a} usa {m}!", "¡Atención que {a} prepara {m}!"],
   // Ranked, ocasiones con elección

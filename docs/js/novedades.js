@@ -16,6 +16,22 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.2", fecha: "2026-12-06", hora: "20:45:06", titulo: "Torneo LIVE, Pokémon y más",
+    cambios: [
+      ["general", "El Torneo LIVE pasa a ser el modo destacado del inicio, junto a la Copa del día. El Amistoso queda en la fila de abajo."],
+      ["live", "Una sola sala a la vez. Al entrar a otra sala o ir a otra página, la anterior se apaga entera y ya no pelean por la pantalla."],
+      ["live", "Botón Abandonar torneo (también en el draft). Tu equipo sigue en automático y la sala no te vuelve a meter sola."],
+      ["live", "Ya no se queda pegado en Esperando que terminen los partidos. Puedes ver los resultados altiro y al minuto y medio salen solos."],
+      ["live", "El reloj ya no se queda en 0 eligiendo por ti. Hay plazos separados para mirar los resultados y para elegir la recompensa."],
+      ["live", "En el modo con vidas ya no te toca el mismo rival dos rondas seguidas, ni la CPU dos veces seguidas."],
+      ["live", "Los que miran un partido salen en la grada como hinchas neutrales, con su entrenador."],
+      ["pokemon", "Si el ataque de un Pokémon no le hace nada al rival (como Rayo contra un tipo Tierra), ya no lo usa. Le da un pase a un compañero que sí pueda y ese es el que remata. Pasa igual en el mano a mano si el que marca es inmune."],
+      ["pokemon", "Rotom y sus formas suben harto y cada una tiene su puesto. Rotom es un extremo flecha, Frío y Lavado son defensas, Corte y Calor son volantes de contención y Ventilador puede ir al arco."],
+      ["pokemon", "Tynamo, Eelektrik y Eelektross ahora son extremos o laterales, y Eelektross quedó de los mejores extremos del juego."],
+      ["pokemon", "Suben Primarina (y su línea), Kilowattrel y Scrafty."],
+    ],
+  },
+  {
     version: "1.5.1.3", fecha: "2026-12-06", hora: "19:32:41", titulo: "Pokémon, Copa del día y más",
     cambios: [
       ["general", "La primera vez que entras te guiamos en un amistoso, con flechas en la formación, el draft y la previa. Al terminar te lleva a la Copa del día."],

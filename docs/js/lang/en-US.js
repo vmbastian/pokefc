@@ -3,6 +3,8 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Torneo LIVE (abandonar, hinchas)
+  "De 3 a 8 jugadores, online o en un mismo dispositivo.": "3 to 8 players, online or on a single device.", "Abandonar torneo": "Leave tournament", "Ver resultados ya": "See results now", "Volver a entrar": "Rejoin", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "You left this tournament. Your team keeps playing on autopilot.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Leave the tournament? Your team keeps playing on its own, on autopilot.", "Seguir jugando": "Keep playing", "1 hincha mirando": "1 fan watching",
   // Estadísticas de balance
   "Estadísticas de balance": "Balance stats", "Picks, goles y arqueros de los partidos jugados. Toca una columna para ordenar, y otra vez para verla al revés.": "Picks, goals and keepers from the matches played. Tap a column to sort, and again to flip it.", "Hoy": "Today", "7 días": "7 days", "30 días": "30 days", "Draft": "Draft", "Goles": "Goals", "Arqueros": "Keepers", "Buscar Pokémon": "Search Pokémon", "Ofrecido": "Offered", "Elegido": "Picked", "% elegido": "% picked", "Goles/PJ": "Goals/MP", "Atajadas": "Saves", "Recibidos": "Conceded", "% atajadas": "% saves", "Recibidos/PJ": "Conceded/MP", "No se pudieron cargar las estadísticas.": "Couldn't load the stats.", "Las estadísticas necesitan la nube.": "Stats need the cloud.",
   "¡Ocasión!": "Chance!",
@@ -747,7 +749,10 @@ export const R = {
   EVASION: ["EVASION! {d} slides in and {a} simply isn't there anymore.", "Dodged it like Double Team! {a} slips away from {d}."],
   EFICAZ: ["And the type chart shows, {d} hates marking a {t} type.", "It's super effective. {d} struggles against {a}'s {t} type."],
   POCO_EFICAZ: ["Even though the {t} type barely hurts {d}."],
-  INMUNE: ["{d} is immune and {a} goes right through... but can't get past!"],
+  INMUNE: ["{d} is immune to {a}'s type and takes the ball without breaking a sweat."],
+  PASE_DUELO_INMUNE: ["{a} sees {d} is immune to its type and keeps it simple. Laid off to {b}!", "Its type is useless against {d}, so {a} spreads it to {b}.", "{a} shapes to go, but {d} is immune to its type. Better to play it to {b}."],
+  PASE_INMUNE: ["{a} was about to use {m}, but {g} is immune. Head up, and it's laid off to {b}!", "{a} knows {m} won't touch {g}. Cut back for {b}!", "No {m} against {g}. {a} slides it to {b}, who arrives unmarked."],
+  SIN_PASE_INMUNE: ["{a} knows {m} won't touch {g}, so it's an old-school strike with the laces."],
   REMATE: ["{a} shoots!", "{a} lets fly...", "{a} hits it!"],
   EMBLEMA: ["{a} uses {m}!", "Watch out, {a} is charging up {m}!"],
   OCASION: ["Clear chance for {a}! Only {g} to beat.", "Look out! {a} is one-on-one with {g}."],

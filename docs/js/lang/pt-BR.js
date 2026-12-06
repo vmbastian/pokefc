@@ -4,6 +4,8 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Torneo LIVE (abandonar, hinchas)
+  "De 3 a 8 jugadores, online o en un mismo dispositivo.": "De 3 a 8 jogadores, online ou num mesmo dispositivo.", "Abandonar torneo": "Sair do torneio", "Ver resultados ya": "Ver resultados agora", "Volver a entrar": "Voltar a entrar", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "Você saiu deste torneio. Seu time continua jogando no automático.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Sair do torneio? Seu time continua jogando sozinho, no automático.", "Seguir jugando": "Continuar jogando", "1 hincha mirando": "1 torcedor assistindo",
   // Estadísticas de balance
   "Estadísticas de balance": "Estatísticas de balanceamento", "Picks, goles y arqueros de los partidos jugados. Toca una columna para ordenar, y otra vez para verla al revés.": "Picks, gols e goleiros das partidas jogadas. Toque numa coluna para ordenar, e de novo para inverter.", "Hoy": "Hoje", "7 días": "7 dias", "30 días": "30 dias", "Draft": "Draft", "Goles": "Gols", "Arqueros": "Goleiros", "Buscar Pokémon": "Buscar Pokémon", "Ofrecido": "Oferecido", "Elegido": "Escolhido", "% elegido": "% escolhido", "Goles/PJ": "Gols/PJ", "Atajadas": "Defesas", "Recibidos": "Sofridos", "% atajadas": "% defesas", "Recibidos/PJ": "Sofridos/PJ", "No se pudieron cargar las estadísticas.": "Não foi possível carregar as estatísticas.", "Las estadísticas necesitan la nube.": "As estatísticas precisam da nuvem.",
   "¡Ocasión!": "Chance!",
@@ -933,7 +935,10 @@ export const R = {
   EVASION: ["EVASÃO! {d} dá o carrinho e {a} simplesmente não está mais lá.", "Desviou como Double Team! {a} escapa de {d}."],
   EFICAZ: ["E a tabela de tipos pesa, {d} odeia marcar um tipo {t}.", "É super efetivo. {d} sofre contra o tipo {t} de {a}."],
   POCO_EFICAZ: ["Mesmo que o tipo {t} quase não afete {d}."],
-  INMUNE: ["{d} é imune e {a} passa direto... mas não consegue superar!"],
+  INMUNE: ["{d} é imune ao tipo de {a} e rouba a bola sem esforço."],
+  PASE_DUELO_INMUNE: ["{a} vê que {d} é imune ao seu tipo e não complica. Toca para {b}!", "Contra {d} o tipo dele não serve, então {a} abre para {b}.", "{a} ameaça ir, mas {d} é imune ao seu tipo. Melhor tocar para {b}."],
+  PASE_INMUNE: ["{a} ia usar {m}, mas {g} é imune. Levanta a cabeça e toca para {b}!", "{a} sabe que {m} não faz nada contra {g}. Passe para trás para {b}!", "Nada de {m} contra {g}. {a} rola para {b}, que chega livre."],
+  SIN_PASE_INMUNE: ["{a} sabe que {m} não faz nada contra {g} e bate à moda antiga, de peito do pé."],
   REMATE: ["{a} chuta!", "{a} solta a bomba...", "{a} bate!"],
   EMBLEMA: ["{a} usa {m}!", "Cuidado, {a} está carregando {m}!"],
   OCASION: ["Chance clara para {a}! Só tem {g} pela frente.", "Atenção! {a} fica cara a cara com {g}."],
