@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060318";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060318";
-import * as GUARDADO from "./guardado.js?v=202612060318";
-import { NOVEDADES } from "./novedades.js?v=202612060318";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060318";
-import { Azar, derivar } from "./azar.js?v=202612060318";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060324";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060324";
+import * as GUARDADO from "./guardado.js?v=202612060324";
+import { NOVEDADES } from "./novedades.js?v=202612060324";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060324";
+import { Azar, derivar } from "./azar.js?v=202612060324";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060318";
-import * as COL from "./coleccion.js?v=202612060318";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060324";
+import * as COL from "./coleccion.js?v=202612060324";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060318";
-import { filtrar, simular } from "./partido.js?v=202612060318";
-import * as NUBE from "./nube.js?v=202612060318";
-import { compartir } from "./compartir.js?v=202612060318";
-import { AVATARES } from "./avatares.js?v=202612060318";
-import * as MUS from "./musica.js?v=202612060318";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060318";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060324";
+import { filtrar, simular } from "./partido.js?v=202612060324";
+import * as NUBE from "./nube.js?v=202612060324";
+import { compartir } from "./compartir.js?v=202612060324";
+import { AVATARES } from "./avatares.js?v=202612060324";
+import * as MUS from "./musica.js?v=202612060324";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060324";
 
 const app = document.getElementById("app");
 
@@ -1664,16 +1664,69 @@ async function copaVivo() {
 }
 
 // ---------- Torneo LIVE ----------
-// Menú: en este dispositivo (la Copa en vivo de siempre) u online con sala
+// Salas abiertas a la vista, crear una (pública o con clave), entrar con código, o jugar en un mismo dispositivo
 function torneoLive() {
-  pantalla(`<div class="centrado"><h2>Torneo LIVE</h2><p class="sub">De 3 a 8 jugadores. Con vidas o en llave.</p>
-    <div class="vs live-modos">
-      <button class="carta live-op" id="tl-online">${img(POR_ID.get(479))}<b>Online con sala</b><span>Cada uno juega desde su dispositivo. Creas una sala, compartes el código y todos hacen su draft a la vez.</span></button>
-      <button class="carta live-op" id="tl-local">${img(POR_ID.get(94))}<b>En este dispositivo</b><span>Se pasan el celular o el computador. Cada uno hace su draft por turnos.</span></button>
-    </div></div>`);
-  $("#tl-online").onclick = () => torneoOnline();
-  $("#tl-local").onclick = () => copaVivo();
+  let dejar = null;
+  const salir = () => { dejar?.(); dejar = null; };
+  const nube = NUBE.nubeActiva();
+  pantalla(`<div class="tl-lobby"><div class="tl-cab"><h2>Torneo LIVE</h2><p class="sub">De 3 a 8 jugadores, cada uno desde su dispositivo. Con vidas o en llave.</p></div>
+    <div class="tl-cols">
+      <div class="carta tl-abiertas"><h3>Salas abiertas</h3><div id="tl-lista" class="tl-salas"><p class="sub">${nube ? "Buscando salas…" : "El juego online no está disponible ahora."}</p></div></div>
+      <div class="tl-acciones">
+        <div class="carta"><h3>Crear sala</h3>
+          <input type="text" id="tl-nombre" maxlength="40" placeholder="Nombre de la sala (opcional)">
+          <label class="tl-priv"><input type="checkbox" id="tl-priv"> Privada, con clave</label>
+          <input type="text" id="tl-clave" maxlength="20" placeholder="Clave" hidden autocomplete="off">
+          <button class="btn acento" id="tl-crear" ${nube ? "" : "disabled"}>Crear sala</button><p class="sub tl-err" id="tl-err-c"></p></div>
+        <div class="carta"><h3>Entrar con código</h3>
+          <div class="fila" style="flex-wrap:nowrap"><input type="text" id="tl-cod" maxlength="5" placeholder="ABCDE" class="tl-cod"><button class="btn sec" id="tl-unir">Entrar</button></div>
+          <p class="sub tl-err" id="tl-err-u"></p></div>
+        <button class="carta live-op chico" id="tl-local">${img(POR_ID.get(94))}<div><b>En este dispositivo</b><span>Se pasan el celular o el computador y cada uno hace su draft por turnos.</span></div></button>
+      </div></div></div>`);
+  $("#tl-priv").onchange = () => { $("#tl-clave").hidden = !$("#tl-priv").checked; if (!$("#tl-clave").hidden) $("#tl-clave").focus(); };
+  $("#tl-local").onclick = () => { salir(); copaVivo(); };
+  const entrar = (codigo, clave = "") => { salir(); torneoOnline(codigo, { clave }); };
+  const unir = () => { const c = $("#tl-cod").value.trim().toUpperCase(); if (c.length === 5) entrar(c); else $("#tl-err-u").textContent = "El código tiene 5 letras."; };
+  $("#tl-unir").onclick = unir; $("#tl-cod").onkeydown = (e) => { if (e.key === "Enter") unir(); };
+  $("#tl-crear").onclick = async () => {
+    const priv = $("#tl-priv").checked, clave = $("#tl-clave").value.trim();
+    if (priv && clave.length < 3) { $("#tl-err-c").textContent = "La clave necesita al menos 3 caracteres."; return; }
+    if (!NUBE.usuario()) { $("#tl-err-c").innerHTML = `Para crear una sala tienes que <a href="#" id="tl-login">iniciar sesión</a>. Para entrar a una basta un nombre.`; $("#tl-login").onclick = (e) => { e.preventDefault(); menuEntrar(); }; return; }
+    $("#tl-crear").disabled = true;
+    try {
+      const codigo = await NUBE.crearTorneo("vidas", { nombre: $("#tl-nombre").value.trim(), clave: priv ? clave : "", foto2: urlEntrenador(CONFIG.entrenador || "red") });
+      entrar(codigo, priv ? clave : "");
+    } catch (e) { $("#tl-crear").disabled = false; $("#tl-err-c").textContent = "No se pudo crear la sala. Prueba de nuevo."; }
+  };
+  if (!nube) return;
+  const pintar = (salas) => {
+    const el = document.getElementById("tl-lista");
+    if (!el) return salir();
+    if (salas === null) { el.innerHTML = `<p class="sub">No se pudieron cargar las salas.</p>`; return; }
+    if (!salas.length) { el.innerHTML = `<p class="sub">No hay salas abiertas ahora. ¡Crea la primera!</p>`; return; }
+    el.innerHTML = salas.map((t) => {
+      const js = Object.values(t.jugadores || {}).sort((a, b) => a.orden - b.orden), n = js.length;
+      return `<div class="tl-sala-it ${t.privada ? "priv" : ""}"><div class="tl-sala-info"><b>${t.privada ? "🔒 " : ""}${esc(t.nombreSala || `Sala de ${t.anfitrion.nombre}`)}</b>
+        <small>${t.modo === "llave" ? "Llave" : "Con vidas"} · ${n}/8 jugadores</small>
+        <div class="tl-caras">${js.slice(0, 8).map((j) => fotoJugador(j)).join("")}</div></div>
+        ${t.privada ? `<input type="text" class="tl-clave-in" data-cl="${t.codigo}" maxlength="20" placeholder="Clave" autocomplete="off">` : ""}
+        <button class="btn acento" data-entrar="${t.codigo}" ${n >= 8 ? "disabled" : ""}>${n >= 8 ? "Llena" : "Entrar"}</button></div>`;
+    }).join("");
+    $$("[data-entrar]").forEach((b) => (b.onclick = () => {
+      const c = b.dataset.entrar, inp = $(`[data-cl="${c}"]`);
+      if (inp && !inp.value.trim()) { inp.focus(); inp.classList.add("falta"); return; }
+      entrar(c, inp ? inp.value.trim() : "");
+    }));
+    $$(".tl-clave-in").forEach((i) => (i.onkeydown = (e) => { if (e.key === "Enter") $(`[data-entrar="${i.dataset.cl}"]`).click(); }));
+  };
+  // Espera a que la nube esté lista para escuchar las salas
+  let intentos = 0;
+  const empezar = () => { try { dejar = NUBE.escucharSalasAbiertas(pintar); } catch (e) { if (++intentos < 20) setTimeout(empezar, 300); } };
+  empezar();
 }
+// Foto de un jugador en la sala: la de su cuenta (Discord o Google) y si no, su entrenador
+const fotoJugador = (j) => j.foto ? `<img src="${esc(j.foto)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
+  : j.dt ? `<img src="${esc(j.dt)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" class="tl-foto dt">` : `<span class="tl-ini" title="${esc(j.nombre)}">${esc((j.nombre || "?")[0])}</span>`;
 
 // Pide sesión. Crear una sala pide cuenta; para entrar basta un nombre de invitado.
 async function sesionParaSala(titulo, crear) {
@@ -1756,39 +1809,32 @@ const ordenTorneo = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y
 const tablaTorneo = (jug, llave, yoUid) => `<table class="tabla-vidas">${[...jug].sort(ordenTorneo).map((j) =>
   `<tr class="${j.uid === yoUid ? "mio" : ""}"><td><b>${esc(j.eq?.nombre || j.nombre)}</b><small class="tl-dueno"> ${esc(j.nombre)}</small></td><td>${llave ? (j.vidas > 0 ? "Sigue en carrera" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">${"♥".repeat(Math.max(0, j.vidas))}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
 
-async function torneoOnline(codigoInicial = null) {
+async function torneoOnline(codigo = null, { clave = "" } = {}) {
   if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
-  let codigo = codigoInicial;
-  if (!codigo) {
-    const s = await sesionParaSala("Torneo LIVE online", true);
-    if (s === false) return;
-    if (s === true) {
-      codigo = await new Promise((ok) => {
-        pantalla(`<div class="centrado"><h2>Torneo LIVE online</h2></div>
-          <div class="vs"><div class="carta"><h3>Crear sala</h3><p class="sub">Te damos un código para compartir. Entran de 3 a 8 jugadores y tú das la partida.</p>
-            <button class="btn acento" id="d-crear">Crear sala</button></div>
-          <div class="carta"><h3>Unirme con código</h3><p class="sub">Escribe el código que te mandaron.</p>
-            <div class="fila"><input id="d-cod" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;font-size:20px;letter-spacing:4px;width:9em"><button class="btn acento" id="d-unir">Entrar</button></div>
-            <p class="sub" id="d-err" style="color:#e5484d"></p></div></div>`);
-        $("#d-crear").onclick = async () => { $("#d-crear").disabled = true; try { ok(await NUBE.crearTorneo("vidas")); } catch (e) { $("#d-crear").disabled = false; } };
-        const unir = () => { const c = $("#d-cod").value.trim().toUpperCase(); if (c.length === 5) ok("?" + c); };
-        $("#d-unir").onclick = unir; $("#d-cod").onkeydown = (e) => { if (e.key === "Enter") unir(); };
-      });
-    } else {
-      codigo = await new Promise((ok) => {
-        pantalla(`<div class="centrado"><h2>Entrar a un torneo</h2><div class="fila"><input id="d-cod" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;font-size:20px;letter-spacing:4px;width:9em"><button class="btn acento" id="d-unir">Entrar</button></div></div>`);
-        const unir = () => { const c = $("#d-cod").value.trim().toUpperCase(); if (c.length === 5) ok("?" + c); };
-        $("#d-unir").onclick = unir; $("#d-cod").onkeydown = (e) => { if (e.key === "Enter") unir(); };
-      });
-    }
-  }
-  if (codigo.startsWith("?")) codigo = codigo.slice(1);
+  if (!codigo) return torneoLive();
+  // Link de una sala privada con la clave incluida (/live/CODIGO#clave=...)
+  const enLink = (location.hash.match(/clave=([^&]+)/) || [])[1];
+  if (!clave && enLink) clave = decodeURIComponent(enLink);
   if (!NUBE.sesion() && !(await sesionParaSala("Te invitaron a un Torneo LIVE", false))) return;
-  const r0 = await NUBE.unirseTorneo(codigo).catch(() => "error");
+  let r0 = await NUBE.unirseTorneo(codigo, { clave, foto2: urlEntrenador(CONFIG.entrenador || "red") }).catch(() => "error");
+  while (r0 === "clave" || r0 === "clave-mala") {
+    const k = await new Promise((ok) => {
+      pantalla(`<div class="centrado"><h2>🔒 Sala privada</h2><p class="sub">${r0 === "clave-mala" ? "Esa clave no es. Prueba otra vez." : "Esta sala tiene clave."}</p>
+        <div class="fila" style="flex-wrap:nowrap"><input type="text" id="tl-k" maxlength="20" placeholder="Clave" autocomplete="off"><button class="btn acento" id="tl-ok">Entrar</button></div>
+        <div class="fila"><button class="btn sec" id="tl-volver">Volver</button></div></div>`);
+      $("#tl-k").focus();
+      const ir2 = () => { const v = $("#tl-k").value.trim(); if (v) ok(v); };
+      $("#tl-ok").onclick = ir2; $("#tl-k").onkeydown = (e) => { if (e.key === "Enter") ir2(); };
+      $("#tl-volver").onclick = () => ok(null);
+    });
+    if (k === null) return torneoLive();
+    clave = k;
+    r0 = await NUBE.unirseTorneo(codigo, { clave, foto2: urlEntrenador(CONFIG.entrenador || "red") }).catch(() => "error");
+  }
   if (r0 !== "ok") {
-    pantalla(`<div class="centrado"><div class="aviso">${r0 === "llena" ? "Esa sala ya tiene 8 jugadores." : r0 === "empezado" ? "Ese torneo ya empezó." : "No existe una sala con ese código."}</div>
-      <div class="fila"><button class="btn" id="d-volver">Volver al inicio</button></div></div>`);
-    $("#d-volver").onclick = inicio; return;
+    pantalla(`<div class="centrado"><div class="aviso">${r0 === "llena" ? "Esa sala ya tiene 8 jugadores." : r0 === "empezado" ? "Ese torneo ya empezó." : r0 === "no-existe" ? "No existe una sala con ese código." : "No se pudo entrar a la sala."}</div>
+      <div class="fila"><button class="btn" id="d-volver">Volver</button></div></div>`);
+    $("#d-volver").onclick = torneoLive; return;
   }
   fijarRuta(`live/${codigo}`);
   const yoUid = NUBE.sesion().uid;
@@ -1801,29 +1847,35 @@ async function torneoOnline(codigoInicial = null) {
     const ver = () => { if (!t) return; if (cond()) { avisar = null; ok(); } else pintar?.(); };
     avisar = ver; ver();
   });
-  const link = `${location.origin}/live/${codigo}`;
+  const link = `${location.origin}/live/${codigo}${clave ? `#clave=${encodeURIComponent(clave)}` : ""}`;
+  // El anfitrión avisa que sigue en la sala, así aparece en la lista de salas abiertas
+  const latido = setInterval(() => { if (t?.estado === "sala" && t.anfitrion.uid === yoUid) NUBE.latidoTorneo(codigo); else if (t && t.estado !== "sala") clearInterval(latido); }, 20000);
   // ----- Sala de espera -----
   await esperar(() => t && t.estado !== "sala", () => {
     const soyAnf = t.anfitrion.uid === yoUid;
     const js = Object.entries(t.jugadores || {}).sort((a, b) => a[1].orden - b[1].orden);
     const n = js.length, llaveOk = n === 4 || n === 8, puede = n >= 3 && (t.modo !== "llave" || llaveOk);
-    pantalla(`<div class="centrado tl-sala"><h2>Torneo LIVE · sala</h2>
-      <div class="carta sala-espera"><p class="sub" style="margin:0">Comparte el código o el link</p><div class="codigo-sala">${codigo}</div>
+    pantalla(`<div class="centrado tl-sala"><h2>${t.privada ? "🔒 " : ""}${esc(t.nombreSala || "Torneo LIVE")}</h2>
+      <div class="carta sala-espera"><p class="sub" style="margin:0">${t.privada ? "Sala privada. El link ya lleva la clave." : "Sala pública. Aparece en la lista de salas abiertas."}</p><div class="codigo-sala">${codigo}</div>
         <div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div></div>
       <div class="carta tl-jug"><h3>Jugadores (${n}/8)</h3>
-        <div class="tl-lista">${js.map(([uid, j]) => `<div class="tl-j">${j.foto ? `<img src="${esc(j.foto)}" alt="">` : `<span class="tl-ini">${esc(j.nombre[0] || "?")}</span>`}<b>${esc(j.nombre)}</b>${uid === t.anfitrion.uid ? `<small>Anfitrión</small>` : ""}${uid === yoUid ? `<small class="tu">Tú</small>` : ""}</div>`).join("")}</div></div>
+        <div class="tl-lista">${js.map(([uid, j]) => `<div class="tl-j">${fotoJugador(j)}<b>${esc(j.nombre)}</b>${uid === t.anfitrion.uid ? `<small>Anfitrión</small>` : ""}${uid === yoUid ? `<small class="tu">Tú</small>` : ""}</div>`).join("")}</div></div>
       <div class="carta"><label>Formato</label>
         <div class="variantes" style="justify-content:center"><button class="var-btn ${t.modo === "vidas" ? "on" : ""}" data-modo="vidas" ${soyAnf ? "" : "disabled"}>Con vidas</button>
-          <button class="var-btn ${t.modo === "llave" ? "on" : ""}" data-modo="llave" ${soyAnf ? "" : "disabled"}>Llave (4 u 8 jugadores)</button></div>
+          <button class="var-btn ${t.modo === "llave" ? "on" : ""}" data-modo="llave" ${soyAnf && llaveOk ? "" : "disabled"}>Llave (4 u 8 jugadores)</button></div>
         <p class="sub" style="margin:8px 0 0">${t.modo === "llave" ? "Eliminación directa. Quien pierde queda fuera." : `Todos parten con ${VIDAS} vidas. Perder quita vidas según la diferencia. Si quedan impares, uno juega contra la CPU.`}</p></div>
-      ${soyAnf ? `<div class="fila"><button class="btn acento" id="tl-empezar" ${puede ? "" : "disabled"}>Empezar el torneo</button><button class="btn sec" id="tl-salir">Salir</button></div>
+      ${soyAnf ? `<div class="fila tl-botones"><button class="btn acento" id="tl-empezar" ${puede ? "" : "disabled"}>Empezar el torneo</button><button class="btn sec" id="tl-salir">Salir</button></div>
         <p class="sub">${n < 3 ? "Faltan jugadores. Se necesitan al menos 3." : t.modo === "llave" && !llaveOk ? "La llave necesita 4 u 8 jugadores." : "Cuando estén todos, empieza. Cada elección del draft tiene 30 segundos."}</p>`
-        : `<p class="sub">Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…</p><div class="fila"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
+        : `<p class="sub">Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…</p><div class="fila tl-botones"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
-    $("#tl-salir").onclick = () => { if (!soyAnf) NUBE.salirTorneo(codigo).catch(() => {}); cerrar(); inicio(); };
+    $("#tl-salir").onclick = () => { clearInterval(latido); (soyAnf ? NUBE.marcarTorneo(codigo, { estado: "cerrada" }) : NUBE.salirTorneo(codigo)).catch(() => {}); cerrar(); torneoLive(); };
     if (soyAnf) {
       $$("[data-modo]").forEach((b) => (b.onclick = () => NUBE.marcarTorneo(codigo, { modo: b.dataset.modo })));
-      $("#tl-empezar").onclick = () => { $("#tl-empezar").disabled = true; NUBE.marcarTorneo(codigo, { estado: "jugando", lista: js.map(([u]) => u) }); };
+      if (t.modo === "llave" && !llaveOk) NUBE.marcarTorneo(codigo, { modo: "vidas" });   // la llave solo con 4 u 8
+      $("#tl-empezar").onclick = () => {
+        if (n < 3 || (t.modo === "llave" && !llaveOk)) return;
+        $("#tl-empezar").disabled = true; NUBE.marcarTorneo(codigo, { estado: "jugando", lista: js.map(([u]) => u) });
+      };
     }
   });
   if (!t.lista.includes(yoUid)) {
@@ -2421,7 +2473,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060318")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060324")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
