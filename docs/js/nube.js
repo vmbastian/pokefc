@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061700";
+import { firebaseConfig } from "./firebase-config.js?v=202612061710";
 
 const V = "13.4.0";
 let fb = null;
@@ -366,3 +366,19 @@ export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
   fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA), ...(ronda === 0 ? { ts: fb.F.serverTimestamp() } : {}) });
 export const escucharEquiposTorneo = (codigo, cb) =>
   fb.F.onSnapshot(fb.F.collection(fb.db, "torneos", codigo, "equipos"), (s) => cb(s.docs.map((d) => d.data())));
+
+// ----- Estadísticas de balance (js/estadisticas.js) -----
+// Un documento por día y por fragmento (0 a 3, al azar) para repartir las escrituras. Todo se suma con increment.
+export async function subirEstadisticas(b) {
+  const F = fb.F, inc = (o) => Object.fromEntries(Object.entries(o).map(([id, x]) => [id, F.increment(x)]));
+  const datos = { n: F.increment(b.n), ts: F.serverTimestamp() };
+  for (const k of ["o", "e", "p", "g", "q", "a", "r"]) if (Object.keys(b[k]).length) datos[k] = inc(b[k]);
+  const id = `${new Date().toISOString().slice(0, 10)}_${Math.floor(Math.random() * 4)}`;
+  await F.setDoc(F.doc(fb.db, "estadisticas", id), datos, { merge: true });
+}
+// Los documentos entre dos fechas (AAAA-MM-DD), ambas incluidas
+export async function bajarEstadisticas(desde, hasta) {
+  const F = fb.F;
+  const q = F.query(F.collection(fb.db, "estadisticas"), F.where(F.documentId(), ">=", `${desde}_0`), F.where(F.documentId(), "<=", `${hasta}_9`));
+  return (await F.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
+}

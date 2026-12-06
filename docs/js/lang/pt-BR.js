@@ -4,6 +4,8 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Estadísticas de balance
+  "Estadísticas de balance": "Estatísticas de balanceamento", "Picks, goles y arqueros de los partidos jugados. Toca una columna para ordenar, y otra vez para verla al revés.": "Picks, gols e goleiros das partidas jogadas. Toque numa coluna para ordenar, e de novo para inverter.", "Hoy": "Hoje", "7 días": "7 dias", "30 días": "30 dias", "Draft": "Draft", "Goles": "Gols", "Arqueros": "Goleiros", "Buscar Pokémon": "Buscar Pokémon", "Ofrecido": "Oferecido", "Elegido": "Escolhido", "% elegido": "% escolhido", "Goles/PJ": "Gols/PJ", "Atajadas": "Defesas", "Recibidos": "Sofridos", "% atajadas": "% defesas", "Recibidos/PJ": "Sofridos/PJ", "No se pudieron cargar las estadísticas.": "Não foi possível carregar as estatísticas.", "Las estadísticas necesitan la nube.": "As estatísticas precisam da nuvem.",
   "Su mejor puesto": "Melhor posição", "Media en su mejor puesto": "Média na melhor posição",
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
   // Motes

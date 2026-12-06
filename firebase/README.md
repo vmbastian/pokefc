@@ -38,3 +38,7 @@ Si algún día el proyecto pasa al plan Blaze, se pueden crear políticas TTL co
 3. Crea Firestore en modo producción y pega las reglas.
 4. Agrega una app web y copia su `firebaseConfig` en `docs/js/firebase-config.js`.
 5. Genera una cuenta de servicio y guárdala como secreto `FIREBASE_SA` en el Worker, para que X y Discord funcionen.
+
+## Estadísticas de balance
+
+`estadisticas/{AAAA-MM-DD}_{0..3}` junta por día cuántas veces se ofrece y se elige cada Pokémon en el draft, sus partidos y goles, y en el arco sus partidos, atajadas y goles recibidos. Cada navegador suma lo suyo con `increment` cada 3 partidos (o 15 minutos), en uno de 4 documentos al azar para repartir las escrituras. Lo pueden escribir todos, con o sin cuenta, pero las reglas solo dejan sumar (no borrar ni bajar) y como mucho 50 partidos por escritura. No vence. Se ve en pokefc.com/stats.

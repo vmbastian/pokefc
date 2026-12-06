@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612061700";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612061700";
-import { R, formato } from "./relato.js?v=202612061700";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo } from "./base.js?v=202612061710";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612061710";
+import { R, formato } from "./relato.js?v=202612061710";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -24,6 +24,7 @@ class Jug {
     this.focusUsada = false; this.bayaUsada = false;
     this.forma = false; this.regla = p.alt ? p.alt.r : null;
     this.goles = 0; this.asist = 0; this.golesCriticos = 0; this.minEntrada = 0;
+    this.atajadas = 0; this.recibidos = 0;   // solo para las estadísticas de balance (no tocan el azar)
     this.bono = 0;  // capitán y sinergia Eevee
   }
   get n() { return nombreCorto(this.p); }
@@ -217,11 +218,11 @@ export class Partido {
       gol = true;
     } else if (rng.random() < PROB_EVASION * .75 * (g.tiene("polvo_brillo") ? 2 : 1)) {
       this.stats.evasiones++; this._fase = "atajada"; this.decir(m, R.ATAJADA_IMPOSIBLE, { g: g.n }, { ...L, tipo: "atajada" });
-      this.subir(2); g.nota += .6; return;
+      this.subir(2); g.nota += .6; g.atajadas++; return;
     } else gol = rng.random() < BASE_GOL * log((q - g.at("POR")) / ESCALA_REMATE);
 
     if (gol) {
-      this.subir(2); this._fase = "gol"; at.goles++; a.goles++; a.nota += 1.2;
+      this.subir(2); this._fase = "gol"; at.goles++; a.goles++; a.nota += 1.2; g.recibidos++;
       if (c !== a) { c.asist++; c.nota += .5; }
       g.nota -= .4; d.nota -= .2;
       if (critico) {
@@ -233,7 +234,7 @@ export class Partido {
       this.decir(m, `${this.A.nombre} ${this.A.goles} - ${this.B.goles} ${this.B.nombre}`, {}, { tipo: "marcador" });
       de.peorDiferencia = Math.min(de.peorDiferencia, de.goles - at.goles);
     } else {
-      this._fase = "atajada"; this.decir(m, R.ATAJADA, { g: g.n }, L); g.nota += .3;
+      this._fase = "atajada"; this.decir(m, R.ATAJADA, { g: g.n }, L); g.nota += .3; g.atajadas++;
     }
   }
 

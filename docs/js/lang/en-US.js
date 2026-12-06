@@ -3,6 +3,8 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Estadísticas de balance
+  "Estadísticas de balance": "Balance stats", "Picks, goles y arqueros de los partidos jugados. Toca una columna para ordenar, y otra vez para verla al revés.": "Picks, goals and keepers from the matches played. Tap a column to sort, and again to flip it.", "Hoy": "Today", "7 días": "7 days", "30 días": "30 days", "Draft": "Draft", "Goles": "Goals", "Arqueros": "Keepers", "Buscar Pokémon": "Search Pokémon", "Ofrecido": "Offered", "Elegido": "Picked", "% elegido": "% picked", "Goles/PJ": "Goals/MP", "Atajadas": "Saves", "Recibidos": "Conceded", "% atajadas": "% saves", "Recibidos/PJ": "Conceded/MP", "No se pudieron cargar las estadísticas.": "Couldn't load the stats.", "Las estadísticas necesitan la nube.": "Stats need the cloud.",
   "Su mejor puesto": "Best position", "Media en su mejor puesto": "Rating in best position",
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
   // Motes

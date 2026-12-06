@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Nueva página de estadísticas de balance en pokefc.com/stats. Los Pokémon más y menos elegidos en el draft, los que más goles hacen y los arqueros que más y menos atajan, por día, semana o mes."],
     ],
   },
   {

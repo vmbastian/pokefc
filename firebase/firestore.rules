@@ -114,6 +114,27 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Estadísticas de balance (js/estadisticas.js). Todos las leen y cualquiera suma, con o sin cuenta.
+    // Un documento por día y fragmento (AAAA-MM-DD_0 a _3). Solo esos campos, mapas de a lo más 1500 Pokémon,
+    // nada se puede quitar, y cada escritura suma entre 1 y 50 partidos (o solo draft, sin partidos).
+    function estMapa(d, k) { return !(k in d) || (d[k] is map && d[k].size() <= 1500); }
+    function estValida(d) {
+      return d.keys().hasOnly(['o', 'e', 'p', 'g', 'q', 'a', 'r', 'n', 'ts'])
+        && estMapa(d, 'o') && estMapa(d, 'e') && estMapa(d, 'p') && estMapa(d, 'g')
+        && estMapa(d, 'q') && estMapa(d, 'a') && estMapa(d, 'r')
+        && d.n is int && d.ts == request.time;
+    }
+    match /estadisticas/{id} {
+      allow read: if true;
+      allow create: if id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-3]$')
+        && estValida(request.resource.data)
+        && request.resource.data.n >= 0 && request.resource.data.n <= 50;
+      allow update: if estValida(request.resource.data)
+        && request.resource.data.keys().hasAll(resource.data.keys())
+        && request.resource.data.n >= resource.data.n && request.resource.data.n <= resource.data.n + 50;
+      allow delete: if false;
+    }
+
     // Ranking de la Copa del día. Todos pueden leerlo.
     // Cada cuenta crea un solo resultado por día y no puede cambiarlo ni borrarlo.
     match /copaDia/{fecha}/resultados/{uid} {
