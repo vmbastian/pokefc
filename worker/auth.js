@@ -134,6 +134,7 @@ async function interaccion(req, env) {
   if (!(await firmaValida(req, cuerpo, env))) return new Response("firma inválida", { status: 401 });
   const i = JSON.parse(cuerpo);
   if (i.type === 1) return json({ type: 1 });
+  if (i.type === 3 && i.data?.custom_id?.startsWith("idioma:")) return botonIdioma(env, i);
   const responder = (data) => json({ type: 4, data });
   const cmd = i.data?.name;
   try {
@@ -237,6 +238,82 @@ async function actualizarRango(env, discordId, uid) {
 }
 const uidDe = async (env, discordId) => (env.ENLACES ? await env.ENLACES.get(`discord:${discordId}`) : null) || `discord:${discordId}`;
 
+// ----- Comunidad por idioma -----
+const IDIOMAS_ROL = { es: "Español", en: "English" };
+const P = { VER: 1n << 10n, ENVIAR: 1n << 11n, CONECTAR: 1n << 20n };
+async function rolesIdioma(env, roles) {
+  const ids = {};
+  for (const [k, n] of Object.entries(IDIOMAS_ROL)) {
+    const ya = roles.find((x) => x.name === n);
+    ids[k] = ya ? ya.id : (await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`, { method: "POST", body: JSON.stringify({ name: n }) })).json()).id;
+  }
+  return ids;
+}
+// Arma la estructura del servidor. Idempotente: no duplica lo que ya existe.
+async function montar(env) {
+  const g = env.DISCORD_GUILD_ID, log = [];
+  const roles = await (await bot(env, `/guilds/${g}/roles`)).json();
+  const rid = await rolesIdioma(env, roles);
+  const yo = await (await bot(env, "/users/@me")).json();
+  let canales = await (await bot(env, `/guilds/${g}/channels`)).json();
+  const crear = async (datos) => { const r = await bot(env, `/guilds/${g}/channels`, { method: "POST", body: JSON.stringify(datos) }); const c = await r.json(); if (!r.ok) throw new Error(`${datos.name} ${r.status} ${JSON.stringify(c).slice(0, 160)}`); canales.push(c); log.push(`creado ${datos.name}`); return c; };
+  const buscar = (n, tipo, padre) => canales.find((c) => c.name === n && c.type === tipo && (padre === undefined || c.parent_id === padre));
+  const mover = async (c, padre, extra = {}) => { await bot(env, `/channels/${c.id}`, { method: "PATCH", body: JSON.stringify({ parent_id: padre, ...extra }) }); log.push(`movido ${c.name}`); };
+  const privado = (rol) => [
+    { id: g, type: 0, deny: String(P.VER), allow: "0" },
+    { id: rol, type: 0, allow: String(P.VER | P.ENVIAR | P.CONECTAR), deny: "0" },
+    { id: yo.id, type: 1, allow: String(P.VER | P.ENVIAR), deny: "0" },
+  ];
+  const soloLeer = [{ id: g, type: 0, deny: String(P.ENVIAR), allow: String(P.VER) }, { id: yo.id, type: 1, allow: String(P.VER | P.ENVIAR), deny: "0" }];
+
+  const catPFC = buscar("Poké FC", 4) || await crear({ name: "Poké FC", type: 4, position: 0 });
+  const catES = buscar("Español", 4) || await crear({ name: "Español", type: 4, permission_overwrites: privado(rid.es) });
+  const catEN = buscar("English", 4) || await crear({ name: "English", type: 4, permission_overwrites: privado(rid.en) });
+
+  const bienvenida = buscar("bienvenida", 0) || await crear({ name: "bienvenida", type: 0, parent_id: catPFC.id, topic: "Elige tu idioma · Choose your language", permission_overwrites: soloLeer });
+  const anuncios = buscar("anuncios", 0) || await crear({ name: "anuncios", type: 0, parent_id: catPFC.id, topic: "Novedades de pokefc.com · News", permission_overwrites: soloLeer });
+  const reglas = canales.find((c) => c.name === "rules" || c.name === "reglas");
+  if (reglas && reglas.parent_id !== catPFC.id) await mover(reglas, catPFC.id);
+  const copa = canales.find((c) => c.id === env.DISCORD_CANAL_COPA);
+  if (copa && copa.parent_id !== catPFC.id) await mover(copa, catPFC.id, { topic: "Campeón y ranking de la Copa del día · Daily Cup results", permission_overwrites: soloLeer });
+
+  // Canales existentes en español pasan a su categoría
+  for (const n of ["general", "clips-y-destacados", "Sala", "Juegos"]) {
+    const c = canales.find((x) => x.name === n && x.parent_id !== catES.id && x.parent_id !== catEN.id);
+    if (c) await mover(c, catES.id, { permission_overwrites: [] });
+  }
+  for (const [n, t] of [["mis-equipos", 0], ["sugerencias", 0]]) if (!buscar(n, t, catES.id)) await crear({ name: n, type: t, parent_id: catES.id });
+  for (const [n, t] of [["general-en", 0], ["my-teams", 0], ["clips-and-highlights", 0], ["suggestions", 0], ["Lounge", 2]]) if (!buscar(n, t, catEN.id)) await crear({ name: n, type: t, parent_id: catEN.id });
+
+  // Categorías viejas que quedaron vacías
+  for (const c of canales.filter((x) => x.type === 4 && ![catPFC.id, catES.id, catEN.id].includes(x.id))) {
+    const hijos = (await (await bot(env, `/guilds/${g}/channels`)).json()).filter((x) => x.parent_id === c.id);
+    if (!hijos.length) { await bot(env, `/channels/${c.id}`, { method: "DELETE" }); log.push(`borrada categoría vacía ${c.name}`); }
+  }
+
+  // Mensaje con los botones de idioma (una sola vez)
+  const msgs = await (await bot(env, `/channels/${bienvenida.id}/messages?limit=20`)).json();
+  if (!Array.isArray(msgs) || !msgs.some((m) => m.author?.id === yo.id)) {
+    await bot(env, `/channels/${bienvenida.id}/messages`, { method: "POST", body: JSON.stringify({
+      embeds: [{ title: "⚽ ¡Bienvenido a Poké FC! · Welcome to Poké FC!", color: AMARILLO,
+        description: "Elige tu idioma para ver los canales de tu comunidad.\nChoose your language to see your community channels.\n\nJuega en / Play at **https://pokefc.com**" }],
+      components: [{ type: 1, components: [
+        { type: 2, style: 1, label: "Español", emoji: { name: "🇪🇸" }, custom_id: "idioma:es" },
+        { type: 2, style: 1, label: "English", emoji: { name: "🇬🇧" }, custom_id: "idioma:en" },
+      ] }],
+    }) });
+    log.push("mensaje de bienvenida");
+  }
+  return new Response(log.join("\n") || "Todo estaba listo", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
+async function botonIdioma(env, i) {
+  const k = i.data.custom_id.split(":")[1], uid = i.member.user.id;
+  const roles = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`)).json();
+  const rid = await rolesIdioma(env, roles);
+  for (const [x, id] of Object.entries(rid)) await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${uid}/roles/${id}`, { method: x === k ? "PUT" : "DELETE" });
+  return json({ type: 4, data: { flags: 64, content: k === "es" ? "¡Listo! Ya ves los canales en español 🇪🇸" : "Done! You can now see the English channels 🇬🇧" } });
+}
+
 // Da el rol de jugador a quien enlaza o entra con Discord, si ya está en el servidor
 async function darRol(env, discordId) {
   if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID || !env.DISCORD_ROL_JUGADOR) return;
@@ -250,6 +327,7 @@ export default {
     const [, prov, paso] = url.pathname.split("/"); // /x/entrar  /x/vuelta
     if (prov === "discord" && paso === "interacciones" && req.method === "POST") return interaccion(req, env);
     if (prov === "discord" && paso === "registrar") return registrar(env);
+    if (prov === "discord" && paso === "montar" && url.searchParams.get("k") === env.DISCORD_GUILD_ID) return montar(env).catch((e) => new Response(`Error ${e.message}`, { status: 500 }));
     const P = PROVEEDORES[prov];
     if (!P) return new Response("Poké FC auth", { status: 404 });
     const id = env[`${prov.toUpperCase()}_CLIENT_ID`], secreto = env[`${prov.toUpperCase()}_CLIENT_SECRET`];
