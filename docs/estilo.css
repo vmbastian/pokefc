@@ -243,17 +243,11 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .mini.pasto-c{background-image:conic-gradient(#45a446 25%,#379039 0 50%,#45a446 0 75%,#379039 0);background-size:calc(100%/6) calc(100%/3)}
 .lineas-mini{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mini.oculta{display:none}
-.mj{position:absolute;width:min(44px,7.4vw);transform:translate(-50%,-62%);--d:.7s;--r:0s;transition:left calc(var(--d)*var(--k,1)) ease-in-out calc(var(--r)*var(--k,1)),top calc(var(--d)*var(--k,1)) ease-in-out calc(var(--r)*var(--k,1)),transform .3s ease;z-index:2;display:flex;flex-direction:column;align-items:center}
+.mj{position:absolute;width:min(44px,7.4vw);transform:translate(-50%,-62%);transition:transform .3s ease;z-index:2;display:flex;flex-direction:column;align-items:center}
 .mj img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
 .mj .sb{width:70%;height:5px;border-radius:50%;margin-top:-4px}
 .mj.B img{scale:-1 1}
-/* Cada línea con su ritmo. La defensa reacciona tarde y lento, el medio acompaña y los de arriba pican rápido */
-.mj[data-ln="DEF"]{--d:1.15s;--r:.18s}
-.mj[data-ln="MED"]{--d:.9s;--r:.08s}
-.mj[data-ln="ATA"]{--d:.7s}
-.mj[data-ln="POR"]{--d:1.3s}
-.mj.on{--d:.6s;--r:0s}
-.mini .mj.trota:not(.on) img{animation:corre .3s ease-in-out infinite alternate}
+.mini .mj.trota:not(.on) img{animation:corre .34s ease-in-out infinite alternate}
 .mj.on{transform:translate(-50%,-62%) scale(1.55);z-index:5}
 .mj.cambio{animation:destello .8s}
 .mj.sale-c{animation:sale-c .42s ease-in forwards}
@@ -281,7 +275,7 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 @keyframes sale-c{to{opacity:0;transform:translate(-50%,-62%) scale(.4) translateY(20px)}}
 @keyframes entra-c{0%{opacity:0;transform:translate(-50%,-62%) scale(.4)}55%{opacity:1;transform:translate(-50%,-62%) scale(1.5);filter:brightness(1.8)}100%{opacity:1;transform:translate(-50%,-62%) scale(1);filter:none}}
 @keyframes destello{0%,100%{filter:none}50%{filter:brightness(2.2)}}
-.bal{position:absolute;width:min(13px,2.8vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);z-index:6;transition:left .55s ease-in-out,top .55s ease-in-out;
+.bal{position:absolute;width:min(13px,2.8vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);z-index:6;
   background:radial-gradient(circle at 50% 50%,#111 0 28%,transparent 30%),#fff;box-shadow:0 0 0 1.5px #111,0 2px 3px rgba(0,0,0,.4)}
 .flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:8;pointer-events:none;
   font-family:var(--titulo);font-weight:800;font-size:clamp(36px,9vw,80px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35);
