@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060243";
-import * as GUARDADO from "./guardado.js?v=202612060243";
-import { NOVEDADES } from "./novedades.js?v=202612060243";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060243";
-import { Azar, derivar } from "./azar.js?v=202612060243";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060244";
+import * as GUARDADO from "./guardado.js?v=202612060244";
+import { NOVEDADES } from "./novedades.js?v=202612060244";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060244";
+import { Azar, derivar } from "./azar.js?v=202612060244";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060243";
-import * as COL from "./coleccion.js?v=202612060243";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060244";
+import * as COL from "./coleccion.js?v=202612060244";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060243";
-import { filtrar, simular } from "./partido.js?v=202612060243";
-import * as NUBE from "./nube.js?v=202612060243";
-import { compartir } from "./compartir.js?v=202612060243";
-import { AVATARES } from "./avatares.js?v=202612060243";
-import * as MUS from "./musica.js?v=202612060243";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060243";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060244";
+import { filtrar, simular } from "./partido.js?v=202612060244";
+import * as NUBE from "./nube.js?v=202612060244";
+import { compartir } from "./compartir.js?v=202612060244";
+import { AVATARES } from "./avatares.js?v=202612060244";
+import * as MUS from "./musica.js?v=202612060244";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060244";
 
 const app = document.getElementById("app");
 
@@ -265,6 +265,22 @@ function fichaFlotante({ jug, casilla }) {
   document.addEventListener("scroll", () => { if (tip) { tip.remove(); tip = null; } }, true);
 }
 
+// Siglas de los puestos con su nombre completo (al pasar el mouse y en el botón "?")
+const SIGLAS = { POR: "Portero (arquero)", DFC: "Defensa central", LI: "Lateral izquierdo", LD: "Lateral derecho", LAT: "Lateral",
+  CI: "Carrilero izquierdo", CD: "Carrilero derecho", MCD: "Mediocampista defensivo (volante de contención)", MC: "Mediocampista central (volante mixto)",
+  MCO: "Mediocampista ofensivo (enganche)", MI: "Medio izquierdo", MD: "Medio derecho", MB: "Mediocampista por banda", EI: "Extremo izquierdo",
+  ED: "Extremo derecho", EXT: "Extremo", DC: "Delantero centro", SD: "Segundo delantero", F9: "Falso 9" };
+function ayudaPuestos() {
+  const m = document.createElement("div"); m.className = "modal-fondo";
+  m.innerHTML = `<div class="caja-confirmar ayuda-puestos"><h3 style="margin-top:0">Puestos</h3>
+    <table>${Object.entries(SIGLAS).map(([k, v]) => `<tr><td><b>${k}</b></td><td>${v}</td></tr>`).join("")}</table>
+    <div class="fila" style="justify-content:center;margin-top:12px"><button class="btn acento">Entendido</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = (e) => { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); };
+}
+const botonAyuda = () => `<button class="btn-ayuda" data-ayuda title="¿Qué significa cada sigla?" aria-label="¿Qué significa cada sigla?">?</button>`;
+document.addEventListener("click", (e) => { if (e.target.closest("[data-ayuda]")) ayudaPuestos(); });
+
 function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } = {}) {
   const lineas = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
     <div class="l" style="left:calc(50% - 15%);width:30%;aspect-ratio:1;top:50%;transform:translateY(-50%);border-radius:50%"></div>
@@ -275,12 +291,12 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } 
       const r = ratingEn(c.jug.p, c, c.jug.perfil);
       const obj = c.jug.obj ? ` · ${OBJETOS[c.jug.obj].n}` : "";
       return `<div class="slot" style="${pos}" data-ficha="${regFicha(c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, 'class="item-slot"') : ""}<div class="base" style="background:${colorBase}"></div>
-        <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num">${c.etq} ${r}</span></div>`;
+        <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num" title="${SIGLAS[c.etq] || c.etq}">${c.etq} ${r}</span></div>`;
     }
     const puede = clic && oferta && c.rol !== "POR";
     const r = oferta ? ratingEn(oferta, c, pie(oferta)) : null;
     return `<button class="slot ${puede ? "puede" : ""}" style="${pos}" data-slot="${i}" ${puede ? "" : "disabled"}>
-      <div class="hueco">${c.etq}</div>${r !== null && c.rol !== "POR" ? `<span class="num ${r >= 80 ? "alto" : ""}">${r}</span>` : ""}</button>`;
+      <div class="hueco" title="${SIGLAS[c.etq] || c.etq}">${c.etq}</div>${r !== null && c.rol !== "POR" ? `<span class="num ${r >= 80 ? "alto" : ""}">${r}</span>` : ""}</button>`;
   }).join("");
   return `<div class="cancha">${lineas}${slots}</div>`;
 }
@@ -384,7 +400,7 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, limite =
       const mejorCasilla = () => libres(eq).reduce((m, i) => (m < 0 || ratingEn(oferta, eq.casillas[i], pie(oferta)) > ratingEn(oferta, eq.casillas[m], pie(oferta)) ? i : m), -1);
       const crono = cronometro(() => { const i = mejorCasilla(); if (i >= 0) colocar(eq, i, oferta); else aBanca(eq, oferta); listo(); });
       pantalla(`${encabezado}${crono}<div class="draft"><div>${canchaHTML(eq, { oferta, clic: titular })}${bancaHTML(eq)}</div>
-        <div><h2>${esc(eq.nombre)}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones })}</div></div>`);
+        <div><h2>${esc(eq.nombre)} ${botonAyuda()}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones })}</div></div>`);
       $$("[data-forma]").forEach((b) => (b.onclick = () => {
         oferta = eq.pend = evolucionarA(oferta, POR_ID.get(+b.dataset.forma)); guardar?.(); render();
       }));
@@ -443,7 +459,7 @@ function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el par
     const mio = !A.ciudad && !fijo;
     const selCap = mio ? `<label for="cap" style="margin-top:8px">Capitán <small>(+3 a todo)</small></label><select id="cap">${A.casillas.map((c, i) => c.jug ? `<option value="${i}" ${A.capitan === i ? "selected" : ""}>${c.etq} · ${esc(c.jug.p.n)}</option>` : "").join("")}</select>` : "";
     pantalla(`<h2>${titulo}</h2>${extra}
-      <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub pre-sub">${A.ciudad ? procedencia(A) : fijo ? "Local" : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
+      <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL} ${botonAyuda()}</h3><p class="sub pre-sub">${A.ciudad ? procedencia(A) : fijo ? "Local" : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub pre-sub">${B.ciudad ? procedencia(B) : fijo ? "Visita" : "Rival"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""} ${sinergiaEevee(B)}</p>${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     $("#ok").onclick = () => res();
@@ -2068,7 +2084,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060243")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060244")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
