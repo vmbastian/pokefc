@@ -1,5 +1,5 @@
 // Frases del relato. Cada lista se elige al azar para que los partidos no suenen iguales.
-export const R = {
+const R_ES = {
   INICIO: ["¡Rueda la pelota! Arranca el partido entre {eq} y {rival}.", "¡Pitazo inicial! {eq} y {rival} ya están en cancha."],
   POSESION: ["{eq} mueve la pelota con paciencia en el medio.", "Toque y toque de {eq}, buscando el espacio.",
     "Partido trabado en la mitad de la cancha.", "{c} se la pide, la protege y abre el juego."],
@@ -54,6 +54,10 @@ export const R = {
     desde_banca: ["¡Y entra {a} en {f}! ¡Viene desde la banca convertido en héroe!"],
   },
 };
+
+// Relato activo. Lo cambia el idioma elegido (js/lang/*.js trae su propio R).
+export let R = R_ES;
+export function usarRelato(otro) { R = otro || R_ES; }
 
 export function formato(plantilla, kw) {
   return plantilla.replace(/\{(\w+)\}/g, (_, k) => (kw[k] !== undefined ? kw[k] : `{${k}}`));

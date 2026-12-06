@@ -1,18 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import * as GUARDADO from "./guardado.js?v=202612052143";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052143";
-import { Azar, derivar } from "./azar.js?v=202612052143";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052151";
+import * as GUARDADO from "./guardado.js?v=202612052151";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052151";
+import { Azar, derivar } from "./azar.js?v=202612052151";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052143";
-import * as COL from "./coleccion.js?v=202612052143";
+  autoAsignar, mejorar } from "./base.js?v=202612052151";
+import * as COL from "./coleccion.js?v=202612052151";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052143";
-import { filtrar, simular } from "./partido.js?v=202612052143";
-import * as NUBE from "./nube.js?v=202612052143";
-import { compartir } from "./compartir.js?v=202612052143";
-import { AVATARES } from "./avatares.js?v=202612052143";
-import * as MUS from "./musica.js?v=202612052143";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052143";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052151";
+import { filtrar, simular } from "./partido.js?v=202612052151";
+import * as NUBE from "./nube.js?v=202612052151";
+import { compartir } from "./compartir.js?v=202612052151";
+import { AVATARES } from "./avatares.js?v=202612052151";
+import * as MUS from "./musica.js?v=202612052151";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052151";
 
 const app = document.getElementById("app");
 
@@ -57,7 +58,7 @@ let POOL = [], POR_ID = new Map(), ESTILOS = [];
 let enJuego = false;   // para avisar antes de abandonar una partida
 
 // ---------- Configuración ----------
-const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: "es" },
+const CONFIG = Object.assign({ estilo: "showdown", velocidad: 1, detalle: "resumen", idioma: "es-ES" },
   (() => { try { return JSON.parse(localStorage.getItem("p11_config")) || {}; } catch (e) { return {}; } })());
 if (!CONFIG.v2) { CONFIG.detalle = "resumen"; CONFIG.v2 = 1; }  // el resumen pasa a ser el relato por defecto
 if (!CONFIG.v3) { CONFIG.vol = 0.3; CONFIG.mudo = false; CONFIG.v3 = 1; }  // volumen moderado por defecto
@@ -1302,10 +1303,12 @@ document.getElementById("ir-ajustes").onclick = (ev) => {
 // Banderas en SVG, porque Windows no dibuja los emojis de bandera.
 const BANDERA = {
   es: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>`,
+  br: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#009c3b"/><polygon points="15,2.5 27.5,10 15,17.5 2.5,10" fill="#ffdf00"/><circle cx="15" cy="10" r="4.4" fill="#002776"/></svg>`,
   mx: `<svg viewBox="0 0 30 20" class="flag"><rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="2.6" fill="#8c5a2b"/></svg>`,
   en: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#b22234"/><rect y="3.08" width="30" height="1.54" fill="#b22234"/><rect y="6.15" width="30" height="1.54" fill="#b22234"/><rect y="9.23" width="30" height="1.54" fill="#b22234"/><rect y="12.31" width="30" height="1.54" fill="#b22234"/><rect y="15.38" width="30" height="1.54" fill="#b22234"/><rect y="18.46" width="30" height="1.54" fill="#b22234"/><rect width="12" height="10.77" fill="#3c3b6e"/></svg>`,
 };
-const IDIOMAS = [["es", BANDERA.es, "Español (España)"], ["es-419", BANDERA.mx, "Español (Latinoamérica)", true], ["en", BANDERA.en, "English (US)", true]];
+const IDIOMAS = [["es-ES", BANDERA.es, "Español (España)"], ["es-MX", BANDERA.mx, "Español (Latinoamérica)"], ["en-US", BANDERA.en, "English (US)"], ["pt-BR", BANDERA.br, "Português (Brasil)", true]];
+if (!IDIOMAS.some(([k]) => k === CONFIG.idioma)) CONFIG.idioma = { es: "es-ES", "es-419": "es-MX", en: "en-US" }[CONFIG.idioma] || "es-ES";
 function pintarBandera() {
   const b = document.getElementById("ir-idioma");
   b.innerHTML = (IDIOMAS.find(([k]) => k === CONFIG.idioma) || IDIOMAS[0])[1];
@@ -1320,7 +1323,10 @@ document.getElementById("ir-idioma").onclick = (ev) => {
   m.innerHTML = IDIOMAS.map(([k, f, n, pronto]) => `<button class="idioma ${CONFIG.idioma === k ? "on" : ""}" data-l="${k}" ${pronto ? "disabled" : ""}>${f} ${n}${pronto ? " <small>pronto</small>" : ""}</button>`).join("");
   document.body.appendChild(m);
   m.onclick = (e) => e.stopPropagation();
-  m.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { CONFIG.idioma = b.dataset.l; guardarConfig(); pintarBandera(); m.remove(); }));
+  m.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => {
+    if (CONFIG.idioma === b.dataset.l) { m.remove(); return; }
+    CONFIG.idioma = b.dataset.l; guardarConfig(); location.reload();
+  }));
 };
 // Botón de música en el encabezado
 const ICONO_SON = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${on
@@ -1411,13 +1417,14 @@ document.getElementById("ir-inicio").onclick = () => {
   inicio();
 };
 (async () => {
+  try { await cargarIdioma(CONFIG.idioma); vigilarIdioma(); } catch (e) { console.log("idioma", e); }
   favicon();
   document.getElementById("logo-head").innerHTML = logoHTML(ballAlAzar());
   pantalla("");
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052143")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052151")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
