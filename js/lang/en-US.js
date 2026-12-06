@@ -48,7 +48,7 @@ export const TEXTOS = {
   "No se pudo enlazar Google.": "Couldn't link Google.", "No se pudo guardar el nombre.": "Couldn't save the name.", "No se pudo iniciar sesión.": "Couldn't log in.",
   "Entra con Google para que tus copas del día cuenten en el ranking.": "Log in so your Daily Cups count on the leaderboard.",
   // Team builder and draft
-  "Nombre del equipo": "Team name", "Formación": "Formation", "Empezar el draft": "Start the draft",
+  "Nombre del equipo": "Team name", "Cambiar el nombre del equipo": "Rename your team", "Formación": "Formation", "Empezar el draft": "Start the draft",
   "Contención": "Holding", "Ofensivo": "Attacking", "Defensivo": "Defensive", "Falso 9": "False 9", "Plano": "Flat", "Rombo": "Diamond", "Amplio": "Wide", "Cerrado": "Narrow",
   "Elige tu arquero": "Pick your goalkeeper", "Tres candidatos. El número es lo que rinde en el arco.": "Three candidates. The number is their rating in goal.",
   "Toca una casilla de la cancha para ponerlo ahí. El número de cada casilla es lo que rendiría en ese puesto.": "Tap a spot on the field to place them. Each number is their rating in that position.",

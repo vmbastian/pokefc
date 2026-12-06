@@ -321,10 +321,20 @@ function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el par
     const mio = !A.ciudad;
     const selCap = mio ? `<label for="cap" style="margin-top:8px">Capitán <small>(+3 a todo)</small></label><select id="cap">${A.casillas.map((c, i) => c.jug ? `<option value="${i}" ${A.capitan === i ? "selected" : ""}>${c.etq} · ${esc(c.jug.p.n)}</option>` : "").join("")}</select>` : "";
     pantalla(`<h2>${titulo}</h2>${extra}
-      <div class="vs"><div><h3 class="marca-a">${esc(A.nombre)} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub">${A.ciudad ? procedencia(A) : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
+      <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub">${A.ciudad ? procedencia(A) : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub">${B.ciudad ? procedencia(B) : "Tu club"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""}</p>${sinergiaEevee(B)}${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     $("#ok").onclick = () => res();
+    if (mio) $("#ren-eq").onclick = () => {
+      const h = $("#nom-eq");
+      h.innerHTML = `<input id="in-eq" maxlength="30" value="${esc(A.nombre)}" aria-label="Nombre del equipo">`;
+      $("#ren-eq").style.display = "none";
+      const inp = $("#in-eq"); inp.focus(); inp.select();
+      let hecho = false;
+      const fin = () => { if (hecho) return; hecho = true; const v = inp.value.trim().slice(0, 30); if (v) A.nombre = v; res(prePartido(A, B, { titulo, boton, extra, onObjetos })); };
+      inp.onkeydown = (e) => { if (e.key === "Enter") fin(); if (e.key === "Escape") { inp.value = A.nombre; fin(); } };
+      inp.onblur = fin;
+    };
     if (mio) $("#cap").onchange = (e) => { A.capitan = +e.target.value; res(prePartido(A, B, { titulo, boton, extra, onObjetos })); };
     if (onObjetos) $("#obj").onclick = async () => { await onObjetos(); res(await prePartido(A, B, { titulo, boton, extra, onObjetos })); };
   });

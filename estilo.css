@@ -446,3 +446,4 @@ body.en-inicio .pie a{color:#fff}
 .tf-mej{margin-top:6px;color:var(--suave)}.tf-p{display:inline-block;background:#eef3ff;color:#2c4ea0;border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:600}
 .tf-obj{margin-top:6px}.tf-obj img{width:20px;height:20px;vertical-align:middle}
 .evo-elige{display:flex;align-items:center;justify-content:center;gap:24px;margin:16px 0;font-size:34px}.evo-elige div{display:flex;flex-direction:column;align-items:center;font-size:16px}
+.lapiz{border:0;background:none;cursor:pointer;font-size:16px;padding:0 4px;opacity:.6;vertical-align:middle}.lapiz:hover{opacity:1}#in-eq{font:inherit;width:12em;padding:2px 6px;border:2px solid var(--acento);border-radius:8px}
