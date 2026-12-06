@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052213";
-import * as GUARDADO from "./guardado.js?v=202612052213";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052213";
-import { Azar, derivar } from "./azar.js?v=202612052213";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052216";
+import * as GUARDADO from "./guardado.js?v=202612052216";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052216";
+import { Azar, derivar } from "./azar.js?v=202612052216";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052213";
-import * as COL from "./coleccion.js?v=202612052213";
+  autoAsignar, mejorar } from "./base.js?v=202612052216";
+import * as COL from "./coleccion.js?v=202612052216";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052213";
-import { filtrar, simular } from "./partido.js?v=202612052213";
-import * as NUBE from "./nube.js?v=202612052213";
-import { compartir } from "./compartir.js?v=202612052213";
-import { AVATARES } from "./avatares.js?v=202612052213";
-import * as MUS from "./musica.js?v=202612052213";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052213";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052216";
+import { filtrar, simular } from "./partido.js?v=202612052216";
+import * as NUBE from "./nube.js?v=202612052216";
+import { compartir } from "./compartir.js?v=202612052216";
+import { AVATARES } from "./avatares.js?v=202612052216";
+import * as MUS from "./musica.js?v=202612052216";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052216";
 
 const app = document.getElementById("app");
 
@@ -1162,7 +1162,7 @@ function ajustes() {
 }
 
 // ---------- Inicio ----------
-const BALON_SVG = `<svg viewBox="0 0 100 100" class="balon-esc" aria-hidden="true"><defs><clipPath id="cb-esc"><circle cx="50" cy="50" r="45"/></clipPath></defs><circle cx="50" cy="50" r="45" fill="#f7f4ec"/><g clip-path="url(#cb-esc)"><path d="M95 50A45 45 0 0 1 22 84A47 47 0 0 0 90 33Z" fill="#ddd6c4"/><path d="M50.0 38.0L50.0 21.0 M61.4 46.3L77.6 41.0 M57.1 59.7L67.0 73.5 M42.9 59.7L33.0 73.5 M38.6 46.3L22.4 41.0 M39.5 13.4L88.0 48.6 M81.6 28.7L63.0 85.8 M80.0 73.5L20.0 73.5 M37.0 85.8L18.4 28.7 M12.0 48.6L60.5 13.4" stroke="#2a2a2a" stroke-width="2.6" stroke-linecap="round" fill="none"/><polygon points="50.0,21.0 39.5,13.4 43.5,1.1 56.5,1.1 60.5,13.4" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="77.6,41.0 81.6,28.7 94.5,28.7 98.5,41.0 88.0,48.6" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="67.0,73.5 80.0,73.5 84.0,85.8 73.5,93.4 63.0,85.8" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="33.0,73.5 37.0,85.8 26.5,93.4 16.0,85.8 20.0,73.5" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="22.4,41.0 12.0,48.6 1.5,41.0 5.5,28.7 18.4,28.7" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="50.0,38.0 61.4,46.3 57.1,59.7 42.9,59.7 38.6,46.3" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/></g><ellipse cx="32" cy="26" rx="8" ry="4.5" transform="rotate(-35 32 26)" fill="#fff"/><circle cx="50" cy="50" r="45" fill="none" stroke="#2a2a2a" stroke-width="5"/></svg>`;
+const BALON_SVG = `<svg viewBox="0 0 100 100" class="balon-esc" aria-hidden="true"><ellipse cx="50" cy="90" rx="40" ry="7" fill="#0b3d16" opacity=".55"/><circle cx="50" cy="46" r="44" fill="#fff"/><polygon points="89.1,61.7 78.1,74.6 69.8,84.8 72.4,82.2 83.4,69.3 91.7,59.1" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="46.5,3.9 30.2,7.2 27.6,9.8 41.3,9.2 57.6,5.9 60.2,3.2" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="91.4,33.4 88.9,45.9 89.1,61.7 91.7,59.1 93.1,41.6" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="6.9,50.4 8.6,58.6 17.3,74.0 24.3,81.3 22.5,73.1 13.8,57.7" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="57.6,5.9 71.5,15.0 82.7,18.0 75.7,10.7 60.2,3.2" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="36.2,72.5 22.5,73.1 24.3,81.3 39.8,88.8 53.5,88.1 51.7,80.0" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="51.7,80.0 53.5,88.1 69.8,84.8 78.1,74.6 66.9,71.6" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="23.5,30.0 16.6,22.7 8.3,32.9 6.9,50.4 13.8,57.7 22.1,47.5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="91.4,33.4 82.7,18.0 71.5,15.0 69.0,27.4 77.7,42.9 88.9,45.9" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="38.8,21.6 41.3,9.2 27.6,9.8 16.6,22.7 23.5,30.0" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="88.9,45.9 77.7,42.9 66.7,55.7 66.9,71.6 78.1,74.6 89.1,61.7" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="57.6,5.9 41.3,9.2 38.8,21.6 52.6,30.8 69.0,27.4 71.5,15.0" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="22.5,73.1 36.2,72.5 36.0,56.6 22.1,47.5 13.8,57.7" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="36.0,56.6 36.2,72.5 51.7,80.0 66.9,71.6 66.7,55.7 51.2,48.3" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="52.6,30.8 38.8,21.6 23.5,30.0 22.1,47.5 36.0,56.6 51.2,48.3" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="66.7,55.7 77.7,42.9 69.0,27.4 52.6,30.8 51.2,48.3" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="46" r="44" fill="none" stroke="#111" stroke-width="2.2"/></svg>`;
 // Pokémon que salen en la portada. Se sortean en cada visita.
 const PORTADA = [25, 445, 448, 6, 658, 94, 143, 150, 384, 257, 815, 812, 818, 133, 448, 700, 778, 887, 1007, 249];
 const arte = (p) => `<img src="${BASE}other/official-artwork/${p.id}.png" alt="${esc(p.n)}" loading="lazy">`;
@@ -1545,7 +1545,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052213")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052216")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
