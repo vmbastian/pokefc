@@ -395,6 +395,7 @@ export const TEXTOS = {
   "Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.": "Esta tradução foi feita por uma IA. Procuramos pessoas para revisá-la ou refazê-la. Fale com a gente no Discord.",
   "Quiero ayudar": "Quero ajudar",
   "Ahora no": "Agora não",
+  "Los equipos": "Os times", "A jugar": "Vamos jogar", "Color del equipo": "Cor do time", "Cambios desde la ronda anterior": "Mudanças desde a rodada anterior", "Salir del torneo": "Sair do torneio", "Eres espectador. Toca un partido para mirarlo en vivo.": "Você é espectador. Toque numa partida para assistir ao vivo.", "Todo el plantel mejora": "Todo o elenco melhora", "Morado": "Roxo", "Naranjo": "Laranja", "Azul": "Azul", "Rojo": "Vermelho", "Verde": "Verde", "Amarillo": "Amarelo", "Rosado": "Rosa", "Celeste": "Celeste", "Café": "Marrom", "Negro": "Preto", "Blanco": "Branco", "Vidas": "Vidas", "Estado": "Situação",
 };
 
 export const PATRONES = [

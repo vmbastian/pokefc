@@ -3,6 +3,11 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Ranked, rival al azar y duelos sincronizados",
     cambios: [
+      "Elige el color de tu equipo al armarlo. Se ve en la cancha y en los partidos, y si los dos equipos tienen el mismo, la visita usa otro.",
+      "Torneo LIVE. Al terminar el draft se presentan todos los equipos, con los Pokémon entrando a la cancha uno por uno.",
+      "Torneo LIVE. La tabla trae partidos jugados, ganados, empatados y perdidos, penales ganados y perdidos, goles a favor, en contra y diferencia.",
+      "Torneo LIVE. Antes de cada ronda ves qué cambió en cada equipo (evoluciones, fichajes, cambios desde la banca, objetos y entrenamientos).",
+      "Torneo LIVE. Si quedas eliminado sigues como espectador y puedes mirar en vivo el partido que quieras, o salir del torneo cuando quieras.",
       "Torneo LIVE. Mientras esperas ves un panel por entrenador con cuántas elecciones lleva y el tiempo que le queda. Ya no se puede seguir sin esperar a los demás.",
       "Torneo LIVE. Hay un minuto para elegir la recompensa y 30 segundos para decir listo. Si se acaba el tiempo, se elige solo.",
       "Las fichas de los canteranos tienen \"Ver evoluciones\", con cada evolución, su posición natural y dónde rinde más.",
