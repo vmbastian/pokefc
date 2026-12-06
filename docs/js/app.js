@@ -3330,6 +3330,11 @@ const PORTADA = [25, 445, 448, 6, 658, 94, 143, 150, 384, 257, 812, 818, 133, 70
 const arte = (p) => `<img src="${BASE}other/official-artwork/${p.id}.png" alt="${esc(p.n)}" loading="lazy">`;
 
 const canchaMini = (eq) => `<div class="continuar-sp">${eq.casillas.filter((c) => c.jug).slice(-5).map((c) => img(c.jug.p)).join("")}</div>`;
+// La Copa del día destaca en el inicio mientras no se juegue. Se marca con un brillo dorado.
+function copaDiaBoton(html) {
+  const jugada = COL.cargar().copasDia?.[fechaCopaDia()];
+  return html.replace('class="modo"', `class="modo dia-destacada${jugada ? " hecha" : ""}"`);
+}
 function inicio() {
   if (prof > 0) { ignorarPop = true; history.go(-prof); prof = 0; }
   document.title = "Poké FC · Fútbol Pokémon";   // si se entró por una ruta, su título queda atrás
@@ -3358,7 +3363,7 @@ function inicio() {
       </div>
       <div class="vidrio"><div id="continuar"></div>
         <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU, un rival al azar o un amigo.")}
-          ${modo("dia", 251, "Copa del día", "La misma copa para todos hoy.")}
+          ${copaDiaBoton(modo("dia", 251, "Copa del día", "La misma copa para todos hoy."))}
           <div class="sub-modos tres" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
             ${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}
             ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>

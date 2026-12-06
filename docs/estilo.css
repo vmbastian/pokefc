@@ -1142,3 +1142,10 @@ table.est .izq{text-align:left}
 .est-pk{display:inline-flex;align-items:center;gap:8px}
 .est-pk img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
 @media (max-width:560px){table.est th:first-child,table.est td:first-child{display:none}table.est{font-size:13px}table.est th,table.est td{padding-left:4px;padding-right:4px}.est-pk img{width:30px;height:30px}}
+/* Copa del día destacada en el inicio hasta que se juega */
+.vidrio .modo.dia-destacada{position:relative;background:linear-gradient(100deg,rgba(255,236,150,.8),rgba(255,255,255,.55) 70%);
+  box-shadow:0 0 0 2.5px #ffcb05,0 8px 22px rgba(0,40,10,.18);animation:latido-dia 2.6s ease-in-out infinite}
+.vidrio .modo.dia-destacada:hover{background:linear-gradient(100deg,rgba(255,236,150,.95),rgba(255,255,255,.75) 70%);box-shadow:0 0 0 3px #ffcb05,0 10px 26px rgba(0,40,10,.25)}
+@keyframes latido-dia{0%,100%{box-shadow:0 0 0 2.5px #ffcb05,0 8px 22px rgba(0,40,10,.18)}50%{box-shadow:0 0 0 2.5px #ffcb05,0 0 0 8px rgba(255,203,5,.3),0 8px 22px rgba(0,40,10,.18)}}
+.vidrio .modo.dia-destacada.hecha{background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(255,255,255,.75),0 8px 22px rgba(0,40,10,.18);animation:none}
+@media (prefers-reduced-motion:reduce){.vidrio .modo.dia-destacada{animation:none}}
