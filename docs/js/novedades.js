@@ -18,7 +18,7 @@ export const NOVEDADES = [
   {
     version: "1.5.0.1", fecha: "2026-12-06", hora: "14:25:44", titulo: "Pokémon",
     cambios: [
-      ["pokemon", "El Pokémon del día ahora cambia junto con la Copa del día, a las 12:00 de Chile."],
+      ["pokemon", "El Pokémon del día ahora cambia junto con la Copa del día, a las 12:00 de Chile. Hoy le toca a Chatot."],
     ],
   },
   {
