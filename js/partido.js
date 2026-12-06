@@ -54,6 +54,7 @@ class Equipo {
     this.cancha = eq.casillas.map((c) => new Jug(c.jug.p, c, c.jug.perfil, true, c.jug.obj || null));
     this.banca = eq.banca.map((b) => new Jug(b.p, null, b.perfil, false, b.obj || null));
     this.salieron = []; this.cambios = 0; this.goles = 0; this.peorDiferencia = 0; this.penales = null;
+    this.pref = eq.prefCambios || null;   // "cantera" o "experiencia": a quién prefiere el DT al hacer cambios
     // Capitán: +3 a todo. Si no eligieron, lo es el que mejor rinde en su puesto.
     if (eq.capitan == null || !this.cancha[eq.capitan]) {
       let mejor = -1, r = -1;
@@ -254,7 +255,9 @@ export class Partido {
     if (!cands.length) return false;
     const [urg, motivo, sale] = cands.reduce((b, x) => (x[0] > b[0] ? x : b));
     if (motivo !== "lesion" && !entretiempo && this.rng.random() > Math.min(.6, urg / 40)) return false;
-    const entra = eq.banca.reduce((b, x) => (ratingEn(x.p, sale.c, x.perfil) > ratingEn(b.p, sale.c, b.perfil) ? x : b));
+    // El DT elige al que mejor rinde en ese puesto. Con preferencia, los canteranos (o los ya evolucionados) suman 8.
+    const valor = (x) => ratingEn(x.p, sale.c, x.perfil) + (eq.pref === "cantera" ? (x.p.evo ? 8 : 0) : eq.pref === "experiencia" ? (x.p.evo ? 0 : 8) : 0);
+    const entra = eq.banca.reduce((b, x) => (valor(x) > valor(b) ? x : b));
     eq.banca.splice(eq.banca.indexOf(entra), 1);
     entra.c = sale.c; entra.minEntrada = min;
     if (entra.regla === "desde_banca" || entra.regla === "banco_sano") entra.forma = true;
@@ -377,7 +380,9 @@ export function filtrar(lineas, detalle) {
   for (const l of lineas) {
     if (l.n >= 2) { out.push(l); ultimo = null; }
     else if (l.n === 1 && !l.prev) {
-      if (ultimo && ultimo.m === l.m && l.m !== null && l.tipo === "normal" && ultimo.tipo === "normal") {
+      const juntar = ultimo && ultimo.m === l.m && l.m !== null &&
+        ((l.tipo === "normal" && ultimo.tipo === "normal") || (l.tipo === "cambio" && ultimo.tipo === "cambio" && ultimo.sale && !l.sale));   // el motivo va en la misma línea del cambio
+      if (juntar) {
         ultimo.t += " " + l.t;
       } else { const c = { ...l }; out.push(c); ultimo = c; }
     }
