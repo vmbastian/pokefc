@@ -659,3 +659,14 @@ html[data-tema="oscuro"] .ya-res>div,html[data-tema="oscuro"] .dex-p.falta{backg
 /* Pantallas cortas: todo el bloque queda centrado en la pantalla, también en vertical */
 main:has(> .ya-jugada),main:has(> .centrado){display:flex;flex-direction:column;justify-content:center}
 main:has(> .centrado) .pd-dia,main:has(> .ya-jugada) .ya-jugada,main:has(> .centrado) .sugerencias,main:has(> .ya-jugada) .sugerencias{width:100%}
+/* Copa en vivo, configuración centrada */
+.vivo-conf{max-width:640px;margin:0 auto}
+.vivo-conf>h2,.vivo-conf>.sub{text-align:center}
+.vivo-conf .carta{margin:0 auto}
+.vivo-conf .form-grid{grid-template-columns:repeat(6,1fr)}
+/* Insignias con objetos de los juegos */
+.insignia{display:flex;gap:10px;align-items:center}
+.insignia .ins-ico{width:40px;height:40px;image-rendering:pixelated;flex:none}
+.insignia.no .ins-ico{filter:grayscale(1)}
+.logro-pop img.estrella{width:44px;height:44px;image-rendering:pixelated}
+.vivo-conf .carta{text-align:left}

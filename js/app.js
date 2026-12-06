@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060252";
-import * as GUARDADO from "./guardado.js?v=202612060252";
-import { NOVEDADES } from "./novedades.js?v=202612060252";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060252";
-import { Azar, derivar } from "./azar.js?v=202612060252";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060256";
+import * as GUARDADO from "./guardado.js?v=202612060256";
+import { NOVEDADES } from "./novedades.js?v=202612060256";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060256";
+import { Azar, derivar } from "./azar.js?v=202612060256";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060252";
-import * as COL from "./coleccion.js?v=202612060252";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060256";
+import * as COL from "./coleccion.js?v=202612060256";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060252";
-import { filtrar, simular } from "./partido.js?v=202612060252";
-import * as NUBE from "./nube.js?v=202612060252";
-import { compartir } from "./compartir.js?v=202612060252";
-import { AVATARES } from "./avatares.js?v=202612060252";
-import * as MUS from "./musica.js?v=202612060252";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060252";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060256";
+import { filtrar, simular } from "./partido.js?v=202612060256";
+import * as NUBE from "./nube.js?v=202612060256";
+import { compartir } from "./compartir.js?v=202612060256";
+import { AVATARES } from "./avatares.js?v=202612060256";
+import * as MUS from "./musica.js?v=202612060256";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060256";
 
 const app = document.getElementById("app");
 
@@ -730,19 +730,19 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "",
 }
 
 // Las insignias nuevas salen como aviso emergente abajo a la derecha cuando su marcador aparece en pantalla
-const insigniasHTML = (nuevas) => nuevas.map((k) => `<i class="logro-x" hidden data-t="${esc(COL.INSIGNIAS[k][0])}" data-d="${esc(COL.INSIGNIAS[k][1])}"></i>`).join("");
+const insigniasHTML = (nuevas) => nuevas.map((k) => `<i class="logro-x" hidden data-k="${k}" data-t="${esc(COL.INSIGNIAS[k][0])}" data-d="${esc(COL.INSIGNIAS[k][1])}"></i>`).join("");
 let colaLogros = Promise.resolve();
-function popLogro(t, d) {
+function popLogro(t, d, k) {
   colaLogros = colaLogros.then(() => new Promise((ok) => {
     const el = document.createElement("div");
     el.className = "logro-pop"; el.setAttribute("role", "status");
-    el.innerHTML = `<span class="estrella">★</span><div><b>Nueva insignia</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`;
+    el.innerHTML = `<img class="estrella" src="${COL.iconoInsignia(k)}" alt=""><div><b>Nueva insignia</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`;
     document.body.appendChild(el);
     setTimeout(() => el.classList.add("fuera"), 3600);
     setTimeout(() => { el.remove(); ok(); }, 4100);
   }));
 }
-new MutationObserver(() => document.querySelectorAll("#app .logro-x").forEach((x) => { popLogro(x.dataset.t, x.dataset.d); x.remove(); }))
+new MutationObserver(() => document.querySelectorAll("#app .logro-x").forEach((x) => { popLogro(x.dataset.t, x.dataset.d, x.dataset.k); x.remove(); }))
   .observe(document.getElementById("app"), { childList: true, subtree: true });
 
 // ---------- Amistoso ----------
@@ -1510,14 +1510,14 @@ const dano = (dif, ronda, penales) => (penales ? 1 : 1 + Math.min(3, dif)) + (ro
 async function copaVivo() {
   const rng = new Azar();
   const conf = await new Promise((ok) => {
-    let n = 2, modo = "vidas";
+    let n = 3, modo = "vidas";
     const noms = [], forms = [];
     const leer = () => { for (let i = 0; i < 8; i++) { const x = $(`#n${i}`), f = $(`#f${i}`); if (x) noms[i] = x.value; if (f) forms[i] = f.value; } };
     const render = () => {
       if (modo === "llave" && n !== 4 && n !== 8) modo = "vidas";
-      pantalla(`<h2>Copa en vivo</h2><p class="sub">De 2 a 8 jugadores en este dispositivo. Cada uno hace su draft por turnos y después se juega ronda a ronda.</p>
+      pantalla(`<div class="centrado vivo-conf"><h2>Copa en vivo</h2><p class="sub">De 3 a 8 jugadores en este dispositivo. Cada uno hace su draft por turnos y después se juega ronda a ronda.</p>
         <div class="carta" style="max-width:640px"><label>Jugadores</label>
-        <div class="form-grid">${[2, 3, 4, 5, 6, 7, 8].map((k) => `<button class="form-btn ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div>
+        <div class="form-grid">${[3, 4, 5, 6, 7, 8].map((k) => `<button class="form-btn ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div>
         <label style="margin-top:14px">Formato</label>
         <div class="variantes"><button class="var-btn ${modo === "vidas" ? "on" : ""}" data-modo="vidas">Con vidas</button>
           <button class="var-btn ${modo === "llave" ? "on" : ""}" data-modo="llave" ${n === 4 || n === 8 ? "" : "disabled"}>Llave (4 u 8 jugadores)</button></div>
@@ -1529,7 +1529,7 @@ async function copaVivo() {
         <div style="margin-top:12px" class="grid">${Array.from({ length: n }, (_, i) => `<div class="fila" style="flex-wrap:nowrap">
           <input type="text" id="n${i}" maxlength="22" value="${esc(noms[i] ?? `Equipo ${i + 1}`)}" aria-label="Nombre del equipo ${i + 1}">
           <select id="f${i}" style="width:170px" aria-label="Formación del equipo ${i + 1}">${Object.keys(FORMACIONES).map((f) => `<option ${f === forms[i] ? "selected" : ""}>${f}</option>`).join("")}</select></div>`).join("")}</div>
-        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Empezar el draft</button></div></div>`);
+        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Empezar el draft</button></div></div></div>`);
       $$("[data-n]").forEach((b) => (b.onclick = () => { leer(); n = +b.dataset.n; render(); }));
       $$("[data-modo]").forEach((b) => (b.onclick = () => { leer(); modo = b.dataset.modo; render(); }));
       $("#ok").onclick = () => ok({ modo, equipos: Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || `Equipo ${i + 1}`).slice(0, 22), formacion: $(`#f${i}`).value })) });
@@ -1639,9 +1639,9 @@ function coleccion() {
     <div class="carta"><b>Copas</b><h1>${c.copas}</h1><span class="nota">Mejor ronda alcanzada ${c.mejorCopa}</span></div></div>
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="ver-dex">📕 Ver Pokédex</button></div>
     <h3 style="margin-top:18px">Shinies (${c.shinies.length})</h3>
-    <div class="banca">${c.shinies.length ? c.shinies.map((s) => `<div class="s" title="${esc(s.n)} · ${s.fecha}">${img({ ...POR_ID.get(s.id), shiny: true })}</div>`).join("") : "<span class='nota'>Todavía ninguno. Salen 1 de cada 256.</span>"}</div>
+    <div class="banca">${c.shinies.length ? c.shinies.map((s) => `<div class="s" title="${esc(s.n)} · ${s.fecha}">${img({ ...POR_ID.get(s.id), shiny: true })}</div>`).join("") : "<span class='nota'>Todavía ninguno.</span>"}</div>
     <h3 style="margin-top:18px">Insignias (${Object.keys(c.insignias).length}/${Object.keys(COL.INSIGNIAS).length})</h3>
-    <div class="insignias">${Object.entries(COL.INSIGNIAS).map(([k, [n, d]]) => `<div class="insignia ${c.insignias[k] ? "" : "no"}"><b>${c.insignias[k] ? "★" : "·"} ${n}</b><span class="nota">${c.insignias[k] ? c.insignias[k] : d}</span></div>`).join("")}</div>`);
+    <div class="insignias">${Object.entries(COL.INSIGNIAS).map(([k, [n, d]]) => `<div class="insignia ${c.insignias[k] ? "" : "no"}" title="${esc(d)}"><img class="ins-ico" src="${COL.iconoInsignia(k)}" alt="" loading="lazy"><div><b>${n}</b><span class="nota">${c.insignias[k] ? c.insignias[k] : d}</span></div></div>`).join("")}</div>`);
   $("#ver-dex").onclick = () => pokedex(1);
 }
 
@@ -1747,7 +1747,7 @@ function inicio() {
             ${modo("azar", 132, "Rival al azar", "Entra a la cola y juega contra cualquier persona conectada.")}
             ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
         <div class="sec tres">${modo("g-copas", 445, "Copas", "Copa roguelike y Liga Bebé.")}
-          ${modo("vivo", 94, "Copa en vivo", "De 2 a 8 jugadores con vidas o en llave. Por ahora en el mismo dispositivo.")}
+          ${modo("vivo", 94, "Copa en vivo", "De 3 a 8 jugadores con vidas o en llave. Por ahora en el mismo dispositivo.")}
           <button class="modo bloqueado" disabled>${img(POR_ID.get(150))}<div><b>Ranked</b><span>Partidas con puntaje y divisiones. Pronto.</span></div><i class="candado">🔒</i></button>
           <div class="sub-modos" id="sub-g-copas" hidden>${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
             ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div></div>
@@ -2119,7 +2119,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060252")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060256")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

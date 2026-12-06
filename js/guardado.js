@@ -1,6 +1,6 @@
 // Partida guardada. Se guarda en el navegador y, con la cuenta iniciada, también en la nube,
 // para poder recargar o seguir en otro dispositivo. Dura 48 horas.
-import * as NUBE from "./nube.js?v=202612060252";
+import * as NUBE from "./nube.js?v=202612060256";
 
 const CLAVE = "pfc_partida";
 const DURACION = 48 * 3600 * 1000;

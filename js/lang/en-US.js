@@ -99,7 +99,7 @@ export const TEXTOS = {
   "Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.": "This translation was made by an AI. We're looking for people to review or redo it. Message us on Discord.",
   "Liga Bebé. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o cuando suman 3 partidos. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.": "Baby League. Only first-stage Pokémon show up. They evolve during the league after a 7+ rating or after 3 matches. You have 1 Everstone to stop an evolution you don't want.",
   // Collection and badges
-  "Pokédex": "Pokédex", "Todavía ninguno. Salen 1 de cada 256.": "None yet. They show up 1 in 256.", "Nueva insignia": "New badge",
+  "Pokédex": "Pokédex", "Todavía ninguno.": "None yet.", "Nueva insignia": "New badge",
   "Primer triunfo": "First win", "Gana tu primer partido.": "Win your first match.", "Goleada": "Rout", "Gana por 4 goles o más.": "Win by 4 goals or more.",
   "Valla invicta": "Clean sheet", "Gana sin recibir goles.": "Win without conceding.", "Remontada": "Comeback", "Gana un partido que ibas perdiendo.": "Win a match you were losing.",
   "Campeón": "Champion", "Gana una Copa.": "Win a Cup.", "Copa perfecta": "Perfect cup", "Gana una Copa sin llegar nunca a penales.": "Win a Cup without ever going to penalties.",

@@ -241,7 +241,7 @@ export const TEXTOS = {
   "Usar Piedra Eterna": "Usar Pedra Eterna",
   "Liga Bebé. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o cuando suman 3 partidos. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.": "Liga Bebê. Só aparecem Pokémon no primeiro estágio. Eles evoluem durante a liga se tirarem nota 7 ou depois de 3 partidas. Você tem 1 Pedra Eterna para impedir uma evolução que não quiser.",
   "Pokédex": "Pokédex",
-  "Todavía ninguno. Salen 1 de cada 256.": "Nenhum ainda. Aparecem 1 a cada 256.",
+  "Todavía ninguno.": "Nenhum ainda.",
   "Nueva insignia": "Nova insígnia",
   "Primer triunfo": "Primeira vitória",
   "Gana tu primer partido.": "Vença sua primeira partida.",

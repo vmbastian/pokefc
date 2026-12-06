@@ -1,24 +1,25 @@
 // Colección. Lo único que se acumula entre partidas; se guarda en este navegador y no da ventaja en la cancha.
 const CLAVE = "p11_coleccion";
 
+// Cada insignia es un guiño a un objeto de los juegos (el tercer valor es su sprite de PokéAPI)
 export const INSIGNIAS = {
-  primer_triunfo: ["Primer triunfo", "Gana tu primer partido."],
-  goleada: ["Goleada", "Gana por 4 goles o más."],
-  valla_invicta: ["Valla invicta", "Gana sin recibir goles."],
-  hat_trick: ["Hat-trick", "Un jugador tuyo hace 3 goles en un partido."],
-  remontada: ["Remontada", "Gana un partido que ibas perdiendo."],
-  critico: ["Golpe crítico", "Marca un gol de crítico."],
-  brillo: ["Variocolor", "Ten un Pokémon variocolor en tu equipo."],
-  gol_shiny: ["Gol de otro color", "Que un shiny tuyo haga un gol."],
-  heroe_banca: ["Héroe de la banca", "Que un suplente tuyo haga un gol."],
-  nervios_acero: ["Nervios de acero", "Gana una tanda de penales."],
-  leyenda: ["Leyenda", "Ten un legendario en tu equipo."],
-  evolucion: ["Cantera", "Haz evolucionar a un canterano."],
-  campeon: ["Campeón", "Gana una Copa."],
-  liga_bebe: ["Guardería campeona", "Gana la Liga Bebé."],
-  copa_perfecta: ["Copa perfecta", "Gana una Copa sin llegar nunca a penales."],
-  coleccionista: ["Coleccionista", "Registra 100 Pokémon en tu Pokédex."],
-  maestro: ["Maestro Pokémon", "Registra 500 Pokémon en tu Pokédex."],
+  primer_triunfo: ["Primer triunfo", "Gana tu primer partido.", "poke-ball"],
+  goleada: ["Goleada", "Gana por 4 goles o más.", "choice-band"],
+  valla_invicta: ["Valla invicta", "Gana sin recibir goles.", "rocky-helmet"],
+  hat_trick: ["Hat-trick", "Un jugador tuyo hace 3 goles en un partido.", "kings-rock"],
+  remontada: ["Remontada", "Gana un partido que ibas perdiendo.", "focus-sash"],
+  critico: ["Golpe crítico", "Marca un gol de crítico.", "scope-lens"],
+  brillo: ["Variocolor", "Ten un Pokémon variocolor en tu equipo.", "shiny-charm"],
+  gol_shiny: ["Gol de otro color", "Que un shiny tuyo haga un gol.", "star-piece"],
+  heroe_banca: ["Héroe de la banca", "Que un suplente tuyo haga un gol.", "quick-claw"],
+  nervios_acero: ["Nervios de acero", "Gana una tanda de penales.", "metal-coat"],
+  leyenda: ["Leyenda", "Ten un legendario en tu equipo.", "rainbow-wing"],
+  evolucion: ["Cantera", "Haz evolucionar a un canterano.", "rare-candy"],
+  campeon: ["Campeón", "Gana una Copa.", "relic-crown"],
+  liga_bebe: ["Guardería campeona", "Gana la Liga Bebé.", "oval-charm"],
+  copa_perfecta: ["Copa perfecta", "Gana una Copa sin llegar nunca a penales.", "expert-belt"],
+  coleccionista: ["Coleccionista", "Registra 100 Pokémon en tu Pokédex.", "ultra-ball"],
+  maestro: ["Maestro Pokémon", "Registra 500 Pokémon en tu Pokédex.", "master-ball"],
 };
 
 const hoy = () => new Date().toISOString().slice(0, 10);
@@ -94,3 +95,5 @@ export function registrarPartido(c, res, lado) {
   }
   return nuevas;
 }
+
+export const iconoInsignia = (k) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${INSIGNIAS[k]?.[2] || "poke-ball"}.png`;
