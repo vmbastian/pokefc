@@ -239,7 +239,7 @@ export const PATRONES = [
   [/^Puntaje (\d+)\. (.*)$/, "Score $1. $2"],
   [/^Ranking de la Copa del día · (.+)$/, "Daily Cup leaderboard · $1"],
   [/^Continuar (Copa roguelike|Copa del día|Liga Bebé)$/, (m, x) => `Continue ${{ "Copa roguelike": "Roguelike Cup", "Copa del día": "Daily Cup", "Liga Bebé": "Baby League" }[x]}`],
-  [/^(.+) · (Primera ronda|Octavos de final|Cuartos de final|Semifinal|Final|Fecha \d+) · guardada (.+)$/, (m, a, b, c) => `${a} · ${b.replace(/^Fecha/, "Matchday").replace("Primera ronda", "First round").replace("Octavos de final", "Round of 16").replace("Cuartos de final", "Quarterfinals")} · saved ${c.replace("recién", "just now").replace(/^hace (\d+) min$/, "$1 min ago").replace(/^hace (\d+) horas?$/, "$1 h ago")}`],
+  [/^(.+) · (Draft|Primera ronda|Octavos de final|Cuartos de final|Semifinal|Final|Fecha \d+) · guardada (.+)$/, (m, a, b, c) => `${a} · ${b.replace(/^Fecha/, "Matchday").replace("Primera ronda", "First round").replace("Octavos de final", "Round of 16").replace("Cuartos de final", "Quarterfinals")} · saved ${c.replace("recién", "just now").replace(/^hace (\d+) min$/, "$1 min ago").replace(/^hace (\d+) horas?$/, "$1 h ago")}`],
   [/^¡(.+) está evolucionando!$/, "$1 is evolving!"],
   [/^¿¡Qué!\? ¡(.+) está evolucionando! \.\.\. ¡Ahora es (.+)!$/, "What!? $1 is evolving! ... It's now $2!"],
   [/^¿¡Qué!\? ¡(.+) está evolucionando!$/, "What!? $1 is evolving!"],

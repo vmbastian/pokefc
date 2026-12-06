@@ -226,7 +226,7 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .mj{position:absolute;width:min(44px,7.4vw);transform:translate(-50%,-62%);transition:left .6s ease,top .6s ease,transform .3s ease;z-index:2;display:flex;flex-direction:column;align-items:center}
 .mj img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
 .mj .sb{width:70%;height:5px;border-radius:50%;margin-top:-4px}
-.mj.B img{transform:scaleX(-1)}
+.mj.B img{scale:-1 1}
 .mj.on{transform:translate(-50%,-62%) scale(1.55);z-index:5}
 .mj.cambio{animation:destello .8s}
 @keyframes destello{0%,100%{filter:none}50%{filter:brightness(2.2)}}
@@ -532,3 +532,19 @@ body.en-inicio .pie a{color:#fff}
 /* Con los paneles laterales a la vista, la tabla de notas del final sobra */
 @media (min-width:1380px){.partido-grid .fin-tablas{display:none}}
 .etq-eq{font-size:.7em;color:#ff7a8a;font-family:var(--cuerpo,inherit);font-weight:700;white-space:nowrap}
+/* Jugadores animados en la mini cancha */
+.mj img{transform-origin:50% 90%}
+.mj.corre img{animation:corre .32s ease-in-out infinite alternate}
+.mj.remata img{animation:remata .5s ease-out}
+.mj.festeja img{animation:festeja .4s ease-in-out 4 alternate}
+.mj.ataja img{animation:ataja .5s ease-out}
+.mj.marca img{animation:marca .45s ease-out}
+.mj.salta img{animation:remata .45s ease-out}
+.mini .mj:not(.on) img{animation:respira 2.4s ease-in-out infinite}
+@keyframes corre{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-3px) rotate(4deg)}}
+@keyframes remata{0%{transform:none}35%{transform:translateY(-6px) rotate(-14deg) scale(1.12)}100%{transform:none}}
+@keyframes festeja{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.12)}}
+@keyframes ataja{0%{transform:none}40%{transform:translateX(4px) rotate(20deg) scale(1.1)}100%{transform:none}}
+@keyframes marca{0%{transform:none}50%{transform:translateX(-3px) scale(1.06)}100%{transform:none}}
+@keyframes respira{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.96)}}
+@media (prefers-reduced-motion:reduce){.mj img{animation:none!important}}
