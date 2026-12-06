@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061822";
+import { firebaseConfig } from "./firebase-config.js?v=202612061944";
 
 const V = "13.4.0";
 let fb = null;
@@ -395,3 +395,38 @@ export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
   fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA), ...(ronda === 0 ? { ts: fb.F.serverTimestamp() } : {}) });
 export const escucharEquiposTorneo = (codigo, cb) =>
   fb.F.onSnapshot(fb.F.collection(fb.db, "torneos", codigo, "equipos"), (s) => cb(s.docs.map((d) => d.data())));
+
+// ----- Conectados ahora (contador del inicio) -----
+// Cada navegador deja una marca en conectados/{id} que vence en 4 minutos y la renueva cada 2,5 mientras la pestaña
+// esté a la vista. Contar usa una consulta de conteo, que cuesta 1 lectura por cada 1000 marcas, y queda en caché 45 s.
+// Lo vencido lo borra el Worker con el resto (limpiarVencidos). Las pestañas del mismo navegador comparten el id.
+const PRES = { cada: 150e3, vida: 4 * MIN };
+let presUltima = 0, presLista = false, conteo = { n: null, ts: 0 };
+const idPresencia = () => {
+  try {
+    let id = localStorage.getItem("pfc_pres");
+    if (!/^[a-z0-9]{16}$/.test(id || "")) { id = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join(""); localStorage.setItem("pfc_pres", id); }
+    return id;
+  } catch (e) { return null; }
+};
+const marcarPresencia = () => {
+  const id = idPresencia();
+  if (!fb || !id || document.visibilityState !== "visible" || Date.now() - presUltima < PRES.cada - 5000) return;
+  presUltima = Date.now();
+  fb.F.setDoc(fb.F.doc(fb.db, "conectados", id), { expira: expira(PRES.vida) }).catch(() => {});
+};
+export function presencia() {
+  if (presLista || !fb) return;
+  presLista = true;
+  marcarPresencia();
+  setInterval(marcarPresencia, 30e3);   // revisa seguido, pero escribe solo cada 2,5 minutos
+  document.addEventListener("visibilitychange", marcarPresencia);
+}
+export async function contarConectados() {
+  if (!fb) return null;
+  if (conteo.n !== null && Date.now() - conteo.ts < 45e3) return conteo.n;
+  const q = fb.F.query(fb.F.collection(fb.db, "conectados"), fb.F.where("expira", ">", fb.F.Timestamp.now()));
+  const n = (await fb.F.getCountFromServer(q)).data().count;
+  conteo = { n: Math.max(1, n), ts: Date.now() };   // al menos tú
+  return conteo.n;
+}

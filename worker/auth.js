@@ -229,7 +229,8 @@ async function limpiarVencidos(env) {
       : consultar(FIRESTORE, col, "creada", { timestampValue: antiguo }, limite),
   ]).then(([a, b]) => [...new Set([...a, ...b])]);
   const salas = await vencidos("salas", 200), cola = [...await vencidos("cola", 200), ...await vencidos("colaRanked", 200)], torneos = (await vencidos("torneos", 30)).slice(0, 30);
-  const borrar = [...salas, ...cola];
+  const conectados = await consultar(FIRESTORE, "conectados", "expira", { timestampValue: ahora }, 400);   // marcas del contador del inicio
+  const borrar = [...salas, ...cola, ...conectados];
   for (const t of torneos) {
     // Firestore no borra subcolecciones solo, así que van primero los equipos y la clave
     borrar.push(...await consultar(`${BASE}/documents/${t.slice(t.indexOf("/documents/") + 11)}`, "equipos", null, null, 100));
@@ -240,7 +241,7 @@ async function limpiarVencidos(env) {
       body: JSON.stringify({ writes: borrar.slice(i, i + 500).map((n) => ({ delete: n })) }) });
     if (!r.ok) throw new Error(`borrar ${r.status} ${(await r.text()).slice(0, 200)}`);
   }
-  console.log(`limpieza ${salas.length} salas, ${torneos.length} torneos, ${cola.length} cola`);
+  console.log(`limpieza ${salas.length} salas, ${torneos.length} torneos, ${cola.length} cola, ${conectados.length} conectados`);
 }
 
 async function publicarCampeon(env) {
