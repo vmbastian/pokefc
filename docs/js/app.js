@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061701";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061701";
-import * as GUARDADO from "./guardado.js?v=202612061701";
-import { NOVEDADES } from "./novedades.js?v=202612061701";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061701";
-import { Azar, derivar } from "./azar.js?v=202612061701";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061711";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061711";
+import * as GUARDADO from "./guardado.js?v=202612061711";
+import { NOVEDADES } from "./novedades.js?v=202612061711";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061711";
+import { Azar, derivar } from "./azar.js?v=202612061711";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061701";
-import * as COL from "./coleccion.js?v=202612061701";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061711";
+import * as COL from "./coleccion.js?v=202612061711";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061701";
-import { filtrar, simular } from "./partido.js?v=202612061701";
-import * as NUBE from "./nube.js?v=202612061701";
-import { compartir } from "./compartir.js?v=202612061701";
-import { AVATARES } from "./avatares.js?v=202612061701";
-import * as MUS from "./musica.js?v=202612061701";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061701";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061711";
+import { filtrar, simular } from "./partido.js?v=202612061711";
+import * as NUBE from "./nube.js?v=202612061711";
+import { compartir } from "./compartir.js?v=202612061711";
+import { AVATARES } from "./avatares.js?v=202612061711";
+import * as MUS from "./musica.js?v=202612061711";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061711";
 
 const app = document.getElementById("app");
 
@@ -1411,9 +1411,20 @@ async function finRanked(rk, marcador, titulo) {
   return colaAleatoria({ ranked: true, elo: rk ? rk.despues : (await NUBE.miRanked().catch(() => null))?.elo ?? 1000 });
 }
 
+// La Copa del día cambia a las 12:00 de Chile (con su horario de verano). Su fecha es el día de Chile de hace 12 horas.
+const fechaChile = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+const fechaCopaDia = () => fechaChile(Date.now() - 12 * 36e5);
+// Momento exacto en que sale la copa siguiente a la de esta fecha (mediodía de Chile del día después)
+function finCopaDia(fecha) {
+  const [y, m, d] = fecha.split("-").map(Number), t = Date.UTC(y, m - 1, d + 1, 12);
+  const pz = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })
+    .formatToParts(t).map((x) => [x.type, +x.value]));
+  return t - (Date.UTC(pz.year, pz.month - 1, pz.day, pz.hour, pz.minute) - t);
+}
+
 // Sugerencias para llenar pantallas cortas: la Copa del día si no se ha jugado, un rival al azar y lo último de Novedades
 function sugerenciasHTML() {
-  const fecha = new Date().toISOString().slice(0, 10), col = COL.cargar();
+  const fecha = fechaCopaDia(), col = COL.cargar();
   const cards = [];
   if (!col.copasDia?.[fecha]) cards.push(`<button class="sug" data-sug="daycup">${img(POR_ID.get(251))}<b>La Copa del día te espera</b><span>Todavía no la juegas hoy. Una sola oportunidad, la misma para todos.</span></button>`);
   cards.push(`<button class="sug" data-sug="random">${img(POR_ID.get(132))}<b>Rival al azar</b><span>Entra a la cola y juega contra cualquier persona conectada.</span></button>`);
@@ -1588,7 +1599,7 @@ async function elegirEvoluciones(evos, eq, { piedra = false } = {}) {
   }
 }
 async function copa(delDia = false, rean = null) {
-  const fecha = rean ? rean.fecha : new Date().toISOString().slice(0, 10);
+  const fecha = rean ? rean.fecha : fechaCopaDia();
   const semilla = rean ? rean.semilla : delDia ? `copa-del-dia-${fecha}` : `copa-${Math.random().toString(36).slice(2, 10)}`;
   const modo = delDia ? "dia" : "copa";
   const col = COL.cargar();
@@ -1602,7 +1613,7 @@ async function copa(delDia = false, rean = null) {
     const hecha = !enDraft && delDia && col.copasDia?.[fecha];
     if (hecha) {
       // Ya jugada: cuenta regresiva, tu equipo de hoy, el top del ranking y otras cosas para hacer
-      const fin = Date.UTC(...fecha.split("-").map((x, i) => +x - (i === 1 ? 1 : 0))) + 864e5;
+      const fin = finCopaDia(fecha);
       const eqHoy = hecha.alin ? equipoDesdeCorta(hecha.alin, hecha.equipo) : null;
       MUS.tocar(["copa-dia", "menu"]);
       pantalla(`<div class="ya-jugada"><div class="carta">${cabezaArmar(`Copa del día · ${fecha}`)}
@@ -1755,7 +1766,7 @@ function equipoDesdeCorta(txt, nombre) {
 }
 
 async function rankingDia(extra = "") {
-  const fecha = new Date().toISOString().slice(0, 10);
+  const fecha = fechaCopaDia();
   pantalla(`<h2>Ranking de la Copa del día · ${fecha}</h2>${extra}<div class="carta" id="rk"><p class="sub">Cargando...</p></div>
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio;
@@ -3495,7 +3506,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061701")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061711")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
