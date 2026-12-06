@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <base href="/">
+<script>try{var t=JSON.parse(localStorage.p11_config||"{}").tema;if(t==="claro"||t==="oscuro")document.documentElement.dataset.tema=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Copa roguelike · Poké FC</title>
 <meta name="description" content="Cinco eliminatorias, recompensas y canteranos. ¿Llegas a la final?">
@@ -22,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Lilita+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=202612060244">
+<link rel="stylesheet" href="estilo.css?v=202612060246">
 </head>
 <body>
 <header class="top">
@@ -30,7 +31,7 @@
   <button class="marca" id="ir-inicio" aria-label="Volver al inicio">
     <span id="logo-head"></span>
   </button>
-  <div class="cuenta"><div id="cuenta" class="cuenta-in"></div>
+  <div class="cuenta"><button class="btn-tema" id="ir-tema" aria-label="Modo claro u oscuro" title="Modo claro u oscuro">🌙</button><div id="cuenta" class="cuenta-in"></div>
     <div class="vol-head"><button class="rueda" id="ir-sonido" aria-label="Música"></button><input type="range" id="vol-head" min="0" max="1" step="0.05" aria-label="Volumen de la música"></div>
     <button class="bandera" id="ir-idioma" aria-label="Idioma" title="Idioma"></button>
     <button class="rueda" id="ir-ajustes" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
@@ -42,6 +43,6 @@
   Sprites de entrenadores de <a href="https://play.pokemonshowdown.com/sprites/trainers/" target="_blank" rel="noopener">Pokémon Showdown</a> y sus artistas.
   Hecho con ayuda de Claude (IA). <a href="#" id="ver-creditos">Créditos y artistas</a>.
 </footer>
-<script type="module" src="js/app.js?v=202612060244"></script>
+<script type="module" src="js/app.js?v=202612060246"></script>
 </body>
 </html>

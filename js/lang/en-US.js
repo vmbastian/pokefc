@@ -3,6 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Tema": "Theme", "Sistema": "System", "☀️ Claro": "☀️ Light", "🌙 Oscuro": "🌙 Dark", "Modo claro u oscuro": "Light or dark mode",
   "Más juegos": "More games", "Juegos que nos gustan": "Games we like", "No son parte de Poké FC, pero si te gusta esto, te van a gustar.": "They're not part of Poké FC, but if you like this, you'll like them.",
   "Únete a la comunidad": "Join the community", "Pokédle": "Pokédle", "Pokémon del día": "Pokémon of the day", "Online": "Online", "Rival al azar o duelo con un amigo.": "Random opponent or duel a friend.", "Roguelike, Liga Bebé y Copa en vivo.": "Roguelike, Baby League and Live Cup.", "Partidas con puntaje y divisiones. Pronto.": "Scored matches and divisions. Soon.", "Rival al azar": "Random opponent", "Entra a la cola y juega contra cualquier persona conectada.": "Join the queue and play anyone online.", "Novedades": "What's new", "Probar": "Guess", "Escribe un Pokémon": "Type a Pokémon", "Copiar resultado": "Copy result", "Jugar Pokédle": "Play Pokédle",
   "Local": "Home", "Visita": "Away", "Rival": "Opponent",

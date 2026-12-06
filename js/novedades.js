@@ -11,6 +11,8 @@ export const NOVEDADES = [
       "Ranking de la Copa del día con avatares grandes y la alineación de cada uno (toca su fila). Los goles a favor ahora suman puntaje.",
       "Cancha del partido con todas sus líneas, arcos con malla y pasto con cortes distintos (rayas o cuadros).",
       "Pokédex por generación en Mi colección, con los que tienes en color, los que faltan en gris y tus variocolor brillando.",
+      "Modo oscuro que sigue al sistema, con un botón sol/luna junto a tu avatar.",
+      "Al elegir avatar se ve quién dibujó cada sprite.",
       "Rival al azar. Entra a la cola y juega contra cualquier persona conectada, con 25 segundos por elección en el draft.",
       "Duelos con botón \"Estoy listo\" y velocidad por votación.",
       "Rotom puede elegir su forma en el draft (Calor, Lavado, Frío, Ventilador o Corte).",

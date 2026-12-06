@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060244";
-import * as GUARDADO from "./guardado.js?v=202612060244";
-import { NOVEDADES } from "./novedades.js?v=202612060244";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060244";
-import { Azar, derivar } from "./azar.js?v=202612060244";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060246";
+import * as GUARDADO from "./guardado.js?v=202612060246";
+import { NOVEDADES } from "./novedades.js?v=202612060246";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060246";
+import { Azar, derivar } from "./azar.js?v=202612060246";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060244";
-import * as COL from "./coleccion.js?v=202612060244";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060246";
+import * as COL from "./coleccion.js?v=202612060246";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060244";
-import { filtrar, simular } from "./partido.js?v=202612060244";
-import * as NUBE from "./nube.js?v=202612060244";
-import { compartir } from "./compartir.js?v=202612060244";
-import { AVATARES } from "./avatares.js?v=202612060244";
-import * as MUS from "./musica.js?v=202612060244";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060244";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060246";
+import { filtrar, simular } from "./partido.js?v=202612060246";
+import * as NUBE from "./nube.js?v=202612060246";
+import { compartir } from "./compartir.js?v=202612060246";
+import { AVATARES } from "./avatares.js?v=202612060246";
+import * as MUS from "./musica.js?v=202612060246";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060246";
 
 const app = document.getElementById("app");
 
@@ -1468,6 +1468,21 @@ function pokemonDia() {
   datoPokedex(p.id).then((t) => { if (t && $(".pd-dia")) $(".pd-dia").insertAdjacentHTML("afterbegin", `<p class="dato-pkdx">“${esc(t)}”</p>`); });
 }
 
+
+// ---------- Tema claro / oscuro ----------
+// Por defecto sigue al sistema. El botón sol/luna fija uno; en Ajustes se puede volver a "Sistema".
+const oscuroSistema = matchMedia("(prefers-color-scheme: dark)");
+const temaEfectivo = () => CONFIG.tema === "claro" || CONFIG.tema === "oscuro" ? CONFIG.tema : oscuroSistema.matches ? "oscuro" : "claro";
+function aplicarTema() {
+  if (CONFIG.tema === "claro" || CONFIG.tema === "oscuro") document.documentElement.dataset.tema = CONFIG.tema;
+  else delete document.documentElement.dataset.tema;
+  const b = document.getElementById("ir-tema");
+  if (b) b.textContent = temaEfectivo() === "oscuro" ? "☀️" : "🌙";
+}
+oscuroSistema.addEventListener?.("change", aplicarTema);
+document.getElementById("ir-tema").onclick = () => { CONFIG.tema = temaEfectivo() === "oscuro" ? "claro" : "oscuro"; guardarConfig(); aplicarTema(); };
+aplicarTema();
+
 // ---------- Novedades (changelog) ----------
 function novedades() {
   CONFIG.novVista = NOVEDADES[0]?.fecha; guardarConfig();
@@ -1654,6 +1669,8 @@ function ajustes() {
       <div class="muestras">${muestra.map((p) => img(p, "", k)).join("")}</div><span>${r[3]}</span></button>`).join("")}</div>
     <h3 style="margin-top:18px">Tu entrenador</h3><p class="sub">Aparece en tu banca como director técnico.</p>
     ${selectorAvatarHTML(CONFIG.entrenador || "red")}
+    <h3 style="margin-top:18px">Tema</h3>
+    <div class="fila">${[["auto", "Sistema"], ["claro", "☀️ Claro"], ["oscuro", "🌙 Oscuro"]].map(([k, t]) => `<button class="btn ${(CONFIG.tema || "auto") === k ? "acento" : "sec"}" data-tema="${k}">${t}</button>`).join("")}</div>
     <h3 style="margin-top:18px">Relato</h3>
     <div class="fila">${[["completo", "Completo, minuto a minuto"], ["resumen", "Resumen"], ["goles", "Solo goles"]].map(([k, t]) => `<button class="btn ${CONFIG.detalle === k ? "acento" : "sec"}" data-d="${k}">${t}</button>`).join("")}</div>
     <h3 style="margin-top:18px">Velocidad del relato</h3>
@@ -1661,6 +1678,7 @@ function ajustes() {
   $$("[data-e]").forEach((b) => (b.onclick = () => { CONFIG.estilo = b.dataset.e; guardarConfig(); ajustes(); }));
   activarSelectorAvatar();
   $$("[data-d]").forEach((b) => (b.onclick = () => { CONFIG.detalle = b.dataset.d; guardarConfig(); ajustes(); }));
+  $$("[data-tema]").forEach((b) => (b.onclick = () => { CONFIG.tema = b.dataset.tema; guardarConfig(); aplicarTema(); ajustes(); }));
   $$("[data-v]").forEach((b) => (b.onclick = () => { CONFIG.velocidad = +b.dataset.v; guardarConfig(); ajustes(); }));
 }
 
@@ -1788,7 +1806,9 @@ function menuEntrar() {
 // Selector de avatar: los destacados y, abajo, todos los de Showdown con buscador
 const nombreAvatar = (k) => (ENTRENADORES.find(([x]) => x === k) || [, k.split("-")[0].replace(/^./, (c) => c.toUpperCase())])[1];
 function selectorAvatarHTML(av) {
-  const caja = (k) => `<button class="estilo ${av === k ? "on" : ""}" data-t="${k}" title="${esc(k)}"><div class="muestras">${imgEntrenador(k, 'loading="lazy"')}</div><span>${esc(nombreAvatar(k))}</span></button>`;
+  // Al pasar el mouse sale quién lo dibujó (o que es un sprite oficial de los juegos)
+  const caja = (k) => { const ar = artistaDe(k);
+    return `<button class="estilo ${av === k ? "on" : ""}" data-t="${k}" title="${ar ? `by ${esc(ar)}` : "Sprite de los juegos de Pokémon"}"><div class="muestras">${imgEntrenador(k, 'loading="lazy"')}</div><span>${esc(nombreAvatar(k))}</span>${ar ? `<small class="by-av">by ${esc(ar)}</small>` : ""}</button>`; };
   return `<div class="estilos">${ENTRENADORES.map(([k]) => caja(k)).join("")}</div>
     <h3 style="margin-top:18px">Todos los entrenadores <small class="sub">(${AVATARES.length})</small></h3>
     <input type="search" id="buscar-av" placeholder="Buscar, por ejemplo cynthia, misty o scientist" style="margin-bottom:10px">
@@ -2084,7 +2104,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060244")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060246")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
