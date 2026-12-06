@@ -728,5 +728,5 @@ html.oscuro .gen-tab.on{background:#2e2a14}
 html.oscuro .tip-ficha{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px var(--linea)}
 .ll-pant .llave{width:100%;text-align:left}
 .ll-fila::before{box-shadow:0 0 0 3px var(--fondo)}
-html.oscuro .llave::before,html.oscuro .ll-fila::before{background:#3a464b}
+html.oscuro .llave::before,html.oscuro .ll-fila:not(.gano):not(.perdio):not(.actual)::before{background:#3a464b}
 html.oscuro .ll-ronda{color:var(--suave)}
