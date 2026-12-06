@@ -279,7 +279,13 @@ function ayudaPuestos() {
   m.onclick = (e) => { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); };
 }
 const botonAyuda = () => `<button class="btn-ayuda" data-ayuda title="¿Qué significa cada sigla?" aria-label="¿Qué significa cada sigla?">?</button>`;
-document.addEventListener("click", (e) => { if (e.target.closest("[data-ayuda]")) ayudaPuestos(); });
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-ayuda]")) ayudaPuestos();
+  if (e.target.closest("#guardar-club")) {
+    const v = $("#nom-club").value.trim().slice(0, 22);
+    if (v) { CONFIG.club = v; guardarConfig(); $("#club-ok").textContent = `Listo. Tus próximos equipos se llamarán ${v}.`; }
+  }
+});
 
 function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } = {}) {
   const lineas = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
@@ -1667,6 +1673,9 @@ function ajustes() {
     <h3>Estilo de sprite</h3><p class="sub">Los estilos antiguos no tienen a todos los Pokémon. Los que falten se muestran con un estilo de respaldo.</p>
     <div class="estilos">${Object.entries(RUTAS).map(([k, r]) => `<button class="estilo ${CONFIG.estilo === k ? "on" : ""}" data-e="${k}">
       <div class="muestras">${muestra.map((p) => img(p, "", k)).join("")}</div><span>${r[3]}</span></button>`).join("")}</div>
+    <h3 style="margin-top:18px">Tu club</h3><p class="sub">El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.</p>
+    <div class="fila" style="flex-wrap:nowrap;max-width:520px"><input type="text" id="nom-club" maxlength="22" value="${esc(CONFIG.club || "Atlético Paleta")}"><button class="btn acento" id="guardar-club">Guardar</button></div>
+    <p class="sub" id="club-ok" style="margin:6px 0 0"></p>
     <h3 style="margin-top:18px">Tu entrenador</h3><p class="sub">Aparece en tu banca como director técnico.</p>
     ${selectorAvatarHTML(CONFIG.entrenador || "red")}
     <h3 style="margin-top:18px">Tema</h3>
@@ -1910,7 +1919,10 @@ async function miCuenta() {
           <div class="fila" style="flex-wrap:nowrap"><input type="text" id="nom-ent" maxlength="30" value="${esc(u.displayName || "")}">
           <button class="btn acento" id="guardar-nom">Guardar</button></div>
           <p class="sub" style="margin:6px 0 0">Es el nombre que sale en el ranking.</p></div></div>
-      <h3 style="margin-top:18px">Cuentas enlazadas</h3>
+      <h3 style="margin-top:18px">Tu club</h3><p class="sub">El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.</p>
+    <div class="fila" style="flex-wrap:nowrap;max-width:520px"><input type="text" id="nom-club" maxlength="22" value="${esc(CONFIG.club || "Atlético Paleta")}"><button class="btn acento" id="guardar-club">Guardar</button></div>
+    <p class="sub" id="club-ok" style="margin:6px 0 0"></p>
+    <h3 style="margin-top:18px">Cuentas enlazadas</h3>
       <p class="sub">Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.</p>
       ${fila("google", "Google", google, "google")}
       ${fila("x", "X", x, "x")}

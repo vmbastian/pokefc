@@ -4,6 +4,7 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Tu club": "Seu clube", "El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.": "O nome que já vem em cada draft. Você ainda pode mudar a cada partida.",
   "Tema": "Tema", "Sistema": "Sistema", "☀️ Claro": "☀️ Claro", "🌙 Oscuro": "🌙 Escuro", "Modo claro u oscuro": "Modo claro ou escuro",
   "Más juegos": "Mais jogos", "Juegos que nos gustan": "Jogos que a gente curte", "No son parte de Poké FC, pero si te gusta esto, te van a gustar.": "Não fazem parte do Poké FC, mas se você curte isto, vai curtir.",
   "Únete a la comunidad": "Entre na comunidade", "Pokédle": "Pokédle", "Pokémon del día": "Pokémon do dia", "Online": "Online", "Rival al azar o duelo con un amigo.": "Rival aleatório ou duelo com um amigo.", "Roguelike, Liga Bebé y Copa en vivo.": "Roguelike, Liga Bebê e Copa ao Vivo.", "Partidas con puntaje y divisiones. Pronto.": "Partidas com pontuação e divisões. Em breve.", "Rival al azar": "Rival aleatório", "Entra a la cola y juega contra cualquier persona conectada.": "Entre na fila e jogue contra qualquer pessoa online.", "Novedades": "Novidades", "Probar": "Chutar", "Escribe un Pokémon": "Digite um Pokémon", "Copiar resultado": "Copiar resultado", "Jugar Pokédle": "Jogar Pokédle",
