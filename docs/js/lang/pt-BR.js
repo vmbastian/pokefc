@@ -4,6 +4,10 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
+  // Motes
+  "Ponle un mote. Se ve en tu colección y en tus partidos.": "Dê um apelido. Ele aparece na sua coleção e nas suas partidas.", "Ese mote no se puede. Prueba con otro.": "Esse apelido não pode. Tente outro.",
+  "Ponle un mote. Se ve en tu colección.": "Dê um apelido. Ele aparece na sua coleção.", "Quitar mote": "Tirar apelido", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Toque um Pokémon da sua Pokédex para dar um apelido.", "Toca un Pokémon que tengas para ponerle mote.": "Toque um Pokémon que você tem para dar um apelido.",
   // Ranked
   "Mejores 10": "Top 10", "Inicia sesión para jugar": "Entre para jogar", "Ranked es 1 vs 1 contra alguien de tu nivel. Ganar suma puntos y perder resta. Tu Elo queda en tu cuenta.": "Ranked é 1 vs 1 contra alguém do seu nível. Vencer soma pontos e perder tira. Seu Elo fica na sua conta.", "Buscar partida": "Buscar partida", "Buscar otra partida": "Buscar outra partida", "Draft con 25 segundos por elección y un solo partido. Ganar suma puntos y perder resta.": "Draft com 25 segundos por escolha e uma só partida. Vencer soma pontos e perder tira.", "Todavía no juegas Ranked. Partes con 1000.": "Você ainda não jogou Ranked. Começa com 1000.", "Estás en la división más alta.": "Você está na divisão mais alta.", "Todavía nadie juega Ranked. ¡Sé el primero!": "Ninguém jogou Ranked ainda. Seja o primeiro!", "No se pudo cargar tu Elo. Prueba de nuevo en un rato.": "Não foi possível carregar seu Elo. Tente de novo daqui a pouco.", "No se pudo cargar la tabla.": "Não foi possível carregar a tabela.", "Buscando rival de tu nivel…": "Procurando rival do seu nível…", "Ganaste": "Você venceu", "Perdiste": "Você perdeu", "Empate": "Empate", "No se pudo registrar este resultado.": "Não foi possível registrar este resultado.", "1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo.": "1 vs 1 contra alguém do seu nível. Suba de divisão com seu Elo.",
   "Tu club": "Seu clube", "El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.": "O nome que já vem em cada draft. Você ainda pode mudar a cada partida.",
@@ -395,6 +399,7 @@ export const TEXTOS = {
   "Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.": "Esta tradução foi feita por uma IA. Procuramos pessoas para revisá-la ou refazê-la. Fale com a gente no Discord.",
   "Quiero ayudar": "Quero ajudar",
   "Ahora no": "Agora não",
+  "Los equipos": "Os times", "A jugar": "Vamos jogar", "Color del equipo": "Cor do time", "Cambios desde la ronda anterior": "Mudanças desde a rodada anterior", "Salir del torneo": "Sair do torneio", "Eres espectador. Toca un partido para mirarlo en vivo.": "Você é espectador. Toque numa partida para assistir ao vivo.", "Todo el plantel mejora": "Todo o elenco melhora", "Morado": "Roxo", "Naranjo": "Laranja", "Azul": "Azul", "Rojo": "Vermelho", "Verde": "Verde", "Amarillo": "Amarelo", "Rosado": "Rosa", "Celeste": "Celeste", "Café": "Marrom", "Negro": "Preto", "Blanco": "Branco", "Vidas": "Vidas", "Estado": "Situação",
 };
 
 export const PATRONES = [
@@ -427,6 +432,7 @@ export const PATRONES = [
   [/^Cambiar \((\d+)\)$/, "Trocar ($1)"],
   [/^Insignias \((\d+)\/(\d+)\)$/, "Insígnias ($1/$2)"],
   [/^Shinies \((\d+)\)$/, "Shinies ($1)"],
+  [/^Motes \((\d+)\)$/, "Apelidos ($1)"],
   [/^Mejor ronda alcanzada (\d+)$/, "Melhor fase alcançada $1"],
   [/^(\d+) victorias · (\d+) goles$/, "$1 vitórias · $2 gols"],
   [/^(\d+) asist\.$/, "$1 assist."],
@@ -560,7 +566,7 @@ export const NOMBRES = {
   "Puño Certero": "Focus Punch",
   "Comesueños": "Dream Eater",
   "Premonición": "Future Sight",
-  "Robustez": "Sturdy", "Hueso Grueso": "Osso Grosso", "Faro": "Farol",
+  "Robustez": "Sturdy", "Hueso Grueso": "Osso Grosso", "Armadura Frágil": "Armadura Frágil", "Faro": "Farol",
   "Regeneración": "Regenerator",
   "Metaláser": "Steel Beam",
   "Sebo": "Thick Fat",
