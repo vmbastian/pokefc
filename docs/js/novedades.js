@@ -13,7 +13,12 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
-      ["dia", "La Copa del día ahora cambia a las 12:00 del mediodía, hora de Chile. La cuenta regresiva y el ranking siguen ese horario."],
+    ],
+  },
+  {
+    version: "1.5", fecha: "2026-12-06", hora: "14:14:13", titulo: "Copa del día",
+    cambios: [
+      ["dia", "La Copa del día ahora cambia a las 12:00 del mediodía, hora de Chile. Salió una copa nueva al tiro. La cuenta regresiva y el ranking siguen ese horario."],
     ],
   },
   {

@@ -95,9 +95,9 @@ async function tokenFirebase(env, uid) {
 const API = "https://discord.com/api/v10";
 const FIRESTORE = "https://firestore.googleapis.com/v1/projects/pokefc-37e0d/databases/(default)/documents";
 const AMARILLO = 0xffcb05;
-// La Copa del día cambia a las 12:00 de Chile. Su fecha es el día de Chile de hace 12 horas (igual que en la web).
+// La Copa del día cambia a las 12:00 de Chile. Su fecha es el día de Chile en 12 horas más (igual que en la web).
 const fechaChile = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
-const fechaCopa = (ms = Date.now()) => fechaChile(ms - 12 * 36e5);
+const fechaCopa = (ms = Date.now()) => fechaChile(ms + 12 * 36e5);
 const horaChile = (ms = Date.now()) => Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", hourCycle: "h23", hour: "numeric", minute: "numeric" })
   .formatToParts(ms).filter((x) => x.type !== "literal").map((x) => [x.type, +x.value]));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });

@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061711";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061711";
-import * as GUARDADO from "./guardado.js?v=202612061711";
-import { NOVEDADES } from "./novedades.js?v=202612061711";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061711";
-import { Azar, derivar } from "./azar.js?v=202612061711";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061714";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061714";
+import * as GUARDADO from "./guardado.js?v=202612061714";
+import { NOVEDADES } from "./novedades.js?v=202612061714";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061714";
+import { Azar, derivar } from "./azar.js?v=202612061714";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061711";
-import * as COL from "./coleccion.js?v=202612061711";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061714";
+import * as COL from "./coleccion.js?v=202612061714";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061711";
-import { filtrar, simular } from "./partido.js?v=202612061711";
-import * as NUBE from "./nube.js?v=202612061711";
-import { compartir } from "./compartir.js?v=202612061711";
-import { AVATARES } from "./avatares.js?v=202612061711";
-import * as MUS from "./musica.js?v=202612061711";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061711";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061714";
+import { filtrar, simular } from "./partido.js?v=202612061714";
+import * as NUBE from "./nube.js?v=202612061714";
+import { compartir } from "./compartir.js?v=202612061714";
+import { AVATARES } from "./avatares.js?v=202612061714";
+import * as MUS from "./musica.js?v=202612061714";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061714";
 
 const app = document.getElementById("app");
 
@@ -1411,12 +1411,13 @@ async function finRanked(rk, marcador, titulo) {
   return colaAleatoria({ ranked: true, elo: rk ? rk.despues : (await NUBE.miRanked().catch(() => null))?.elo ?? 1000 });
 }
 
-// La Copa del día cambia a las 12:00 de Chile (con su horario de verano). Su fecha es el día de Chile de hace 12 horas.
+// La Copa del día cambia a las 12:00 de Chile (con su horario de verano). Su fecha es el día de Chile en 12 horas más,
+// o sea la copa del día X sale el día anterior a mediodía y dura hasta las 12:00 del día X.
 const fechaChile = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
-const fechaCopaDia = () => fechaChile(Date.now() - 12 * 36e5);
-// Momento exacto en que sale la copa siguiente a la de esta fecha (mediodía de Chile del día después)
+const fechaCopaDia = () => fechaChile(Date.now() + 12 * 36e5);
+// Momento exacto en que termina la copa de esta fecha y sale la siguiente (mediodía de Chile de ese día)
 function finCopaDia(fecha) {
-  const [y, m, d] = fecha.split("-").map(Number), t = Date.UTC(y, m - 1, d + 1, 12);
+  const [y, m, d] = fecha.split("-").map(Number), t = Date.UTC(y, m - 1, d, 12);
   const pz = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })
     .formatToParts(t).map((x) => [x.type, +x.value]));
   return t - (Date.UTC(pz.year, pz.month - 1, pz.day, pz.hour, pz.minute) - t);
@@ -3506,7 +3507,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061711")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061714")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
