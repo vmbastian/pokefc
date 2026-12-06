@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.1", fecha: "2026-12-06", hora: "14:44:24", titulo: "Torneo LIVE, Pokémon y más",
+    cambios: [
       ["general", "En Mi cuenta puedes elegir la foto de Google, Discord o X que ven los demás, una por cada cuenta enlazada. Por defecto sigue tu entrenador."],
       ["general", "El nombre del creador del juego ahora sale de otro color en los rankings y en el Torneo LIVE."],
       ["live", "El creador del juego ahora puede agregar bots a las salas del Torneo LIVE. Juegan solos y se ven con la etiqueta Bot."],
