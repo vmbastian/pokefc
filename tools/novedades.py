@@ -1,9 +1,13 @@
 """Cierra la versión de las novedades al publicar (9:00, 15:00 y 21:00 de Chile).
 
-Uso: python3 tools/novedades.py [--mano]   (después de mezclar los PRs de la tanda, antes de tools/version.py)
+Uso: python3 tools/novedades.py [--temporada | --mayor | --mano]   (después de mezclar los PRs, antes de tools/version.py)
 
-- Publicación de horario (9:00, 15:00, 21:00) sube el tercer número (1.4 -> 1.4.1 -> 1.4.2).
-- Con --mano (publicación que Bastián pide a mano) sube el segundo (1.4.2 -> 1.5).
+Versión T.M.A.H (los ceros del final no se muestran, 1.5.0.0 se ve 1.5).
+- T temporada. Con --temporada (1.5.2.1 -> 2.0).
+- M cambios mayores, cuando Bastián lo pide. Con --mayor (1.5.2.1 -> 1.6).
+- A publicación automática de horario (9:00, 15:00, 21:00). Sin opción (1.5 -> 1.5.1 -> 1.5.2).
+- H publicación manual o hotfix. Con --mano (1.5.2 -> 1.5.2.1, 1.5 -> 1.5.0.1).
+Subir un número deja en cero los de su derecha.
 
 - Si la primera entrada de docs/js/novedades.js no tiene versión y trae cambios, le pone el número
   siguiente (1.2 -> 1.3) y la fecha y hora (HH:MM:SS) de Chile. Si no tiene título, arma uno con sus secciones.
@@ -33,9 +37,13 @@ if not cambios:
     raise SystemExit(0)
 
 anterior = next((e.group(1) for e in entradas[1:] if e.group(1)), "1.0")
-partes = (anterior.split(".") + ["0", "0"])[:3]
-mayor, menor, parche = partes[0], int(partes[1]), int(partes[2])
-nueva = f"{mayor}.{menor + 1}" if "--mano" in sys.argv[1:] else f"{mayor}.{menor}.{parche + 1}"
+partes = [int(x) for x in (anterior.split(".") + ["0"] * 4)[:4]]
+opciones = sys.argv[1:]
+nivel = 0 if "--temporada" in opciones else 1 if "--mayor" in opciones else 3 if "--mano" in opciones else 2
+partes = partes[:nivel] + [partes[nivel] + 1] + [0] * (3 - nivel)
+while len(partes) > 2 and partes[-1] == 0:
+    partes.pop()
+nueva = ".".join(map(str, partes))
 ahora = datetime.datetime.now(ZoneInfo("America/Santiago"))
 hoy, hora = ahora.strftime("%Y-%m-%d"), ahora.strftime("%H:%M:%S")
 

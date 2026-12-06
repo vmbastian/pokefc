@@ -6,6 +6,9 @@ export const HTML_LANG = "pt-BR";
 export const TEXTOS = {
   "Su mejor puesto": "Melhor posição", "Media en su mejor puesto": "Média na melhor posição",
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
+  // Partido
+  "Siguen jugando": "Ainda jogando",
+  "Cambio": "Substituição", "Entró": "Entrou", "Esperando que terminen los partidos": "Esperando os jogos terminarem", "Los resultados se ven cuando todos terminen de jugar.": "Os resultados aparecem quando todos terminarem de jogar.",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Dê um apelido. Ele aparece na sua coleção e nas suas partidas.", "Ese mote no se puede. Prueba con otro.": "Esse apelido não pode. Tente outro.",
   "Ponle un mote. Se ve en tu colección.": "Dê um apelido. Ele aparece na sua coleção.", "Quitar mote": "Tirar apelido", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Toque um Pokémon da sua Pokédex para dar um apelido.", "Toca un Pokémon que tengas para ponerle mote.": "Toque um Pokémon que você tem para dar um apelido.",
@@ -135,7 +138,7 @@ export const TEXTOS = {
   "Nombre de entrenador": "Nome de treinador",
   "Tu avatar": "Seu avatar",
   "Es el nombre que sale en el ranking.": "É o nome que aparece no ranking.",
-  "Sale arriba, en tu banca como DT y en el ranking.": "Aparece no topo, no seu banco como técnico e no ranking.", "Foto que ven los demás": "Foto que os outros veem", "En el Torneo LIVE y en los rankings.": "No Torneio LIVE e nos rankings.", "Mi entrenador": "Meu treinador", "Foto de mi cuenta": "Foto da minha conta",
+  "Sale arriba, en tu banca como DT y en el ranking.": "Aparece no topo, no seu banco como técnico e no ranking.", "Foto que ven los demás": "Foto que os outros veem", "En el Torneo LIVE y en los rankings. Si falta una cuenta, entra una vez con ella.": "No Torneio LIVE e nos rankings. Se faltar uma conta, entre uma vez com ela.", "Mi entrenador": "Meu treinador", "Foto de mi cuenta": "Foto da minha conta",
   "Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.": "Entre com qualquer uma delas e você chega ao mesmo perfil, com a sua coleção.",
   "Guarda tu colección en la nube y entra al ranking de la Copa del día.": "Salve sua coleção na nuvem e entre no ranking da Copa do Dia.",
   "Esa cuenta de Google ya tiene su propio perfil en Poké FC.": "Essa conta Google já tem um perfil próprio no Poké FC.",
@@ -367,6 +370,9 @@ export const TEXTOS = {
   "No se pudo entrar.": "Não foi possível entrar.",
   "Comparte este código o el link con tu amigo.": "Compartilhe este código ou o link com seu amigo.",
   "Copiar link": "Copiar link",
+  "🤖 Agregar bot": "🤖 Adicionar bot",
+  "Llenar sala": "Encher sala",
+  "Quitar bot": "Remover bot",
   "¡Copiado!": "Copiado!",
   "Ver salas abiertas": "Ver salas abertas",
   "Esperando a que entre tu rival…": "Esperando seu rival entrar…",
@@ -567,7 +573,7 @@ export const NOMBRES = {
   "Puño Certero": "Focus Punch",
   "Comesueños": "Dream Eater",
   "Premonición": "Future Sight",
-  "Robustez": "Sturdy", "Hueso Grueso": "Osso Grosso", "Armadura Frágil": "Armadura Frágil", "Faro": "Farol",
+  "Robustez": "Sturdy", "Hueso Grueso": "Osso Grosso", "Armadura Frágil": "Armadura Frágil", "Alma Errante": "Alma Errante", "Faro": "Farol",
   "Regeneración": "Regenerator",
   "Metaláser": "Steel Beam",
   "Sebo": "Thick Fat",
