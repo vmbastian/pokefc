@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061807";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061807";
-import * as GUARDADO from "./guardado.js?v=202612061807";
-import { NOVEDADES } from "./novedades.js?v=202612061807";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061807";
-import { Azar, derivar } from "./azar.js?v=202612061807";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061822";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061822";
+import * as GUARDADO from "./guardado.js?v=202612061822";
+import { NOVEDADES } from "./novedades.js?v=202612061822";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061822";
+import { Azar, derivar } from "./azar.js?v=202612061822";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061807";
-import * as COL from "./coleccion.js?v=202612061807";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061822";
+import * as COL from "./coleccion.js?v=202612061822";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061807";
-import { filtrar, simular } from "./partido.js?v=202612061807";
-import * as NUBE from "./nube.js?v=202612061807";
-import { compartir } from "./compartir.js?v=202612061807";
-import { AVATARES } from "./avatares.js?v=202612061807";
-import * as MUS from "./musica.js?v=202612061807";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061807";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061822";
+import { filtrar, simular } from "./partido.js?v=202612061822";
+import * as NUBE from "./nube.js?v=202612061822";
+import { compartir } from "./compartir.js?v=202612061822";
+import { AVATARES } from "./avatares.js?v=202612061822";
+import * as MUS from "./musica.js?v=202612061822";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061822";
 
 const app = document.getElementById("app");
 
@@ -773,22 +773,26 @@ function animador(res, A, B, lineas = res.lineas) {
   // Cada línea (defensa, medio y ataque) tiene su propio movimiento, como en un manager 2D.
   // Los dos equipos se juntan alrededor de la pelota. El que ataca se abre y sube, el que defiende se cierra
   // y queda entre la pelota y su arco. El más cercano presiona. El arquero casi no se mueve. Los que están en la jugada (.on) no.
-  let bx = 50, by = 50, tick = 0;
-  const cur = (el) => [parseFloat(el.style.left) || +el.dataset.x, parseFloat(el.style.top) || +el.dataset.y];
+  // Movimiento continuo. Cada jugador tiene un destino (_tx, _ty) y un bucle por cuadro lo acerca de a poco,
+  // con velocidad propia de su línea y un tope de rapidez, así nadie salta de un lado a otro.
+  let bx = 50, by = 50;
+  todos().forEach((el) => { el._x = el._tx = +el.dataset.x; el._y = el._ty = +el.dataset.y; });
+  const cur = (el) => [el._x ?? +el.dataset.x, el._y ?? +el.dataset.y];
+  const dest = (el) => [el._tx ?? +el.dataset.x, el._ty ?? +el.dataset.y];
+  const meta = (el, x, y) => { el._tx = Math.max(3, Math.min(97, x)); el._ty = Math.max(7, Math.min(93, y)); };
   const aMini = (L, u) => (L === "A" ? 4 + u * .92 : 96 - u * .92);
   // w = cuánto sigue la línea a la pelota a lo largo, wy = a lo ancho, tope = hasta dónde sube atacando y defendiendo
   const LINEAS = {
     DEF: { w: .8, wy: .55, ata: 58, def: 42 },
     MED: { w: .92, wy: .7, ata: 84, def: 64 },
-    ATA: { w: .82, wy: .5, ata: 93, def: 74 },
+    ATA: { w: .75, wy: .5, ata: 93, def: 74 },
   };
   const bloque = () => {
-    tick++;
     const conPelota = tiene?.lado || null;
     for (const L of ["A", "B"]) {
       const ataca = conPelota === L, defiende = conPelota && !ataca;
       const bu = L === "A" ? (bx - 4) / .92 : (96 - bx) / .92;   // la pelota medida desde el arco propio (0 a 100)
-      const s = ataca ? .5 : .38, sy = ataca ? .8 : .55;
+      const s = ataca ? .6 : .48, sy = ataca ? .85 : .62;
       // Los dos que presionan: el más cercano va a la pelota y el segundo cierra
       const libres = [...mapa[L].values()].filter((el) => !el.classList.contains("por") && !el.classList.contains("on"));
       const presion = defiende ? libres.map((el) => [el, Math.hypot(cur(el)[0] - bx, cur(el)[1] - by)]).sort((a, b) => a[1] - b[1]).slice(0, 2).map((x) => x[0]) : [];
@@ -805,34 +809,67 @@ function animador(res, A, B, lineas = res.lineas) {
           u = u0 + (meta - u0) * P.w;
           if (ln === "DEF" && !ataca) u = Math.min(u, Math.max(4, bu - 3));   // la defensa queda entre la pelota y su arco
           if (ataca && el.dataset.rl === "LAT" && bu > 55) u += 6;          // los laterales pasan al ataque
-          u = Math.max(ln === "ATA" ? 22 : 4, Math.min(ataca ? P.ata : P.def, u));   // los de arriba no bajan hasta el área propia
+          // Los de arriba no bajan hasta el área propia. El 9 se queda cerca de la mitad esperando el contragolpe.
+          u = Math.max(ln === "ATA" ? (el.dataset.rl === "DC" ? 44 : 30) : 4, Math.min(ataca ? P.ata : P.def, u));
           const metaY = by + (y0 - 50) * sy;
           y = y0 + (metaY - y0) * P.wy;
         }
-        // Un poco de vida propia, distinta para cada uno y que cambia de a poco
-        const n = (k) => Math.sin(+el.dataset.i * 12.99 + (L === "A" ? 0 : 7.7) + k * 78.23 + Math.floor(tick / 2) * 1.7);
-        let x = aMini(L, u) + n(1) * 1.4;
-        y += n(2) * 2;
+        let x = aMini(L, u);
         const i = presion.indexOf(el);
-        if (i >= 0) { const k = i === 0 ? .72 : .35; x += (bx - x) * k; y += (by - y) * k; }
-        x = Math.max(3, Math.min(97, x)); y = Math.max(7, Math.min(93, y));
-        const [ax, ay] = cur(el);
-        if (Math.hypot(x - ax, y - ay) > 7) { el.classList.add("trota"); clearTimeout(el._trota); el._trota = setTimeout(() => el.classList.remove("trota"), 900); }
-        el.style.left = `${x}%`; el.style.top = `${y}%`;
+        if (i >= 0) { const k = i === 0 ? .65 : .3; x += (bx - x) * k; y += (by - y) * k; }
+        meta(el, x, y);
       });
     }
-    mini.style.setProperty("--k", 1 / vel());
+    separar();
   };
-  const pelota = (x, y) => { bx = x; by = y; bal.style.left = `${x}%`; bal.style.top = `${y}%`; bloque(); };
+  // Los sprites son grandes. Si dos destinos quedan muy encima se empujan un poco, así no se tapan.
+  const separar = () => {
+    const ls = todos().filter((el) => !el.classList.contains("on") && tiene?.el !== el);
+    for (let vuelta = 0; vuelta < 2; vuelta++) for (let a = 0; a < ls.length; a++) for (let b = a + 1; b < ls.length; b++) {
+      const p = ls[a], q = ls[b];
+      const dx = (q._tx - p._tx) / 5.5, dy = (q._ty - p._ty) / 12, d = Math.hypot(dx, dy);
+      if (d >= 1) continue;
+      const f = (1 - d) / 2, ux = d ? dx / d : 1, uy = d ? dy / d : 0;
+      meta(p, p._tx - ux * f * 5.5, p._ty - uy * f * 12); meta(q, q._tx + ux * f * 5.5, q._ty + uy * f * 12);
+    }
+  };
+  // Bucle por cuadro. Cada línea con su ritmo: la defensa reacciona más lenta, los de arriba pican rápido.
+  const RITMO = { POR: [1.6, 9], DEF: [2, 13], MED: [2.6, 15], ATA: [3.2, 17] };   // [suavidad, tope en % por segundo]
+  let bdx = 50, bdy = 50, antes = performance.now();
+  const cuadro = (ahora) => {
+    if (!mini.isConnected) return;
+    const dt = Math.min(.1, (ahora - antes) / 1000) * vel(); antes = ahora;
+    const t = ahora / 1000 * vel();
+    for (const el of todos()) {
+      const on = el.classList.contains("on");
+      const [r, tope] = on ? [5, 30] : RITMO[el.dataset.ln] || RITMO.MED;
+      // Un poco de vida propia, suave y distinta para cada uno
+      const fase = +el.dataset.i * 1.9 + (el.dataset.l === "A" ? 0 : 4.1);
+      const nx = on ? 0 : Math.sin(t * .7 + fase) * .9, ny = on ? 0 : Math.cos(t * .55 + fase * 1.3) * 1.4;
+      let dx = (el._tx + nx - el._x) * (1 - Math.exp(-r * dt)), dy = (el._ty + ny - el._y) * (1 - Math.exp(-r * dt));
+      const v = Math.hypot(dx, dy * .42), max = tope * dt;
+      if (v > max) { dx *= max / v; dy *= max / v; }
+      el._x += dx; el._y += dy;
+      el.style.left = `${el._x}%`; el.style.top = `${el._y}%`;
+      el.classList.toggle("trota", !on && v / Math.max(dt, .001) > 6);
+    }
+    // La pelota va a los pies del que la lleva, o hacia donde la mandaron
+    const [tx, ty] = tiene?.el ? [tiene.el._x + (tiene.lado === "A" ? 1.2 : -1.2), tiene.el._y + 3] : [bx, by];
+    const kb = 1 - Math.exp(-(tiene ? 14 : 6) * dt);
+    bdx += (tx - bdx) * kb; bdy += (ty - bdy) * kb;
+    bal.style.left = `${bdx}%`; bal.style.top = `${bdy}%`;
+    requestAnimationFrame(cuadro);
+  };
+  requestAnimationFrame(cuadro);
+  const pelota = (x, y) => { bx = x; by = y; bloque(); };
   const reset = () => { todos().forEach((el) => el.classList.remove("on", "corre")); bloque(); };
-  const avanzar = (el, dx) => { if (!el) return; el.classList.add("on"); el.style.left = `${Math.max(3, Math.min(97, cur(el)[0] + dx))}%`; };
+  const avanzar = (el, dx) => { if (!el) return; el.classList.add("on"); meta(el, dest(el)[0] + dx, dest(el)[1]); };
   // Lleva al jugador a una zona de la cancha. Un defensa que va a rematar primero sube hasta el borde del área.
   const ir = (el, xMin, dir, y = null) => {
     if (!el) return;
     el.classList.add("on", "corre");
-    const x = cur(el)[0], meta = dir > 0 ? Math.max(x + 6, xMin) : Math.min(x - 6, 100 - xMin);
-    el.style.left = `${Math.max(3, Math.min(97, meta))}%`;
-    if (y != null) el.style.top = `${y}%`;
+    const x = dest(el)[0], mx = dir > 0 ? Math.max(x + 6, xMin) : Math.min(x - 6, 100 - xMin);
+    meta(el, mx, y ?? dest(el)[1]);
   };
   const anima = (el, cls, ms = 700) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   const otro = (L) => (L === "A" ? "B" : "A");
@@ -889,8 +926,7 @@ function animador(res, A, B, lineas = res.lineas) {
   const dar = (el, lado) => {
     if (!el) return;
     tiene = { el, lado };
-    pelota(parseFloat(el.style.left) || +el.dataset.x, parseFloat(el.style.top) || +el.dataset.y);
-    bal.style.left = el.style.left; bal.style.top = `${(parseFloat(el.style.top) || +el.dataset.y) + 2}%`;
+    pelota(...dest(el));
   };
   const arquero = (L) => [...mapa[L].values()].find((e) => e.classList.contains("por"));
   // Compañero para el pase. Prefiere a alguien cerca y más adelante, casi nunca al arquero.
@@ -958,7 +994,7 @@ function animador(res, A, B, lineas = res.lineas) {
       ir(fin, 60, dir);   // el duelo ya es en campo rival
       if (def) { def.classList.add("on"); anima(def, "marca"); }
       tiene = { el: fin, lado: ev.equipo };
-      pelota(parseFloat(fin.style.left) + 3 * dir, +fin.dataset.y);
+      pelota(dest(fin)[0] + 3 * dir, dest(fin)[1]);
     }
     else if (l.f === "recupera" && def) {
       def.classList.add("on"); anima(def, "salta"); dar(def, otro(ev.equipo));
@@ -3738,7 +3774,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061807")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061822")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

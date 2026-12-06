@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.1.2", fecha: "2026-12-06", hora: "15:22:06", titulo: "Arreglos y mejoras",
+    cambios: [
+      ["general", "Los jugadores se mueven de forma continua y suave en la cancha, cada línea a su ritmo, sin saltos. Ya no se tapan unos con otros y el 9 espera el contragolpe cerca de la mitad."],
+    ],
+  },
+  {
     version: "1.5.1.1", fecha: "2026-12-06", hora: "15:07:24", titulo: "Torneo LIVE",
     cambios: [
       ["live", "Torneo LIVE en llave. Cuartos y semis ahora son a ida y vuelta (global y, si queda igual, penales en la vuelta). La final sigue a un partido."],
