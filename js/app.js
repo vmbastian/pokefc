@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052218";
-import * as GUARDADO from "./guardado.js?v=202612052218";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052218";
-import { Azar, derivar } from "./azar.js?v=202612052218";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052220";
+import * as GUARDADO from "./guardado.js?v=202612052220";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052220";
+import { Azar, derivar } from "./azar.js?v=202612052220";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052218";
-import * as COL from "./coleccion.js?v=202612052218";
+  autoAsignar, mejorar } from "./base.js?v=202612052220";
+import * as COL from "./coleccion.js?v=202612052220";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052218";
-import { filtrar, simular } from "./partido.js?v=202612052218";
-import * as NUBE from "./nube.js?v=202612052218";
-import { compartir } from "./compartir.js?v=202612052218";
-import { AVATARES } from "./avatares.js?v=202612052218";
-import * as MUS from "./musica.js?v=202612052218";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052218";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052220";
+import { filtrar, simular } from "./partido.js?v=202612052220";
+import * as NUBE from "./nube.js?v=202612052220";
+import { compartir } from "./compartir.js?v=202612052220";
+import { AVATARES } from "./avatares.js?v=202612052220";
+import * as MUS from "./musica.js?v=202612052220";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052220";
 
 const app = document.getElementById("app");
 
@@ -1208,7 +1208,7 @@ function inicio() {
         <div style="position:absolute;left:calc(50% + 48px);bottom:0">${BALON_SVG}</div>
       </div>
       <div class="vidrio"><div id="continuar"></div>
-        <div class="sec">${modo("amistoso", 25, "Amistoso", "Contra la CPU o un amigo online.")}
+        <div class="sec">${modo("amistoso", 700, "Amistoso", "Contra la CPU o un amigo online.")}
           ${modo("dia", 249, "Copa del día", "La misma copa para todos hoy.")}
           <div class="sub-modos" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
             ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
@@ -1569,7 +1569,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052218")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052220")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
