@@ -856,3 +856,4 @@ html,body{overflow-x:clip;max-width:100%}
   .btn-tema{width:36px;height:36px}.btn-tema img{width:34px;height:34px}
 }
 @media (max-width:380px){.top .logo-pfc{font-size:22px}.discord-link{padding:6px 7px}}
+.legal h3{margin:10px 0 2px;font-size:17px}.legal h3:first-child{margin-top:0}.legal p{margin:0 0 4px;font-size:14.5px;line-height:1.45}
