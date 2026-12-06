@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Stunfisk mejora como defensa (DEF 70→86, FIS 72→84) y estrena habilidad, Elec. Estática (DEF +4, FIS +3)."],
+      ["pokemon", "Ludicolo pasa a ser enganche y volante, con más pase, regate y tiro. Estrena habilidad, Ritmo Propio (PAS +4, REG +3)."],
     ],
   },
   {
