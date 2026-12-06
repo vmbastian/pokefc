@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.1.3", fecha: "2026-12-06", hora: "19:32:41", titulo: "Pokémon, Copa del día y más",
+    cambios: [
       ["general", "La primera vez que entras te guiamos en un amistoso, con flechas en la formación, el draft y la previa. Al terminar te lleva a la Copa del día."],
       ["general", "El inicio muestra cuántos jugadores hay conectados ahora."],
       ["general", "Cada modo del inicio tiene su propio ícono y un texto más corto, para reconocerlo de un vistazo."],

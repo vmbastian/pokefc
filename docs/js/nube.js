@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061839";
+import { firebaseConfig } from "./firebase-config.js?v=202612062233";
 
 const V = "13.4.0";
 let fb = null;
@@ -421,6 +421,8 @@ export async function bajarEstadisticas(desde, hasta) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "estadisticas"), F.where(F.documentId(), ">=", `${desde}_0`), F.where(F.documentId(), "<=", `${hasta}_9`));
   return (await F.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
 // ----- Conectados ahora (contador del inicio) -----
 // Cada navegador deja una marca en conectados/{id} que vence en 4 minutos y la renueva cada 2,5 mientras la pestaña
 // esté a la vista. Contar usa una consulta de conteo, que cuesta 1 lectura por cada 1000 marcas, y queda en caché 45 s.

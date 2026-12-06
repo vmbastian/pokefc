@@ -1,23 +1,23 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061751";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061751";
-import * as GUARDADO from "./guardado.js?v=202612061751";
-import { NOVEDADES } from "./novedades.js?v=202612061751";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061751";
-import { Azar, derivar } from "./azar.js?v=202612061751";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612062233";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612062233";
+import * as GUARDADO from "./guardado.js?v=202612062233";
+import { NOVEDADES } from "./novedades.js?v=202612062233";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612062233";
+import { Azar, derivar } from "./azar.js?v=202612062233";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061751";
-import * as COL from "./coleccion.js?v=202612061751";
-import * as EST from "./estadisticas.js?v=202612061751";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612062233";
+import * as COL from "./coleccion.js?v=202612062233";
+import * as EST from "./estadisticas.js?v=202612062233";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061751";
-import { OC, filtrar, simular } from "./partido.js?v=202612061751";
-import * as NUBE from "./nube.js?v=202612061751";
-import { compartir } from "./compartir.js?v=202612061751";
-import { AVATARES } from "./avatares.js?v=202612061751";
-import * as MUS from "./musica.js?v=202612061751";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061751";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612061839";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612062233";
+import { OC, filtrar, simular } from "./partido.js?v=202612062233";
+import * as NUBE from "./nube.js?v=202612062233";
+import { compartir } from "./compartir.js?v=202612062233";
+import { AVATARES } from "./avatares.js?v=202612062233";
+import * as MUS from "./musica.js?v=202612062233";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612062233";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612062233";
 
 const app = document.getElementById("app");
 
@@ -2576,6 +2576,8 @@ function sorteoLlave(ll, info, { trofeo, titulo = "Sorteo de la llave", plazo = 
     $("#lv-saltar").onclick = () => { corto = true; listo(); };
     setTimeout(caer, 500);
   });
+}
+
 // ---------- Estadísticas de balance (/stats) ----------
 // Lo que suben los navegadores (js/estadisticas.js). Picks, goles y arqueros por Pokémon, en el rango de días que elijas.
 // Las tasas solo se calculan con muestra suficiente. Si no, salen con guion y quedan al final al ordenar.
@@ -4335,7 +4337,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612061839").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612062233").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
