@@ -321,6 +321,7 @@ const P = {
 // Expulsar, banear, registro, borrar mensajes, silenciar, ensordecer, mover, apodos, hilos y aislar
 const PERM_ARBITRO = (1n << 1n) | (1n << 2n) | (1n << 7n) | (1n << 13n) | (1n << 22n) | (1n << 23n) | (1n << 24n) | (1n << 27n) | (1n << 34n) | (1n << 40n);
 const ARCANE = "437808476106784770";
+const DEV_ID = "319634258635522048"; // Bastián
 
 // Roles. "antes" son nombres viejos que se renombran al nuevo.
 const IDIOMAS = [
@@ -485,7 +486,7 @@ async function montar(env) {
       const res = await api(`/guilds/${g}/members/${usuario}/roles/${rolId}`, { method: "PUT", headers: { "X-Audit-Log-Reason": motivo } });
       if (!res.ok) log.push(`⚠️ rol a ${usuario} ${res.status}`);
     };
-    if (rol.dev && kv && (await kv.get("dev-ok")) !== guild.owner_id) { await poner(guild.owner_id, rol.dev, "Creador de Poké FC"); await kv.put("dev-ok", guild.owner_id); log.push("🛠️ Dev para ti"); }
+    if (rol.dev && kv && (await kv.get("dev-ok")) !== DEV_ID) { await poner(DEV_ID, rol.dev, "Creador de Poké FC"); await kv.put("dev-ok", DEV_ID); log.push("🛠️ Dev para ti"); }
     const botsHechos = new Set((kv && (await kv.get("bots-ok", "json"))) || []);
     for (const b of roles.filter((x) => x.tags?.bot_id && !botsHechos.has(x.tags.bot_id))) {
       await poner(b.tags.bot_id, rol.bots, "Es un bot"); botsHechos.add(b.tags.bot_id); log.push(`🤖 ${b.name}`);
@@ -493,8 +494,9 @@ async function montar(env) {
     }
 
     // Orden de nuestros roles entre ellos (solo se reparten los puestos que ya ocupan, no se toca a los demás)
-    const orden = [rol.dev, rol.arbitro, rol.bots, ...["Legend", "MVP", "Crack", "Pro", "Rookie"].map((n) => roles.find((x) => x.name === n)?.id),
-      ...["Icon", "VIP", "Ultra", "Fan"].map((n) => rol[n]), env.DISCORD_ROL_JUGADOR, rol.es, rol.en, rol.pt].filter(Boolean);
+    // Los roles de jugador van sobre los bots
+    const orden = [rol.dev, rol.arbitro, ...["Legend", "MVP", "Crack", "Pro", "Rookie"].map((n) => roles.find((x) => x.name === n)?.id),
+      ...["Icon", "VIP", "Ultra", "Fan"].map((n) => rol[n]), env.DISCORD_ROL_JUGADOR, rol.bots, rol.es, rol.en, rol.pt].filter(Boolean);
     const nuestros = orden.map((id) => roles.find((x) => x.id === id)).filter(Boolean);
     const puestos = nuestros.map((x) => x.position).sort((a, b) => b - a);
     if (nuestros.some((x, i) => x.position !== puestos[i]) && new Set(puestos).size === puestos.length) {

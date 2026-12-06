@@ -48,7 +48,7 @@ Vanilla JS con módulos ES, sin build. GitHub Pages con dominio propio.
 
 ## Discord (servidor de la comunidad)
 - Lo maneja el bot del Worker. `https://auth.pokefc.com/discord/montar?k=ID_SERVIDOR` arma todo según `CANALES`, `IDIOMAS` y `ROLES_EQUIPO` (idempotente, si dice "Falta un poco" se abre otra vez). Los ids de canales quedan en KV `canales`.
-- Roles 🛠️ Dev (Bastián), 🟨 Árbitro (moderadores), 🤖 Bots, idiomas 🇪🇸 🇺🇸 🇧🇷 (botones en bienvenida, se puede tener más de uno).
+- Roles 🛠️ Dev (Bastián, DEV_ID en el Worker), 🟨 Árbitro (moderadores), 🤖 Bots, idiomas 🇪🇸 🇺🇸 🇧🇷 (botones en bienvenida, se puede tener más de uno).
 - Categorías ⚽ Poké FC (compartida, foros de sugerencias y bugs), una por idioma con los mismos canales y voces, 🛡️ Staff y 📦 Archivo.
 - `/discord/unirse?l=es` mete a la persona al servidor con idioma, jugador y rango (scope guilds.join). En la web se activa con `UNIRSE_LISTO` en `js/nube.js`.
 
