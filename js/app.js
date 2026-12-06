@@ -1142,9 +1142,9 @@ async function copa(delDia = false, rean = null) {
   if (!rean || enDraft) {
     punto(1, "previa");
     await new Promise((ok) => {
-      pantalla(`<h2>${delDia ? "Copa del día" : "Copa roguelike"} · la llave</h2><p class="sub">Cinco partidos hasta el trofeo. Si pierdes una vez, quedas fuera.</p>
+      pantalla(`<div class="centrado ll-pant"><h2>${delDia ? "Copa del día" : "Copa roguelike"} · la llave</h2><p class="sub">Cinco partidos hasta el trofeo. Si pierdes una vez, quedas fuera.</p>
         ${llaveHTML(eq, rivales, resultadosLlave, 1, true)}
-        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Al primer partido</button></div>`);
+        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Al primer partido</button></div></div>`);
       $("#ok").onclick = ok;
     });
   }
