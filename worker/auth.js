@@ -361,6 +361,16 @@ async function montar(env) {
     }) });
     log.push("mensaje de bienvenida");
   }
+  // Invitación permanente creada por el bot, para que no aparezca una persona invitando
+  if (env.ENLACES) {
+    let codigo = await env.ENLACES.get("invitacion");
+    if (!codigo) {
+      const r = await bot(env, `/channels/${bienvenida.id}/invites`, { method: "POST", body: JSON.stringify({ max_age: 0, max_uses: 0, unique: true }) });
+      const j = await r.json();
+      if (r.ok) { codigo = j.code; await env.ENLACES.put("invitacion", codigo); } else log.push(`invitación ${r.status} ${JSON.stringify(j).slice(0, 120)}`);
+    }
+    if (codigo) log.push(`invitación https://discord.gg/${codigo}`);
+  }
   return new Response(log.join("\n") || "Todo estaba listo", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
 async function botonIdioma(env, i) {
