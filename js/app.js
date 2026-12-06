@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052220";
-import * as GUARDADO from "./guardado.js?v=202612052220";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052220";
-import { Azar, derivar } from "./azar.js?v=202612052220";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052222";
+import * as GUARDADO from "./guardado.js?v=202612052222";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052222";
+import { Azar, derivar } from "./azar.js?v=202612052222";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052220";
-import * as COL from "./coleccion.js?v=202612052220";
+  autoAsignar, mejorar } from "./base.js?v=202612052222";
+import * as COL from "./coleccion.js?v=202612052222";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052220";
-import { filtrar, simular } from "./partido.js?v=202612052220";
-import * as NUBE from "./nube.js?v=202612052220";
-import { compartir } from "./compartir.js?v=202612052220";
-import { AVATARES } from "./avatares.js?v=202612052220";
-import * as MUS from "./musica.js?v=202612052220";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052220";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052222";
+import { filtrar, simular } from "./partido.js?v=202612052222";
+import * as NUBE from "./nube.js?v=202612052222";
+import { compartir } from "./compartir.js?v=202612052222";
+import { AVATARES } from "./avatares.js?v=202612052222";
+import * as MUS from "./musica.js?v=202612052222";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052222";
 
 const app = document.getElementById("app");
 
@@ -254,21 +254,30 @@ function overlay(titulo, texto, boton = "Estoy listo") {
 }
 
 // ---------- Armar equipo ----------
+// Encabezado de "arma tu equipo": la Copa del día lleva un calendario con la fecha
+function cabezaArmar(titulo) {
+  const m = titulo.match(/^Copa del día · (\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return `<h2 class="armar-titulo">${titulo}</h2>`;
+  const f = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  const lang = document.documentElement.lang || "es";
+  const fmt = (o) => new Intl.DateTimeFormat(lang, { timeZone: "UTC", ...o }).format(f).replace(".", "");
+  return `<div class="cabeza-copa"><div class="calendario" aria-hidden="true"><span class="anillas"><i></i><i></i></span>
+      <span class="mes">${fmt({ month: "short" })}</span><b>${+m[3]}</b><span class="dsem">${fmt({ weekday: "long" })}</span></div>
+    <div><h2>Copa del día</h2><p class="sub">La misma copa para todos hoy.</p></div></div>`;
+}
 function armarEquipo(titulo, nombreDefecto = "Atlético Paleta") {
   MUS.tocar(/Bebé/.test(titulo) ? ["liga-bebe", "draft"] : /del día/.test(titulo) ? ["copa-dia", "draft"] : "draft");
   return new Promise((res) => {
     let form = CONFIG.formacion && FORMACIONES[CONFIG.formacion] ? CONFIG.formacion : "4-3-3 Contención";
     const render = () => {
-      pantalla(`<h2>${titulo}</h2>
-        <div class="carta" style="max-width:640px">
+      pantalla(`<div class="armar"><div class="carta armar-izq">${cabezaArmar(titulo)}
           <label for="nom">Nombre del equipo</label><input type="text" id="nom" maxlength="22" value="${esc(nombreDefecto)}">
           <label style="margin-top:14px">Formación</label>
           <div class="form-grid">${Object.keys(VARIANTES).map((b) => `<button class="form-btn ${b === baseFormacion(form) ? "on" : ""}" data-f="${VARIANTES[b][0]}">${b}</button>`).join("")}</div>
           ${VARIANTES[baseFormacion(form)].length > 1 ? `<div class="variantes">${VARIANTES[baseFormacion(form)].map((v) => `<button class="var-btn ${v === form ? "on" : ""}" data-f="${v}">${v.slice(baseFormacion(v).length + 1)}</button>`).join("")}</div>` : ""}
           <p class="sub" style="margin:8px 0 0">${DESC_VARIANTE[form] || ""}</p>
-          <div style="margin-top:16px">${canchaHTML(nuevoEquipo("", form))}</div>
-          <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Empezar el draft</button></div>
-        </div>`);
+          <div class="fila" style="margin-top:18px"><button class="btn acento" id="ok">Empezar el draft</button></div>
+        </div><div class="armar-der">${canchaHTML(nuevoEquipo("", form))}</div></div>`);
       $$("[data-f]").forEach((b) => (b.onclick = () => { nombreDefecto = $("#nom").value; form = b.dataset.f; render(); }));
       $("#ok").onclick = () => { CONFIG.formacion = form; guardarConfig(); res({ nombre: ($("#nom").value.trim() || "Atlético Paleta").slice(0, 22), formacion: form }); };
     };
@@ -1569,7 +1578,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052220")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052222")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
