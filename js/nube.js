@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061534";
+import { firebaseConfig } from "./firebase-config.js?v=202612061542";
 
 const V = "13.4.0";
 let fb = null;
@@ -344,6 +344,9 @@ export const tomarAnfitrion = (codigo, t) =>
   fb.F.updateDoc(refTorneo(codigo), { anfitrion: comoAnfitrion(t.jugadores[sesion().uid]), ts: Date.now(), expira: expira(VIDA.torneoEspera) });
 // El anfitrión llegó a la tabla final. Quedan unos minutos para que todos la vean y el Worker lo borra.
 export const terminarTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { expira: expira(VIDA.torneoFinal) }).catch(() => {});
+// Presencia de cada jugador durante el torneo (hora del servidor). Si alguien deja de latir, sigue en automático.
+export const vivoTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`vivo.${sesion().uid}`]: fb.F.serverTimestamp() }).catch(() => {});
+export const empezarTorneo = (codigo, lista) => marcarTorneo(codigo, { estado: "jugando", lista, empezo: fb.F.serverTimestamp() });
 export const salirTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${sesion().uid}`]: fb.F.deleteField() });
 export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
   fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA) });

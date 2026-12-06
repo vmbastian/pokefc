@@ -4,6 +4,8 @@ export const NOVEDADES = [
     fecha: "2026-12-06", titulo: "Ranked, rival al azar y duelos sincronizados",
     cambios: [
       "Torneo LIVE. Si el anfitrión sale de la sala, otro jugador pasa a ser anfitrión, y si se le cae el internet otro toma su lugar en un par de minutos. Si sale y no queda nadie, la sala se cierra.",
+      "Torneo LIVE. La sala de espera va en dos columnas, con los jugadores a la izquierda y el código a la derecha. Con 8 jugadores cabe entera en la pantalla del PC.",
+      "Torneo LIVE. Si alguien se va a mitad del torneo, sigue jugando en automático. Su draft se completa solo y sus evoluciones y recompensas se eligen al azar.",
       "Ranked abierto. Partidas 1 vs 1 contra alguien de tu nivel, con Elo y cuatro divisiones (Poké Ball, Super Ball, Ultra Ball y Master Ball). Se juega con cuenta.",
       "Discord renovado en tres idiomas (español, inglés y portugués) con foros de sugerencias y bugs. El botón de Discord te une directo con tu idioma, tu rol de jugador y tu rango.",
       "En el celular la página ya no se achica con zoom out. La barra de arriba ahora cabe completa en pantallas angostas.",
