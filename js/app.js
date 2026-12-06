@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060217";
-import * as GUARDADO from "./guardado.js?v=202612060217";
-import { NOVEDADES } from "./novedades.js?v=202612060217";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060217";
-import { Azar, derivar } from "./azar.js?v=202612060217";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060219";
+import * as GUARDADO from "./guardado.js?v=202612060219";
+import { NOVEDADES } from "./novedades.js?v=202612060219";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060219";
+import { Azar, derivar } from "./azar.js?v=202612060219";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612060217";
-import * as COL from "./coleccion.js?v=202612060217";
+  autoAsignar, mejorar } from "./base.js?v=202612060219";
+import * as COL from "./coleccion.js?v=202612060219";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060217";
-import { filtrar, simular } from "./partido.js?v=202612060217";
-import * as NUBE from "./nube.js?v=202612060217";
-import { compartir } from "./compartir.js?v=202612060217";
-import { AVATARES } from "./avatares.js?v=202612060217";
-import * as MUS from "./musica.js?v=202612060217";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060217";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060219";
+import { filtrar, simular } from "./partido.js?v=202612060219";
+import * as NUBE from "./nube.js?v=202612060219";
+import { compartir } from "./compartir.js?v=202612060219";
+import { AVATARES } from "./avatares.js?v=202612060219";
+import * as MUS from "./musica.js?v=202612060219";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060219";
 
 const app = document.getElementById("app");
 
@@ -439,8 +439,8 @@ function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el par
     const mio = !A.ciudad && !fijo;
     const selCap = mio ? `<label for="cap" style="margin-top:8px">Capitán <small>(+3 a todo)</small></label><select id="cap">${A.casillas.map((c, i) => c.jug ? `<option value="${i}" ${A.capitan === i ? "selected" : ""}>${c.etq} · ${esc(c.jug.p.n)}</option>` : "").join("")}</select>` : "";
     pantalla(`<h2>${titulo}</h2>${extra}
-      <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub">${A.ciudad ? procedencia(A) : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
-      <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub">${B.ciudad ? procedencia(B) : "Tu club"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""}</p>${sinergiaEevee(B)}${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
+      <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL}</h3><p class="sub pre-sub">${A.ciudad ? procedencia(A) : fijo ? "Local" : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
+      <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub pre-sub">${B.ciudad ? procedencia(B) : fijo ? "Visita" : "Rival"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""} ${sinergiaEevee(B)}</p>${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     $("#ok").onclick = () => res();
     if (mio) $("#ren-eq").onclick = () => {
@@ -1924,7 +1924,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060217")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060219")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

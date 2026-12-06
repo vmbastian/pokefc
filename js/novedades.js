@@ -17,7 +17,7 @@ export const NOVEDADES = [
       "Eliges la evolución en todas las bifurcaciones, y cada eeveelución sale una sola vez por equipo.",
       "La Copa del día se juega una vez por día.",
       "Menos lesiones tempranas, y quien entra desde la banca ya no sale cambiado.",
-      "Altaria, Mismagius, Vespiquen y Rotom mejoraron. Chi-Yu sube bastante, y los cuatro Tesoros Funestos tienen por fin su habilidad.",
+      "Altaria, Mismagius, Vespiquen y Rotom mejoraron. Chi-Yu sube bastante, y todos los legendarios tienen ahora su habilidad característica.",
     ],
   },
   {
