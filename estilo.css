@@ -129,7 +129,7 @@ table.notas{width:100%;border-collapse:collapse;font-size:14px}
 table.notas td{padding:5px 6px;border-bottom:1px solid var(--linea)}
 table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated;vertical-align:middle}
 .nota-n{font-family:var(--titulo);font-weight:700;font-size:18px}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:700px){.vs{grid-template-columns:1fr}}
 .overlay{position:fixed;inset:0;background:rgba(10,24,16,.92);color:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 .overlay h2{font-size:38px}
@@ -730,3 +730,4 @@ html.oscuro .tip-ficha{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px var(--lin
 .ll-fila::before{box-shadow:0 0 0 3px var(--fondo)}
 html.oscuro .llave::before,html.oscuro .ll-fila:not(.gano):not(.perdio):not(.actual)::before{background:#3a464b}
 html.oscuro .ll-ronda{color:var(--suave)}
+.vs>div{min-width:0}
