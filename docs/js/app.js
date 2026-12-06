@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061726";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061726";
-import * as GUARDADO from "./guardado.js?v=202612061726";
-import { NOVEDADES } from "./novedades.js?v=202612061726";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061726";
-import { Azar, derivar } from "./azar.js?v=202612061726";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061737";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061737";
+import * as GUARDADO from "./guardado.js?v=202612061737";
+import { NOVEDADES } from "./novedades.js?v=202612061737";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061737";
+import { Azar, derivar } from "./azar.js?v=202612061737";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061726";
-import * as COL from "./coleccion.js?v=202612061726";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061737";
+import * as COL from "./coleccion.js?v=202612061737";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061726";
-import { filtrar, simular } from "./partido.js?v=202612061726";
-import * as NUBE from "./nube.js?v=202612061726";
-import { compartir } from "./compartir.js?v=202612061726";
-import { AVATARES } from "./avatares.js?v=202612061726";
-import * as MUS from "./musica.js?v=202612061726";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061726";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061737";
+import { filtrar, simular } from "./partido.js?v=202612061737";
+import * as NUBE from "./nube.js?v=202612061737";
+import { compartir } from "./compartir.js?v=202612061737";
+import { AVATARES } from "./avatares.js?v=202612061737";
+import * as MUS from "./musica.js?v=202612061737";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061737";
 
 const app = document.getElementById("app");
 
@@ -2572,6 +2572,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   }
   fijarRuta(`live/${codigo}`);
   const yoUid = NUBE.sesion().uid;
+  const dev = await NUBE.esDev().catch(() => false);   // el desarrollador puede llenar la sala con bots
   let t = null, docs = [], avisar = null;
   // desfase: diferencia entre la hora del servidor y la de este dispositivo (sale de mi propio latido)
   let desfase = 0, ultVivo = 0;
@@ -2595,7 +2596,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   const latido = setInterval(() => {
     if (!t || t.estado === "cerrada") return;
     if (t.anfitrion.uid === yoUid) return NUBE.latidoTorneo(codigo);
-    const fila = Object.values(t.jugadores || {}).filter((j) => j.uid !== t.anfitrion.uid).sort((a, b) => a.orden - b.orden).findIndex((j) => j.uid === yoUid);
+    const fila = Object.values(t.jugadores || {}).filter((j) => j.uid !== t.anfitrion.uid && !j.bot).sort((a, b) => a.orden - b.orden).findIndex((j) => j.uid === yoUid);
     if (fila >= 0 && Date.now() - (t.ts || 0) > NUBE.SIN_ANFITRION + fila * 20000) NUBE.tomarAnfitrion(codigo, t).catch(() => {});
   }, 20000);
   // ----- Sala de espera -----
@@ -2605,7 +2606,8 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     const n = js.length, llaveOk = n === 4 || n === 8, puede = n >= 3 && (t.modo !== "llave" || llaveOk);
     pantalla(`<div class="centrado tl-sala"><h2>${t.privada ? "🔒 " : ""}${esc(t.nombreSala || "Torneo LIVE")}</h2>
       <div class="tl-sala-cols"><div class="carta tl-jug"><h3>Jugadores (${n}/8)</h3>
-        <div class="tl-lista">${js.map(([uid, j]) => `<div class="tl-j">${fotoJugador(j)}<b>${esc(j.nombre)}</b>${uid === t.anfitrion.uid ? `<small>Anfitrión</small>` : ""}${uid === yoUid ? `<small class="tu">Tú</small>` : ""}</div>`).join("")}</div></div>
+        <div class="tl-lista">${js.map(([uid, j]) => `<div class="tl-j">${fotoJugador(j)}<b>${esc(j.nombre)}</b>${uid === t.anfitrion.uid ? `<small>Anfitrión</small>` : ""}${uid === yoUid ? `<small class="tu">Tú</small>` : ""}${j.bot ? `<small class="bot">Bot</small>` : ""}${j.bot && soyAnf && dev ? `<button class="tl-quitar" data-quitar="${esc(uid)}" title="Quitar bot">✕</button>` : ""}</div>`).join("")}</div>
+        ${soyAnf && dev ? `<div class="fila tl-bots"><button class="btn sec" id="tl-bot" ${n >= 8 ? "disabled" : ""}>🤖 Agregar bot</button>${n < 8 ? `<button class="btn sec" id="tl-llenar">Llenar sala</button>` : ""}</div>` : ""}</div>
       <div class="tl-sala-der"><div class="carta sala-espera"><p class="sub" style="margin:0">${t.privada ? "Sala privada. El link ya lleva la clave." : "Sala pública. Aparece en la lista de salas abiertas."}</p><div class="codigo-sala">${codigo}</div>
         <div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div></div>
       <div class="carta tl-formato"><label>Formato</label>
@@ -2617,6 +2619,20 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
         : `<p class="sub">Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…</p><div class="fila tl-botones"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
     $("#tl-salir").onclick = () => { clearInterval(latido); (soyAnf ? NUBE.salirAnfitrion(codigo, t) : NUBE.salirTorneo(codigo)).catch(() => {}); cerrar(); torneoLive(); };
+    if (soyAnf && dev) {
+      // Cada bot recibe un Pokémon de nombre y un entrenador al azar. Juega solo con la semilla del torneo.
+      const usados = new Set(js.map(([, j]) => j.nombre));
+      const nuevoBot = () => {
+        let p = null;
+        for (let k = 0; k < 20 && (!p || usados.has(`Bot ${p.n}`)); k++) p = POOL[Math.floor(Math.random() * POOL.length)];
+        usados.add(`Bot ${p.n}`);
+        return { uid: `bot-${Math.random().toString(36).slice(2, 10)}`, nombre: `Bot ${p.n}`.slice(0, 20), foto: "",
+          dt: urlEntrenador(AVATARES[Math.floor(Math.random() * AVATARES.length)]) };
+      };
+      $("#tl-bot").onclick = () => { $("#tl-bot").disabled = true; NUBE.agregarBotTorneo(codigo, nuevoBot()).catch(() => {}); };
+      if ($("#tl-llenar")) $("#tl-llenar").onclick = () => { $("#tl-llenar").disabled = true; for (let k = n; k < 8; k++) NUBE.agregarBotTorneo(codigo, nuevoBot()).catch(() => {}); };
+      $$("[data-quitar]").forEach((b) => (b.onclick = () => { b.disabled = true; NUBE.quitarBotTorneo(codigo, b.dataset.quitar).catch(() => {}); }));
+    }
     if (soyAnf) {
       $$("[data-modo]").forEach((b) => (b.onclick = () => NUBE.marcarTorneo(codigo, { modo: b.dataset.modo })));
       if (t.modo === "llave" && !llaveOk) NUBE.marcarTorneo(codigo, { modo: "vidas" });   // la llave solo con 4 u 8
@@ -2693,6 +2709,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     const listo = docs.some((d) => d.uid === u && d.ronda === visto + 1);
     let estado = "", barra = 0, reloj = "";
     if (jc && jc.vidas <= 0) estado = `<span class="tl-p-est fuera">Eliminado</span>`;
+    else if (j.bot) { estado = `<span class="tl-p-est auto">🤖 Bot</span>`; barra = 100; }
     else if (autoAhora(t, u)) { estado = `<span class="tl-p-est auto">Automático</span>`; barra = 100; }
     else if (listo) { estado = `<span class="tl-p-est ok">Listo ✓</span>`; barra = 100; }
     else if (!visto) {
@@ -3510,7 +3527,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061726")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061737")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

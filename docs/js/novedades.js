@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["live", "El creador del juego ahora puede agregar bots a las salas del Torneo LIVE. Juegan solos y se ven con la etiqueta Bot."],
     ],
   },
   {

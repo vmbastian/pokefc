@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061726";
+import { firebaseConfig } from "./firebase-config.js?v=202612061737";
 
 const V = "13.4.0";
 let fb = null;
@@ -11,6 +11,13 @@ export const nubeLista = () => !!fb;
 export const usuario = () => (fb && fb.auth.currentUser && !fb.auth.currentUser.isAnonymous ? fb.auth.currentUser : null);
 export const sesion = () => (fb ? fb.auth.currentUser : null);
 export const esInvitado = () => !!sesion()?.isAnonymous;
+// Cuentas de desarrollador (Bastián). Se guarda solo la huella sha-256 de "pokefc-dev:" + uid, no el uid.
+// La primera es su cuenta de Google en Poké FC y la segunda su Discord, por si entra con Discord sin enlazar.
+const HUELLAS_DEV = ["884cd97bc7bf8c261df26a6acf04ec2f24d09d0d210386ae5021268e167ac6ca", "d728f3a8805ab04c92e7885b9a0a2c584245959b3586a5b62755128525e7f00a"];
+export async function esDev() {
+  const u = usuario();
+  return !!u && HUELLAS_DEV.includes(await sha(`pokefc-dev:${u.uid}`));
+}
 // Invitado: entra a una sala sin cuenta, solo con un nombre
 export async function entrarInvitado(nombre) {
   const u = sesion()?.isAnonymous ? sesion() : (await fb.A.signInAnonymously(fb.auth)).user;
@@ -341,7 +348,7 @@ export const SIN_ANFITRION = 90000;
 // El anfitrión sale de la sala. Si queda alguien, el que llegó primero pasa a ser el anfitrión. Si no, la sala se cierra.
 export async function salirAnfitrion(codigo, t) {
   const yoUid = sesion().uid;
-  const otros = Object.values(t.jugadores || {}).filter((j) => j.uid !== yoUid).sort((a, b) => a.orden - b.orden);
+  const otros = Object.values(t.jugadores || {}).filter((j) => j.uid !== yoUid && !j.bot).sort((a, b) => a.orden - b.orden);
   if (!otros.length) return marcarTorneo(codigo, { estado: "cerrada" });
   return fb.F.updateDoc(refTorneo(codigo), { anfitrion: comoAnfitrion(otros[0]), [`jugadores.${yoUid}`]: fb.F.deleteField(), ts: Date.now() });
 }
@@ -361,6 +368,12 @@ export const cambiarAuto = (codigo, uid, fn) => fb.F.runTransaction(fb.db, async
   return !!nuevo;
 });
 export const empezarTorneo = (codigo, lista) => marcarTorneo(codigo, { estado: "jugando", lista, empezo: fb.F.serverTimestamp() });
+// Bots (solo el desarrollador los agrega desde la sala). Juegan en automático desde la ronda 1, así cada
+// dispositivo calcula su draft y sus partidos con la semilla del torneo y nadie tiene que subir nada por ellos.
+export const agregarBotTorneo = (codigo, bot) =>
+  fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${bot.uid}`]: { ...bot, bot: true, orden: Date.now() }, [`auto.${bot.uid}`]: [1] });
+export const quitarBotTorneo = (codigo, uid) =>
+  fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${uid}`]: fb.F.deleteField(), [`auto.${uid}`]: fb.F.deleteField() });
 export const salirTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${sesion().uid}`]: fb.F.deleteField() });
 export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
   fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA), ...(ronda === 0 ? { ts: fb.F.serverTimestamp() } : {}) });
