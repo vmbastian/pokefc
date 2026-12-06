@@ -48,7 +48,7 @@ Vanilla JS con módulos ES, sin build. GitHub Pages con dominio propio.
 
 ## Probar en local
 
-Servidor que sirve `404.html` para rutas desconocidas (ej. `/tmp/srv.py` en el puerto 8765) y Playwright. El entorno de nube no llega a gstatic, Showdown, PokéAPI ni Firebase, así que lo online no se puede probar ahí.
+`python3 tools/servidor.py` (puerto 8765, sirve `404.html` en rutas desconocidas como GitHub Pages) y Playwright. El entorno de nube no llega a gstatic, Showdown, PokéAPI ni Firebase, así que lo online no se puede probar ahí.
 
 ## Pendientes conocidos
 
