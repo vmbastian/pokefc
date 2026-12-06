@@ -91,7 +91,8 @@ export async function entrarConToken({ t, n, f, p, enl }) {
   // Solo se rellena lo que falta. Si ya tenía nombre o foto (por ejemplo de Google), se respetan.
   if (!enl && ((n && !r.user.displayName) || (f && !r.user.photoURL)))
     await fb.A.updateProfile(r.user, { displayName: r.user.displayName || n || null, photoURL: r.user.photoURL || f || null });
-  if (p) await guardarPerfil({ enlaces: { [p]: true } });
+  // Se guarda la foto de cada cuenta enlazada para poder elegirla en Mi cuenta
+  if (p) await guardarPerfil({ enlaces: { [p]: true }, ...(f ? { fotos: { [p]: String(f).slice(0, 500) } } : {}) });
   return r.user;
 }
 export const conGoogle = () => !!usuario()?.providerData.some((d) => d.providerId === "google.com");
@@ -164,11 +165,11 @@ const expira = (ms) => fb.F.Timestamp.fromMillis(Date.now() + ms);
 // Vida de cada cosa. La sala de duelo se renueva con cada equipo y revancha. El torneo en espera se renueva con el latido
 // del anfitrión, al empezar tiene 3 horas, al terminar quedan 20 minutos para ver la tabla y si el anfitrión lo cierra vence ya.
 const VIDA = { sala: 2 * HORA, torneoEspera: 30 * MIN, torneoJugando: 3 * HORA, torneoFinal: 20 * MIN, cola: 10 * MIN };
-// Foto que ven los demás (Torneo LIVE, rankings). Por defecto el entrenador. La de la cuenta (Discord o Google)
+// Foto que ven los demás (Torneo LIVE, rankings). Por defecto el entrenador. La de una cuenta enlazada (Google, Discord o X)
 // solo si la persona la elige en Mi cuenta. app.js registra de dónde sale esa elección.
-let prefFoto = () => ({ cuenta: false, dt: "" });
+let prefFoto = () => ({ foto: "", dt: "" });
 export const fijarFoto = (fn) => { prefFoto = fn; };
-const fotoCuenta = (u) => (prefFoto().cuenta && u?.photoURL) || "";
+const fotoCuenta = () => prefFoto().foto || "";
 const fotoVisible = (u) => fotoCuenta(u) || prefFoto().dt || "";
 const yo = () => { const u = sesion(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: fotoCuenta(u) }; };
 export async function crearSala(modo = "normal") {
