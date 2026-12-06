@@ -3,7 +3,6 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
-  "¡Juégala hoy!": "Play it today!", "Jugada": "Played",
   "Su mejor puesto": "Best position", "Media en su mejor puesto": "Rating in best position",
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
   // Partido

@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061822";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061822";
-import * as GUARDADO from "./guardado.js?v=202612061822";
-import { NOVEDADES } from "./novedades.js?v=202612061822";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061822";
-import { Azar, derivar } from "./azar.js?v=202612061822";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061823";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061823";
+import * as GUARDADO from "./guardado.js?v=202612061823";
+import { NOVEDADES } from "./novedades.js?v=202612061823";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061823";
+import { Azar, derivar } from "./azar.js?v=202612061823";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061822";
-import * as COL from "./coleccion.js?v=202612061822";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061823";
+import * as COL from "./coleccion.js?v=202612061823";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061822";
-import { filtrar, simular } from "./partido.js?v=202612061822";
-import * as NUBE from "./nube.js?v=202612061822";
-import { compartir } from "./compartir.js?v=202612061822";
-import { AVATARES } from "./avatares.js?v=202612061822";
-import * as MUS from "./musica.js?v=202612061822";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061822";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061823";
+import { filtrar, simular } from "./partido.js?v=202612061823";
+import * as NUBE from "./nube.js?v=202612061823";
+import { compartir } from "./compartir.js?v=202612061823";
+import { AVATARES } from "./avatares.js?v=202612061823";
+import * as MUS from "./musica.js?v=202612061823";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061823";
 
 const app = document.getElementById("app");
 
@@ -3219,11 +3219,10 @@ const PORTADA = [25, 445, 448, 6, 658, 94, 143, 150, 384, 257, 812, 818, 133, 70
 const arte = (p) => `<img src="${BASE}other/official-artwork/${p.id}.png" alt="${esc(p.n)}" loading="lazy">`;
 
 const canchaMini = (eq) => `<div class="continuar-sp">${eq.casillas.filter((c) => c.jug).slice(-5).map((c) => img(c.jug.p)).join("")}</div>`;
-// La Copa del día destaca en el inicio mientras no se juegue. Se marca con un sello y un brillo dorado.
+// La Copa del día destaca en el inicio mientras no se juegue. Se marca con un brillo dorado.
 function copaDiaBoton(html) {
   const jugada = COL.cargar().copasDia?.[fechaCopaDia()];
-  const sello = jugada ? `<i class="sello-dia hecho">Jugada</i>` : `<i class="sello-dia">¡Juégala hoy!</i>`;
-  return html.replace('class="modo"', `class="modo dia-destacada${jugada ? " hecha" : ""}"`).replace(/<\/button>$/, `${sello}</button>`);
+  return html.replace('class="modo"', `class="modo dia-destacada${jugada ? " hecha" : ""}"`);
 }
 function inicio() {
   if (prof > 0) { ignorarPop = true; history.go(-prof); prof = 0; }
@@ -3744,7 +3743,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061822")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061823")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

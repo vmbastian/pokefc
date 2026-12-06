@@ -4,7 +4,6 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
-  "¡Juégala hoy!": "Jogue hoje!", "Jugada": "Jogada",
   "Su mejor puesto": "Melhor posição", "Media en su mejor puesto": "Média na melhor posição",
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
   // Partido

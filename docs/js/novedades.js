@@ -13,7 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
-      ["dia", "La Copa del día destaca en el inicio con un brillo dorado y el sello \"¡Juégala hoy!\" hasta que la juegas."],
+      ["dia", "La Copa del día destaca en el inicio con un brillo dorado hasta que la juegas."],
     ],
   },
   {
