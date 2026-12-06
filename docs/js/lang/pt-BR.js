@@ -4,6 +4,7 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "⭐ Destacado": "⭐ Destaque", "✓ Ya la jugaste": "✓ Você já jogou", "Mira el ranking y vuelve por la próxima.": "Veja o ranking e volte para a próxima.", "La misma copa para todos. Una sola oportunidad al día.": "A mesma copa para todos. Uma chance por dia.", "Termina en": "Termina em", "Próxima copa en": "Próxima copa em", "Jugar ahora ▶": "Jogar agora ▶", "Ver mi resultado ▶": "Ver meu resultado ▶", "🎮 Casual": "🎮 Casual", "🏆 Competitivo": "🏆 Competitivo", "Sin presión": "Sem pressão", "Un jugador": "Um jogador", "Con amigos": "Com amigos", "1 vs 1": "1 vs 1", "De 3 a 8 jugadores con vidas o en llave.": "De 3 a 8 jogadores com vidas ou chaveamento.", "Contra alguien de tu nivel. Sube de división.": "Contra alguém do seu nível. Suba de divisão.", "Copa roguelike y Liga Bebé.": "Copa Roguelike e Liga Bebê.", "Contra la CPU, un rival al azar o un amigo.": "Contra a CPU, um rival aleatório ou um amigo.",
   "Su mejor puesto": "Melhor posição", "Media en su mejor puesto": "Média na melhor posição",
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
   // Partido
