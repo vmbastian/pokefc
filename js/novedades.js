@@ -5,6 +5,9 @@ export const NOVEDADES = [
     cambios: [
       "Torneo LIVE. Si te pasaron a automático y vuelves a entrar, retomas el control desde la próxima ronda.",
       "Torneo LIVE. La clave de las salas privadas sale con puntos y un ojo para verla. Arreglada la tarjeta de sala privada en la lista, que se veía apretada.",
+      "Modo oscuro. Tu fila en el ranking de la Copa del día ya se lee bien, la formación elegida se marca en amarillo y los botones simples se ven.",
+      "Liga Bebé. Arreglado un error que cortaba la liga después del primer partido.",
+      "Páginas de condiciones del servicio y política de privacidad (abajo, junto a los créditos).",
       "Torneo LIVE. Si el anfitrión sale de la sala, otro jugador pasa a ser anfitrión, y si se le cae el internet otro toma su lugar en un par de minutos. Si sale y no queda nadie, la sala se cierra.",
       "Torneo LIVE. La sala de espera va en dos columnas, con los jugadores a la izquierda y el código a la derecha. Con 8 jugadores cabe entera en la pantalla del PC.",
       "Torneo LIVE. Si alguien se va a mitad del torneo, sigue jugando en automático. Su draft se completa solo y sus evoluciones y recompensas se eligen al azar.",
