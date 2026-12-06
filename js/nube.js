@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061607";
+import { firebaseConfig } from "./firebase-config.js?v=202612061610";
 
 const V = "13.4.0";
 let fb = null;
@@ -346,6 +346,14 @@ export const tomarAnfitrion = (codigo, t) =>
 export const terminarTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { expira: expira(VIDA.torneoFinal) }).catch(() => {});
 // Presencia de cada jugador durante el torneo (hora del servidor). Si alguien deja de latir, sigue en automático.
 export const vivoTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`vivo.${sesion().uid}`]: fb.F.serverTimestamp() }).catch(() => {});
+// Tramos en automático de un jugador: [desde, hasta, desde, ...]. Si el largo es impar, sigue en automático.
+// Se cambia con una transacción para que dos dispositivos no se pisen. fn recibe el torneo y devuelve los tramos nuevos (o null).
+export const cambiarAuto = (codigo, uid, fn) => fb.F.runTransaction(fb.db, async (tx) => {
+  const s = await tx.get(refTorneo(codigo));
+  const nuevo = s.exists() ? fn(s.data()) : null;
+  if (nuevo) tx.update(refTorneo(codigo), { [`auto.${uid}`]: nuevo });
+  return !!nuevo;
+});
 export const empezarTorneo = (codigo, lista) => marcarTorneo(codigo, { estado: "jugando", lista, empezo: fb.F.serverTimestamp() });
 export const salirTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${sesion().uid}`]: fb.F.deleteField() });
 export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>

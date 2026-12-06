@@ -794,14 +794,23 @@ html.oscuro .estilo .completo-estilo{background:#1c3322;color:#9ee0a6}
 .tl-foto{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--carta);box-shadow:0 0 0 2px var(--carta)}
 .tl-foto.dt{object-fit:contain;image-rendering:pixelated}
 .tl-caras .tl-ini{width:30px;height:30px;font-size:13px}
-.tl-clave-in{width:110px;padding:7px 10px}.tl-clave-in.falta{box-shadow:0 0 0 2px #e5484d}
+.tl-clave-in.falta{box-shadow:0 0 0 2px #e5484d}
 .live-op.chico{flex-direction:row;text-align:left;padding:12px 14px}.live-op.chico img{width:64px;height:64px}
 .live-op.chico div{display:flex;flex-direction:column;gap:2px}.live-op.chico b{font-size:20px}
 .tl-j .tl-foto{width:34px;height:34px}
 .tl-sala .sala-espera{text-align:center}.tl-sala .tl-botones{margin-top:14px;justify-content:center}
 .tl-acciones .live-op.chico{display:flex;align-items:center;gap:12px}
 input[type=password]{font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--linea);background:var(--carta);color:var(--tinta)}
-.tl-clave-in{-webkit-text-security:disc}#tl-k{-webkit-text-security:disc}
+/* Clave con puntos y ojo para verla */
+.clave-ojo{position:relative;display:flex;align-items:center;flex:1;min-width:0}
+.clave-ojo[hidden]{display:none}
+.clave-ojo input{padding-right:42px;-webkit-text-security:disc}.clave-ojo input.ver{-webkit-text-security:none}
+.clave-ojo .ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;background:none;border:0;border-radius:8px;color:var(--suave);cursor:pointer;padding:0}
+.clave-ojo .ojo:hover,.clave-ojo .ojo.on{color:var(--tinta)}.clave-ojo .ojo svg{width:20px;height:20px}
+.clave-ojo .ojo.on svg{opacity:.55}
+/* En la lista de salas la clave es angosta, para que el nombre y los jugadores tengan espacio */
+.tl-sala-it .tl-clave-caja{flex:0 0 140px;width:140px}
+.tl-sala-it .tl-clave-in{width:100%;padding:7px 38px 7px 10px}
 .ficha .cab:has(> .rinde){padding-right:84px}
 /* Recompensas centradas */
 .pant-rec{width:100%;max-width:1000px;margin:0 auto}.pant-rec>h2,.pant-rec>.sub{text-align:center}

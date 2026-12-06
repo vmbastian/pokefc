@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061607";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061607";
-import * as GUARDADO from "./guardado.js?v=202612061607";
-import { NOVEDADES } from "./novedades.js?v=202612061607";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061607";
-import { Azar, derivar } from "./azar.js?v=202612061607";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061610";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061610";
+import * as GUARDADO from "./guardado.js?v=202612061610";
+import { NOVEDADES } from "./novedades.js?v=202612061610";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061610";
+import { Azar, derivar } from "./azar.js?v=202612061610";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612061607";
-import * as COL from "./coleccion.js?v=202612061607";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612061610";
+import * as COL from "./coleccion.js?v=202612061610";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061607";
-import { filtrar, simular } from "./partido.js?v=202612061607";
-import * as NUBE from "./nube.js?v=202612061607";
-import { compartir } from "./compartir.js?v=202612061607";
-import { AVATARES } from "./avatares.js?v=202612061607";
-import * as MUS from "./musica.js?v=202612061607";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061607";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061610";
+import { filtrar, simular } from "./partido.js?v=202612061610";
+import * as NUBE from "./nube.js?v=202612061610";
+import { compartir } from "./compartir.js?v=202612061610";
+import { AVATARES } from "./avatares.js?v=202612061610";
+import * as MUS from "./musica.js?v=202612061610";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061610";
 
 const app = document.getElementById("app");
 
@@ -1798,6 +1798,18 @@ async function copaVivo() {
 
 // ---------- Torneo LIVE ----------
 // Salas abiertas a la vista, crear una (pública o con clave), entrar con código, o jugar en un mismo dispositivo
+// Campo de clave con puntos y un ojo para verla
+const OJO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="currentColor"/></svg>`;
+const campoClave = (attrs, extra = "") => `<span class="clave-ojo" ${extra}><input type="text" ${attrs} maxlength="20" placeholder="Clave" autocomplete="off" spellcheck="false"><button type="button" class="ojo" aria-label="Mostrar la clave" title="Mostrar la clave">${OJO}</button></span>`;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.(".clave-ojo .ojo");
+  if (!b) return;
+  const inp = b.parentElement.querySelector("input"), ver = !inp.classList.contains("ver");
+  inp.classList.toggle("ver", ver); b.classList.toggle("on", ver);
+  b.title = b.ariaLabel = ver ? "Ocultar la clave" : "Mostrar la clave";
+  inp.focus();
+});
+
 function torneoLive() {
   let dejar = null;
   const salir = () => { dejar?.(); dejar = null; };
@@ -1809,14 +1821,14 @@ function torneoLive() {
         <div class="carta"><h3>Crear sala</h3>
           <input type="text" id="tl-nombre" maxlength="40" placeholder="Nombre de la sala (opcional)">
           <label class="tl-priv"><input type="checkbox" id="tl-priv"> Privada, con clave</label>
-          <input type="text" id="tl-clave" maxlength="20" placeholder="Clave" hidden autocomplete="off">
+          ${campoClave('id="tl-clave"', 'id="tl-clave-c" hidden')}
           <button class="btn acento" id="tl-crear" ${nube ? "" : "disabled"}>Crear sala</button><p class="sub tl-err" id="tl-err-c"></p></div>
         <div class="carta"><h3>Entrar con código</h3>
           <div class="fila" style="flex-wrap:nowrap"><input type="text" id="tl-cod" maxlength="5" placeholder="ABCDE" class="tl-cod"><button class="btn sec" id="tl-unir">Entrar</button></div>
           <p class="sub tl-err" id="tl-err-u"></p></div>
         <button class="carta live-op chico" id="tl-local">${img(POR_ID.get(94))}<div><b>En este dispositivo</b><span>Se pasan el celular o el computador y cada uno hace su draft por turnos.</span></div></button>
       </div></div></div>`);
-  $("#tl-priv").onchange = () => { $("#tl-clave").hidden = !$("#tl-priv").checked; if (!$("#tl-clave").hidden) $("#tl-clave").focus(); };
+  $("#tl-priv").onchange = () => { $("#tl-clave-c").hidden = !$("#tl-priv").checked; if ($("#tl-priv").checked) $("#tl-clave").focus(); };
   $("#tl-local").onclick = () => { salir(); copaVivo(); };
   const entrar = (codigo, clave = "") => { salir(); torneoOnline(codigo, { clave }); };
   const unir = () => { const c = $("#tl-cod").value.trim().toUpperCase(); if (c.length === 5) entrar(c); else $("#tl-err-u").textContent = "El código tiene 5 letras."; };
@@ -1842,7 +1854,7 @@ function torneoLive() {
       return `<div class="tl-sala-it ${t.privada ? "priv" : ""}"><div class="tl-sala-info"><b>${t.privada ? "🔒 " : ""}${esc(t.nombreSala || `Sala de ${t.anfitrion.nombre}`)}</b>
         <small>${t.modo === "llave" ? "Llave" : "Con vidas"} · ${n}/8 jugadores</small>
         <div class="tl-caras">${js.slice(0, 8).map((j) => fotoJugador(j)).join("")}</div></div>
-        ${t.privada ? `<input type="text" class="tl-clave-in" data-cl="${t.codigo}" maxlength="20" placeholder="Clave" autocomplete="off">` : ""}
+        ${t.privada ? campoClave(`class="tl-clave-in" data-cl="${t.codigo}"`, 'class="clave-ojo tl-clave-caja"') : ""}
         <button class="btn acento" data-entrar="${t.codigo}" ${n >= 8 ? "disabled" : ""}>${n >= 8 ? "Llena" : "Entrar"}</button></div>`;
     }).join("");
     $$("[data-entrar]").forEach((b) => (b.onclick = () => {
@@ -1948,13 +1960,18 @@ function avanzarAutomatico(t, uid, r, eq0, res, lado) {
   return eq;
 }
 
+// Automático por tramos. Antes se guardaba un número (desde esa ronda en adelante), ahora una lista que se puede cerrar al volver.
+const tramosAuto = (t, uid) => { const a = t?.auto?.[uid]; return Array.isArray(a) ? a : a ? [a] : []; };
+const autoEnRonda = (t, uid, r) => tramosAuto(t, uid).filter((x) => x <= r).length % 2 === 1;
+const autoAhora = (t, uid) => tramosAuto(t, uid).length % 2 === 1;
+
 function calcularTorneo(t, docs, hasta) {
   const llave = t.modo === "llave";
-  const enAuto = (uid, r) => !!t.auto?.[uid] && r >= t.auto[uid];
+  const enAuto = (uid, r) => autoEnRonda(t, uid, r);
   // El equipo que subió para esa ronda (la ronda 0 es el avance del draft, no cuenta como equipo)
   const subido = (uid, r) => { const d = docs.find((x) => x.uid === uid && x.ronda === r); return d ? JSON.parse(d.eq) : null; };
   const equipoDe = (j, r) => {
-    if (!enAuto(j.uid, r)) return subido(j.uid, r);
+    if (!enAuto(j.uid, r)) { j.auto = null; return subido(j.uid, r); }
     if (!j.auto) {
       if (r === 1) j.auto = draftAutomatico(t, j.uid, docs.find((x) => x.uid === j.uid && x.ronda === 0)?.eq);
       else j.auto = subido(j.uid, r - 1) || j.ultimo;   // por si acaso, aunque normalmente ya viene de la ronda anterior
@@ -2020,7 +2037,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   while (r0 === "clave" || r0 === "clave-mala") {
     const k = await new Promise((ok) => {
       pantalla(`<div class="centrado"><h2>🔒 Sala privada</h2><p class="sub">${r0 === "clave-mala" ? "Esa clave no es. Prueba otra vez." : "Esta sala tiene clave."}</p>
-        <div class="fila" style="flex-wrap:nowrap"><input type="text" id="tl-k" maxlength="20" placeholder="Clave" autocomplete="off"><button class="btn acento" id="tl-ok">Entrar</button></div>
+        <div class="fila" style="flex-wrap:nowrap">${campoClave('id="tl-k"')}<button class="btn acento" id="tl-ok">Entrar</button></div>
         <div class="fila"><button class="btn sec" id="tl-volver">Volver</button></div></div>`);
       $("#tl-k").focus();
       const ir2 = () => { const v = $("#tl-k").value.trim(); if (v) ok(v); };
@@ -2040,7 +2057,8 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   const yoUid = NUBE.sesion().uid;
   let t = null, docs = [], avisar = null;
   const dejar1 = NUBE.escucharTorneo(codigo, (d) => { t = d; avisar?.(); });
-  const dejar2 = NUBE.escucharEquiposTorneo(codigo, (l) => { docs = l; avisar?.(); });
+  let docsOk = false;
+  const dejar2 = NUBE.escucharEquiposTorneo(codigo, (l) => { docs = l; docsOk = true; avisar?.(); });
   const cerrar = () => { dejar1(); dejar2(); avisar = null; };
   // Espera hasta que se cumpla la condición; mientras, vuelve a pintar con cada cambio
   const esperar = (cond, pintar = null) => new Promise((ok) => {
@@ -2103,13 +2121,13 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     const ahora = ms(t?.vivo?.[yoUid]);
     if (!ahora) return;
     const presente = (u) => { const ref = ms(t.vivo?.[u]) || ms(t.empezo); return !ref || ahora - ref < 100000; };
-    const atentos = t.lista.filter((u) => !t.auto?.[u] && presente(u));
+    const atentos = t.lista.filter((u) => !autoAhora(t, u) && presente(u));
     if (atentos[0] !== yoUid) return;
     const calc = calcularTorneo(t, docs, 15);
     if (calc.fin) return;
-    for (const j of calc.jug) if (j.uid !== yoUid && j.vidas > 0 && !t.auto?.[j.uid] && !presente(j.uid)) {
-      const r = Math.max(0, ...docs.filter((d) => d.uid === j.uid && d.ronda >= 1).map((d) => d.ronda)) + 1;
-      NUBE.marcarTorneo(codigo, { [`auto.${j.uid}`]: r }).catch(() => {});
+    for (const j of calc.jug) if (j.uid !== yoUid && j.vidas > 0 && !autoAhora(t, j.uid) && !presente(j.uid)) {
+      const r = Math.max(calc.rondas.length + 1, ...docs.filter((d) => d.uid === j.uid && d.ronda >= 1).map((d) => d.ronda + 1));
+      NUBE.cambiarAuto(codigo, j.uid, (d) => (autoAhora(d, j.uid) ? null : [...tramosAuto(d, j.uid), r])).catch(() => {});
     }
   };
   NUBE.vivoTorneo(codigo);
@@ -2119,7 +2137,16 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   const guardarLocal = () => { try { localStorage.setItem(`pfc_torneo_${codigo}`, JSON.stringify({ ...local, inv, usados: [...usados] })); } catch (e) { /* sin espacio */ } };
   const miDoc = (r) => docs.find((d) => d.uid === yoUid && d.ronda === r);
   // ----- Draft (todos a la vez) -----
-  if (!miDoc(1) && !t.auto?.[yoUid]) {
+  // Si me habían pasado a automático y vuelvo, retomo el control desde la próxima ronda que nadie ha subido todavía
+  await esperar(() => docsOk);
+  if (autoAhora(t, yoUid)) {
+    const calc0 = calcularTorneo(t, docs, 15), yo0 = calc0.jug.find((j) => j.uid === yoUid);
+    if (!calc0.fin && yo0?.vidas > 0) {
+      const v = Math.max(calc0.rondas.length + 1, ...docs.filter((d) => d.ronda >= 1).map((d) => d.ronda + 1));
+      await NUBE.cambiarAuto(codigo, yoUid, (d) => (autoAhora(d, yoUid) ? [...tramosAuto(d, yoUid), v] : null)).catch(() => {});
+    }
+  }
+  if (!miDoc(1) && !autoEnRonda(t, yoUid, 1)) {
     // Las ofertas salen de la semilla del torneo y el avance se guarda: recargar (o cambiar de idioma) no da otro draft
     let eq = local.draft;
     if (!eq) {
@@ -2148,7 +2175,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
           ${soyAnf() ? `<div class="tl-auto">${faltan.filter(([u]) => u !== yoUid).map(([u, n]) => `<button class="btn sec" data-auto="${u}">Seguir sin esperar a ${esc(n)}</button>`).join("")}</div>
           <p class="sub" style="font-size:13px">Si alguien se fue, sigue en automático. Sus elecciones se hacen al azar, también si no terminó el draft.</p>` : ""}</div>
         ${calc.jug.some((j) => j.eq) && visto ? `<div class="carta">${tablaTorneo(calc.jug, llave, yoUid)}</div>` : ""}</div>`);
-      $$("[data-auto]").forEach((b) => (b.onclick = () => NUBE.marcarTorneo(codigo, { [`auto.${b.dataset.auto}`]: visto + 1 })));
+      $$("[data-auto]").forEach((b) => (b.onclick = () => NUBE.cambiarAuto(codigo, b.dataset.auto, (d) => (autoAhora(d, b.dataset.auto) ? null : [...tramosAuto(d, b.dataset.auto), visto + 1]))));
     });
     if (calc.rondas.length <= visto) break;   // terminó
     const ronda = calc.rondas[visto];
@@ -2164,11 +2191,11 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     });
     // Los partidos de la ronda parten a la vez, cuando todos los que juegan dicen listo
     const rk = `r${ronda.r}`;
-    const jugando = ronda.partidos.flatMap((p) => [p.a, p.b]).filter((x) => !x.cpu && !t.auto?.[x.uid]).map((x) => x.uid);
+    const jugando = ronda.partidos.flatMap((p) => [p.a, p.b]).filter((x) => !x.cpu && !autoEnRonda(t, x.uid, ronda.r)).map((x) => x.uid);
     if (mio) {
       await NUBE.marcarTorneo(codigo, { [`listos.${rk}.${yoUid}`]: true }).catch(() => {});
-      await esperar(() => t.forzar?.[rk] || jugando.every((u) => t.listos?.[rk]?.[u] || t.auto?.[u]), () => {
-        const faltan = jugando.filter((u) => !t.listos?.[rk]?.[u] && !t.auto?.[u]);
+      await esperar(() => t.forzar?.[rk] || jugando.every((u) => t.listos?.[rk]?.[u] || autoAhora(t, u)), () => {
+        const faltan = jugando.filter((u) => !t.listos?.[rk]?.[u] && !autoAhora(t, u));
         pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>¡Listo!</p>
           <p class="sub">Los partidos parten todos juntos. Falta${faltan.length > 1 ? "n" : ""} ${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(", ")}.</p>
           ${soyAnf() ? `<button class="btn sec" id="tl-forzar">Empezar sin esperar</button>` : ""}</div></div>`);
@@ -2185,7 +2212,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       // Velocidad por votación: cambia cuando todos los que están jugando eligen la misma
       let alVoto = null;
       const dejarV = NUBE.escucharTorneo(codigo, (x) => {
-        const v = x?.votos?.[rk] || {}, otros = jugando.filter((u) => u !== yoUid && !x?.auto?.[u]);
+        const v = x?.votos?.[rk] || {}, otros = jugando.filter((u) => u !== yoUid && !autoAhora(x, u));
         const vals = otros.map((u) => v[u]);
         const todos = vals.length && vals.every((y) => y && y === vals[0]) ? vals[0] : null;
         const conMio = otros.filter((u) => v[u] && v[u] === v[yoUid]).length;
@@ -2208,7 +2235,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       $("#ok").onclick = ok;
     });
     const yoJ = calc.jug.find((j) => j.uid === yoUid);
-    const sigue = yoJ.vidas > 0 && calc.jug.filter((j) => j.vidas > 0).length > 1 && visto < 15 && !t.auto?.[yoUid];
+    const sigue = yoJ.vidas > 0 && calc.jug.filter((j) => j.vidas > 0).length > 1 && visto < 15 && !autoEnRonda(t, yoUid, visto + 1);
     if (sigue && !miDoc(visto + 1)) {
       const eq = yoJ.eq;
       if (evos.length) await elegirEvoluciones(evos, eq);
@@ -2826,7 +2853,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061607")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061610")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

@@ -3,6 +3,8 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Ranked, rival al azar y duelos sincronizados",
     cambios: [
+      "Torneo LIVE. Si te pasaron a automático y vuelves a entrar, retomas el control desde la próxima ronda.",
+      "Torneo LIVE. La clave de las salas privadas sale con puntos y un ojo para verla. Arreglada la tarjeta de sala privada en la lista, que se veía apretada.",
       "Modo oscuro. Tu fila en el ranking de la Copa del día ya se lee bien, la formación elegida se marca en amarillo y los botones simples se ven.",
       "Liga Bebé. Arreglado un error que cortaba la liga después del primer partido.",
       "Páginas de condiciones del servicio y política de privacidad (abajo, junto a los créditos).",
