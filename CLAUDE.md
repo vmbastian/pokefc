@@ -22,6 +22,8 @@ Fan game gratuito de fútbol con Pokémon en **pokefc.com**. Lo desarrolla Basti
 
 Vanilla JS con módulos ES, sin build. GitHub Pages con dominio propio.
 
+Todo lo que se publica vive en **`docs/`** (GitHub Pages publica desde esa carpeta). Las rutas de abajo son dentro de `docs/`. En la raíz quedan solo `docs/`, `firebase/`, `worker/`, `tools/` y los README.
+
 - `index.html` · barra superior, script inline del tema (pone `html.oscuro` y `data-tema`).
 - `js/app.js` · casi todo. Router (`PAGINAS`, `ir()`, `abrirRuta`, `fijarRuta`), pantallas, draft UI, `verPartido` (animación, relato en cascada, paneles con notas y nota promedio por equipo), modos de juego.
 - `js/partido.js` · motor del partido (`simular`). **Determinista** con `derivar(semilla, ...)`. Duelos y Torneo LIVE dependen de que todos los dispositivos calculen lo mismo. No meter `Math.random` en el motor.
@@ -54,7 +56,7 @@ Vanilla JS con módulos ES, sin build. GitHub Pages con dominio propio.
 
 ## Probar en local
 
-Servidor que sirve `404.html` para rutas desconocidas (ej. `/tmp/srv.py` en el puerto 8765) y Playwright. El entorno de nube no llega a gstatic, Showdown, PokéAPI ni Firebase, así que lo online no se puede probar ahí.
+`python3 tools/servidor.py` (puerto 8765, sirve `404.html` en rutas desconocidas como GitHub Pages) y Playwright. El entorno de nube no llega a gstatic, Showdown, PokéAPI ni Firebase, así que lo online no se puede probar ahí.
 
 ## Pendientes conocidos
 

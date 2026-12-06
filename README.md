@@ -7,7 +7,7 @@
 [![Jugar](https://img.shields.io/badge/Jugar_ahora-pokefc.com-f2b400?style=for-the-badge)](https://pokefc.com)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-f7df1e?logo=javascript&logoColor=black)
-![Firebase](https://img.shields.io/badge/Firebase-cuentas_y_ranking-ffca28?logo=firebase&logoColor=black)
+![Firebase](https://img.shields.io/badge/Firebase-cuentas_y_online-ffca28?logo=firebase&logoColor=black)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-DNS_·_Worker_·_R2-f38020?logo=cloudflare&logoColor=white)
 ![Fan game](https://img.shields.io/badge/fan_game-gratis_y_sin_fines_de_lucro-2e7d32)
 
@@ -21,54 +21,82 @@ Poké FC es un juego de draft de fútbol con Pokémon. Eliges formación, drafte
 
 ## ✨ Modos
 
-| Modo | De qué se trata |
-| --- | --- |
-| 🏆 **Copa roguelike** | Eliminación directa contra clubes de gimnasio de todas las regiones. Entre rondas eliges recompensas comunes, raras o épicas. |
-| 📅 **Copa del día** | El mismo draft para todos durante el día, con ranking global. |
-| 🍼 **Liga Bebé** | Partes con Pokémon bebé que evolucionan mientras juegas. |
-| 🤝 **Copa en vivo** | De 2 a 8 jugadores en el mismo dispositivo, con vidas. Gana el último que sigue en pie. |
+| Modo | Ruta | De qué se trata |
+| --- | --- | --- |
+| ⚽ **Amistoso** | [/friendly](https://pokefc.com/friendly) | Haz tu draft y juega contra un club al azar. |
+| 🎲 **Rival al azar** | [/random](https://pokefc.com/random) | Cola online contra cualquier persona conectada, 25 segundos por elección. |
+| 🤝 **Duelo con un amigo** | [/duel](https://pokefc.com/duel) | Crea una sala, comparte el código y jueguen online. |
+| 📅 **Copa del día** | [/daycup](https://pokefc.com/daycup) | La misma copa para todos, una vez al día, con ranking y alineaciones. |
+| 🏆 **Copa roguelike** | [/cup](https://pokefc.com/cup) | Cinco eliminatorias contra clubes de gimnasio, con recompensas entre rondas. |
+| 🍼 **Liga Bebé** | [/baby](https://pokefc.com/baby) | Seis equipos, ida y vuelta. Tus bebés evolucionan partido a partido. |
+| 📡 **Torneo LIVE** | [/live](https://pokefc.com/live) | De 3 a 8 jugadores, online con salas o en un mismo dispositivo. Con vidas o en llave. |
+| 🥇 **Ranked** | [/ranked](https://pokefc.com/ranked) | 1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo. |
+
+Además están Mi colección (Pokédex, variocolor e insignias), Pokémon del día, Ranking, Novedades y Ajustes.
 
 ## ⚙️ Lo que trae
 
 - 16 formaciones con variantes (4-3-3 ofensivo, 4-4-2 rombo, falso 9 y más).
-- Capitán con bonus, sinergia secreta entre las Eeveelutions y pie hábil de cada jugador.
-- Relato completo o resumen, con velocidad ajustable y tanda de penales en vivo.
-- Logros, evoluciones y atajadas imposibles destacadas.
+- Capitán con bonus, habilidades propias, evoluciones durante el torneo y la lluvia de Eevees.
+- Partido animado con relato en cascada, notas por jugador y tanda de penales en vivo.
+- Pokédex, variocolor, insignias y cuatro trofeos que se sortean en cada copa.
+- Imagen del equipo para compartir, con la cancha, las notas y el trofeo.
+- Cuentas con Google, Discord o X, avatares de entrenador y modo oscuro.
 - Música de fondo por ciudad con reproductor propio.
-- Cuentas con Google o X, avatares de entrenador y tarjeta del equipo para compartir.
+- En español (España y Latinoamérica), inglés y portugués.
 
 ## 🛠️ Cómo está hecho
 
-Es un sitio estático, sin frameworks ni paso de compilación.
+Es un sitio estático en JavaScript con módulos, sin frameworks ni paso de compilación. Se publica la carpeta `docs/` con GitHub Pages detrás de Cloudflare. Firebase guarda las cuentas, las salas y los rankings, y la música vive en Cloudflare R2.
 
 ```
-index.html          la página
-404.html            copia de la página para los links de sala (/room/…)
-daycup/, cup/, …    copias de la página para cada ruta, con su tarjeta al compartir (las genera js/novedades.js    novedades (changelog) que salen en /news. Agrega lo nuevo arriba
-tools/version.py)
-img/compartir.jpg   imagen de la tarjeta al compartir el link
-estilo.css          todo el diseño
-js/                 lógica del juego (draft, motor de partido, música, cuentas)
-data/pokemon.json   atributos de cada Pokémon
-worker/auth.js      Worker de Cloudflare para entrar con X y Discord
-firebase/           reglas de Firestore y guía del proyecto
-tools/version.py    actualiza la versión de los archivos y genera las copias de cada ruta antes de publicar
+docs/                       todo lo que se publica en pokefc.com
+  index.html                la página (barra superior y tema claro u oscuro)
+  estilo.css                todo el diseño
+  js/app.js                 pantallas, router, draft y modos de juego
+  js/partido.js             motor del partido, determinista a partir de una semilla
+  js/draft.js               ofertas del draft y evoluciones
+  js/nube.js                Firebase (cuentas, duelos, cola, Torneo LIVE, Copa del día)
+  js/coleccion.js           Pokédex, variocolor e insignias
+  js/trofeos.js             los cuatro trofeos
+  js/compartir.js           imagen para compartir
+  js/novedades.js           lo que sale en /news (lo nuevo va arriba)
+  js/i18n.js, js/lang/      idiomas
+  js/…                      equipos, relato, música, avatares, guardado y más
+  data/pokemon.json         atributos de futbolista de cada Pokémon
+  img/                      imágenes de las tarjetas al compartir
+  daycup/, cup/, live/, …   copias de index.html para cada ruta (generadas)
+  404.html                  copia para los links /room/… y /live/… (generada)
+  CNAME                     dominio pokefc.com
+firebase/                   reglas de Firestore y guía del proyecto
+worker/auth.js              Worker de Cloudflare (login con Discord y X, bot)
+tools/version.py            prepara cada publicación (ver abajo)
+tools/novedades.py          cierra la versión de las novedades al publicar
+tools/servidor.py           servidor para probar en tu computador
 ```
 
-Se publica con GitHub Pages detrás de Cloudflare, y la música vive en Cloudflare R2.
-
-Para probarlo en tu computador
+### Antes de publicar
 
 ```bash
-python3 -m http.server 8000
-# y abre http://localhost:8000
+python3 tools/version.py
 ```
+
+GitHub Pages no conoce las rutas del juego, así que este script crea dentro de `docs/` una carpeta por ruta con una copia de `index.html`, cada una con su título y su tarjeta al compartir. También regenera `404.html` y pone una versión nueva (`?v=`) a los archivos para que nadie quede con caché vieja. Las carpetas de rutas y el `404.html` no se editan a mano.
+
+### Probar en tu computador
+
+```bash
+python3 tools/servidor.py
+# y abre http://localhost:8765
+```
+
+Sirve el `404.html` en las rutas desconocidas, igual que GitHub Pages, así que los links de sala funcionan. Lo online (cuentas, duelos, Torneo LIVE) necesita conexión a Firebase.
 
 ## 🎨 Créditos
 
 La idea, el diseño del juego y cada decisión son de **Bastián**. El código se escribió con ayuda de **Claude**, la IA de Anthropic, y lo decimos abiertamente.
 
-Los sprites de Pokémon y de entrenadores vienen de [Pokémon Showdown](https://play.pokemonshowdown.com). Algunos entrenadores fueron dibujados por artistas de su comunidad, **Gnomowladny**, **Brumirage**, **kyledove** y **Beliot419**, y aparecen acreditados dentro del juego. Si eres uno de ellos y no quieres que tu trabajo aparezca acá, [abre un aviso](https://github.com/vmbastian/pokefc/issues) y lo quitamos, sin preguntas.
+Los sprites de Pokémon y de entrenadores vienen de [Pokémon Showdown](https://play.pokemonshowdown.com) y [PokéAPI](https://pokeapi.co). Algunos entrenadores fueron dibujados por artistas de su comunidad, **Gnomowladny**, **Brumirage**, **kyledove** y **Beliot419**, y aparecen acreditados dentro del juego. Si eres uno de ellos y no quieres que tu trabajo aparezca acá, [abre un aviso](https://github.com/vmbastian/pokefc/issues) y lo quitamos, sin preguntas.
 
 ## ⚖️ Aviso
 

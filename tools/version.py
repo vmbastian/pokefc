@@ -2,7 +2,7 @@
 Uso: python tools/version.py antes de cada publicación."""
 import re, time, pathlib
 v = time.strftime("%Y%m%d%H%M")
-raiz = pathlib.Path(__file__).resolve().parent.parent
+raiz = pathlib.Path(__file__).resolve().parent.parent / "docs"   # el sitio publicado vive en docs/
 for f in [raiz / "index.html", *sorted((raiz / "js").glob("*.js"))]:
     s = f.read_text(encoding="utf-8")
     s = re.sub(r'((?:from|import)\s*\(?\s*["\']\./[\w-]+\.js)(\?v=\d+)?(["\'])', rf"\1?v={v}\3", s)

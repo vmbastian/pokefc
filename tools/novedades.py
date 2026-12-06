@@ -2,14 +2,14 @@
 
 Uso: python3 tools/novedades.py   (después de mezclar los PRs de la tanda, antes de tools/version.py)
 
-- Si la primera entrada de js/novedades.js no tiene versión y trae cambios, le pone el número
+- Si la primera entrada de docs/js/novedades.js no tiene versión y trae cambios, le pone el número
   siguiente (1.2 -> 1.3) y la fecha y hora (HH:MM:SS) de Chile. Si no tiene título, arma uno con sus secciones.
 - Luego deja arriba una entrada vacía nueva, donde los hilos agregan lo próximo.
 - Si la primera entrada está vacía no hace nada (no hubo cambios visibles en la tanda)."""
 import re, pathlib, datetime
 from zoneinfo import ZoneInfo
 
-archivo = pathlib.Path(__file__).resolve().parent.parent / "js" / "novedades.js"
+archivo = pathlib.Path(__file__).resolve().parent.parent / "docs" / "js" / "novedades.js"
 s = archivo.read_text(encoding="utf-8")
 NOMBRES = {"live": "Torneo LIVE", "ranked": "Ranked", "amistoso": "Amistoso", "dia": "Copa del día", "copas": "Copas",
            "coleccion": "Mi colección", "pokemon": "Pokémon", "general": "General"}
@@ -19,7 +19,7 @@ PREFIJOS = {"Torneo LIVE. ": "live", "Copa en vivo. ": "live", "Ranked. ": "rank
 
 entradas = list(re.finditer(r'\{\s*version: "([^"]*)", fecha: "([^"]*)",(?: hora: "[^"]*",)? titulo: "((?:[^"\\]|\\.)*)",\s*cambios: \[(.*?)\n    \],\s*\},', s, re.S))
 if not entradas:
-    raise SystemExit("No encontré entradas en js/novedades.js")
+    raise SystemExit("No encontré entradas en docs/js/novedades.js")
 primera = entradas[0]
 version, _, titulo, cuerpo = primera.groups()
 cambios = [l for l in cuerpo.splitlines() if l.strip() and not l.strip().startswith("//")]
