@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "El nombre del creador del juego ahora sale de otro color en los rankings y en el Torneo LIVE."],
+      ["live", "El creador del juego ahora puede agregar bots a las salas del Torneo LIVE. Juegan solos y se ven con la etiqueta Bot."],
       ["general", "Partidos más vivos en la cancha. La defensa, el medio y el ataque se mueven cada uno a su ritmo y los dos equipos se juntan alrededor de la pelota, como en un manager. El más cercano sale a presionar."],
       ["general", "Los cambios salen en un cartel del cuarto árbitro con quién entra y quién sale, y en el relato con las fichas de cada uno."],
       ["live", "Los resultados de la ronda se ven recién cuando terminan todos los partidos. Así nadie se entera antes del marcador de otro."],

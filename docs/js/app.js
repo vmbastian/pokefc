@@ -1447,7 +1447,7 @@ async function ranked() {
   NUBE.tablaRanked(10).then((filas) => {
     $("#rk-tabla").innerHTML = filas.length ? `<table class="ranking rk-tabla">${filas.map((r, i) =>
       `<tr class="${r.uid === yoUid ? "mio" : ""}"><td>${i + 1}</td><td>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : ""}</td>
-        <td>${esc(r.nombre)}</td><td class="rk-rec">${r.pg} G · ${r.pe} E · ${r.pp} P</td><td>${divisionHTML(r.elo)}</td><td class="nota-n">${r.elo}</td></tr>`).join("")}</table>`
+        <td>${nomJ(r.nombre, r.uid)}</td><td class="rk-rec">${r.pg} G · ${r.pe} E · ${r.pp} P</td><td>${divisionHTML(r.elo)}</td><td class="nota-n">${r.elo}</td></tr>`).join("")}</table>`
       : `<p class="sub">Todavía nadie juega Ranked. ¡Sé el primero!</p>`;
   }).catch(() => { $("#rk-tabla").innerHTML = `<p class="sub">No se pudo cargar la tabla.</p>`; });
 }
@@ -1695,7 +1695,7 @@ async function copa(delDia = false, rean = null) {
       const top = () => NUBE.rankingCopaDia(fecha, 5).catch(() => new Promise((r) => setTimeout(r, 1500)).then(() => NUBE.rankingCopaDia(fecha, 5)));
       if (NUBE.nubeActiva()) top().then((f) => {
         const el = $("#top-hoy"); if (!el) return;
-        el.innerHTML = f.length ? f.map((r, i) => `<div class="top-f"><span>${["🥇", "🥈", "🥉"][i] || i + 1}</span>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : "<i></i>"}<div><b>${esc(r.nombre)}</b><small>${esc(r.equipo)}</small></div><b class="v">${r.puntaje}</b></div>`).join("") : `<p class="sub">Todavía nadie juega la copa de hoy.</p>`;
+        el.innerHTML = f.length ? f.map((r, i) => `<div class="top-f"><span>${["🥇", "🥈", "🥉"][i] || i + 1}</span>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : "<i></i>"}<div><b>${nomJ(r.nombre, r.uid)}</b><small>${esc(r.equipo)}</small></div><b class="v">${r.puntaje}</b></div>`).join("") : `<p class="sub">Todavía nadie juega la copa de hoy.</p>`;
       }).catch(() => { const el = $("#top-hoy"); if (el) el.innerHTML = `<p class="sub">No se pudo cargar el ranking.</p>`; });
       else $("#top-hoy").innerHTML = `<p class="sub">El ranking estará disponible cuando conectemos las cuentas.</p>`;
       return;
@@ -1836,7 +1836,7 @@ async function rankingDia(extra = "") {
     const yo = NUBE.usuario()?.uid;
     $("#rk").innerHTML = filas.length ? `<table class="ranking" style="width:100%;border-collapse:collapse">${filas.map((r, i) =>
       `<tr class="${r.alineacion ? "con-alin" : ""} ${r.uid === yo ? "mio" : ""}" data-alin="${i}"><td>${i + 1}</td><td>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : ""}</td>
-       <td>${esc(r.nombre)}<br><small style="color:var(--suave)">${esc(r.equipo)}</small></td>
+       <td>${nomJ(r.nombre, r.uid)}<br><small style="color:var(--suave)">${esc(r.equipo)}</small></td>
        <td>${r.campeon ? "🏆" : `Ronda ${r.ronda}`}</td><td>${r.dif > 0 ? "+" : ""}${r.dif}${r.gf != null ? ` <small style="color:var(--suave)">· ${r.gf} GF</small>` : ""}</td><td class="nota-n">${r.puntaje}</td></tr>`).join("")}</table>
       <p class="sub" style="margin-top:8px">Toca a un jugador para ver su alineación.</p>`
       : `<p class="sub">Todavía nadie juega la copa de hoy. ¡Sé el primero!</p>`;
@@ -2380,6 +2380,8 @@ function torneoLive() {
   empezar();
 }
 // Foto de un jugador en la sala. Su entrenador, o la foto de su cuenta si la eligió en Mi cuenta
+// Nombre de una persona. El del creador del juego sale de otro color.
+const nomJ = (nombre, uid) => NUBE.uidDev(uid) ? `<span class="nombre-dev" title="Creador de Poké FC">${esc(nombre)}</span>` : esc(nombre);
 const fotoJugador = (j) => j.foto ? `<img src="${esc(j.foto)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
   : j.dt ? `<img src="${esc(j.dt)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" class="tl-foto dt">` : `<span class="tl-ini" title="${esc(j.nombre)}">${esc((j.nombre || "?")[0])}</span>`;
 
@@ -2490,7 +2492,7 @@ const COLS_TABLA = [["pj", "PJ", "Partidos jugados"], ["pg", "PG", "Partidos gan
   ["png", "PnG", "Penales ganados"], ["pnp", "PnP", "Penales perdidos"], ["gf", "GF", "Goles a favor"], ["gc", "GC", "Goles en contra"]];
 const tablaStats = (jug, llave, orden, { yoUid = null, nombre = (j) => j.eq.nombre, dueno = null } = {}) =>
   `<div class="tabla-scroll"><table class="tabla-vidas tabla-stats"><thead><tr><th class="izq">Equipo</th><th>${llave ? "Estado" : "Vidas"}</th>${COLS_TABLA.map(([k, c, t]) => `<th class="st st-${k}" title="${t}">${c}</th>`).join("")}<th title="Diferencia de goles">DG</th></tr></thead><tbody>${[...jug].sort(orden).map((j) =>
-    `<tr class="${yoUid && j.uid === yoUid ? "mio" : ""}"><td class="izq"><b>${esc(nombre(j))}</b>${dueno ? `<small class="tl-dueno"> ${esc(dueno(j))}</small>` : ""}</td><td>${llave ? (j.vidas > 0 ? "Sigue" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">♥</span> ${j.vidas}` : "Eliminado"}</td>${COLS_TABLA.map(([k]) => `<td class="st st-${k}">${j.s?.[k] || 0}</td>`).join("")}<td><b>${j.dif > 0 ? "+" : ""}${j.dif}</b></td></tr>`).join("")}</tbody></table></div>`;
+    `<tr class="${yoUid && j.uid === yoUid ? "mio" : ""}"><td class="izq"><b>${esc(nombre(j))}</b>${dueno ? `<small class="tl-dueno"> ${nomJ(dueno(j), j.uid)}</small>` : ""}</td><td>${llave ? (j.vidas > 0 ? "Sigue" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">♥</span> ${j.vidas}` : "Eliminado"}</td>${COLS_TABLA.map(([k]) => `<td class="st st-${k}">${j.s?.[k] || 0}</td>`).join("")}<td><b>${j.dif > 0 ? "+" : ""}${j.dif}</b></td></tr>`).join("")}</tbody></table></div>`;
 
 function calcularTorneo(t, docs, hasta) {
   const llave = t.modo === "llave";
@@ -2597,7 +2599,7 @@ const cambiosRondaHTML = (calc, idx, yoUid) => {
   const filas = [...r1.equipos].map(([uid, eq]) => ({ uid, eq, c: cambiosEquipo(r0.equipos.get(uid), eq) })).filter((x) => x.c.length);
   if (!filas.length) return "";
   return `<h3 style="margin-top:14px">Cambios desde la ronda anterior</h3><div class="tl-cambios">${filas.map((x) =>
-    `<div class="tl-cambio ${x.uid === yoUid ? "mio" : ""}" style="--c:${colorValido(x.eq.color) || "var(--linea)"}"><b>${esc(x.eq.nombre)}</b> <small class="tl-dueno">${esc(calc.jug.find((j) => j.uid === x.uid)?.nombre || "")}</small><ul>${x.c.map((t) => `<li>${t}</li>`).join("")}</ul></div>`).join("")}</div>`;
+    `<div class="tl-cambio ${x.uid === yoUid ? "mio" : ""}" style="--c:${colorValido(x.eq.color) || "var(--linea)"}"><b>${esc(x.eq.nombre)}</b> <small class="tl-dueno">${nomJ(calc.jug.find((j) => j.uid === x.uid)?.nombre || "", x.uid)}</small><ul>${x.c.map((t) => `<li>${t}</li>`).join("")}</ul></div>`).join("")}</div>`;
 };
 const ordenTorneo = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;
 const tablaTorneo = (jug, llave, yoUid) => tablaStats(jug, llave, ordenTorneo, { yoUid, nombre: (j) => j.eq?.nombre || j.ultimo?.nombre || j.nombre, dueno: (j) => j.nombre });
@@ -2631,11 +2633,13 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   }
   fijarRuta(`live/${codigo}`);
   const yoUid = NUBE.sesion().uid;
+  const dev = await NUBE.esDev().catch(() => false);   // el desarrollador puede llenar la sala con bots
   let t = null, docs = [], avisar = null;
   // desfase: diferencia entre la hora del servidor y la de este dispositivo (sale de mi propio latido)
   let desfase = 0, ultVivo = 0;
   const dejar1 = NUBE.escucharTorneo(codigo, (d) => {
     t = d;
+    NUBE.revisarDevs(Object.keys(d?.jugadores || {})).then((n) => n && avisar?.());
     const v = d?.vivo?.[yoUid]?.toMillis?.();
     if (v && v !== ultVivo) { ultVivo = v; desfase = v - Date.now(); }
     avisar?.();
@@ -2654,7 +2658,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   const latido = setInterval(() => {
     if (!t || t.estado === "cerrada") return;
     if (t.anfitrion.uid === yoUid) return NUBE.latidoTorneo(codigo);
-    const fila = Object.values(t.jugadores || {}).filter((j) => j.uid !== t.anfitrion.uid).sort((a, b) => a.orden - b.orden).findIndex((j) => j.uid === yoUid);
+    const fila = Object.values(t.jugadores || {}).filter((j) => j.uid !== t.anfitrion.uid && !j.bot).sort((a, b) => a.orden - b.orden).findIndex((j) => j.uid === yoUid);
     if (fila >= 0 && Date.now() - (t.ts || 0) > NUBE.SIN_ANFITRION + fila * 20000) NUBE.tomarAnfitrion(codigo, t).catch(() => {});
   }, 20000);
   // ----- Sala de espera -----
@@ -2664,7 +2668,8 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     const n = js.length, llaveOk = n === 4 || n === 8, puede = n >= 3 && (t.modo !== "llave" || llaveOk);
     pantalla(`<div class="centrado tl-sala"><h2>${t.privada ? "🔒 " : ""}${esc(t.nombreSala || "Torneo LIVE")}</h2>
       <div class="tl-sala-cols"><div class="carta tl-jug"><h3>Jugadores (${n}/8)</h3>
-        <div class="tl-lista">${js.map(([uid, j]) => `<div class="tl-j">${fotoJugador(j)}<b>${esc(j.nombre)}</b>${uid === t.anfitrion.uid ? `<small>Anfitrión</small>` : ""}${uid === yoUid ? `<small class="tu">Tú</small>` : ""}</div>`).join("")}</div></div>
+        <div class="tl-lista">${js.map(([uid, j]) => `<div class="tl-j">${fotoJugador(j)}<b>${nomJ(j.nombre, uid)}</b>${uid === t.anfitrion.uid ? `<small>Anfitrión</small>` : ""}${uid === yoUid ? `<small class="tu">Tú</small>` : ""}${j.bot ? `<small class="bot">Bot</small>` : ""}${j.bot && soyAnf && dev ? `<button class="tl-quitar" data-quitar="${esc(uid)}" title="Quitar bot">✕</button>` : ""}</div>`).join("")}</div>
+        ${soyAnf && dev ? `<div class="fila tl-bots"><button class="btn sec" id="tl-bot" ${n >= 8 ? "disabled" : ""}>🤖 Agregar bot</button>${n < 8 ? `<button class="btn sec" id="tl-llenar">Llenar sala</button>` : ""}</div>` : ""}</div>
       <div class="tl-sala-der"><div class="carta sala-espera"><p class="sub" style="margin:0">${t.privada ? "Sala privada. El link ya lleva la clave." : "Sala pública. Aparece en la lista de salas abiertas."}</p><div class="codigo-sala">${codigo}</div>
         <div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div></div>
       <div class="carta tl-formato"><label>Formato</label>
@@ -2676,6 +2681,20 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
         : `<p class="sub">Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…</p><div class="fila tl-botones"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
     $("#tl-salir").onclick = () => { clearInterval(latido); (soyAnf ? NUBE.salirAnfitrion(codigo, t) : NUBE.salirTorneo(codigo)).catch(() => {}); cerrar(); torneoLive(); };
+    if (soyAnf && dev) {
+      // Cada bot recibe un Pokémon de nombre y un entrenador al azar. Juega solo con la semilla del torneo.
+      const usados = new Set(js.map(([, j]) => j.nombre));
+      const nuevoBot = () => {
+        let p = null;
+        for (let k = 0; k < 20 && (!p || usados.has(`Bot ${p.n}`)); k++) p = POOL[Math.floor(Math.random() * POOL.length)];
+        usados.add(`Bot ${p.n}`);
+        return { uid: `bot-${Math.random().toString(36).slice(2, 10)}`, nombre: `Bot ${p.n}`.slice(0, 20), foto: "",
+          dt: urlEntrenador(AVATARES[Math.floor(Math.random() * AVATARES.length)]) };
+      };
+      $("#tl-bot").onclick = () => { $("#tl-bot").disabled = true; NUBE.agregarBotTorneo(codigo, nuevoBot()).catch(() => {}); };
+      if ($("#tl-llenar")) $("#tl-llenar").onclick = () => { $("#tl-llenar").disabled = true; for (let k = n; k < 8; k++) NUBE.agregarBotTorneo(codigo, nuevoBot()).catch(() => {}); };
+      $$("[data-quitar]").forEach((b) => (b.onclick = () => { b.disabled = true; NUBE.quitarBotTorneo(codigo, b.dataset.quitar).catch(() => {}); }));
+    }
     if (soyAnf) {
       $$("[data-modo]").forEach((b) => (b.onclick = () => NUBE.marcarTorneo(codigo, { modo: b.dataset.modo })));
       if (t.modo === "llave" && !llaveOk) NUBE.marcarTorneo(codigo, { modo: "vidas" });   // la llave solo con 4 u 8
@@ -2752,6 +2771,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
     const listo = docs.some((d) => d.uid === u && d.ronda === visto + 1);
     let estado = "", barra = 0, reloj = "";
     if (jc && jc.vidas <= 0) estado = `<span class="tl-p-est fuera">Eliminado</span>`;
+    else if (j.bot) { estado = `<span class="tl-p-est auto">🤖 Bot</span>`; barra = 100; }
     else if (autoAhora(t, u)) { estado = `<span class="tl-p-est auto">Automático</span>`; barra = 100; }
     else if (listo) { estado = `<span class="tl-p-est ok">Listo ✓</span>`; barra = 100; }
     else if (!visto) {
@@ -2764,7 +2784,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       const desde = prog?.ts?.toMillis ? prog.ts.toMillis() : vistoPick.get(u).t;
       if (eq) reloj = `<span class="tl-p-reloj" data-hasta="${desde + 30000}"></span>`;
     } else estado = `<span class="tl-p-est">Eligiendo recompensa</span>`;
-    return `<div class="tl-panel ${u === yoUid ? "yo" : ""} ${listo ? "listo" : ""}">${fotoJugador(j)}<b>${esc(j.nombre)}</b>${estado}
+    return `<div class="tl-panel ${u === yoUid ? "yo" : ""} ${listo ? "listo" : ""}">${fotoJugador(j)}<b>${nomJ(j.nombre, u)}</b>${estado}
       <div class="tl-p-barra"><i style="width:${barra}%"></i></div>${reloj}</div>`;
   }).join("");
   let tictac = null;
@@ -2851,7 +2871,7 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta">${tablaTorneo(calc.jug.map((j) => ({ ...j, ...ronda.antes.get(j.uid) })), llave, yoUid)}</div>
         <h3 style="margin-top:14px">Partidos</h3>
         ${mio ? "" : `<p class="sub" style="margin:0 0 8px">Eres espectador. Toca un partido para mirarlo en vivo.</p>`}
-        <div class="lista-j" style="width:100%">${ronda.partidos.map((p, i) => `<${mio ? "div" : `button data-mirar="${i}"`} class="it ${p === mio || p.b.fantasma === yoUid ? "mio" : ""} ${mio ? "" : "tl-mirar"}" style="grid-template-columns:1fr auto 1fr"><b>${esc(p.A.nombre)}<small class="tl-dueno"> ${esc(p.a.nombre)}</small></b><span>${mio ? "vs" : "👁 Mirar"}</span><b style="text-align:right">${esc(p.B.nombre)}<small class="tl-dueno"> ${esc(p.b.nombre)}</small></b></${mio ? "div" : "button"}>`).join("")}</div>
+        <div class="lista-j" style="width:100%">${ronda.partidos.map((p, i) => `<${mio ? "div" : `button data-mirar="${i}"`} class="it ${p === mio || p.b.fantasma === yoUid ? "mio" : ""} ${mio ? "" : "tl-mirar"}" style="grid-template-columns:1fr auto 1fr"><b>${esc(p.A.nombre)}<small class="tl-dueno"> ${nomJ(p.a.nombre, p.a.uid)}</small></b><span>${mio ? "vs" : "👁 Mirar"}</span><b style="text-align:right">${esc(p.B.nombre)}<small class="tl-dueno"> ${nomJ(p.b.nombre, p.b.uid)}</small></b></${mio ? "div" : "button"}>`).join("")}</div>
         ${cambiosRondaHTML(calc, visto - 1, yoUid)}
         <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">${mio ? "Estoy listo" : "Solo resultados"}</button>${botonSalir(calc)}</div></div>`);
       const fin = mio ? plazo(30) : () => {};

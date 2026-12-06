@@ -11,6 +11,24 @@ export const nubeLista = () => !!fb;
 export const usuario = () => (fb && fb.auth.currentUser && !fb.auth.currentUser.isAnonymous ? fb.auth.currentUser : null);
 export const sesion = () => (fb ? fb.auth.currentUser : null);
 export const esInvitado = () => !!sesion()?.isAnonymous;
+// Cuentas de desarrollador (Bastián). Se guarda solo la huella sha-256 de "pokefc-dev:" + uid, no el uid.
+// La primera es su cuenta de Google en Poké FC y la segunda su Discord, por si entra con Discord sin enlazar.
+const HUELLAS_DEV = ["884cd97bc7bf8c261df26a6acf04ec2f24d09d0d210386ae5021268e167ac6ca", "d728f3a8805ab04c92e7885b9a0a2c584245959b3586a5b62755128525e7f00a"];
+export async function esDev() {
+  const u = usuario();
+  return !!u && (await revisarDevs([u.uid]), uidDev(u.uid));
+}
+// Para pintar su nombre de otro color donde salga. revisarDevs calcula las huellas que falten y dice si apareció uno nuevo.
+const DEVS = new Map();
+export const uidDev = (uid) => DEVS.get(uid) === true;
+export async function revisarDevs(uids) {
+  let nuevo = false;
+  for (const u of new Set(uids)) if (u && !DEVS.has(u)) {
+    const es = HUELLAS_DEV.includes(await sha(`pokefc-dev:${u}`));
+    DEVS.set(u, es); if (es) nuevo = true;
+  }
+  return nuevo;
+}
 // Invitado: entra a una sala sin cuenta, solo con un nombre
 export async function entrarInvitado(nombre) {
   const u = sesion()?.isAnonymous ? sesion() : (await fb.A.signInAnonymously(fb.auth)).user;
@@ -132,7 +150,9 @@ export async function enviarCopaDia(fecha, { equipo, puntaje, ronda, dif, gf = 0
 export async function rankingCopaDia(fecha, n = 25) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "copaDia", fecha, "resultados"), F.orderBy("puntaje", "desc"), F.limit(n));
-  return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  const filas = (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  await revisarDevs(filas.map((f) => f.uid));
+  return filas;
 }
 
 // ----- Salas online (duelos entre amigos) -----
@@ -251,7 +271,9 @@ export async function miRanked() {
 export async function tablaRanked(n = 10) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "ranked"), F.orderBy("elo", "desc"), F.limit(n));
-  return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  const filas = (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+  await revisarDevs(filas.map((f) => f.uid));
+  return filas;
 }
 // Cambio de Elo. s es 1 si gana, 0.5 si empata y 0 si pierde.
 export const deltaElo = (mio, rival, s) => Math.round(K_ELO * (s - 1 / (1 + 10 ** ((rival - mio) / 400))));
@@ -341,7 +363,7 @@ export const SIN_ANFITRION = 90000;
 // El anfitrión sale de la sala. Si queda alguien, el que llegó primero pasa a ser el anfitrión. Si no, la sala se cierra.
 export async function salirAnfitrion(codigo, t) {
   const yoUid = sesion().uid;
-  const otros = Object.values(t.jugadores || {}).filter((j) => j.uid !== yoUid).sort((a, b) => a.orden - b.orden);
+  const otros = Object.values(t.jugadores || {}).filter((j) => j.uid !== yoUid && !j.bot).sort((a, b) => a.orden - b.orden);
   if (!otros.length) return marcarTorneo(codigo, { estado: "cerrada" });
   return fb.F.updateDoc(refTorneo(codigo), { anfitrion: comoAnfitrion(otros[0]), [`jugadores.${yoUid}`]: fb.F.deleteField(), ts: Date.now() });
 }
@@ -361,6 +383,12 @@ export const cambiarAuto = (codigo, uid, fn) => fb.F.runTransaction(fb.db, async
   return !!nuevo;
 });
 export const empezarTorneo = (codigo, lista) => marcarTorneo(codigo, { estado: "jugando", lista, empezo: fb.F.serverTimestamp() });
+// Bots (solo el desarrollador los agrega desde la sala). Juegan en automático desde la ronda 1, así cada
+// dispositivo calcula su draft y sus partidos con la semilla del torneo y nadie tiene que subir nada por ellos.
+export const agregarBotTorneo = (codigo, bot) =>
+  fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${bot.uid}`]: { ...bot, bot: true, orden: Date.now() }, [`auto.${bot.uid}`]: [1] });
+export const quitarBotTorneo = (codigo, uid) =>
+  fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${uid}`]: fb.F.deleteField(), [`auto.${uid}`]: fb.F.deleteField() });
 export const salirTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${sesion().uid}`]: fb.F.deleteField() });
 export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
   fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON, expira: expira(3 * DIA), ...(ronda === 0 ? { ts: fb.F.serverTimestamp() } : {}) });
