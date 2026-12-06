@@ -1303,9 +1303,9 @@ document.getElementById("ir-ajustes").onclick = (ev) => {
 const BANDERA = {
   es: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>`,
   mx: `<svg viewBox="0 0 30 20" class="flag"><rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="2.6" fill="#8c5a2b"/></svg>`,
-  en: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#fff"/><rect x="12.5" width="5" height="20" fill="#ce1124"/><rect y="7.5" width="30" height="5" fill="#ce1124"/></svg>`,
+  en: `<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#b22234"/><rect y="3.08" width="30" height="1.54" fill="#b22234"/><rect y="6.15" width="30" height="1.54" fill="#b22234"/><rect y="9.23" width="30" height="1.54" fill="#b22234"/><rect y="12.31" width="30" height="1.54" fill="#b22234"/><rect y="15.38" width="30" height="1.54" fill="#b22234"/><rect y="18.46" width="30" height="1.54" fill="#b22234"/><rect width="12" height="10.77" fill="#3c3b6e"/></svg>`,
 };
-const IDIOMAS = [["es", BANDERA.es, "Español (España)"], ["es-419", BANDERA.mx, "Español (Latinoamérica)", true], ["en", BANDERA.en, "English", true]];
+const IDIOMAS = [["es", BANDERA.es, "Español (España)"], ["es-419", BANDERA.mx, "Español (Latinoamérica)", true], ["en", BANDERA.en, "English (US)", true]];
 function pintarBandera() {
   const b = document.getElementById("ir-idioma");
   b.innerHTML = (IDIOMAS.find(([k]) => k === CONFIG.idioma) || IDIOMAS[0])[1];

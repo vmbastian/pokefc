@@ -342,13 +342,21 @@ async function montar(env) {
 
   // Mensaje con los botones de idioma (una sola vez)
   const msgs = await (await bot(env, `/channels/${bienvenida.id}/messages?limit=20`)).json();
+  const mio = Array.isArray(msgs) ? msgs.find((m) => m.author?.id === yo.id) : null;
+  if (mio && JSON.stringify(mio.components || []).includes("🇬🇧")) {
+    await bot(env, `/channels/${bienvenida.id}/messages/${mio.id}`, { method: "PATCH", body: JSON.stringify({ components: [{ type: 1, components: [
+      { type: 2, style: 1, label: "Español", emoji: { name: "🇪🇸" }, custom_id: "idioma:es" },
+      { type: 2, style: 1, label: "English", emoji: { name: "🇺🇸" }, custom_id: "idioma:en" },
+    ] }] }) });
+    log.push("botón English con bandera de EE. UU.");
+  }
   if (!Array.isArray(msgs) || !msgs.some((m) => m.author?.id === yo.id)) {
     await bot(env, `/channels/${bienvenida.id}/messages`, { method: "POST", body: JSON.stringify({
       embeds: [{ title: "⚽ ¡Bienvenido a Poké FC! · Welcome to Poké FC!", color: AMARILLO,
         description: "Elige tu idioma para ver los canales de tu comunidad.\nChoose your language to see your community channels.\n\nJuega en / Play at **https://pokefc.com**" }],
       components: [{ type: 1, components: [
         { type: 2, style: 1, label: "Español", emoji: { name: "🇪🇸" }, custom_id: "idioma:es" },
-        { type: 2, style: 1, label: "English", emoji: { name: "🇬🇧" }, custom_id: "idioma:en" },
+        { type: 2, style: 1, label: "English", emoji: { name: "🇺🇸" }, custom_id: "idioma:en" },
       ] }],
     }) });
     log.push("mensaje de bienvenida");
@@ -360,7 +368,7 @@ async function botonIdioma(env, i) {
   const roles = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`)).json();
   const rid = await rolesIdioma(env, roles);
   for (const [x, id] of Object.entries(rid)) await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${uid}/roles/${id}`, { method: x === k ? "PUT" : "DELETE" });
-  return json({ type: 4, data: { flags: 64, content: k === "es" ? "¡Listo! Ya ves los canales en español 🇪🇸" : "Done! You can now see the English channels 🇬🇧" } });
+  return json({ type: 4, data: { flags: 64, content: k === "es" ? "¡Listo! Ya ves los canales en español 🇪🇸" : "Done! You can now see the English channels 🇺🇸" } });
 }
 
 // Da el rol de jugador a quien enlaza o entra con Discord, si ya está en el servidor
