@@ -445,6 +445,10 @@ export const PATRONES = [
 ];
 
 export const NOMBRES = {
+  "Abalorio Funesto": "Beads of Ruin",
+  "Tablilla Funesta": "Tablets of Ruin",
+  "Espada Funesta": "Sword of Ruin",
+  "Caldero Funesto": "Vessel of Ruin",
   "Defensa central": "Zagueiro",
   "Volante de contención": "Volante",
   "Volante mixto": "Meio-campista",

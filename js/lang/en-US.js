@@ -260,6 +260,10 @@ export const PATRONES = [
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Abalorio Funesto": "Beads of Ruin",
+  "Tablilla Funesta": "Tablets of Ruin",
+  "Espada Funesta": "Sword of Ruin",
+  "Caldero Funesto": "Vessel of Ruin",
   "Defensa central": "Center back",
   "Volante de contención": "Defensive midfielder",
   "Volante mixto": "Central midfielder",
