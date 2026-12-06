@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060314";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060314";
-import * as GUARDADO from "./guardado.js?v=202612060314";
-import { NOVEDADES } from "./novedades.js?v=202612060314";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060314";
-import { Azar, derivar } from "./azar.js?v=202612060314";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060315";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060315";
+import * as GUARDADO from "./guardado.js?v=202612060315";
+import { NOVEDADES } from "./novedades.js?v=202612060315";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060315";
+import { Azar, derivar } from "./azar.js?v=202612060315";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060314";
-import * as COL from "./coleccion.js?v=202612060314";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060315";
+import * as COL from "./coleccion.js?v=202612060315";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060314";
-import { filtrar, simular } from "./partido.js?v=202612060314";
-import * as NUBE from "./nube.js?v=202612060314";
-import { compartir } from "./compartir.js?v=202612060314";
-import { AVATARES } from "./avatares.js?v=202612060314";
-import * as MUS from "./musica.js?v=202612060314";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060314";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060315";
+import { filtrar, simular } from "./partido.js?v=202612060315";
+import * as NUBE from "./nube.js?v=202612060315";
+import { compartir } from "./compartir.js?v=202612060315";
+import { AVATARES } from "./avatares.js?v=202612060315";
+import * as MUS from "./musica.js?v=202612060315";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060315";
 
 const app = document.getElementById("app");
 
@@ -1705,9 +1705,14 @@ function pokedex(gen) {
 function ajustes() {
   const muestra = [25, 6, 94].map((i) => POR_ID.get(i)).filter(Boolean);
   pantalla(`<h2>Ajustes</h2>
-    <h3>Estilo de sprite</h3><p class="sub">Los estilos antiguos no tienen a todos los Pokémon. Los que falten se muestran con un estilo de respaldo.</p>
-    <div class="estilos">${Object.entries(RUTAS).map(([k, r]) => `<button class="estilo ${CONFIG.estilo === k ? "on" : ""}" data-e="${k}">
-      <div class="muestras">${muestra.map((p) => img(p, "", k)).join("")}</div><span>${r[3]}</span></button>`).join("")}</div>
+    <h3>Estilo de sprite</h3><p class="sub">Los estilos con ⚠ no tienen a todos los Pokémon. Los que falten se ven con un estilo de respaldo.</p>
+    <div class="estilos">${Object.entries(RUTAS).map(([k, r]) => {
+      // Cuántos Pokémon del juego tiene este estilo. Si faltan, una advertencia chica.
+      const i = ESTILOS.indexOf(k), faltan = POOL.filter((p) => !p.sp.includes(i)).length;
+      const aviso = faltan ? `<em class="falta-estilo" title="A ${faltan} Pokémon les falta este sprite y se ven con un estilo de respaldo">⚠ Faltan ${faltan}</em>` : `<em class="completo-estilo" title="Tiene a todos los Pokémon">✓ Todos</em>`;
+      return `<button class="estilo ${CONFIG.estilo === k ? "on" : ""} ${faltan ? "incompleto" : ""}" data-e="${k}">
+      <div class="muestras">${muestra.map((p) => img(p, "", k)).join("")}</div><span>${r[3]}</span>${aviso}</button>`;
+    }).join("")}</div>
     <h3 style="margin-top:18px">Tu club</h3><p class="sub">El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.</p>
     <div class="fila" style="flex-wrap:nowrap;max-width:520px"><input type="text" id="nom-club" maxlength="22" value="${esc(CONFIG.club || "Atlético Paleta")}"><button class="btn acento" id="guardar-club">Guardar</button></div>
     <p class="sub" id="club-ok" style="margin:6px 0 0"></p>
@@ -2152,7 +2157,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060314")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060315")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

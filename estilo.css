@@ -740,3 +740,10 @@ html.oscuro .ll-ronda{color:var(--suave)}
 .aviso.campeon small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
 /* Contorno blanco a los Pokémon del estadio para que resalten sobre la hinchada */
 .escena .pk img{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+/* Estilos de sprite. Advertencia en los que no tienen a todos los Pokémon */
+.estilo{position:relative}
+.estilo em{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:3px;border-radius:999px;padding:1px 8px;width:max-content;margin-left:auto;margin-right:auto}
+.estilo .falta-estilo{background:#fff1cc;color:#7a5200}
+.estilo .completo-estilo{background:#dff3e2;color:#1c5a24}
+html.oscuro .estilo .falta-estilo{background:#3a3214;color:#f3d36a}
+html.oscuro .estilo .completo-estilo{background:#1c3322;color:#9ee0a6}

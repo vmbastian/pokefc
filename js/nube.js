@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612060314";
+import { firebaseConfig } from "./firebase-config.js?v=202612060315";
 
 const V = "13.4.0";
 let fb = null;
@@ -205,3 +205,44 @@ async function emparejar(me, otro) {
     return codigo;
   });
 }
+
+// ----- Torneo LIVE online -----
+// torneos/{codigo}: anfitrión, jugadores (hasta 8), modo (vidas o llave), estado (sala, jugando), semilla y quiénes siguen en automático.
+// torneos/{codigo}/equipos/{ronda}_{uid}: el equipo de cada uno para cada ronda (la ronda 1 es el draft).
+const refTorneo = (c) => fb.F.doc(fb.db, "torneos", c);
+export async function crearTorneo(modo = "vidas") {
+  const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", me = yo();
+  for (let i = 0; i < 5; i++) {
+    const codigo = Array.from({ length: 5 }, () => letras[Math.floor(Math.random() * letras.length)]).join("");
+    const ref = refTorneo(codigo);
+    try {
+      await fb.F.runTransaction(fb.db, async (tx) => {
+        if ((await tx.get(ref)).exists()) throw new Error("ocupado");
+        tx.set(ref, { codigo, modo, estado: "sala", anfitrion: me, jugadores: { [me.uid]: { ...me, orden: Date.now() } },
+          semilla: `torneo-${codigo}-${Date.now()}`, auto: {}, creada: fb.F.serverTimestamp() });
+      });
+      return codigo;
+    } catch (e) { if (e.message !== "ocupado") throw e; }
+  }
+  throw new Error("No se pudo crear la sala");
+}
+export async function unirseTorneo(codigo) {
+  const ref = refTorneo(codigo), me = yo();
+  return fb.F.runTransaction(fb.db, async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists()) return "no-existe";
+    const d = s.data();
+    if (d.jugadores?.[me.uid]) return "ok";
+    if (d.estado !== "sala") return "empezado";
+    if (Object.keys(d.jugadores || {}).length >= 8) return "llena";
+    tx.update(ref, { [`jugadores.${me.uid}`]: { ...me, orden: Date.now() } });
+    return "ok";
+  });
+}
+export const escucharTorneo = (codigo, cb) => fb.F.onSnapshot(refTorneo(codigo), (s) => cb(s.exists() ? s.data() : null));
+export const marcarTorneo = (codigo, campos) => fb.F.updateDoc(refTorneo(codigo), campos);
+export const salirTorneo = (codigo) => fb.F.updateDoc(refTorneo(codigo), { [`jugadores.${sesion().uid}`]: fb.F.deleteField() });
+export const subirEquipoTorneo = (codigo, ronda, eqJSON) =>
+  fb.F.setDoc(fb.F.doc(fb.db, "torneos", codigo, "equipos", `${ronda}_${sesion().uid}`), { uid: sesion().uid, ronda, eq: eqJSON });
+export const escucharEquiposTorneo = (codigo, cb) =>
+  fb.F.onSnapshot(fb.F.collection(fb.db, "torneos", codigo, "equipos"), (s) => cb(s.docs.map((d) => d.data())));
