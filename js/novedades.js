@@ -3,6 +3,8 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
+      "Torneo LIVE. Si el anfitrión cierra la sala, los demás ven un aviso y vuelven a las salas abiertas en vez de quedarse pegados.",
+      "Torneo LIVE. La sala de espera va en dos columnas y con 8 jugadores cabe entera en la pantalla del PC.",
       "13 insignias nuevas y más difíciles (Duelista, Rey del LIVE, Sol del día, Centenario, Pokédex completa y más). Toca una insignia para ver su detalle.",
       "Torneo LIVE en un dispositivo más rápido. Draft de una vez y opción de ver solo los resultados de la ronda.",
       "Pantalla final del Torneo LIVE rediseñada, con el once campeón, la tabla y las estadísticas.",

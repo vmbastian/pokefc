@@ -753,7 +753,17 @@ html.oscuro .estilo .completo-estilo{background:#1c3322;color:#9ee0a6}
 .live-op:hover{box-shadow:0 0 0 2px var(--acento)}
 .live-op img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
 .live-op b{font-family:var(--titulo);font-size:24px}.live-op span{color:var(--suave);font-size:14px}
-.tl-sala{max-width:640px}.tl-sala>.carta{width:100%;text-align:left;margin-top:12px}
+.tl-sala{max-width:980px;width:100%}.tl-sala>.carta{width:100%;text-align:left;margin-top:12px}
+/* Sala de espera en dos columnas: código y formato a la izquierda, jugadores a la derecha. Con 8 jugadores cabe sin scroll en PC */
+.tl-sala-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;width:100%;align-items:start}
+.tl-sala-izq{display:grid;gap:12px}
+.tl-sala-cols .carta{width:100%;text-align:left;margin:0}
+.tl-sala-cols .sala-espera{max-width:none;text-align:center}
+.tl-sala .codigo-sala{font-size:48px;margin:4px 0 10px}
+.tl-sala .tl-jug h3{margin-top:0}
+.tl-sala .tl-lista{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:820px){.tl-sala-cols{grid-template-columns:1fr}}
+@media (max-width:420px){.tl-sala .tl-lista{grid-template-columns:1fr}}
 .tl-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .tl-j{display:flex;align-items:center;gap:8px;background:var(--fondo);border-radius:10px;padding:6px 10px;box-shadow:0 0 0 1px var(--linea)}
 .tl-j img,.tl-ini{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
