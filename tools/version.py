@@ -21,6 +21,7 @@ RUTAS = {
     "duel": ("Duelo con un amigo · Poké FC", "Crea una sala, comparte el código y jueguen online."),
     "collection": ("Mi colección · Poké FC", "Todos los Pokémon que has jugado en Poké FC."),
     "ranking": ("Ranking de hoy · Poké FC", "Los mejores puntajes de la Copa del día."),
+    "ranked": ("Ranked · Poké FC", "Partidas 1 vs 1 contra alguien de tu nivel. Sube de división con tu Elo."),
     "settings": ("Ajustes · Poké FC", None), "account": ("Mi cuenta · Poké FC", None), "credits": ("Créditos · Poké FC", None), "news": ("Novedades · Poké FC", "Lo nuevo en Poké FC, versión por versión."),
     "games": ("Juegos que nos gustan · Poké FC", "Otros juegos de Pokémon que recomendamos."),
     "pokemon": ("Pokémon del día · Poké FC", "Cada día un Pokémon distinto con su ficha de futbolista."),
