@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060312";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060312";
-import * as GUARDADO from "./guardado.js?v=202612060312";
-import { NOVEDADES } from "./novedades.js?v=202612060312";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060312";
-import { Azar, derivar } from "./azar.js?v=202612060312";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060314";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060314";
+import * as GUARDADO from "./guardado.js?v=202612060314";
+import { NOVEDADES } from "./novedades.js?v=202612060314";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060314";
+import { Azar, derivar } from "./azar.js?v=202612060314";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060312";
-import * as COL from "./coleccion.js?v=202612060312";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060314";
+import * as COL from "./coleccion.js?v=202612060314";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060312";
-import { filtrar, simular } from "./partido.js?v=202612060312";
-import * as NUBE from "./nube.js?v=202612060312";
-import { compartir } from "./compartir.js?v=202612060312";
-import { AVATARES } from "./avatares.js?v=202612060312";
-import * as MUS from "./musica.js?v=202612060312";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060312";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060314";
+import { filtrar, simular } from "./partido.js?v=202612060314";
+import * as NUBE from "./nube.js?v=202612060314";
+import { compartir } from "./compartir.js?v=202612060314";
+import { AVATARES } from "./avatares.js?v=202612060314";
+import * as MUS from "./musica.js?v=202612060314";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060314";
 
 const app = document.getElementById("app");
 
@@ -1996,7 +1996,8 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-compartir]");
   if (!b) return;
   const d = PARA_COMPARTIR.get(b.dataset.compartir);
-  if (d.eq) compartir(d.eq, d);
+  if (d.eq) compartir(d.eq, { ...d, rating: (j, c) => ratingEn(j.p, c, j.perfil),
+    trofeo: /campe/i.test(`${d.titulo} ${d.texto}`) && d.eq.trofeo ? trofeoSVG(d.eq.trofeo, { alto: 190 }).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="128" ') : "" });
   else window.open(`https://x.com/intent/post?text=${encodeURIComponent(d.texto)}&url=${encodeURIComponent("https://pokefc.com")}`, "_blank", "noopener");
 });
 
@@ -2151,7 +2152,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060312")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060314")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

@@ -738,3 +738,5 @@ html.oscuro .ll-ronda{color:var(--suave)}
 .pj-prom.alta{background:#2ecc55;color:#0c2a14}.pj-prom.baja{background:#e5484d;color:#fff}
 .aviso.campeon{display:flex;align-items:center;gap:14px;font-size:18px}
 .aviso.campeon small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+/* Contorno blanco a los Pokémon del estadio para que resalten sobre la hinchada */
+.escena .pk img{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 6px rgba(0,0,0,.3))}

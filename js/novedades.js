@@ -3,6 +3,7 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
+      "Imagen para compartir renovada. Cancha completa, lo que rinde cada jugador, la media del equipo y el trofeo si saliste campeón.",
       "Cuatro trofeos nuevos (Esfera, Iniciales, Arcoíris y Ocho Medallas). Cada copa sortea el suyo.",
       "Nota promedio de cada equipo junto a su nombre durante el partido.",
       "Corviknight sube un poco (más ritmo, pase, defensa y físico).",
