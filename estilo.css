@@ -631,3 +631,4 @@ a.sug{text-decoration:none;color:inherit}
 .top-f>span{font-size:20px;text-align:center}.top-f img,.top-f i{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}
 .top-f div{display:flex;flex-direction:column;line-height:1.2}.top-f small{color:var(--suave)}.top-f .v{font-family:var(--titulo);font-size:22px}
 .ya-jugada .alin-rk{max-width:330px}
+.ficha.tinte .rinde small{max-width:110px;text-align:center;line-height:1.1;font-size:11px;text-transform:none;letter-spacing:0}

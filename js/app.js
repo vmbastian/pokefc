@@ -218,7 +218,7 @@ function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", ti
   }
   const col = COLOR_TIPO[p.t[0]] || "#888", col2 = COLOR_TIPO[p.t[1]] || col;
   return `<div class="ficha ${tinte ? "tinte" : ""}" ${tinte ? `style="--t1:${col};--t2:${col2}"` : ""}>
-    <div class="cab">${rinde != null ? `<div class="rinde" title="Lo que rinde en ese puesto"><b>${rinde}</b><small>${rindeEtq}</small></div>` : ""}${img(p)}<div><div class="nom">${esc(p.n)}</div>
+    <div class="cab">${rinde != null ? `<div class="rinde" title="Lo que rinde en ese puesto${rindeEtq ? `: ${rindeEtq}` : ""}"><b>${rinde}</b><small>${rindeEtq}</small></div>` : ""}${img(p)}<div><div class="nom">${esc(p.n)}</div>
       <div class="tipos">${p.t.map(tipoHTML).join("")}</div>
       <div class="meta">${FORMAS_ES[p.f] || p.f} · ${p.h} m · ${p.w} kg</div></div></div>
     <div class="cuerpo">
@@ -1443,7 +1443,7 @@ async function datoPokedex(id) {
 function pokemonDia() {
   const p = pokemonDelDia("vitrina"), [rol, v] = Object.entries(p.aj).sort((a, b) => b[1] - a[1])[0];
   pantalla(`<div class="centrado"><h2>Pokémon del día</h2><p class="sub">Hoy le toca a ${esc(p.n)}. En la cancha rinde ${v} como ${NOMBRE_ROL[rol] || rol}.</p></div>
-    <div class="pd-dia">${fichaHTML(p, { rinde: v, rindeEtq: rol, tinte: true })}</div>
+    <div class="pd-dia">${fichaHTML(p, { rinde: v, rindeEtq: NOMBRE_ROL[rol] || rol, tinte: true })}</div>
     <div class="fila" style="justify-content:center;margin-top:14px"><button class="btn acento" id="ir-pd">Más juegos</button><button class="btn sec" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio; $("#ir-pd").onclick = () => ir("games");
   datoPokedex(p.id).then((t) => { if (t && $(".pd-dia")) $(".pd-dia").insertAdjacentHTML("afterbegin", `<p class="dato-pkdx">“${esc(t)}”</p>`); });
