@@ -13,6 +13,12 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["live", "Una sola sala a la vez. Al entrar a otra sala o ir a otra página, la anterior se apaga entera y ya no pelean por la pantalla."],
+      ["live", "Botón Abandonar torneo (también en el draft). Tu equipo sigue en automático y la sala no te vuelve a meter sola."],
+      ["live", "Ya no se queda pegado en Esperando que terminen los partidos. Puedes ver los resultados altiro y al minuto y medio salen solos."],
+      ["live", "El reloj ya no se queda en 0 eligiendo por ti. Hay plazos separados para mirar los resultados y para elegir la recompensa."],
+      ["live", "En el modo con vidas ya no te toca el mismo rival dos rondas seguidas, ni la CPU dos veces seguidas."],
+      ["live", "Los que miran un partido salen en la grada como hinchas neutrales, con su entrenador."],
     ],
   },
   {
