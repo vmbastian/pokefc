@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060242";
-import * as GUARDADO from "./guardado.js?v=202612060242";
-import { NOVEDADES } from "./novedades.js?v=202612060242";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060242";
-import { Azar, derivar } from "./azar.js?v=202612060242";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060243";
+import * as GUARDADO from "./guardado.js?v=202612060243";
+import { NOVEDADES } from "./novedades.js?v=202612060243";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060243";
+import { Azar, derivar } from "./azar.js?v=202612060243";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060242";
-import * as COL from "./coleccion.js?v=202612060242";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060243";
+import * as COL from "./coleccion.js?v=202612060243";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060242";
-import { filtrar, simular } from "./partido.js?v=202612060242";
-import * as NUBE from "./nube.js?v=202612060242";
-import { compartir } from "./compartir.js?v=202612060242";
-import { AVATARES } from "./avatares.js?v=202612060242";
-import * as MUS from "./musica.js?v=202612060242";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060242";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060243";
+import { filtrar, simular } from "./partido.js?v=202612060243";
+import * as NUBE from "./nube.js?v=202612060243";
+import { compartir } from "./compartir.js?v=202612060243";
+import { AVATARES } from "./avatares.js?v=202612060243";
+import * as MUS from "./musica.js?v=202612060243";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060243";
 
 const app = document.getElementById("app");
 
@@ -1074,6 +1074,7 @@ async function copa(delDia = false, rean = null) {
       // Ya jugada: cuenta regresiva, tu equipo de hoy, el top del ranking y otras cosas para hacer
       const fin = Date.UTC(...fecha.split("-").map((x, i) => +x - (i === 1 ? 1 : 0))) + 864e5;
       const eqHoy = hecha.alin ? equipoDesdeCorta(hecha.alin, hecha.equipo) : null;
+      MUS.tocar(["copa-dia", "menu"]);
       pantalla(`<div class="ya-jugada"><div class="carta">${cabezaArmar(`Copa del día · ${fecha}`)}
           <div class="ya-res"><div><small>Tu resultado</small><b>${hecha.enCurso ? "—" : hecha.puntaje}</b><span>${hecha.enCurso ? "La dejaste a medias" : "puntos"}</span></div>
             <div><small>La próxima copa sale en</small><b id="cuenta">--:--:--</b><span>Una por día, la misma para todos</span></div></div>
@@ -1089,7 +1090,9 @@ async function copa(delDia = false, rean = null) {
         el.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((x) => String(x).padStart(2, "0")).join(":");
       };
       const t = setInterval(tic, 1000); tic();
-      if (NUBE.nubeActiva()) NUBE.rankingCopaDia(fecha, 5).then((f) => {
+      // La sesión puede tardar en estar lista si se entró directo a /daycup: se reintenta una vez
+      const top = () => NUBE.rankingCopaDia(fecha, 5).catch(() => new Promise((r) => setTimeout(r, 1500)).then(() => NUBE.rankingCopaDia(fecha, 5)));
+      if (NUBE.nubeActiva()) top().then((f) => {
         const el = $("#top-hoy"); if (!el) return;
         el.innerHTML = f.length ? f.map((r, i) => `<div class="top-f"><span>${["🥇", "🥈", "🥉"][i] || i + 1}</span>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : "<i></i>"}<div><b>${esc(r.nombre)}</b><small>${esc(r.equipo)}</small></div><b class="v">${r.puntaje}</b></div>`).join("") : `<p class="sub">Todavía nadie juega la copa de hoy.</p>`;
       }).catch(() => { const el = $("#top-hoy"); if (el) el.innerHTML = `<p class="sub">No se pudo cargar el ranking.</p>`; });
@@ -2065,7 +2068,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060242")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060243")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
