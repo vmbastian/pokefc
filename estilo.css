@@ -934,3 +934,32 @@ html.oscuro .obj-chip.usado em,html.oscuro .obj-ficha .mejora,html.oscuro .obj-r
 .seg button+button{border-left:1px solid var(--linea)}
 .seg button.on{background:var(--acento);color:#231a00}
 .obj-ficha .item-ico{width:22px;height:22px}
+
+/* Evoluciones de un canterano en la ficha */
+.evos{margin:6px 0 10px;border-radius:10px;background:color-mix(in srgb,var(--fondo) 70%,transparent);box-shadow:0 0 0 1px var(--linea)}
+.evos summary{cursor:pointer;padding:7px 12px;font-weight:600;font-size:14px;color:var(--tinta);list-style:none;display:flex;align-items:center;gap:6px}
+.evos summary::-webkit-details-marker{display:none}
+.evos summary::before{content:"▸";transition:transform .15s}.evos[open] summary::before{transform:rotate(90deg)}
+.evo-etapa{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);padding:4px 12px 0}
+.evo-it{display:flex;align-items:center;gap:10px;padding:6px 12px}
+.evo-it img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;flex:none}
+.evo-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.evo-txt small{color:var(--suave);font-size:12px}
+.evo-txt .tipos .tipo{font-size:10px;padding:1px 6px}
+.evo-mejor{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.evo-aj{font-size:12px;font-weight:700;background:var(--carta);border-radius:6px;padding:1px 6px;box-shadow:0 0 0 1px var(--linea);white-space:nowrap}
+
+/* Torneo LIVE: espera con un panel por entrenador */
+.tl-espera{max-width:1000px;width:100%}
+.tl-paneles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;width:100%;margin-top:10px}
+.tl-panel{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--carta);border-radius:14px;padding:14px 10px 12px;box-shadow:0 0 0 1px var(--linea)}
+.tl-panel.yo{box-shadow:0 0 0 2px var(--acento)}
+.tl-panel .tl-foto,.tl-panel .tl-ini{width:52px;height:52px;font-size:20px}
+.tl-panel b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-p-est{font-size:13px;color:var(--suave);font-weight:600}
+.tl-p-est.ok{color:#1f8a3a}.tl-p-est.auto{color:#b07800}.tl-p-est.fuera{color:#c33}
+html.oscuro .tl-p-est.ok{color:#5fd07a}html.oscuro .tl-p-est.auto{color:#f0c040}html.oscuro .tl-p-est.fuera{color:#ff7b7b}
+.tl-p-barra{width:100%;height:6px;border-radius:99px;background:var(--linea);overflow:hidden}
+.tl-p-barra i{display:block;height:100%;border-radius:99px;background:var(--acento);transition:width .4s}
+.tl-panel.listo .tl-p-barra i{background:#2ecc55}
+.tl-p-reloj{font-family:var(--titulo);font-size:18px;font-weight:700;color:var(--tinta)}.tl-p-reloj.urge{color:#e5484d}
+.crono-fijo{position:fixed;top:84px;right:18px;z-index:60}
