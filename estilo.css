@@ -811,3 +811,15 @@ button.insignia:hover{box-shadow:0 0 0 2px var(--acento)}
 .tl-col-cancha .cancha{max-height:min(70vh,640px);margin:0 auto}
 @media (max-width:820px){.tl-fila{grid-template-columns:1fr}}
 .tl-final .est-liga{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+/* Celular. La barra cabe en el ancho y nada empuja la página hacia el lado (evita el zoom out) */
+html,body{overflow-x:clip;max-width:100%}
+@media (max-width:640px){
+  .top{padding:8px 10px;gap:6px}
+  .cuenta,.cuenta-in{gap:4px}
+  .vol-head input{display:none}
+  .cuenta .btn{padding:6px 9px;font-size:12px}
+  .bandera{padding:2px;font-size:22px}
+  .rueda{padding:2px}.rueda svg{width:24px;height:24px}
+  .btn-tema{width:36px;height:36px}.btn-tema img{width:34px;height:34px}
+}
+@media (max-width:380px){.top .logo-pfc{font-size:22px}.discord-link{padding:6px 7px}}
