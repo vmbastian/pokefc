@@ -24,9 +24,9 @@ Las salas de duelo, los torneos LIVE y la cola llevan un campo `expira`.
 | `torneos` | 24 horas | el latido del anfitrión en la sala |
 | `torneos/*/equipos` y `privado` | 3 días, o cuando vence su torneo | no se renueva |
 
-El TTL de Firestore pide facturación activa y el proyecto está en el plan gratis, así que la limpieza la hacen los jugadores. Una vez por sesión, al abrir la cola o la lista de salas del Torneo LIVE, el juego borra hasta 10 documentos vencidos de cada tipo (`barrer()` en `js/nube.js`). Las reglas solo dejan borrar lo vencido. Los documentos antiguos sin `expira` cuentan como vencidos si se crearon hace más de 2 días (la cola, si no tiene latido hace una hora).
+El TTL de Firestore pide facturación activa y el proyecto está en el plan gratis, así que la limpieza la hace el Worker de Cloudflare (`limpiarVencidos` en `worker/auth.js`). Con el activador cron `17 * * * *` corre cada hora y, con la cuenta de servicio `FIREBASE_SA`, borra lo vencido junto con los equipos y la clave de cada torneo. Los documentos antiguos sin `expira` cuentan como vencidos si se crearon hace más de 2 días (la cola, si no tiene latido hace una hora). Las reglas no cambian.
 
-Si algún día el proyecto pasa al plan Blaze, se pueden crear políticas TTL con el campo `expira` en Firestore, Time-to-live (TTL), para `cola`, `salas`, `torneos`, `equipos` y `privado`. El barrido puede quedarse igual.
+Si algún día el proyecto pasa al plan Blaze, se pueden crear políticas TTL con el campo `expira` para `cola`, `salas`, `torneos`, `equipos` y `privado`, y quitar el cron.
 
 ## Partir desde cero
 

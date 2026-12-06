@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612061347";
+import { firebaseConfig } from "./firebase-config.js?v=202612061357";
 
 const V = "13.4.0";
 let fb = null;
@@ -121,36 +121,10 @@ export async function rankingCopaDia(fecha, n = 25) {
 
 // ----- Salas online (duelos entre amigos) -----
 // salas/{codigo}: anfitrión, invitado, semilla y el equipo de cada uno cuando termina su draft.
-// Limpieza. Cada documento online lleva "expira". El plan gratis no tiene TTL, así que los mismos jugadores
-// barren lo vencido (las reglas solo dejan borrar lo que ya venció). Ver firebase/README.md.
+// Limpieza. Cada documento online lleva "expira". El Worker de Cloudflare borra lo vencido cada hora
+// (worker/auth.js, limpiarVencidos). Ver firebase/README.md.
 const MIN = 60000, HORA = 60 * MIN, DIA = 24 * HORA;
 const expira = (ms) => fb.F.Timestamp.fromMillis(Date.now() + ms);
-let barrido = false;
-// Una vez por sesión, al abrir la cola o la lista de salas, borra unos pocos documentos vencidos
-function barrer() {
-  if (barrido || !sesion()) return;
-  barrido = true;
-  setTimeout(async () => {
-    const F = fb.F, ahora = F.Timestamp.now(), hace2d = F.Timestamp.fromMillis(Date.now() - 2 * DIA);
-    const buscar = (col, campo, limite) => F.getDocs(F.query(F.collection(fb.db, col), F.where(campo, "<", limite), F.limit(10)))
-      .then((s) => s.docs).catch(() => []);
-    const borrar = (ref) => F.deleteDoc(ref).catch(() => {});
-    try {
-      // Salas y torneos vencidos, más los antiguos que todavía no tienen "expira" (se usa "creada")
-      const salas = [...await buscar("salas", "expira", ahora), ...await buscar("salas", "creada", hace2d)];
-      await Promise.all(salas.map((d) => borrar(d.ref)));
-      const torneos = [...await buscar("torneos", "expira", ahora), ...await buscar("torneos", "creada", hace2d)];
-      for (const t of torneos) {
-        // Primero lo de adentro (el TTL ni el borrado de Firestore borran subcolecciones)
-        const eqs = await F.getDocs(F.collection(fb.db, "torneos", t.id, "equipos")).then((s) => s.docs).catch(() => []);
-        await Promise.all([...eqs.map((d) => borrar(d.ref)), borrar(F.doc(fb.db, "torneos", t.id, "privado", "clave"))]);
-        await borrar(t.ref);
-      }
-      const cola = [...await buscar("cola", "expira", ahora), ...await buscar("cola", "ts", Date.now() - HORA)];
-      await Promise.all(cola.map((d) => borrar(d.ref)));
-    } catch (e) { /* la limpieza nunca molesta al juego */ }
-  }, 3000);
-}
 const yo = () => { const u = sesion(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: u.photoURL || "" }; };
 export async function crearSala(modo = "normal") {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -191,7 +165,6 @@ export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas
 const VIGENCIA_COLA = 45000;   // una entrada sin latido por 45 s se ignora
 export function buscarRival(alEsperar = () => {}) {
   const me = yo(), refYo = fb.F.doc(fb.db, "cola", me.uid);
-  barrer();
   let cancelado = false, latido = null, reintento = null, dejar = null;
   const limpiar = () => { clearInterval(latido); clearInterval(reintento); dejar?.(); };
   const promesa = new Promise(async (ok, mal) => {
@@ -289,7 +262,6 @@ export async function unirseTorneo(codigo, { clave = "", foto2 = "" } = {}) {
 }
 // Salas abiertas: en espera y con el anfitrión presente (latido de los últimos 70 segundos)
 export function escucharSalasAbiertas(cb) {
-  barrer();
   const q = fb.F.query(fb.F.collection(fb.db, "torneos"), fb.F.where("estado", "==", "sala"), fb.F.limit(40));
   return fb.F.onSnapshot(q, (s) => cb(s.docs.map((d) => d.data()).filter((d) => Date.now() - (d.ts || 0) < 70000)
     .sort((a, b) => (a.privada - b.privada) || (b.ts - a.ts))), () => cb(null));

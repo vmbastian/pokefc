@@ -5,17 +5,6 @@ service cloud.firestore {
     // Cuenta de verdad (los invitados anónimos solo pueden jugar duelos)
     function cuenta() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
 
-    // Limpieza. Cualquier sesión puede borrar un documento vencido (por "expira", o por "creada" hace más de 2 días
-    // en los antiguos que no tienen "expira"). El plan gratis no tiene TTL, así que los jugadores barren.
-    function vencido(d) {
-      return ('expira' in d && d.expira is timestamp && d.expira < request.time)
-        || (!('expira' in d) && 'creada' in d && d.creada is timestamp && d.creada < request.time - duration.value(2, 'd'));
-    }
-    function torneoVencido(codigo) {
-      return !exists(/databases/$(database)/documents/torneos/$(codigo))
-        || vencido(get(/databases/$(database)/documents/torneos/$(codigo)).data);
-    }
-
     // Datos de cada jugador (su colección). Solo el dueño los lee y escribe.
     match /usuarios/{uid} {
       allow read, write: if cuenta() && request.auth.uid == uid;
@@ -33,7 +22,7 @@ service cloud.firestore {
         || (resource.data.invitado != null && request.auth.uid == resource.data.invitado.uid)
         || (resource.data.invitado == null && request.resource.data.invitado.uid == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invitado'])));
-      allow delete: if request.auth != null && vencido(resource.data);
+      allow delete: if false;
     }
 
     // Torneo LIVE online. Lo crea alguien con cuenta. Cualquiera con sesión entra mientras está en sala y hay cupo (hasta 8).
@@ -56,13 +45,12 @@ service cloud.firestore {
                 || request.auth.uid in resource.data.jugadores
                 || hashing.sha256(request.resource.data.jugadores[request.auth.uid].pase).toHexString().lower()
                    == get(/databases/$(database)/documents/torneos/$(codigo)/privado/clave).data.h)));
-      allow delete: if request.auth != null && vencido(resource.data);
+      allow delete: if false;
       // Huella de la clave de una sala privada. Solo el anfitrión la crea y nadie la puede leer.
       match /privado/{doc} {
         allow read: if false;
         allow create: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/torneos/$(codigo)).data.anfitrion.uid;
-        allow update: if false;
-        allow delete: if request.auth != null && (vencido(resource.data) || torneoVencido(codigo));
+        allow update, delete: if false;
       }
       // El equipo de cada ronda. Solo los jugadores del torneo, y cada uno el suyo.
       match /equipos/{id} {
@@ -70,7 +58,7 @@ service cloud.firestore {
         allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid
           && id == string(request.resource.data.ronda) + '_' + request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/torneos/$(codigo)).data.jugadores;
-        allow delete: if request.auth != null && (vencido(resource.data) || torneoVencido(codigo));
+        allow delete: if false;
       }
     }
 
@@ -78,10 +66,7 @@ service cloud.firestore {
     // Otro jugador solo puede marcar la sala en una entrada que sigue esperando.
     match /cola/{uid} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.auth.uid == uid;
-      // Cada uno borra su entrada, y cualquiera borra una vencida (o sin latido hace más de una hora)
-      allow delete: if request.auth != null && (request.auth.uid == uid || vencido(resource.data)
-        || (resource.data.ts is int && resource.data.ts < request.time.toMillis() - 3600000));
+      allow create, delete: if request.auth != null && request.auth.uid == uid;
       allow update: if request.auth != null && (request.auth.uid == uid
         || (resource.data.sala == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sala'])));
     }
