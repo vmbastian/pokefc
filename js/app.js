@@ -1,18 +1,18 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import * as GUARDADO from "./guardado.js?v=202612052114";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052114";
-import { Azar, derivar } from "./azar.js?v=202612052114";
+import * as GUARDADO from "./guardado.js?v=202612052143";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052143";
+import { Azar, derivar } from "./azar.js?v=202612052143";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052114";
-import * as COL from "./coleccion.js?v=202612052114";
+  autoAsignar, mejorar } from "./base.js?v=202612052143";
+import * as COL from "./coleccion.js?v=202612052143";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052114";
-import { filtrar, simular } from "./partido.js?v=202612052114";
-import * as NUBE from "./nube.js?v=202612052114";
-import { compartir } from "./compartir.js?v=202612052114";
-import { AVATARES } from "./avatares.js?v=202612052114";
-import * as MUS from "./musica.js?v=202612052114";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052114";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052143";
+import { filtrar, simular } from "./partido.js?v=202612052143";
+import * as NUBE from "./nube.js?v=202612052143";
+import { compartir } from "./compartir.js?v=202612052143";
+import { AVATARES } from "./avatares.js?v=202612052143";
+import * as MUS from "./musica.js?v=202612052143";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052143";
 
 const app = document.getElementById("app");
 
@@ -146,6 +146,39 @@ function fichaHTML(p, { botones = "", nota = "" } = {}) {
     </div></div>`;
 }
 
+// Ficha flotante con las estadísticas de cada Pokémon al pasar el mouse
+let FICHAS = [];
+const regFicha = (jug, casilla) => FICHAS.push({ jug, casilla }) - 1;
+function fichaFlotante({ jug, casilla }) {
+  const p = jug.p, a = p.a || {};
+  const barras = Object.entries(ATRIB_ES).map(([k, n]) => {
+    const v = Math.round(a[k] || 0), col = v >= 80 ? "#1f8a3a" : v >= 65 ? "#e0a800" : "#c33";
+    return `<div class="tf-a"><span>${n}</span><i><b style="width:${Math.min(100, v)}%;background:${col}"></b></i><em>${v}</em></div>`;
+  }).join("");
+  const mejores = Object.entries(p.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 3)
+    .map(([r, v]) => `<span class="tf-p">${r} ${v}</span>`).join("");
+  const aqui = casilla ? `<div class="tf-aqui">En ${casilla.etq}: <b>${ratingEn(p, casilla, jug.perfil)}</b></div>` : "";
+  const obj = jug.obj ? `<div class="tf-obj">${iconoObjeto(jug.obj)} ${esc(OBJETOS[jug.obj].n)}</div>` : "";
+  return `<div class="tf-cab">${img(p)}<div><b>${esc(p.n)}</b><small>${(p.t || []).map((t) => TIPOS_ES[t] || t).join(" · ")}</small></div></div>
+    ${aqui}${barras}<div class="tf-mej">Mejores puestos ${mejores}</div>${obj}`;
+}
+{
+  let tip = null;
+  document.addEventListener("mouseover", (e) => {
+    const el = e.target.closest && e.target.closest("[data-ficha]");
+    if (!el) { if (tip) { tip.remove(); tip = null; } return; }
+    const f = FICHAS[+el.dataset.ficha];
+    if (!f) return;
+    if (!tip) { tip = document.createElement("div"); tip.className = "tip-ficha"; document.body.appendChild(tip); }
+    tip.innerHTML = fichaFlotante(f);
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = r.right + 10; if (x + w > innerWidth - 8) x = r.left - w - 10;
+    let y = r.top + r.height / 2 - h / 2; y = Math.max(8, Math.min(innerHeight - h - 8, y));
+    tip.style.left = `${Math.max(8, x)}px`; tip.style.top = `${y}px`;
+  });
+  document.addEventListener("scroll", () => { if (tip) { tip.remove(); tip = null; } }, true);
+}
+
 function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } = {}) {
   const lineas = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
     <div class="l" style="left:calc(50% - 15%);width:30%;aspect-ratio:1;top:50%;transform:translateY(-50%);border-radius:50%"></div>
@@ -155,7 +188,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } 
     if (c.jug) {
       const r = ratingEn(c.jug.p, c, c.jug.perfil);
       const obj = c.jug.obj ? ` · ${OBJETOS[c.jug.obj].n}` : "";
-      return `<div class="slot" style="${pos}" title="${esc(c.jug.p.n)}${obj}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, 'class="item-slot"') : ""}<div class="base" style="background:${colorBase}"></div>
+      return `<div class="slot" style="${pos}" data-ficha="${regFicha(c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, 'class="item-slot"') : ""}<div class="base" style="background:${colorBase}"></div>
         <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num">${c.etq} ${r}</span></div>`;
     }
     const puede = clic && oferta && c.rol !== "POR";
@@ -168,7 +201,7 @@ function canchaHTML(eq, { oferta = null, clic = false, colorBase = "var(--a)" } 
 const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt" title="${esc(eq.dt || "")}">${imgEntrenador(eq.entrenador)}<span>DT ${esc(eq.dt || "")}</span>${artistaDe(eq.entrenador) ? `<small class="by">by ${esc(artistaDe(eq.entrenador))}</small>` : ""}</div>` : ""}
   <b style="font-size:14px">Banca</b>${Array.from({ length: TAM_BANCA }, (_, i) => {
   const b = eq.banca[i];
-  return `<div class="s" title="${b ? esc(b.p.n) : "Libre"}">${b ? img(b.p) : ""}</div>`;
+  return `<div class="s" ${b ? `data-ficha="${regFicha(b, null)}"` : `title="Libre"`}>${b ? img(b.p) : ""}</div>`;
 }).join("")}</div>`;
 
 function overlay(titulo, texto, boton = "Estoy listo") {
@@ -773,10 +806,10 @@ async function ligaBebe(rean = null) {
     const rng = new Azar();
     const { nombre, formacion } = await armarEquipo("Liga Bebé");
     const eq0 = miEntrenador(nuevoEquipo(nombre, formacion));
-    eq0.soloBebes = true;
+    eq0.soloBebes = true; eq0.piedras = 1;
     const usados = new Set();
     await draftCompletoUI(eq0, usados, () => rng,
-      `<div class="aviso">Liga Bebé. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o cuando suman 3 partidos.</div>`);
+      `<div class="aviso">Liga Bebé. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o cuando suman 3 partidos. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.</div>`);
     region = rng.choice(REGIONES);
     eq0.ligaRegion = region;
     equipos = [eq0, ...sortearClubes(rng, 4, region).map((c) => equipoClub(c, rng, usados, 1, { soloBebes: true }))];
@@ -823,6 +856,20 @@ async function ligaBebe(rean = null) {
         GUARDADO.guardar("liga", { ...inicioFecha, contado: f });
         const extra = propias.map((e) => `<div class="aviso evo">${img(e.despues, 'style="width:48px;height:48px;vertical-align:middle"')} ${esc(e.texto)}</div>`).join("") + insigniasHTML(nuevas);
         await verPartido(res, equipos[a], equipos[b], { titulo: `Fecha ${f + 1}`, extraFinal: extra });
+        // Piedra Eterna: el jugador puede frenar una evolución que no le conviene
+        for (const e of propias) {
+          if (!(eq.piedras > 0)) break;
+          const cas = eq.casillas.find((c) => c.jug === e.jug);
+          const cmp = cas ? `<p class="sub">En ${cas.etq} rinde <b>${ratingEn(e.antes, cas, e.jug.perfil)}</b> como ${esc(e.antes.n)} y <b>${ratingEn(e.despues, cas, e.jug.perfil)}</b> como ${esc(e.despues.n)}.</p>` : "";
+          const frenar = await new Promise((ok) => {
+            pantalla(`<h2>¡${esc(e.antes.n)} está evolucionando!</h2>
+              <div class="evo-elige"><div>${img(e.antes, 'style="width:120px;height:120px"')}<b>${esc(e.antes.n)}</b></div><span>➜</span><div>${img(e.despues, 'style="width:120px;height:120px"')}<b>${esc(e.despues.n)}</b></div></div>
+              ${cmp}<p class="sub">Te queda ${eq.piedras} Piedra Eterna. Si la usas, ${esc(e.antes.n)} no volverá a evolucionar en esta liga.</p>
+              <div class="fila"><button class="btn acento" id="evo-si">Evolucionar</button><button class="btn sec" id="evo-no">Usar Piedra Eterna</button></div>`);
+            $("#evo-si").onclick = () => ok(false); $("#evo-no").onclick = () => ok(true);
+          });
+          if (frenar) { e.jug.p = e.antes; e.jug.eterna = true; eq.piedras--; }
+        }
       }
     }
     COL.registrarEquipo(col, eq); COL.guardar(col);
@@ -1370,7 +1417,7 @@ document.getElementById("ir-inicio").onclick = () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052114")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052143")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
