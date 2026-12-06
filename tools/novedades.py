@@ -1,12 +1,15 @@
 """Cierra la versión de las novedades al publicar (9:00, 15:00 y 21:00 de Chile).
 
-Uso: python3 tools/novedades.py   (después de mezclar los PRs de la tanda, antes de tools/version.py)
+Uso: python3 tools/novedades.py [--mano]   (después de mezclar los PRs de la tanda, antes de tools/version.py)
+
+- Publicación de horario (9:00, 15:00, 21:00) sube el tercer número (1.4 -> 1.4.1 -> 1.4.2).
+- Con --mano (publicación que Bastián pide a mano) sube el segundo (1.4.2 -> 1.5).
 
 - Si la primera entrada de docs/js/novedades.js no tiene versión y trae cambios, le pone el número
   siguiente (1.2 -> 1.3) y la fecha y hora (HH:MM:SS) de Chile. Si no tiene título, arma uno con sus secciones.
 - Luego deja arriba una entrada vacía nueva, donde los hilos agregan lo próximo.
 - Si la primera entrada está vacía no hace nada (no hubo cambios visibles en la tanda)."""
-import re, pathlib, datetime
+import re, pathlib, datetime, sys
 from zoneinfo import ZoneInfo
 
 archivo = pathlib.Path(__file__).resolve().parent.parent / "docs" / "js" / "novedades.js"
@@ -30,8 +33,9 @@ if not cambios:
     raise SystemExit(0)
 
 anterior = next((e.group(1) for e in entradas[1:] if e.group(1)), "1.0")
-mayor, menor = anterior.split(".")
-nueva = f"{mayor}.{int(menor) + 1}"
+partes = (anterior.split(".") + ["0", "0"])[:3]
+mayor, menor, parche = partes[0], int(partes[1]), int(partes[2])
+nueva = f"{mayor}.{menor + 1}" if "--mano" in sys.argv[1:] else f"{mayor}.{menor}.{parche + 1}"
 ahora = datetime.datetime.now(ZoneInfo("America/Santiago"))
 hoy, hora = ahora.strftime("%Y-%m-%d"), ahora.strftime("%H:%M:%S")
 
