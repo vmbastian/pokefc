@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612060203";
+import { firebaseConfig } from "./firebase-config.js?v=202612060206";
 
 const V = "13.4.0";
 let fb = null;
@@ -152,4 +152,6 @@ export async function unirseSala(codigo) {
 }
 export const escucharSala = (codigo, cb) => fb.F.onSnapshot(fb.F.doc(fb.db, "salas", codigo), (s) => cb(s.exists() ? s.data() : null));
 export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [`equipos.${sesion().uid}`]: eqJSON });
+// Marca un campo de la sala (listos para empezar, votos de velocidad)
+export const marcarSala = (codigo, ruta, valor) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [ruta]: valor });
 export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { equipos: {}, revancha: n, semilla: `duelo-${codigo}-${Date.now()}` });

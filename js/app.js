@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060203";
-import * as GUARDADO from "./guardado.js?v=202612060203";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060203";
-import { Azar, derivar } from "./azar.js?v=202612060203";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060206";
+import * as GUARDADO from "./guardado.js?v=202612060206";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060206";
+import { Azar, derivar } from "./azar.js?v=202612060206";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612060203";
-import * as COL from "./coleccion.js?v=202612060203";
+  autoAsignar, mejorar } from "./base.js?v=202612060206";
+import * as COL from "./coleccion.js?v=202612060206";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060203";
-import { filtrar, simular } from "./partido.js?v=202612060203";
-import * as NUBE from "./nube.js?v=202612060203";
-import { compartir } from "./compartir.js?v=202612060203";
-import { AVATARES } from "./avatares.js?v=202612060203";
-import * as MUS from "./musica.js?v=202612060203";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060203";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060206";
+import { filtrar, simular } from "./partido.js?v=202612060206";
+import * as NUBE from "./nube.js?v=202612060206";
+import { compartir } from "./compartir.js?v=202612060206";
+import { AVATARES } from "./avatares.js?v=202612060206";
+import * as MUS from "./musica.js?v=202612060206";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060206";
 
 const app = document.getElementById("app");
 
@@ -349,7 +349,7 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null) {
     }
     let oferta = eq.pend || nuevaOferta(POOL, eq, usados, rngDe);
     eq.pend = oferta; guardar?.();
-    const listo = () => { delete eq.pend; usados.add(oferta.id); resolver(); };
+    const listo = () => { delete eq.pend; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
     const render = () => {
       const titular = libres(eq).length > 0;
       const botones = titular
@@ -359,8 +359,16 @@ function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null) {
            <button class="btn sec" id="cambiar" ${eq.rerolls > 0 ? "" : "disabled"}>Cambiar (${eq.rerolls})</button>`;
       const instr = titular ? "Toca una casilla de la cancha para ponerlo ahí. El número de cada casilla es lo que rendiría en ese puesto."
         : `Ahora la banca. Suplente ${eq.banca.length + 1} de ${TAM_BANCA}.`;
+      // Pokémon con formas (Rotom): se elige la forma antes de ponerlo
+      const baseF = POR_ID.get(oferta.base || oferta.id);
+      const formas = baseF?.formas ? [baseF.id, ...baseF.formas].map((i) => POR_ID.get(i)).filter(Boolean) : [];
+      const elegirForma = formas.length ? `<div class="formas-el"><span>Forma</span>${formas.map((f) =>
+        `<button class="forma-btn ${f.id === oferta.id ? "on" : ""}" data-forma="${f.id}" title="${esc(f.n)}">${img(f)}</button>`).join("")}</div>` : "";
       pantalla(`${encabezado}<div class="draft"><div>${canchaHTML(eq, { oferta, clic: titular })}${bancaHTML(eq)}</div>
-        <div><h2>${esc(eq.nombre)}</h2><p class="sub">${instr}</p>${fichaHTML(oferta, { botones })}</div></div>`);
+        <div><h2>${esc(eq.nombre)}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones })}</div></div>`);
+      $$("[data-forma]").forEach((b) => (b.onclick = () => {
+        oferta = eq.pend = evolucionarA(oferta, POR_ID.get(+b.dataset.forma)); guardar?.(); render();
+      }));
       $$("[data-slot]").forEach((b) => (b.onclick = () => { colocar(eq, +b.dataset.slot, oferta); listo(); }));
       const bb = $("#banca");
       if (bb) bb.onclick = () => { aBanca(eq, oferta); listo(); };
@@ -561,7 +569,8 @@ function panelesEnVivo(res, A, B) {
 }
 
 // etiquetas: texto junto al nombre de cada equipo (por ejemplo las vidas en la Copa en vivo)
-async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "", etiquetas = null } = {}) {
+async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "", etiquetas = null, sync = null } = {}) {
+  if (sync) CONFIG.velocidad = 1;   // en un duelo los dos parten en x1
   const esFinal = /^Final/.test(titulo);
   MUS.tocar(esFinal ? ["final", "partido"] : B.lider ? ["partido-lider", "partido"] : "partido");
   const lineas = filtrar(res.lineas, CONFIG.detalle);
@@ -584,8 +593,26 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "",
   };
   const animar = animador(res, A, B);
   const ctl = { saltar: false };
-  $$("[data-v]").forEach((b) => (b.onclick = () => { CONFIG.velocidad = +b.dataset.v; guardarConfig(); $$("[data-v]").forEach((x) => x.classList.toggle("on", x === b)); }));
-  $("#saltar").onclick = () => { ctl.saltar = true; };
+  if (sync) {
+    // Duelo: cada botón es un voto. Se aplica cuando los dos votan lo mismo.
+    $(".controles").insertAdjacentHTML("beforeend", `<span class="voto-info" id="voto-info">La velocidad cambia cuando los dos eligen la misma.</span>`);
+    $$("[data-v]").forEach((b) => (b.onclick = () => sync.votar(b.dataset.v)));
+    $("#saltar").onclick = () => sync.votar("saltar");
+    sync.escuchar((mio, suyo) => {
+      $$("[data-v], #saltar").forEach((x) => {
+        const v = x.dataset.v || "saltar";
+        x.classList.toggle("voto", mio === v); x.classList.toggle("voto-rival", suyo === v);
+      });
+      $("#voto-info").textContent = suyo && suyo !== mio ? `Tu rival quiere ${suyo === "saltar" ? "saltar al final" : `x${suyo}`}.` : "La velocidad cambia cuando los dos eligen la misma.";
+      if (mio && mio === suyo) {
+        if (mio === "saltar") ctl.saltar = true;
+        else { CONFIG.velocidad = +mio; $$("[data-v]").forEach((x) => x.classList.toggle("on", x.dataset.v === mio)); }
+      }
+    });
+  } else {
+    $$("[data-v]").forEach((b) => (b.onclick = () => { CONFIG.velocidad = +b.dataset.v; guardarConfig(); $$("[data-v]").forEach((x) => x.classList.toggle("on", x === b)); }));
+    $("#saltar").onclick = () => { ctl.saltar = true; };
+  }
   const cont = $("#relato"), resEl = $("#res"), reloj = $("#reloj");
   const goles = { A: 0, B: 0 };
   let relojMin = 0;
@@ -754,14 +781,25 @@ async function duelo(codigoInicial = null) {
     // Los dos usan exactamente los mismos datos y la misma semilla, así ven el mismo partido
     const A = JSON.parse(d.equipos[d.anfitrion.uid]), B = JSON.parse(d.equipos[d.invitado.uid]);
     const lado = soyAnfitrion ? "A" : "B";
-    await prePartido(A, B, { titulo: `Duelo · ${d.anfitrion.nombre} vs ${d.invitado.nombre}`, boton: "Ver el partido", fijo: true });
+    const nRev = d.revancha || 0, r = `r${nRev}`;
+    await prePartido(A, B, { titulo: `Duelo · ${d.anfitrion.nombre} vs ${d.invitado.nombre}`, boton: "Estoy listo", fijo: true });
+    // El partido parte cuando los dos dicen listo
+    await NUBE.marcarSala(codigo, `listos.${r}.${yoUid}`, true);
+    pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>¡Listo!</p><p class="sub">Esperando a que ${esc(rival().nombre)} diga listo…</p></div>`);
+    await cuando((x) => x.listos?.[r]?.[x.anfitrion.uid] && x.listos?.[r]?.[x.invitado.uid]);
     const res = simular(A, B, derivar(d.semilla, "partido"));
     const col = COL.cargar();
     COL.registrarPartido(col, res, lado); COL.guardar(col);
-    const nRev = d.revancha || 0;
+    // Velocidad por votación: cambia cuando los dos eligen lo mismo
+    let alVoto = null;
+    const rivalUid = rival().uid;
+    const dejar = NUBE.escucharSala(codigo, (x) => { const v = x?.votos?.[r] || {}; alVoto?.(v[yoUid], v[rivalUid]); });
+    const sync = { votar: (v) => NUBE.marcarSala(codigo, `votos.${r}.${yoUid}`, v), escuchar: (cb) => { alVoto = cb; } };
     const [g1, g2] = res.goles, mio = lado === "A" ? A : B;
-    await verPartido(res, A, B, { titulo: "Duelo online", lado,
+    const velAntes = CONFIG.velocidad;
+    await verPartido(res, A, B, { titulo: "Duelo online", lado, sync,
       extraFinal: enlaceX(`Duelo en Poké FC · ${A.nombre} ${g1} - ${g2} ${B.nombre} ⚽`, mio, "Duelo online", [`${A.nombre} ${g1} - ${g2} ${B.nombre}`]) });
+    dejar(); CONFIG.velocidad = velAntes;
     const otra = await new Promise((ok) => {
       pantalla(`<h2>¿Otro partido?</h2><div class="fila"><button class="btn acento" id="d-rev">Revancha con nuevo draft</button><button class="btn sec" id="d-fin">Salir</button></div>
         <p class="sub" id="d-msg"></p>`);
@@ -1203,8 +1241,10 @@ function sumarEst(est, res, A, B, solo = null) {
     const eq = lado === "A" ? A : B;
     if (solo && eq !== solo) continue;
     const k = `${eq.nombre}:${j.p.uid || j.p.id}`;
-    const s = est[k] || (est[k] = { eqn: eq.nombre, n: j.p.n, id: j.p.id, g: 0, as: 0, nt: 0, pj: 0 });
+    const s = est[k] || (est[k] = { eqn: eq.nombre, n: j.p.n, id: j.p.id, g: 0, as: 0, nt: 0, pj: 0, mvp: 0 });
     s.n = j.p.n; s.id = j.p.id; s.g += j.goles; s.as += j.asist; s.nt += j.nota; s.pj++;
+    if (res.figura?.[1] === j) s.mvp = (s.mvp || 0) + 1;
+    if (j.rol === "POR") s.por = true;
   }
 }
 function estadisticasHTML(est, { conEquipo = true } = {}) {
@@ -1213,9 +1253,11 @@ function estadisticasHTML(est, { conEquipo = true } = {}) {
   const fila = (s, v) => `<div class="it-est">${img(POR_ID.get(s.id) || { id: s.id, n: s.n })}<span><b>${esc(s.n)}</b>${conEquipo ? `<small>${esc(s.eqn || "")}</small>` : ""}</span><b class="v">${v}</b></div>`;
   const top = (arr, f, v) => arr.filter(f).slice(0, 5).map((s) => fila(s, v(s))).join("") || `<p class="sub">Nadie todavía.</p>`;
   return `<div class="est-liga">
+    <div class="carta"><h3>🏅 MVP de los partidos</h3>${top([...L].sort((x, y) => (y.mvp || 0) - (x.mvp || 0) || y.nt / y.pj - x.nt / x.pj), (s) => s.mvp > 0, (s) => `${s.mvp}×`)}</div>
     <div class="carta"><h3>⚽ Goleadores</h3>${top([...L].sort((x, y) => y.g - x.g || y.as - x.as), (s) => s.g > 0, (s) => s.g)}</div>
     <div class="carta"><h3>🅰️ Asistencias</h3>${top([...L].sort((x, y) => y.as - x.as || y.g - x.g), (s) => s.as > 0, (s) => s.as)}</div>
-    <div class="carta"><h3>⭐ Mejores notas</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.pj >= 2, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
+    <div class="carta"><h3>⭐ Mejores notas</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.pj >= 2 && !s.por, (s) => (s.nt / s.pj).toFixed(1))}</div>
+    <div class="carta"><h3>🧤 Mejores arqueros</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.por, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
 }
 
 // ---------- Copa en vivo ----------
@@ -1272,7 +1314,8 @@ async function copaVivo() {
   const col = COL.cargar();
   jug.forEach((j) => COL.registrarEquipo(col, j.eq));
   COL.guardar(col);
-  const tabla = () => `<table class="tabla-vidas">${[...jug].sort((a, b) => b.vidas - a.vidas || b.dif - a.dif).map((j) =>
+  const orden = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;   // vivos por vidas, el resto por diferencia de goles
+  const tabla = () => `<table class="tabla-vidas">${[...jug].sort(orden).map((j) =>
     `<tr><td><b>${esc(j.eq.nombre)}</b></td><td>${llave ? (j.vidas > 0 ? "Sigue en carrera" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">${"♥".repeat(j.vidas)}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
   let ultimo = new Map();
   const est = {};
@@ -1335,11 +1378,10 @@ async function copaVivo() {
       await aplicarRecompensa(el, j.eq, j.inv, usados, rng);
     }
   }
-  const campeon = [...jug].sort((a, b) => b.vidas - a.vidas || b.dif - a.dif)[0];
+  const campeon = [...jug].sort(orden)[0];
   enJuego = false;
   pantalla(`<div class="hero"><div><h1>🏆 ${esc(campeon.eq.nombre)}</h1><p>¡Campeón de la Copa en vivo!</p></div></div>
-    <div class="vs"><div>${canchaHTML(campeon.eq)}</div><div class="carta">${tabla()}</div></div>
-    ${estadisticasHTML(est)}
+    <div class="vs"><div>${canchaHTML(campeon.eq)}</div><div class="carta">${tabla()}${estadisticasHTML(est)}</div></div>
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Volver al inicio</button></div>`);
   $("#ok").onclick = inicio;
 }
@@ -1790,10 +1832,11 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060203")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060206")).json();
     await minimo; pantallaCarga.cerrar();
-    ESTILOS = datos.estilos; POOL = datos.pokemon;
-    POR_ID = new Map(POOL.map((p) => [p.id, p]));
+    ESTILOS = datos.estilos;
+    POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
+    POOL = datos.pokemon.filter((p) => !p.base);   // las formas (Rotom Calor...) no salen solas: se eligen desde su Pokémon base
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));
     PREVIA = new Map(POOL.flatMap((p) => (p.evo || []).map((h) => [h, p.id])));
     for (const p of POOL) p.bebe = !!p.evo && !destinos.has(p.id);   // primera etapa evolutiva

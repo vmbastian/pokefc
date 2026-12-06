@@ -24,8 +24,11 @@ RUTAS = {
     "settings": ("Ajustes · Poké FC", None), "account": ("Mi cuenta · Poké FC", None), "credits": ("Créditos · Poké FC", None),
 }
 pagina = (raiz / "index.html").read_text(encoding="utf-8")
+IMAGENES = {"daycup": "compartir-daycup.jpg"}   # imagen propia de la tarjeta (Celebi para la Copa del día)
 def con_tarjeta(ruta, titulo, desc):
     s = pagina.replace('content="https://pokefc.com/"', f'content="https://pokefc.com/{ruta}"')
+    if ruta in IMAGENES:
+        s = s.replace("https://pokefc.com/img/compartir.jpg", f"https://pokefc.com/img/{IMAGENES[ruta]}")
     s = re.sub(r'<title>.*?</title>', f"<title>{titulo}</title>", s)
     s = re.sub(r'(<meta property="og:title" content=")[^"]*', rf"\g<1>{titulo}", s)
     if desc:
