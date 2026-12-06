@@ -8,6 +8,19 @@ service cloud.firestore {
     }
 
 
+    // Salas de duelo online. Cualquier cuenta puede leerlas (para entrar con el código),
+    // crearlas como anfitrión, entrar como invitado si hay cupo, y los dos participantes pueden actualizarla.
+    match /salas/{codigo} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.anfitrion.uid == request.auth.uid;
+      allow update: if request.auth != null && (
+        request.auth.uid == resource.data.anfitrion.uid
+        || (resource.data.invitado != null && request.auth.uid == resource.data.invitado.uid)
+        || (resource.data.invitado == null && request.resource.data.invitado.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invitado'])));
+      allow delete: if false;
+    }
+
     // Ranking de la Copa del día. Todos pueden leerlo.
     // Cada cuenta crea un solo resultado por día y no puede cambiarlo ni borrarlo.
     match /copaDia/{fecha}/resultados/{uid} {

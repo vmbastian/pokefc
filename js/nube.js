@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612052204";
+import { firebaseConfig } from "./firebase-config.js?v=202612052211";
 
 const V = "13.4.0";
 let fb = null;
@@ -105,3 +105,38 @@ export async function rankingCopaDia(fecha, n = 25) {
   const q = F.query(F.collection(fb.db, "copaDia", fecha, "resultados"), F.orderBy("puntaje", "desc"), F.limit(n));
   return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
 }
+
+// ----- Salas online (duelos entre amigos) -----
+// salas/{codigo}: anfitrión, invitado, semilla y el equipo de cada uno cuando termina su draft.
+const yo = () => { const u = usuario(); return { uid: u.uid, nombre: (u.displayName || "Entrenador").slice(0, 40), foto: u.photoURL || "" }; };
+export async function crearSala(modo = "normal") {
+  const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  for (let i = 0; i < 5; i++) {
+    const codigo = Array.from({ length: 5 }, () => letras[Math.floor(Math.random() * letras.length)]).join("");
+    const ref = fb.F.doc(fb.db, "salas", codigo);
+    try {
+      await fb.F.runTransaction(fb.db, async (tx) => {
+        if ((await tx.get(ref)).exists()) throw new Error("ocupado");
+        tx.set(ref, { codigo, modo, anfitrion: yo(), invitado: null, semilla: `duelo-${codigo}-${Date.now()}`,
+          equipos: {}, revancha: 0, creada: fb.F.serverTimestamp() });
+      });
+      return codigo;
+    } catch (e) { if (e.message !== "ocupado") throw e; }
+  }
+  throw new Error("No se pudo crear la sala");
+}
+export async function unirseSala(codigo) {
+  const ref = fb.F.doc(fb.db, "salas", codigo);
+  return fb.F.runTransaction(fb.db, async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists()) return "no-existe";
+    const d = s.data(), u = yo();
+    if (d.anfitrion.uid === u.uid || d.invitado?.uid === u.uid) return "ok";
+    if (d.invitado) return "llena";
+    tx.update(ref, { invitado: u });
+    return "ok";
+  });
+}
+export const escucharSala = (codigo, cb) => fb.F.onSnapshot(fb.F.doc(fb.db, "salas", codigo), (s) => cb(s.exists() ? s.data() : null));
+export const subirEquipoSala = (codigo, eqJSON) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { [`equipos.${usuario().uid}`]: eqJSON });
+export const revanchaSala = (codigo, n) => fb.F.updateDoc(fb.F.doc(fb.db, "salas", codigo), { equipos: {}, revancha: n, semilla: `duelo-${codigo}-${Date.now()}` });

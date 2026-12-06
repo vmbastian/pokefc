@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052204";
-import * as GUARDADO from "./guardado.js?v=202612052204";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052204";
-import { Azar, derivar } from "./azar.js?v=202612052204";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052211";
+import * as GUARDADO from "./guardado.js?v=202612052211";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052211";
+import { Azar, derivar } from "./azar.js?v=202612052211";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052204";
-import * as COL from "./coleccion.js?v=202612052204";
+  autoAsignar, mejorar } from "./base.js?v=202612052211";
+import * as COL from "./coleccion.js?v=202612052211";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052204";
-import { filtrar, simular } from "./partido.js?v=202612052204";
-import * as NUBE from "./nube.js?v=202612052204";
-import { compartir } from "./compartir.js?v=202612052204";
-import { AVATARES } from "./avatares.js?v=202612052204";
-import * as MUS from "./musica.js?v=202612052204";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052204";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052211";
+import { filtrar, simular } from "./partido.js?v=202612052211";
+import * as NUBE from "./nube.js?v=202612052211";
+import { compartir } from "./compartir.js?v=202612052211";
+import { AVATARES } from "./avatares.js?v=202612052211";
+import * as MUS from "./musica.js?v=202612052211";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052211";
 
 const app = document.getElementById("app");
 
@@ -556,7 +556,102 @@ new MutationObserver(() => document.querySelectorAll("#app .logro-x").forEach((x
   .observe(document.getElementById("app"), { childList: true, subtree: true });
 
 // ---------- Amistoso ----------
+// Amistoso: contra la CPU o un duelo online con un amigo
 async function amistoso() {
+  const elegido = await new Promise((ok) => {
+    pantalla(`<h2>Amistoso</h2><div class="grid modos" style="margin-top:12px">
+      <button class="modo" data-a="cpu">${img(POR_ID.get(25))}<div><b>Contra la CPU</b><span>Draft y partido contra un club al azar.</span></div></button>
+      <button class="modo" data-a="online">${img(POR_ID.get(133))}<div><b>Duelo con un amigo</b><span>Crea una sala, comparte el código y jueguen online.</span></div></button></div>`);
+    $$("[data-a]").forEach((b) => (b.onclick = () => ok(b.dataset.a)));
+  });
+  if (elegido === "online") return duelo();
+  return amistosoCPU();
+}
+
+// ---------- Duelo online ----------
+async function duelo(codigoInicial = null) {
+  if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
+  if (!NUBE.usuario()) {
+    pantalla(`<h2>Duelo online</h2><div class="aviso">Para jugar online tienes que iniciar sesión. Así tu amigo sabe contra quién juega.</div>
+      <div class="fila"><button class="btn acento" id="d-entrar">Iniciar sesión</button><button class="btn sec" id="d-volver">Volver</button></div>`);
+    $("#d-entrar").onclick = () => menuEntrar(); $("#d-volver").onclick = inicio;
+    return;
+  }
+  let codigo = codigoInicial;
+  if (!codigo) {
+    codigo = await new Promise((ok) => {
+      pantalla(`<h2>Duelo con un amigo</h2>
+        <div class="vs"><div class="carta"><h3>Crear sala</h3><p class="sub">Te damos un código para compartir. Cada uno arma su equipo y juegan.</p>
+          <button class="btn acento" id="d-crear">Crear sala</button></div>
+        <div class="carta"><h3>Unirme con código</h3><p class="sub">Escribe el código que te mandó tu amigo.</p>
+          <div class="fila"><input id="d-cod" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;font-size:20px;letter-spacing:4px;width:9em"><button class="btn acento" id="d-unir">Entrar</button></div>
+          <p class="sub" id="d-err" style="color:#c33"></p></div></div>`);
+      $("#d-crear").onclick = async () => { $("#d-crear").disabled = true; try { ok(await NUBE.crearSala("normal")); } catch (e) { $("#d-crear").disabled = false; } };
+      const unir = async () => {
+        const c = $("#d-cod").value.trim().toUpperCase();
+        if (c.length !== 5) return;
+        const r = await NUBE.unirseSala(c).catch(() => "error");
+        if (r === "ok") ok(c);
+        else $("#d-err").textContent = r === "llena" ? "Esa sala ya está llena." : r === "no-existe" ? "No existe una sala con ese código." : "No se pudo entrar.";
+      };
+      $("#d-unir").onclick = unir; $("#d-cod").onkeydown = (e) => { if (e.key === "Enter") unir(); };
+    });
+  } else {
+    const r = await NUBE.unirseSala(codigo).catch(() => "error");
+    if (r !== "ok") return pantalla(`<div class="aviso">${r === "llena" ? "Esa sala ya está llena." : "No existe una sala con ese código."}</div><div class="fila"><button class="btn" id="d-volver">Volver al inicio</button></div>`), ($("#d-volver").onclick = inicio);
+  }
+  history.replaceState(null, "", `#sala=${codigo}`);
+  const yoUid = NUBE.usuario().uid;
+  let sala = null, esperando = null;
+  const quitar = NUBE.escucharSala(codigo, (d) => { sala = d; if (esperando) esperando(d); });
+  const cuando = (cond) => new Promise((ok) => { if (sala && cond(sala)) return ok(sala); esperando = (d) => { if (d && cond(d)) { esperando = null; ok(d); } }; });
+  const link = `${location.origin}/#sala=${codigo}`;
+  // Sala de espera hasta que entre el amigo
+  if (!(sala && sala.invitado)) {
+    pantalla(`<h2>Sala ${codigo}</h2><div class="carta sala-espera"><p>Comparte este código o el link con tu amigo.</p>
+      <div class="codigo-sala">${codigo}</div><div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div>
+      <p class="sub">Esperando a que entre tu rival…</p></div><div class="fila"><button class="btn sec" id="d-salir">Salir</button></div>`);
+    $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
+    $("#d-salir").onclick = () => { quitar(); history.replaceState(null, "", "#"); inicio(); };
+    await cuando((d) => !!d.invitado);
+  }
+  const rival = () => (sala.anfitrion.uid === yoUid ? sala.invitado : sala.anfitrion);
+  const soyAnfitrion = sala.anfitrion.uid === yoUid;
+  let eq = null;
+  for (;;) {
+    // Draft propio (cada uno arma su equipo por separado)
+    if (!sala.equipos?.[yoUid]) {
+      const rng = new Azar();
+      const { nombre, formacion } = await armarEquipo(`Duelo contra ${rival().nombre}`);
+      eq = miEntrenador(nuevoEquipo(nombre, formacion));
+      await draftCompletoUI(eq, new Set(), () => rng);
+      await NUBE.subirEquipoSala(codigo, JSON.stringify(eq));
+    }
+    pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>Tu equipo está listo.</p><p class="sub">Esperando a que ${esc(rival().nombre)} termine su draft…</p></div>`);
+    const d = await cuando((x) => x.invitado && x.equipos?.[x.anfitrion.uid] && x.equipos?.[x.invitado.uid]);
+    // Los dos usan exactamente los mismos datos y la misma semilla, así ven el mismo partido
+    const A = JSON.parse(d.equipos[d.anfitrion.uid]), B = JSON.parse(d.equipos[d.invitado.uid]);
+    const lado = soyAnfitrion ? "A" : "B";
+    await prePartido(A, B, { titulo: `Duelo · ${d.anfitrion.nombre} vs ${d.invitado.nombre}`, boton: "Ver el partido" });
+    const res = simular(A, B, derivar(d.semilla, "partido"));
+    const col = COL.cargar();
+    COL.registrarPartido(col, res, lado); COL.guardar(col);
+    const nRev = d.revancha || 0;
+    await verPartido(res, A, B, { titulo: "Duelo online", lado });
+    const otra = await new Promise((ok) => {
+      pantalla(`<h2>¿Otro partido?</h2><div class="fila"><button class="btn acento" id="d-rev">Revancha con nuevo draft</button><button class="btn sec" id="d-fin">Salir</button></div>
+        <p class="sub" id="d-msg"></p>`);
+      $("#d-rev").onclick = () => ok(true); $("#d-fin").onclick = () => ok(false);
+    });
+    if (!otra) break;
+    // El primero que pide revancha reinicia la sala; el otro solo sigue
+    if ((sala.revancha || 0) === nRev) await NUBE.revanchaSala(codigo, nRev + 1);
+    await cuando((x) => (x.revancha || 0) > nRev);
+  }
+  quitar(); history.replaceState(null, "", "#"); inicio();
+}
+
+async function amistosoCPU() {
   const rng = new Azar();
   const { nombre, formacion } = await armarEquipo("Amistoso contra la CPU");
   const eq = miEntrenador(nuevoEquipo(nombre, formacion));
@@ -1067,9 +1162,7 @@ function ajustes() {
 }
 
 // ---------- Inicio ----------
-const BALON_SVG = `<svg class="balon-esc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#111" stroke-width="4"/>
-  <polygon points="50,30 68,43 61,64 39,64 32,43" fill="#111"/><g stroke="#111" stroke-width="4" fill="none">
-  <path d="M50 30V8M68 43l20-8M61 64l13 18M39 64L26 82M32 43l-20-8"/></g></svg>`;
+const BALON_SVG = `<svg viewBox="0 0 100 100" class="balon-esc" aria-hidden="true"><defs><clipPath id="cb-esc"><circle cx="50" cy="50" r="45"/></clipPath></defs><circle cx="50" cy="50" r="45" fill="#f7f4ec"/><g clip-path="url(#cb-esc)"><path d="M95 50A45 45 0 0 1 22 84A47 47 0 0 0 90 33Z" fill="#ddd6c4"/><path d="M50.0 38.0L50.0 21.0 M61.4 46.3L77.6 41.0 M57.1 59.7L67.0 73.5 M42.9 59.7L33.0 73.5 M38.6 46.3L22.4 41.0 M39.5 13.4L88.0 48.6 M81.6 28.7L63.0 85.8 M80.0 73.5L20.0 73.5 M37.0 85.8L18.4 28.7 M12.0 48.6L60.5 13.4" stroke="#2a2a2a" stroke-width="2.6" stroke-linecap="round" fill="none"/><polygon points="50.0,21.0 39.5,13.4 43.5,1.1 56.5,1.1 60.5,13.4" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="77.6,41.0 81.6,28.7 94.5,28.7 98.5,41.0 88.0,48.6" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="67.0,73.5 80.0,73.5 84.0,85.8 73.5,93.4 63.0,85.8" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="33.0,73.5 37.0,85.8 26.5,93.4 16.0,85.8 20.0,73.5" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="22.4,41.0 12.0,48.6 1.5,41.0 5.5,28.7 18.4,28.7" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/><polygon points="50.0,38.0 61.4,46.3 57.1,59.7 42.9,59.7 38.6,46.3" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/></g><ellipse cx="32" cy="26" rx="8" ry="4.5" transform="rotate(-35 32 26)" fill="#fff"/><circle cx="50" cy="50" r="45" fill="none" stroke="#2a2a2a" stroke-width="5"/></svg>`;
 // Pokémon que salen en la portada. Se sortean en cada visita.
 const PORTADA = [25, 445, 448, 6, 658, 94, 143, 150, 384, 257, 815, 812, 818, 133, 448, 700, 778, 887, 1007, 249];
 const arte = (p) => `<img src="${BASE}other/official-artwork/${p.id}.png" alt="${esc(p.n)}" loading="lazy">`;
@@ -1452,7 +1545,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052204")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052211")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));
@@ -1473,6 +1566,13 @@ document.getElementById("ir-inicio").onclick = async () => {
     clearTimeout(subida);
     subida = setTimeout(() => NUBE.subirColeccion(c).catch(() => {}), 1500);
   });
+  // Link de sala (#sala=CODIGO): se abre el duelo cuando la cuenta esté lista
+  const salaLink = (location.hash.match(/^#sala=([A-Z0-9]{5})$/) || [])[1];
+  if (salaLink) {
+    let intentos = 0;
+    const abrir = () => { if (NUBE.usuario()) duelo(salaLink); else if (++intentos < 20) setTimeout(abrir, 300); else duelo(salaLink); };
+    setTimeout(abrir, 600);
+  }
   // Vuelta del inicio de sesión con X o Discord (el token viene en el # y no sale del navegador)
   let vueltaLogin = null;
   if (location.hash.startsWith("#login=")) {
