@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052216";
-import * as GUARDADO from "./guardado.js?v=202612052216";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052216";
-import { Azar, derivar } from "./azar.js?v=202612052216";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052218";
+import * as GUARDADO from "./guardado.js?v=202612052218";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052218";
+import { Azar, derivar } from "./azar.js?v=202612052218";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052216";
-import * as COL from "./coleccion.js?v=202612052216";
+  autoAsignar, mejorar } from "./base.js?v=202612052218";
+import * as COL from "./coleccion.js?v=202612052218";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052216";
-import { filtrar, simular } from "./partido.js?v=202612052216";
-import * as NUBE from "./nube.js?v=202612052216";
-import { compartir } from "./compartir.js?v=202612052216";
-import { AVATARES } from "./avatares.js?v=202612052216";
-import * as MUS from "./musica.js?v=202612052216";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052216";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052218";
+import { filtrar, simular } from "./partido.js?v=202612052218";
+import * as NUBE from "./nube.js?v=202612052218";
+import { compartir } from "./compartir.js?v=202612052218";
+import { AVATARES } from "./avatares.js?v=202612052218";
+import * as MUS from "./musica.js?v=202612052218";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052218";
 
 const app = document.getElementById("app");
 
@@ -120,7 +120,26 @@ function confirmar(texto, { si = "Aceptar", no = "Cancelar" } = {}) {
   });
 }
 
-function pantalla(html) { app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
+// Flecha "atrás" del navegador: dentro de cualquier pantalla vuelve al inicio en vez de salir del sitio
+let dentro = false, ignorarPop = false;
+function marcarHistoria(esInicio) {
+  if (esInicio && dentro) { dentro = false; ignorarPop = true; history.back(); }
+  else if (!esInicio && !dentro) { dentro = true; history.pushState({ pfc: 1 }, "", location.href); }
+}
+window.addEventListener("popstate", async (e) => {
+  if (ignorarPop) { ignorarPop = false; return; }
+  const adentro = e.state?.pfc === 1;
+  if (adentro && !dentro) { ignorarPop = true; history.back(); return; } // "adelante" desde el inicio: nos quedamos
+  if (adentro || !dentro) return;
+  if (sePierde() && !(await confirmar("¿Salir al inicio? Se pierde la partida en curso."))) {
+    history.pushState({ pfc: 1 }, "", location.href); return;
+  }
+  dentro = false;
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  document.querySelectorAll(".modal, .modal-fondo, .overlay").forEach((x) => x.remove());
+  inicio();
+});
+function pantalla(html) { if (html) marcarHistoria(html.includes('class="estadio"')); app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }
 
 const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -600,7 +619,7 @@ async function duelo(codigoInicial = null) {
     const r = await NUBE.unirseSala(codigo).catch(() => "error");
     if (r !== "ok") return pantalla(`<div class="aviso">${r === "llena" ? "Esa sala ya está llena." : "No existe una sala con ese código."}</div><div class="fila"><button class="btn" id="d-volver">Volver al inicio</button></div>`), ($("#d-volver").onclick = inicio);
   }
-  history.replaceState(null, "", `#sala=${codigo}`);
+  history.replaceState(history.state, "", `#sala=${codigo}`);
   const yoUid = NUBE.usuario().uid;
   let sala = null, esperando = null;
   const quitar = NUBE.escucharSala(codigo, (d) => { sala = d; if (esperando) esperando(d); });
@@ -612,7 +631,7 @@ async function duelo(codigoInicial = null) {
       <div class="codigo-sala">${codigo}</div><div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div>
       <p class="sub">Esperando a que entre tu rival…</p></div><div class="fila"><button class="btn sec" id="d-salir">Salir</button></div>`);
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
-    $("#d-salir").onclick = () => { quitar(); history.replaceState(null, "", "#"); inicio(); };
+    $("#d-salir").onclick = () => { quitar(); history.replaceState(history.state, "", location.pathname + location.search); inicio(); };
     await cuando((d) => !!d.invitado);
   }
   const rival = () => (sala.anfitrion.uid === yoUid ? sala.invitado : sala.anfitrion);
@@ -648,7 +667,7 @@ async function duelo(codigoInicial = null) {
     if ((sala.revancha || 0) === nRev) await NUBE.revanchaSala(codigo, nRev + 1);
     await cuando((x) => (x.revancha || 0) > nRev);
   }
-  quitar(); history.replaceState(null, "", "#"); inicio();
+  quitar(); history.replaceState(history.state, "", location.pathname + location.search); inicio();
 }
 
 async function amistosoCPU() {
@@ -1189,8 +1208,10 @@ function inicio() {
         <div style="position:absolute;left:calc(50% + 48px);bottom:0">${BALON_SVG}</div>
       </div>
       <div class="vidrio"><div id="continuar"></div>
-        <div class="sec">${modo("amistoso", 25, "Amistoso", "Draft y partido contra la CPU.")}
-          ${modo("dia", 249, "Copa del día", "La misma copa para todos hoy.")}</div>
+        <div class="sec">${modo("amistoso", 25, "Amistoso", "Contra la CPU o un amigo online.")}
+          ${modo("dia", 249, "Copa del día", "La misma copa para todos hoy.")}
+          <div class="sub-modos" id="sub-amistoso" hidden>${modo("cpu", 25, "Contra la CPU", "Draft y partido contra un club al azar.")}
+            ${modo("online", 133, "Duelo con un amigo", "Crea una sala, comparte el código y jueguen online.")}</div></div>
         <h3 class="sec-titulo">Copas</h3>
         <div class="sec">${modo("copa", 445, "Copa roguelike", "Cinco eliminatorias, recompensas y canteranos.")}
           ${modo("liga", 172, "Liga Bebé", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.")}</div>
@@ -1201,11 +1222,14 @@ function inicio() {
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(249))} Ranking de hoy</button>` : ""}</div>
       </div>
     </section>`);
-  const acciones = { amistoso, copa: () => copa(false), dia: () => copa(true), liga: ligaBebe, vivo: copaVivo, coleccion, ajustes, ranking: () => rankingDia() };
-  const juegos = ["amistoso", "copa", "dia", "liga", "vivo"];
+  const acciones = { cpu: amistosoCPU, online: () => duelo(), copa: () => copa(false), dia: () => copa(true), liga: ligaBebe, vivo: copaVivo, coleccion, ajustes, ranking: () => rankingDia() };
+  const juegos = ["cpu", "online", "copa", "dia", "liga", "vivo"];
   let guardada = null;
   $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
+    if (m === "amistoso") { // abre las dos opciones justo debajo, sin cambiar de pantalla
+      const sub = $("#sub-amistoso"); sub.hidden = !sub.hidden; b.classList.toggle("abierto", !sub.hidden); return;
+    }
     if (guardada && ["copa", "dia", "liga"].includes(m)
       && !(await confirmar(`Tienes una ${GUARDADO.NOMBRE_MODO[guardada.modo]} guardada. Si empiezas otra, se pierde. ¿Seguir?`))) return;
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
@@ -1545,7 +1569,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052216")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052218")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));

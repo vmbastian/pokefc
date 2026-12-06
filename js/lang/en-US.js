@@ -5,7 +5,7 @@ export const HTML_LANG = "en-US";
 export const TEXTOS = {
   "Poké FC · Fútbol Pokémon": "Poké FC · Pokémon Soccer",
   "Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.": "Build your Pokémon eleven spot by spot and watch the match called minute by minute.",
-  "Amistoso": "Friendly", "Draft y partido contra la CPU.": "Draft and play against the CPU.", "Amistoso contra la CPU": "Friendly vs. CPU",
+  "Amistoso": "Friendly", "Draft y partido contra la CPU.": "Draft and play against the CPU.", "Contra la CPU o un amigo online.": "Against the CPU or a friend online.", "Amistoso contra la CPU": "Friendly vs. CPU",
   "Copa del día": "Daily Cup", "La misma copa para todos hoy.": "Same cup for everyone today.",
   "Copas": "Cups", "Copa roguelike": "Roguelike Cup", "Cinco eliminatorias, recompensas y canteranos.": "Five knockout rounds, rewards and academy players.",
   "Liga Bebé": "Baby League", "5 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.": "5 teams, home and away. Your babies evolve match by match.",
