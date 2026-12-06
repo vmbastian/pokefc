@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.3", fecha: "2026-12-06", hora: "13:46:20", titulo: "Torneo LIVE, Pokémon y más",
+    cambios: [
       "Partido. Los paneles de cada equipo muestran la media de cada Pokémon (en su puesto, o en su puesto natural si está en la banca).",
       "Modo oscuro. Cuando sube o baja la nota de un jugador en el panel, el nombre ya no se pierde sobre el verde claro.",
       "Si aprietas el logo de Poké FC con la rueda del mouse, el inicio se abre en otra pestaña. Lo mismo con los modos del inicio y los links de créditos, condiciones y privacidad.",
@@ -21,8 +26,8 @@ export const NOVEDADES = [
       "Torneo LIVE. La tabla trae partidos jugados, ganados, empatados y perdidos, penales ganados y perdidos, goles a favor, en contra y diferencia.",
       "Torneo LIVE. Antes de cada ronda ves qué cambió en cada equipo (evoluciones, fichajes, cambios desde la banca, objetos y entrenamientos).",
       "Torneo LIVE. Si quedas eliminado sigues como espectador y puedes mirar en vivo el partido que quieras, o salir del torneo cuando quieras.",
-      "Polteageist mejora (más tiro, pase y regate) y estrena habilidad, Armadura Frágil (RIT +4, REG +3).",
-      "Meowscarada ahora sale como extremo y delantero en vez de lateral, con un poco más de tiro.",
+      ["pokemon", "Polteageist mejora (más tiro, pase y regate) y estrena habilidad, Armadura Frágil (RIT +4, REG +3)."],
+      ["pokemon", "Meowscarada ahora sale como extremo y delantero en vez de lateral, con un poco más de tiro."],
       "Cambios desde la banca. En la previa de la Copa y la Liga Bebé, y entre rondas de los torneos, puedes subir a alguien de la banca al equipo titular. Al elegir a un suplente ves cuánto rendiría en cada puesto.",
       "Puedes elegir si en el partido el DT hace entrar primero a los canteranos, a los experimentados o al que mejor rinde.",
       "Los canteranos de la banca también evolucionan. Suman medio partido aunque no entren.",
