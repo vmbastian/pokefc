@@ -114,11 +114,36 @@ async function ranking(fecha, n = 10) {
 }
 
 const MEDALLA = ["🥇", "🥈", "🥉"];
-function embedRanking(fecha, filas, titulo) {
-  if (!filas.length) return { title: titulo, description: `Nadie ha jugado la Copa del ${fecha} todavía.\n[¡Sé el primero!](https://pokefc.com)`, color: AMARILLO };
+// Textos del bot según el idioma de Discord de cada persona (es, en, pt)
+const TX = {
+  es: { nadie: (f) => `Nadie ha jugado la Copa del ${f} todavía.\n[¡Sé el primero!](https://pokefc.com)`, pie: (f) => `Copa del día ${f} · pokefc.com`,
+    ranking: "🏆 Ranking de la Copa del día", copa: (f) => `📅 Copa del día ${f}`, jugar: "⚽ Arma tu once y juega en **https://pokefc.com**",
+    resumen: (n, c, l) => `**${n}** entrenadores la han jugado hoy y **${c}** la ganaron.\nVa primero **${l.nombre}** con ${l.equipo} (${l.puntaje} pts).`,
+    nadieHoy: "Nadie la ha jugado todavía hoy.", ya: "Jugar ahora", fecha: "Usa la fecha como AAAA-MM-DD.", error: "No pude leer el ranking ahora. Inténtalo en un rato.",
+    gano: (n, f) => `👑 ${n} ganó la Copa del ${f}`, termino: "¡Terminó la Copa del día! Ya está la de hoy en https://pokefc.com",
+    rango: (r, p, c) => `Eres **${r}** 🏅 con ${p} partidos y ${c} copas.`, sinRango: "Todavía no tienes partidos guardados. Entra a https://pokefc.com con Discord, juega y vuelve a usar `/nivel`.",
+    inactivo: "Los rangos no están activos todavía.", desconocido: "No conozco ese comando." },
+  en: { nadie: (f) => `Nobody has played the ${f} Daily Cup yet.\n[Be the first!](https://pokefc.com)`, pie: (f) => `Daily Cup ${f} · pokefc.com`,
+    ranking: "🏆 Daily Cup leaderboard", copa: (f) => `📅 Daily Cup ${f}`, jugar: "⚽ Build your eleven and play at **https://pokefc.com**",
+    resumen: (n, c, l) => `**${n}** trainers played it today and **${c}** won it.\n**${l.nombre}** leads with ${l.equipo} (${l.puntaje} pts).`,
+    nadieHoy: "Nobody has played it yet today.", ya: "Play now", fecha: "Use the date as YYYY-MM-DD.", error: "I couldn't read the leaderboard right now. Try again soon.",
+    gano: (n, f) => `👑 ${n} won the ${f} Daily Cup`, termino: "The Daily Cup is over! Today's cup is live at https://pokefc.com",
+    rango: (r, p, c) => `You are **${r}** 🏅 with ${p} matches and ${c} cups.`, sinRango: "You have no saved matches yet. Log in at https://pokefc.com with Discord, play, and use `/nivel` again.",
+    inactivo: "Ranks aren't active yet.", desconocido: "I don't know that command." },
+  pt: { nadie: (f) => `Ninguém jogou a Copa do dia ${f} ainda.\n[Seja o primeiro!](https://pokefc.com)`, pie: (f) => `Copa do dia ${f} · pokefc.com`,
+    ranking: "🏆 Ranking da Copa do dia", copa: (f) => `📅 Copa do dia ${f}`, jugar: "⚽ Monte seu time e jogue em **https://pokefc.com**",
+    resumen: (n, c, l) => `**${n}** treinadores jogaram hoje e **${c}** venceram.\n**${l.nombre}** lidera com ${l.equipo} (${l.puntaje} pts).`,
+    nadieHoy: "Ninguém jogou ainda hoje.", ya: "Jogar agora", fecha: "Use a data como AAAA-MM-DD.", error: "Não consegui ler o ranking agora. Tente daqui a pouco.",
+    gano: (n, f) => `👑 ${n} venceu a Copa do dia ${f}`, termino: "A Copa do dia acabou! A de hoje já está em https://pokefc.com",
+    rango: (r, p, c) => `Você é **${r}** 🏅 com ${p} partidas e ${c} copas.`, sinRango: "Você ainda não tem partidas salvas. Entre em https://pokefc.com com o Discord, jogue e use `/nivel` de novo.",
+    inactivo: "Os rankings ainda não estão ativos.", desconocido: "Não conheço esse comando." },
+};
+const idiomaDe = (loc = "") => (loc.startsWith("pt") ? "pt" : loc.startsWith("es") ? "es" : "en");
+function embedRanking(fecha, filas, titulo, L = TX.es) {
+  if (!filas.length) return { title: titulo, description: L.nadie(fecha), color: AMARILLO };
   const lineas = filas.map((f, i) => `${MEDALLA[i] || `**${i + 1}.**`} **${f.nombre}** · ${f.equipo} · ${f.puntaje} pts${f.campeon ? " 🏆" : ""}`);
   return { title: titulo, description: lineas.join("\n"), color: AMARILLO, thumbnail: filas[0].foto ? { url: filas[0].foto } : undefined,
-    footer: { text: `Copa del día ${fecha} · pokefc.com` } };
+    footer: { text: L.pie(fecha) } };
 }
 
 const hexABytes = (h) => Uint8Array.from(h.match(/../g).map((b) => parseInt(b, 16)));
@@ -136,36 +161,32 @@ async function interaccion(req, env) {
   if (i.type === 1) return json({ type: 1 });
   if (i.type === 3 && i.data?.custom_id?.startsWith("idioma:")) return botonIdioma(env, i);
   const responder = (data) => json({ type: 4, data });
-  const cmd = i.data?.name;
+  const cmd = i.data?.name, L = TX[idiomaDe(i.locale)];
   try {
     if (cmd === "nivel") {
       const id = i.member?.user?.id || i.user?.id;
       const r = await actualizarRango(env, id, await uidDe(env, id));
-      if (!r) return responder({ content: "Los rangos no están activos todavía.", flags: 64 });
-      const txt = r.rango
-        ? `Eres **${r.rango}** 🏅 con ${r.partidos} partidos y ${r.copas} copas.`
-        : "Todavía no tienes partidos guardados. Entra a https://pokefc.com con Discord, juega y vuelve a usar `/nivel`.";
+      if (!r) return responder({ content: L.inactivo, flags: 64 });
+      const txt = r.rango ? L.rango(r.rango, r.partidos, r.copas) : L.sinRango;
       return responder({ content: txt, flags: 64 });
     }
-    if (cmd === "jugar") return responder({ content: "⚽ Arma tu once y juega en **https://pokefc.com**" });
+    if (cmd === "jugar") return responder({ content: L.jugar });
     if (cmd === "ranking") {
       const fecha = i.data.options?.find((o) => o.name === "fecha")?.value || hoyUTC();
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return responder({ content: "Usa la fecha como AAAA-MM-DD.", flags: 64 });
-      return responder({ embeds: [embedRanking(fecha, await ranking(fecha), `🏆 Ranking de la Copa del día`)] });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return responder({ content: L.fecha, flags: 64 });
+      return responder({ embeds: [embedRanking(fecha, await ranking(fecha), L.ranking, L)] });
     }
     if (cmd === "copa") {
       const fecha = hoyUTC(), filas = await ranking(fecha, 50), lider = filas[0];
       const campeones = filas.filter((f) => f.campeon).length;
-      const desc = filas.length
-        ? `**${filas.length}${filas.length === 50 ? "+" : ""}** entrenadores la han jugado hoy y **${campeones}** la ganaron.\nVa primero **${lider.nombre}** con ${lider.equipo} (${lider.puntaje} pts).`
-        : "Nadie la ha jugado todavía hoy.";
-      return responder({ embeds: [{ title: `📅 Copa del día ${fecha}`, description: `${desc}\n\n[Jugar ahora](https://pokefc.com)`, color: AMARILLO }] });
+      const desc = filas.length ? L.resumen(`${filas.length}${filas.length === 50 ? "+" : ""}`, campeones, lider) : L.nadieHoy;
+      return responder({ embeds: [{ title: L.copa(fecha), description: `${desc}\n\n[${L.ya}](https://pokefc.com)`, color: AMARILLO }] });
     }
   } catch (e) {
     console.log(String(e));
-    return responder({ content: "No pude leer el ranking ahora. Inténtalo en un rato.", flags: 64 });
+    return responder({ content: L.error, flags: 64 });
   }
-  return responder({ content: "No conozco ese comando.", flags: 64 });
+  return responder({ content: L.desconocido, flags: 64 });
 }
 
 const bot = (env, ruta, init = {}) => fetch(`${API}${ruta}`, { ...init, headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json", ...(init.headers || {}) } });
@@ -176,19 +197,30 @@ async function registrar(env) {
 }
 
 async function publicarCampeon(env) {
-  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_CANAL_COPA) return;
+  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID) return;
   const fecha = hoyUTC(-1), filas = await ranking(fecha, 10);
-  const embed = embedRanking(fecha, filas, filas.length ? `👑 ${filas[0].nombre} ganó la Copa del ${fecha}` : `Copa del ${fecha}`);
-  await bot(env, `/channels/${env.DISCORD_CANAL_COPA}/messages`, { method: "POST", body: JSON.stringify({ content: "¡Terminó la Copa del día! Ya está la de hoy en https://pokefc.com", embeds: [embed] }) });
+  const canales = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/channels`)).json();
+  // Cada comunidad lo recibe en su idioma, y #copa-del-dia queda como archivo
+  const destinos = [["es", "general"], ["en", "general-en"], ["pt", "geral"]];
+  for (const [k, nombre] of destinos) {
+    const c = canales.find((x) => x.name === nombre && x.type === 0);
+    if (!c) continue;
+    const L = TX[k], embed = embedRanking(fecha, filas, filas.length ? L.gano(filas[0].nombre, fecha) : L.copa(fecha), L);
+    await bot(env, `/channels/${c.id}/messages`, { method: "POST", body: JSON.stringify({ content: L.termino, embeds: [embed] }) });
+  }
+  if (env.DISCORD_CANAL_COPA) {
+    const embed = embedRanking(fecha, filas, filas.length ? `👑 ${filas[0].nombre} · ${fecha}` : TX.es.copa(fecha), TX.es);
+    await bot(env, `/channels/${env.DISCORD_CANAL_COPA}/messages`, { method: "POST", body: JSON.stringify({ embeds: [embed] }) });
+  }
 }
 
 // ----- Rangos por jugar (según la colección guardada en Firestore) -----
 const RANGOS = [
-  { n: "Campeón de Liga", c: 0xffcb05, ok: (x) => x.copas >= 10 },
-  { n: "Líder de Gimnasio", c: 0x9b59b6, ok: (x) => x.copas >= 3 },
-  { n: "As del Balón", c: 0x3498db, ok: (x) => x.partidos >= 30 || x.copas >= 1 },
-  { n: "Entrenador", c: 0x2ecc71, ok: (x) => x.partidos >= 10 },
-  { n: "Novato", c: 0x95a5a6, ok: (x) => x.partidos >= 1 },
+  { n: "Legend", c: 0xffcb05, ok: (x) => x.copas >= 10 },
+  { n: "MVP", c: 0x9b59b6, ok: (x) => x.copas >= 3 },
+  { n: "Crack", c: 0x3498db, ok: (x) => x.partidos >= 30 || x.copas >= 1 },
+  { n: "Pro", c: 0x2ecc71, ok: (x) => x.partidos >= 10 },
+  { n: "Rookie", c: 0x95a5a6, ok: (x) => x.partidos >= 1 },
 ];
 
 async function firmarJWT(sa, carga) {
@@ -255,8 +287,10 @@ async function montar(env) {
   const roles = await (await bot(env, `/guilds/${g}/roles`)).json();
   const rid = await rolesIdioma(env, roles);
   // Roles por actividad en la comunidad (los entrega Arcane según el nivel de chat)
-  for (const [n, c] of [["Hincha", 0x1abc9c], ["Socio del Club", 0xe67e22], ["Barra Brava", 0xe74c3c], ["Leyenda del Club", 0xf1c40f]]) {
-    if (!roles.some((x) => x.name === n)) { await bot(env, `/guilds/${g}/roles`, { method: "POST", body: JSON.stringify({ name: n, color: c }) }); log.push(`rol ${n}`); }
+  for (const [n, viejo, c] of [["Fan", "Hincha", 0x1abc9c], ["Ultra", "Socio del Club", 0xe67e22], ["VIP", "Barra Brava", 0xe74c3c], ["Icon", "Leyenda del Club", 0xf1c40f]]) {
+    const v = roles.find((x) => x.name === viejo);
+    if (v) { await bot(env, `/guilds/${g}/roles/${v.id}`, { method: "PATCH", body: JSON.stringify({ name: n }) }); log.push(`${viejo} → ${n}`); }
+    else if (!roles.some((x) => x.name === n)) { await bot(env, `/guilds/${g}/roles`, { method: "POST", body: JSON.stringify({ name: n, color: c }) }); log.push(`rol ${n}`); }
   }
   const yo = await (await bot(env, "/users/@me")).json();
   let canales = await (await bot(env, `/guilds/${g}/channels`)).json();
@@ -276,6 +310,9 @@ async function montar(env) {
 
   const bienvenida = buscar("bienvenida", 0) || await crear({ name: "bienvenida", type: 0, parent_id: catPFC.id, topic: "Elige tu idioma · Choose your language", permission_overwrites: soloLeer });
   const anuncios = buscar("anuncios", 0) || await crear({ name: "anuncios", type: 0, parent_id: catPFC.id, topic: "Novedades de pokefc.com · News", permission_overwrites: soloLeer });
+  const ARCANE = "437808476106784770";
+  if (!buscar("logros", 0)) await crear({ name: "logros", type: 0, parent_id: catPFC.id, topic: "Subidas de nivel · Level ups · Subidas de nível",
+    permission_overwrites: [...soloLeer, { id: ARCANE, type: 1, allow: String(P.VER | P.ENVIAR | (1n << 14n)), deny: "0" }] });
   const reglas = canales.find((c) => c.name === "rules" || c.name === "reglas");
   if (reglas && reglas.parent_id !== catPFC.id) await mover(reglas, catPFC.id);
   const copa = canales.find((c) => c.id === env.DISCORD_CANAL_COPA);
