@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060256";
-import * as GUARDADO from "./guardado.js?v=202612060256";
-import { NOVEDADES } from "./novedades.js?v=202612060256";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060256";
-import { Azar, derivar } from "./azar.js?v=202612060256";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060259";
+import * as GUARDADO from "./guardado.js?v=202612060259";
+import { NOVEDADES } from "./novedades.js?v=202612060259";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060259";
+import { Azar, derivar } from "./azar.js?v=202612060259";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060256";
-import * as COL from "./coleccion.js?v=202612060256";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060259";
+import * as COL from "./coleccion.js?v=202612060259";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060256";
-import { filtrar, simular } from "./partido.js?v=202612060256";
-import * as NUBE from "./nube.js?v=202612060256";
-import { compartir } from "./compartir.js?v=202612060256";
-import { AVATARES } from "./avatares.js?v=202612060256";
-import * as MUS from "./musica.js?v=202612060256";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060256";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060259";
+import { filtrar, simular } from "./partido.js?v=202612060259";
+import * as NUBE from "./nube.js?v=202612060259";
+import { compartir } from "./compartir.js?v=202612060259";
+import { AVATARES } from "./avatares.js?v=202612060259";
+import * as MUS from "./musica.js?v=202612060259";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060259";
 
 const app = document.getElementById("app");
 
@@ -1510,26 +1510,43 @@ const dano = (dif, ronda, penales) => (penales ? 1 : 1 + Math.min(3, dif)) + (ro
 async function copaVivo() {
   const rng = new Azar();
   const conf = await new Promise((ok) => {
-    let n = 3, modo = "vidas";
+    let n = 3, modo = "vidas", act = 0;
     const noms = [], forms = [];
     const leer = () => { for (let i = 0; i < 8; i++) { const x = $(`#n${i}`), f = $(`#f${i}`); if (x) noms[i] = x.value; if (f) forms[i] = f.value; } };
     const render = () => {
       if (modo === "llave" && n !== 4 && n !== 8) modo = "vidas";
-      pantalla(`<div class="centrado vivo-conf"><h2>Copa en vivo</h2><p class="sub">De 3 a 8 jugadores en este dispositivo. Cada uno hace su draft por turnos y después se juega ronda a ronda.</p>
-        <div class="carta" style="max-width:640px"><label>Jugadores</label>
-        <div class="form-grid">${[3, 4, 5, 6, 7, 8].map((k) => `<button class="form-btn ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div>
-        <label style="margin-top:14px">Formato</label>
-        <div class="variantes"><button class="var-btn ${modo === "vidas" ? "on" : ""}" data-modo="vidas">Con vidas</button>
-          <button class="var-btn ${modo === "llave" ? "on" : ""}" data-modo="llave" ${n === 4 || n === 8 ? "" : "disabled"}>Llave (4 u 8 jugadores)</button></div>
+      act = Math.min(act, n - 1);
+      pantalla(`<div class="armar vivo-conf"><div class="carta armar-izq">
+        <h2 class="armar-titulo">Copa en vivo</h2><p class="sub" style="margin:-8px 0 12px">De 3 a 8 jugadores en este dispositivo. Cada uno hace su draft por turnos y después se juega ronda a ronda.</p>
+        <div class="vivo-ops"><div><label>Jugadores</label>
+          <div class="vivo-n">${[3, 4, 5, 6, 7, 8].map((k) => `<button class="form-btn ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div></div>
+          <div><label>Formato</label>
+          <div class="variantes" style="margin-top:0"><button class="var-btn ${modo === "vidas" ? "on" : ""}" data-modo="vidas">Con vidas</button>
+            <button class="var-btn ${modo === "llave" ? "on" : ""}" data-modo="llave" ${n === 4 || n === 8 ? "" : "disabled"}>Llave (4 u 8 jugadores)</button></div></div></div>
         <div class="reglas">${modo === "vidas" ? `<b>Con vidas.</b> Todos parten con ${VIDAS} vidas y juegan todas las rondas, con cruces sorteados.
           El que pierde un partido baja 1 vida más 1 por cada gol de diferencia (máximo 4). Si se define a penales, baja solo 1.
           Desde la ronda 5 cada derrota quita 1 vida extra, y desde la ronda 9 otra más. Si quedan impares, uno juega contra un club de la CPU.
           Gana el último que queda con vidas.` : `<b>Llave.</b> Eliminación directa, como un torneo. Los cruces se sortean al inicio y quien gana avanza.
           Los empates se definen a penales. Gana quien gane la final.`}</div>
-        <div style="margin-top:12px" class="grid">${Array.from({ length: n }, (_, i) => `<div class="fila" style="flex-wrap:nowrap">
+        <label>Equipos</label>
+        <div class="vivo-equipos ${n > 4 ? "dos" : ""}">${Array.from({ length: n }, (_, i) => `<div class="vivo-eq ${i === act ? "on" : ""}" data-i="${i}"><span class="num">${i + 1}</span>
           <input type="text" id="n${i}" maxlength="22" value="${esc(noms[i] ?? `Equipo ${i + 1}`)}" aria-label="Nombre del equipo ${i + 1}">
-          <select id="f${i}" style="width:170px" aria-label="Formación del equipo ${i + 1}">${Object.keys(FORMACIONES).map((f) => `<option ${f === forms[i] ? "selected" : ""}>${f}</option>`).join("")}</select></div>`).join("")}</div>
-        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Empezar el draft</button></div></div></div>`);
+          <select id="f${i}" aria-label="Formación del equipo ${i + 1}">${Object.keys(FORMACIONES).map((f) => `<option ${f === (forms[i] || "4-3-3 Contención") ? "selected" : ""}>${f}</option>`).join("")}</select></div>`).join("")}</div>
+        <div class="fila" style="margin-top:12px"><button class="btn acento" id="ok">Empezar el draft</button></div>
+        </div><div class="armar-der"><p class="vivo-ver" id="vivo-ver"></p><div id="vivo-cancha"></div></div></div>`);
+      const verCancha = () => {
+        const nom = $(`#n${act}`).value.trim() || `Equipo ${act + 1}`, f = $(`#f${act}`).value;
+        $("#vivo-ver").innerHTML = `<b>${esc(nom)}</b> · ${esc(f)}`;
+        $("#vivo-cancha").innerHTML = canchaHTML(nuevoEquipo(nom, f));
+        $$(".vivo-eq").forEach((x) => x.classList.toggle("on", +x.dataset.i === act));
+      };
+      $$(".vivo-eq").forEach((x) => {
+        const i = +x.dataset.i, elegir = () => { if (act !== i) { act = i; verCancha(); } };
+        x.addEventListener("focusin", elegir); x.addEventListener("click", elegir);
+        $(`#f${i}`).onchange = () => { act = i; verCancha(); };
+        $(`#n${i}`).oninput = () => { if (act === i) $("#vivo-ver b").textContent = $(`#n${i}`).value.trim() || `Equipo ${i + 1}`; };
+      });
+      verCancha();
       $$("[data-n]").forEach((b) => (b.onclick = () => { leer(); n = +b.dataset.n; render(); }));
       $$("[data-modo]").forEach((b) => (b.onclick = () => { leer(); modo = b.dataset.modo; render(); }));
       $("#ok").onclick = () => ok({ modo, equipos: Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || `Equipo ${i + 1}`).slice(0, 22), formacion: $(`#f${i}`).value })) });
@@ -2119,7 +2136,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060256")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060259")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
