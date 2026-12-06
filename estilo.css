@@ -61,8 +61,8 @@ label{font-size:14px;color:var(--suave);display:block;margin:0 0 6px}
 .slot .hueco{width:54px;height:54px;border-radius:50%;border:2px dashed rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-family:var(--titulo);font-size:18px;background:rgba(0,0,0,.12)}
 .slot.puede .hueco{border-style:solid;background:rgba(255,255,255,.18)}
 .slot.puede:hover .hueco{background:var(--acento);color:#231a00}
-.slot .num{font-family:var(--titulo);font-weight:700;font-size:15px;background:var(--carta);color:var(--tinta);border-radius:6px;padding:0 6px;margin-top:2px}
-.slot .num.alto{background:var(--acento)}
+.slot .num{font-family:var(--titulo);font-weight:700;font-size:18px;line-height:1.15;background:#fff;color:#14261b;border-radius:7px;padding:1px 8px;margin-top:3px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.slot .num.alto{background:var(--acento);color:#231a00}
 .slot .etq{font-size:11px;font-weight:600;background:rgba(0,0,0,.45);border-radius:5px;padding:0 5px;margin-top:2px;white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis}
 .slot img{width:58px;height:58px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .slot .base{width:40px;height:9px;border-radius:50%;margin-top:-8px;background:var(--a);opacity:.9}
@@ -700,3 +700,7 @@ main:has(> .centrado) .pd-dia,main:has(> .ya-jugada) .ya-jugada,main:has(> .cent
 .vivo-conf .vivo-ver{position:absolute;bottom:100%;left:0;right:0;margin-bottom:6px}
 @media (min-width:900px) and (max-height:900px){.armar.vivo-conf{grid-template-columns:minmax(0,760px) auto}}
 .vivo-ops .variantes{flex-wrap:nowrap;white-space:nowrap}
+/* Pies hábiles junto al nombre, bien visibles */
+.ficha .nom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ficha .nom .pies{margin:0;padding:4px 9px;gap:3px}
+.ficha .nom .huella{width:22px;height:28px}

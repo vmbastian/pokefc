@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060304";
-import * as GUARDADO from "./guardado.js?v=202612060304";
-import { NOVEDADES } from "./novedades.js?v=202612060304";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060304";
-import { Azar, derivar } from "./azar.js?v=202612060304";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060305";
+import * as GUARDADO from "./guardado.js?v=202612060305";
+import { NOVEDADES } from "./novedades.js?v=202612060305";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060305";
+import { Azar, derivar } from "./azar.js?v=202612060305";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060304";
-import * as COL from "./coleccion.js?v=202612060304";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060305";
+import * as COL from "./coleccion.js?v=202612060305";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060304";
-import { filtrar, simular } from "./partido.js?v=202612060304";
-import * as NUBE from "./nube.js?v=202612060304";
-import { compartir } from "./compartir.js?v=202612060304";
-import { AVATARES } from "./avatares.js?v=202612060304";
-import * as MUS from "./musica.js?v=202612060304";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060304";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060305";
+import { filtrar, simular } from "./partido.js?v=202612060305";
+import * as NUBE from "./nube.js?v=202612060305";
+import { compartir } from "./compartir.js?v=202612060305";
+import { AVATARES } from "./avatares.js?v=202612060305";
+import * as MUS from "./musica.js?v=202612060305";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060305";
 
 const app = document.getElementById("app");
 
@@ -207,7 +207,6 @@ function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", ti
   if (p.shiny) chips.push(`<span class="chip shiny">✦ Shiny</span>`);
   if (p.leg) chips.push(`<span class="chip leg">Legendario</span>`);
   if (!esFinal(p)) chips.push(`<span class="chip cant">Canterano · evoluciona a ${(p.evo || []).map((i) => esc(POR_ID.get(i)?.n || "?")).join(" o ")}</span>`);
-  chips.push(piesHTML(pie(p)));
   if (p.entrenado) chips.push(`<span class="chip">Entrenado ${"+".repeat(p.entrenado)}</span>`);
   const attrs = ATRIBUTOS.map((k) => `<div class="at" title="${ATRIB_ES[k]}"><b>${k}</b><div class="barra"><i style="width:${p.a[k]}%;background:${colorAt(p.a[k])}"></i></div><span>${p.a[k]}</span></div>`).join("");
   let forma = "";
@@ -218,7 +217,7 @@ function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", ti
   }
   const col = COLOR_TIPO[p.t[0]] || "#888", col2 = COLOR_TIPO[p.t[1]] || col;
   return `<div class="ficha ${tinte ? "tinte" : ""}" ${tinte ? `style="--t1:${col};--t2:${col2}"` : ""}>
-    <div class="cab">${rinde != null ? `<div class="rinde" title="Lo que rinde en ese puesto${rindeEtq ? `: ${rindeEtq}` : ""}"><b>${rinde}</b><small>${rindeEtq}</small></div>` : ""}${img(p)}<div><div class="nom">${esc(p.n)}</div>
+    <div class="cab">${rinde != null ? `<div class="rinde" title="Lo que rinde en ese puesto${rindeEtq ? `: ${rindeEtq}` : ""}"><b>${rinde}</b><small>${rindeEtq}</small></div>` : ""}${img(p)}<div><div class="nom">${esc(p.n)}${piesHTML(pie(p))}</div>
       <div class="tipos">${p.t.map(tipoHTML).join("")}</div>
       <div class="meta">${FORMAS_ES[p.f] || p.f} · ${p.h} m · ${p.w} kg</div></div></div>
     <div class="cuerpo">
@@ -2136,7 +2135,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060304")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060305")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
