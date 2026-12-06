@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Los jugadores se mueven de forma continua y suave en la cancha, cada línea a su ritmo, sin saltos. Ya no se tapan unos con otros y el 9 espera el contragolpe cerca de la mitad."],
     ],
   },
   {
