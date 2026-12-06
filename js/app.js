@@ -582,7 +582,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "",
     <div class="controles">${[1, 2, 4].map((v) => `<button class="btn sec ${CONFIG.velocidad === v ? "on" : ""}" data-v="${v}">x${v}</button>`).join("")}
       <button class="btn sec" id="saltar" title="Saltar al final">Saltar ⏭</button>
       <button class="btn sec ver-cancha" id="vercancha">${CONFIG.sinCancha ? "Ver cancha" : "Sin cancha"}</button></div></div>
-    <div class="relato" id="relato"></div><div id="fin"></div></div><aside class="panel-eq" id="panel-B"></aside></div>`);
+    <div id="fin"></div><div class="relato" id="relato"></div></div><aside class="panel-eq" id="panel-B"></aside></div>`);
   app.classList.add("partido-ancho");
   const panel = panelesEnVivo(res, A, B);
   if (CONFIG.sinCancha) $("#mini").classList.add("oculta");
@@ -642,10 +642,10 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "",
     d.className = `lin ${l.lado || ""} ${clase}`;
     const deco = l.tipo === "atajada" ? "🧤✨ " : "";
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(l.t)}</span>`;
-    cont.appendChild(d);
+    cont.prepend(d);   // en cascada: lo último siempre arriba
     if (l.s) panel(l.s, l);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
-    if (!ctl.saltar) { animar(l); d.scrollIntoView({ block: "end", behavior: "smooth" }); }
+    if (!ctl.saltar) animar(l);
     await esperar(0.5 + l.t.length / 40);
   }
   resEl.textContent = `${res.goles[0]} - ${res.goles[1]}` + (res.penales ? ` (${res.penales[0]}-${res.penales[1]} p)` : "");
@@ -665,7 +665,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", extraFinal = "",
       <div class="vs fin-tablas" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)}</h3>${tabla("B")}</div></div>
       <div class="fila" style="margin-top:14px"><button class="btn acento" id="seguir">Continuar</button></div></div>`;
-    $("#fin").scrollIntoView({ behavior: "smooth" });
+    $("#fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
     $("#seguir").onclick = () => ok();
   });
 }

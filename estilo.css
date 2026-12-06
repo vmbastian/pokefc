@@ -554,3 +554,5 @@ body.en-inicio .pie a{color:#fff}
 .forma-btn{width:54px;height:54px;padding:3px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--linea);cursor:pointer}
 .forma-btn img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.forma-btn.on{box-shadow:0 0 0 3px var(--acento)}
 .carta .est-liga{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.carta .est-liga .carta{box-shadow:none;background:rgba(0,0,0,.03);padding:10px}
+.relato .lin{animation:bajar .3s ease-out}
+#fin .carta{margin-top:0!important;margin-bottom:14px}
