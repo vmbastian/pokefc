@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060332";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060332";
-import * as GUARDADO from "./guardado.js?v=202612060332";
-import { NOVEDADES } from "./novedades.js?v=202612060332";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060332";
-import { Azar, derivar } from "./azar.js?v=202612060332";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060953";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060953";
+import * as GUARDADO from "./guardado.js?v=202612060953";
+import { NOVEDADES } from "./novedades.js?v=202612060953";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060953";
+import { Azar, derivar } from "./azar.js?v=202612060953";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060332";
-import * as COL from "./coleccion.js?v=202612060332";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060953";
+import * as COL from "./coleccion.js?v=202612060953";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060332";
-import { filtrar, simular } from "./partido.js?v=202612060332";
-import * as NUBE from "./nube.js?v=202612060332";
-import { compartir } from "./compartir.js?v=202612060332";
-import { AVATARES } from "./avatares.js?v=202612060332";
-import * as MUS from "./musica.js?v=202612060332";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060332";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060953";
+import { filtrar, simular } from "./partido.js?v=202612060953";
+import * as NUBE from "./nube.js?v=202612060953";
+import { compartir } from "./compartir.js?v=202612060953";
+import { AVATARES } from "./avatares.js?v=202612060953";
+import * as MUS from "./musica.js?v=202612060953";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060953";
 
 const app = document.getElementById("app");
 
@@ -274,6 +274,17 @@ const SIGLAS = { POR: "Portero (arquero)", DFC: "Defensa central", LI: "Lateral 
   CI: "Carrilero izquierdo", CD: "Carrilero derecho", MCD: "Mediocampista defensivo (volante de contención)", MC: "Mediocampista central (volante mixto)",
   MCO: "Mediocampista ofensivo (enganche)", MI: "Medio izquierdo", MD: "Medio derecho", MB: "Mediocampista por banda", EI: "Extremo izquierdo",
   ED: "Extremo derecho", EXT: "Extremo", DC: "Delantero centro", SD: "Segundo delantero", F9: "Falso 9" };
+// Detalle de una insignia: el objeto en grande, cómo se consigue y cuándo la ganaste
+function verInsignia(k) {
+  const [n, d, , obj] = COL.INSIGNIAS[k] || [], f = COL.cargar().insignias[k];
+  const m = document.createElement("div"); m.className = "modal-fondo";
+  m.innerHTML = `<div class="caja-confirmar ins-detalle"><img src="${COL.iconoInsignia(k)}" alt="" class="${f ? "" : "gris"}">
+    <h3>${esc(n)}</h3><p>${esc(d)}</p><p class="sub">Objeto: ${esc(obj || "")}</p>
+    <p class="${f ? "ins-ok" : "sub"}">${f ? `Conseguida el ${f}` : "Todavía no la tienes."}</p>
+    <div class="fila" style="justify-content:center"><button class="btn acento">Cerrar</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = (e) => { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); };
+}
 function ayudaPuestos() {
   const m = document.createElement("div"); m.className = "modal-fondo";
   m.innerHTML = `<div class="caja-confirmar ayuda-puestos"><h3 style="margin-top:0">Puestos</h3>
@@ -285,6 +296,8 @@ function ayudaPuestos() {
 const botonAyuda = () => `<button class="btn-ayuda" data-ayuda title="¿Qué significa cada sigla?" aria-label="¿Qué significa cada sigla?">?</button>`;
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-ayuda]")) ayudaPuestos();
+  const ins = e.target.closest("[data-ins]");
+  if (ins) verInsignia(ins.dataset.ins);
   if (e.target.closest("#guardar-club")) {
     const v = $("#nom-club").value.trim().slice(0, 22);
     if (v) { CONFIG.club = v; guardarConfig(); $("#club-ok").textContent = `Listo. Tus próximos equipos se llamarán ${v}.`; }
@@ -872,7 +885,9 @@ async function duelo(codigoInicial = null) {
     await cuando((x) => x.listos?.[r]?.[x.anfitrion.uid] && x.listos?.[r]?.[x.invitado.uid]);
     const res = simular(A, B, derivar(d.semilla, "partido"));
     const col = COL.cargar();
-    COL.registrarPartido(col, res, lado); COL.guardar(col);
+    COL.registrarPartido(col, res, lado);
+    if (res.ganador === lado && d.modo !== "cpu") COL.dar(col, "duelista", []);
+    COL.guardar(col);
     // Velocidad por votación: cambia cuando los dos eligen lo mismo
     let alVoto = null;
     const rivalUid = rival().uid;
@@ -1201,6 +1216,8 @@ async function copa(delDia = false, rean = null) {
         col.copas++;
         COL.dar(col, "campeon", nv);
         if (!huboPenales) COL.dar(col, "copa_perfecta", nv);
+        if (resultadosLlave.every((x) => x.gc === 0)) COL.dar(col, "muralla", nv);
+        if (delDia) COL.dar(col, "sol_del_dia", nv);
       }
       extra += `<div class="aviso campeon">${trofeoSVG(eq.trofeo, { alto: 96 })}<div><small>${TROFEOS[eq.trofeo || "esfera"].n}</small>¡${esc(eq.nombre)} es campeón de la Copa!</div></div>` + insigniasHTML(nv)
         + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? `Copa del día (${fecha})` : "Copa"} en Poké FC! ⚽`, eq,
@@ -1536,14 +1553,14 @@ const dano = (dif, ronda, penales) => (penales ? 1 : 1 + Math.min(3, dif)) + (ro
 async function copaVivo() {
   const rng = new Azar();
   const conf = await new Promise((ok) => {
-    let n = 3, modo = "vidas", act = 0;
+    let n = 3, modo = "vidas", act = 0, rapido = CONFIG.vivoRapido !== false;
     const noms = [], forms = [];
     const leer = () => { for (let i = 0; i < 8; i++) { const x = $(`#n${i}`), f = $(`#f${i}`); if (x) noms[i] = x.value; if (f) forms[i] = f.value; } };
     const render = () => {
       if (modo === "llave" && n !== 4 && n !== 8) modo = "vidas";
       act = Math.min(act, n - 1);
       pantalla(`<div class="armar vivo-conf"><div class="carta armar-izq">
-        <h2 class="armar-titulo">Torneo LIVE · en este dispositivo</h2><p class="sub" style="margin:-8px 0 12px">De 3 a 8 jugadores en este dispositivo. Cada uno hace su draft por turnos y después se juega ronda a ronda.</p>
+        <h2 class="armar-titulo">Torneo LIVE · en este dispositivo</h2><p class="sub" style="margin:-8px 0 12px">De 3 a 8 jugadores en este dispositivo. Cada uno arma su equipo y después se juega ronda a ronda. Puedes ver los partidos o pedir solo los resultados.</p>
         <div class="vivo-ops"><div><label>Jugadores</label>
           <div class="vivo-n">${[3, 4, 5, 6, 7, 8].map((k) => `<button class="form-btn ${k === n ? "on" : ""}" data-n="${k}">${k}</button>`).join("")}</div></div>
           <div><label>Formato</label>
@@ -1554,6 +1571,9 @@ async function copaVivo() {
           Desde la ronda 5 cada derrota quita 1 vida extra, y desde la ronda 9 otra más. Si quedan impares, uno juega contra un club de la CPU.
           Gana el último que queda con vidas.` : `<b>Llave.</b> Eliminación directa, como un torneo. Los cruces se sortean al inicio y quien gana avanza.
           Los empates se definen a penales. Gana quien gane la final.`}</div>
+        <div class="vivo-ops" style="margin-top:10px"><div><label>Draft</label>
+          <div class="variantes" style="margin-top:0"><button class="var-btn ${rapido ? "on" : ""}" data-rap="1" title="Cada uno arma su equipo completo y pasa el dispositivo una sola vez">De una vez (rápido)</button>
+            <button class="var-btn ${rapido ? "" : "on"}" data-rap="0" title="Una elección por turno, alternando el orden">Alternado</button></div></div></div>
         <label>Equipos</label>
         <div class="vivo-equipos ${n > 4 ? "dos" : ""}">${Array.from({ length: n }, (_, i) => `<div class="vivo-eq ${i === act ? "on" : ""}" data-i="${i}"><span class="num">${i + 1}</span>
           <input type="text" id="n${i}" maxlength="22" value="${esc(noms[i] ?? `Equipo ${i + 1}`)}" aria-label="Nombre del equipo ${i + 1}">
@@ -1575,7 +1595,8 @@ async function copaVivo() {
       verCancha();
       $$("[data-n]").forEach((b) => (b.onclick = () => { leer(); n = +b.dataset.n; render(); }));
       $$("[data-modo]").forEach((b) => (b.onclick = () => { leer(); modo = b.dataset.modo; render(); }));
-      $("#ok").onclick = () => ok({ modo, equipos: Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || `Equipo ${i + 1}`).slice(0, 22), formacion: $(`#f${i}`).value })) });
+      $$("[data-rap]").forEach((b) => (b.onclick = () => { leer(); rapido = b.dataset.rap === "1"; CONFIG.vivoRapido = rapido; guardarConfig(); render(); }));
+      $("#ok").onclick = () => ok({ modo, rapido, equipos: Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || `Equipo ${i + 1}`).slice(0, 22), formacion: $(`#f${i}`).value })) });
     };
     render();
   });
@@ -1588,6 +1609,11 @@ async function copaVivo() {
   if (llave) rng.shuffle(jug);   // la llave se sortea una vez y queda fija
   const usados = new Set();
   let vuelta = 0;
+  // Draft rápido: cada uno arma su equipo completo de una vez y pasa el dispositivo una sola vez
+  if (conf.rapido) for (const j of jug) {
+    await overlay(`Turno de ${esc(j.eq.nombre)}`, "Arma tu equipo completo. Después pásale el dispositivo al siguiente, y que nadie más mire.");
+    await draftCompletoUI(j.eq, usados, () => rng, `<p class="sub">Draft de <b>${esc(j.eq.nombre)}</b></p>`);
+  }
   while (!jug.every((j) => draftCompleto(j.eq))) {
     vuelta++;
     const orden = vuelta % 2 ? jug : [...jug].reverse();
@@ -1620,13 +1646,15 @@ async function copaVivo() {
       autoAsignar(f, rng.sample(Object.keys(OBJETOS), Math.min(14, ronda)));
       cruces.push([vivos[vivos.length - 1], { eq: f, cpu: true }]);
     }
+    let verRapido = false;
     await new Promise((ok) => {
       const nombreRonda = llave ? ({ 2: "Final", 4: "Semifinal", 8: "Cuartos de final" }[vivos.length] || `Ronda ${ronda}`) : `Ronda ${ronda}`;
       pantalla(`<h2>${nombreRonda}</h2><div class="carta">${tabla()}</div><h3 style="margin-top:16px">Partidos</h3>
         <div class="lista-j">${cruces.map(([a, b]) => `<div class="it" style="grid-template-columns:1fr auto 1fr"><b>${esc(a.eq.nombre)}</b><span>vs</span><b style="text-align:right">${esc(b.eq.nombre)}</b></div>`).join("")}</div>
-        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Jugar la ronda</button></div>`);
-      $("#ok").onclick = ok;
+        <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Ver los partidos</button><button class="btn sec" id="rap" title="Se juegan todos al tiro y ves solo los marcadores">Solo resultados</button></div>`);
+      $("#ok").onclick = () => ok(false); $("#rap").onclick = () => { verRapido = true; ok(); };
     });
+    const resumen = [];
     for (const [a, b] of cruces) {
       ultimo.set(a, b); ultimo.set(b, a);
       const res = simular(a.eq, b.eq, rng, { eliminatoria: true });
@@ -1647,8 +1675,20 @@ async function copaVivo() {
       if (!pierde.cpu) { pierde.vidas -= d; extra += `<div class="aviso">${llave ? `${esc(pierde.eq.nombre)} queda eliminado.` : `${esc(pierde.eq.nombre)} pierde ${d} vida${d > 1 ? "s" : ""}.`}</div>`; }
       COL.guardar(col);
       const vid = (x) => (x.cpu || llave ? "" : `♥ ${x.vidas + (x === pierde ? d : 0)}`);   // vidas con que entraron al partido
-      await verPartido(res, a.eq, b.eq, { titulo: `Ronda ${ronda}`, extraFinal: extra, etiquetas: { A: vid(a), B: vid(b) } });
-      for (const x of [a, b]) if (!x.cpu && x.evos?.length) { await elegirEvoluciones(x.evos, x.eq); x.evos = null; }
+      if (verRapido) resumen.push({ a, b, res, extra });
+      else await verPartido(res, a.eq, b.eq, { titulo: `Ronda ${ronda}`, extraFinal: extra, etiquetas: { A: vid(a), B: vid(b) } });
+      if (!verRapido) for (const x of [a, b]) if (!x.cpu && x.evos?.length) { await elegirEvoluciones(x.evos, x.eq); x.evos = null; }
+    }
+    if (verRapido) {
+      await new Promise((ok) => {
+        pantalla(`<div class="centrado"><h2>Ronda ${ronda} · resultados</h2>
+          <div class="lista-j" style="width:100%">${resumen.map(({ a, b, res }) => `<div class="it" style="grid-template-columns:1fr auto 1fr"><b>${esc(a.eq.nombre)}</b><span class="tl-res">${res.goles[0]} - ${res.goles[1]}${res.penales ? ` <small>(pen. ${res.penales[0]}-${res.penales[1]})</small>` : ""}</span><b style="text-align:right">${esc(b.eq.nombre)}</b></div>`).join("")}</div>
+          <div style="width:100%;margin-top:10px">${resumen.map((x) => x.extra).join("")}</div>
+          <div class="carta" style="margin-top:12px;width:100%">${tabla()}</div>
+          <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Seguir</button></div></div>`);
+        $("#ok").onclick = ok;
+      });
+      for (const { a, b } of resumen) for (const x of [a, b]) if (!x.cpu && x.evos?.length) { await elegirEvoluciones(x.evos, x.eq); x.evos = null; }
     }
     vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
@@ -1666,9 +1706,14 @@ async function copaVivo() {
   }
   const campeon = [...jug].sort(orden)[0];
   enJuego = false;
-  pantalla(`<div class="hero"><div><h1>🏆 ${esc(campeon.eq.nombre)}</h1><p>¡Campeón de la Copa en vivo!</p></div></div>
-    <div class="vs"><div>${canchaHTML(campeon.eq)}</div><div class="carta">${tabla()}${estadisticasHTML(est)}</div></div>
-    <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Volver al inicio</button></div>`);
+  const trofeo = trofeoDe(campeon.eq.nombre + jug.length);
+  pantalla(`<div class="tl-final">
+    <div class="aviso campeon tl-campeon">${trofeoSVG(trofeo, { alto: 120 })}<div><small>${TROFEOS[trofeo].n} · Torneo LIVE</small>
+      <span class="tl-c-nom">¡${esc(campeon.eq.nombre)} es campeón!</span><span class="sub">${esc(campeon.eq.formacion)}</span></div></div>
+    <div class="tl-fila"><div class="tl-col-cancha">${canchaHTML(campeon.eq)}</div>
+      <div class="carta tl-col-tabla"><h3>Tabla final</h3>${tabla()}
+        <div class="fila" style="margin-top:14px;justify-content:center"><button class="btn acento" id="ok">Volver al inicio</button></div></div></div>
+    ${estadisticasHTML(est)}</div>`);
   $("#ok").onclick = inicio;
 }
 
@@ -1778,7 +1823,7 @@ function calcularTorneo(t, docs, hasta) {
   const rondas = [], est = {};
   const ultimo = new Map();
   for (let r = 1; r <= Math.min(hasta, 15); r++) {
-    for (const j of jug) if (j.vidas > 0) { j.eq = equipoDe(j.uid, r); if (!j.eq && r === 1 && t.auto?.[j.uid]) j.vidas = 0; }
+    for (const j of jug) if (j.vidas > 0) { j.eq = equipoDe(j.uid, r); if (j.eq) j.ultimo = j.eq; if (!j.eq && r === 1 && t.auto?.[j.uid]) j.vidas = 0; }
     let vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
     if (vivos.some((j) => !j.eq)) return { jug, rondas, est, falta: vivos.filter((j) => !j.eq).map((j) => j.uid), r };
@@ -1816,7 +1861,7 @@ function calcularTorneo(t, docs, hasta) {
 }
 const ordenTorneo = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;
 const tablaTorneo = (jug, llave, yoUid) => `<table class="tabla-vidas">${[...jug].sort(ordenTorneo).map((j) =>
-  `<tr class="${j.uid === yoUid ? "mio" : ""}"><td><b>${esc(j.eq?.nombre || j.nombre)}</b><small class="tl-dueno"> ${esc(j.nombre)}</small></td><td>${llave ? (j.vidas > 0 ? "Sigue en carrera" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">${"♥".repeat(Math.max(0, j.vidas))}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
+  `<tr class="${j.uid === yoUid ? "mio" : ""}"><td><b>${esc(j.eq?.nombre || j.ultimo?.nombre || j.nombre)}</b><small class="tl-dueno"> ${esc(j.nombre)}</small></td><td>${llave ? (j.vidas > 0 ? "Sigue en carrera" : "Eliminado") : j.vidas > 0 ? `<span class="corazones">${"♥".repeat(Math.max(0, j.vidas))}</span> ${j.vidas}` : "Eliminado"}</td><td>${j.dif > 0 ? "+" : ""}${j.dif}</td></tr>`).join("")}</table>`;
 
 async function torneoOnline(codigo = null, { clave = "" } = {}) {
   if (!NUBE.nubeActiva()) return pantalla(`<div class="aviso">El juego online no está disponible ahora.</div>`);
@@ -2009,11 +2054,19 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
   cerrar();
   const campeon = [...calc.jug].sort(ordenTorneo)[0];
   const gane = campeon.uid === yoUid;
-  if (gane) { col.copas = (col.copas || 0) + 1; COL.guardar(col); }
+  if (gane) { col.copas = (col.copas || 0) + 1; COL.dar(col, "rey_live", []); COL.guardar(col); }
   const trofeo = trofeoDe(t.semilla);
-  pantalla(`<div class="centrado"><div class="aviso campeon">${trofeoSVG(trofeo, { alto: 110 })}<div><small>${TROFEOS[trofeo].n} · Torneo LIVE</small>${gane ? "¡Eres el campeón!" : `¡${esc(campeon.eq?.nombre || campeon.nombre)} es campeón!`}<br><span class="sub">${esc(campeon.nombre)}</span></div></div></div>
-    <div class="vs"><div>${campeon.eq ? canchaHTML(campeon.eq) : ""}</div><div class="carta">${tablaTorneo(calc.jug, llave, yoUid)}${estadisticasHTML(calc.est)}</div></div>
-    <div class="fila" style="margin-top:14px;justify-content:center"><button class="btn acento" id="ok">Volver al inicio</button></div>`);
+  const eqC = campeon.eq || campeon.ultimo;
+  // Gran bloque horizontal: el trofeo arriba, y al lado el once campeón, la tabla y las estadísticas
+  pantalla(`<div class="tl-final">
+    <div class="aviso campeon tl-campeon">${trofeoSVG(trofeo, { alto: 120 })}<div><small>${TROFEOS[trofeo].n} · Torneo LIVE</small>
+      <span class="tl-c-nom">${gane ? "¡Eres el campeón!" : `¡${esc(eqC?.nombre || campeon.nombre)} es campeón!`}</span><span class="sub">${esc(campeon.nombre)}${eqC?.formacion ? ` · ${esc(eqC.formacion)}` : ""}</span></div></div>
+    <div class="tl-fila">
+      <div class="tl-col-cancha">${eqC ? canchaHTML(eqC) : ""}</div>
+      <div class="carta tl-col-tabla"><h3>Tabla final</h3>${tablaTorneo(calc.jug, llave, yoUid)}
+        <div class="fila" style="margin-top:14px;justify-content:center"><button class="btn acento" id="ok">Volver al inicio</button></div></div>
+    </div>
+    ${estadisticasHTML(calc.est)}</div>`);
   $("#ok").onclick = inicio;
   try { localStorage.removeItem(`pfc_torneo_${codigo}`); } catch (e) { /* nada */ }
 }
@@ -2030,7 +2083,7 @@ function coleccion() {
     <h3 style="margin-top:18px">Shinies (${c.shinies.length})</h3>
     <div class="banca">${c.shinies.length ? c.shinies.map((s) => `<div class="s" title="${esc(s.n)} · ${s.fecha}">${img({ ...POR_ID.get(s.id), shiny: true })}</div>`).join("") : "<span class='nota'>Todavía ninguno.</span>"}</div>
     <h3 style="margin-top:18px">Insignias (${Object.keys(c.insignias).length}/${Object.keys(COL.INSIGNIAS).length})</h3>
-    <div class="insignias">${Object.entries(COL.INSIGNIAS).map(([k, [n, d]]) => `<div class="insignia ${c.insignias[k] ? "" : "no"}" title="${esc(d)}"><img class="ins-ico" src="${COL.iconoInsignia(k)}" alt="" loading="lazy"><div><b>${n}</b><span class="nota">${c.insignias[k] ? c.insignias[k] : d}</span></div></div>`).join("")}</div>`);
+    <div class="insignias">${Object.entries(COL.INSIGNIAS).map(([k, [n, d]]) => `<button class="insignia ${c.insignias[k] ? "" : "no"}" data-ins="${k}"><img class="ins-ico" src="${COL.iconoInsignia(k)}" alt="" loading="lazy"><div><b>${n}</b><span class="nota">${d}</span>${c.insignias[k] ? `<span class="ins-fecha">✓ ${c.insignias[k]}</span>` : ""}</div></button>`).join("")}</div>`);
   $("#ver-dex").onclick = () => pokedex(1);
 }
 
@@ -2514,11 +2567,11 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060332")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060953")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
-    POOL = datos.pokemon.filter((p) => !p.base);   // las formas (Rotom Calor...) no salen solas: se eligen desde su Pokémon base
+    POOL = datos.pokemon.filter((p) => !p.base); COL.fijarTotalDex(POOL.length);   // las formas (Rotom Calor...) no salen solas: se eligen desde su Pokémon base
     const destinos = new Set(POOL.flatMap((p) => p.evo || []));
     PREVIA = new Map(POOL.flatMap((p) => (p.evo || []).map((h) => [h, p.id])));
     for (const p of POOL) p.bebe = !!p.evo && !destinos.has(p.id);   // primera etapa evolutiva

@@ -3,6 +3,9 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
+      "13 insignias nuevas y más difíciles (Duelista, Rey del LIVE, Sol del día, Centenario, Pokédex completa y más). Toca una insignia para ver su detalle.",
+      "Torneo LIVE en un dispositivo más rápido. Draft de una vez y opción de ver solo los resultados de la ronda.",
+      "Pantalla final del Torneo LIVE rediseñada, con el once campeón, la tabla y las estadísticas.",
       "Torneo LIVE sincronizado. Los partidos de cada ronda parten a la vez y la velocidad se vota entre todos.",
       "Ampharos mejora y estrena habilidad, Faro (PAS +5, TIR +3).",
       "Recargar o cambiar de idioma ya no da otro draft en duelos ni en el Torneo LIVE.",

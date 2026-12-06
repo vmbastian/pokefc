@@ -3,25 +3,40 @@ const CLAVE = "p11_coleccion";
 
 // Cada insignia es un guiño a un objeto de los juegos (el tercer valor es su sprite de PokéAPI)
 export const INSIGNIAS = {
-  primer_triunfo: ["Primer triunfo", "Gana tu primer partido.", "poke-ball"],
-  goleada: ["Goleada", "Gana por 4 goles o más.", "choice-band"],
-  valla_invicta: ["Valla invicta", "Gana sin recibir goles.", "rocky-helmet"],
-  hat_trick: ["Hat-trick", "Un jugador tuyo hace 3 goles en un partido.", "kings-rock"],
-  remontada: ["Remontada", "Gana un partido que ibas perdiendo.", "focus-sash"],
-  critico: ["Golpe crítico", "Marca un gol de crítico.", "scope-lens"],
-  brillo: ["Variocolor", "Ten un Pokémon variocolor en tu equipo.", "shiny-charm"],
-  gol_shiny: ["Gol de otro color", "Que un shiny tuyo haga un gol.", "star-piece"],
-  heroe_banca: ["Héroe de la banca", "Que un suplente tuyo haga un gol.", "quick-claw"],
-  nervios_acero: ["Nervios de acero", "Gana una tanda de penales.", "metal-coat"],
-  leyenda: ["Leyenda", "Ten un legendario en tu equipo.", "rainbow-wing"],
-  evolucion: ["Cantera", "Haz evolucionar a un canterano.", "rare-candy"],
-  campeon: ["Campeón", "Gana una Copa.", "relic-crown"],
-  liga_bebe: ["Guardería campeona", "Gana la Liga Bebé.", "oval-charm"],
-  copa_perfecta: ["Copa perfecta", "Gana una Copa sin llegar nunca a penales.", "expert-belt"],
-  coleccionista: ["Coleccionista", "Registra 100 Pokémon en tu Pokédex.", "ultra-ball"],
-  maestro: ["Maestro Pokémon", "Registra 500 Pokémon en tu Pokédex.", "master-ball"],
+  primer_triunfo: ["Primer triunfo", "Gana tu primer partido.", "poke-ball", "Poké Ball"],
+  goleada: ["Goleada", "Gana por 4 goles o más.", "choice-band", "Cinta Elección"],
+  valla_invicta: ["Valla invicta", "Gana sin recibir goles.", "rocky-helmet", "Casco Dentado"],
+  hat_trick: ["Hat-trick", "Un jugador tuyo hace 3 goles en un partido.", "kings-rock", "Roca del Rey"],
+  remontada: ["Remontada", "Gana un partido que ibas perdiendo.", "focus-sash", "Banda Focus"],
+  critico: ["Golpe crítico", "Marca un gol de crítico.", "scope-lens", "Periscopio"],
+  brillo: ["Variocolor", "Ten un Pokémon variocolor en tu equipo.", "shiny-charm", "Amuleto Iris"],
+  gol_shiny: ["Gol de otro color", "Que un shiny tuyo haga un gol.", "star-piece", "Trozo Estrella"],
+  heroe_banca: ["Héroe de la banca", "Que un suplente tuyo haga un gol.", "quick-claw", "Garra Rápida"],
+  nervios_acero: ["Nervios de acero", "Gana una tanda de penales.", "metal-coat", "Revestimiento Metálico"],
+  leyenda: ["Leyenda", "Ten un legendario en tu equipo.", "rainbow-wing", "Ala Arcoíris"],
+  evolucion: ["Cantera", "Haz evolucionar a un canterano.", "rare-candy", "Caramelo Raro"],
+  campeon: ["Campeón", "Gana una Copa.", "relic-crown", "Corona Reliquia"],
+  liga_bebe: ["Guardería campeona", "Gana la Liga Bebé.", "oval-charm", "Amuleto Oval"],
+  copa_perfecta: ["Copa perfecta", "Gana una Copa sin llegar nunca a penales.", "expert-belt", "Cinta Experto"],
+  coleccionista: ["Coleccionista", "Registra 100 Pokémon en tu Pokédex.", "ultra-ball", "Ultra Ball"],
+  maestro: ["Maestro Pokémon", "Registra 500 Pokémon en tu Pokédex.", "master-ball", "Master Ball"],
+  // Las difíciles
+  duelista: ["Duelista", "Gana tu primer duelo online contra otra persona.", "linking-cord", "Cordón Unión"],
+  rey_live: ["Rey del LIVE", "Gana un Torneo LIVE.", "gold-bottle-cap", "Chapa Dorada"],
+  sol_del_dia: ["Sol del día", "Gana la Copa del día.", "sun-stone", "Piedra Solar"],
+  poker: ["Póker", "Un jugador tuyo hace 4 goles en un partido.", "life-orb", "Vidasfera"],
+  paliza: ["Paliza", "Gana por 7 goles o más.", "razor-claw", "Garra Afilada"],
+  centenario: ["Centenario", "Gana 100 partidos.", "lucky-egg", "Huevo Suerte"],
+  veterano: ["Veterano", "Juega 500 partidos.", "exp-share", "Repartir Experiencia"],
+  artillero: ["Artillero", "Marca 500 goles en total.", "power-anklet", "Franja Recia"],
+  muralla: ["Muralla", "Gana una Copa sin recibir ni un gol.", "assault-vest", "Chaleco Asalto"],
+  cazador_brillos: ["Cazador de brillos", "Consigue 10 Pokémon variocolor.", "comet-shard", "Fragmento Cometa"],
+  panteon: ["Panteón", "Ten 5 legendarios en un mismo equipo.", "adamant-orb", "Diamansfera"],
+  pokedex_completa: ["Pokédex completa", "Registra a todos los Pokémon.", "sacred-ash", "Ceniza Sagrada"],
 };
 
+export let TOTAL_DEX = 1025;   // la app lo ajusta a los Pokémon que hay en el juego
+export const fijarTotalDex = (n) => { TOTAL_DEX = n; };
 const hoy = () => new Date().toISOString().slice(0, 10);
 
 export function cargar() {
@@ -67,9 +82,12 @@ export function registrarEquipo(c, eq) {
     }
     if (p.leg) dar(c, "leyenda", nuevas);
   }
+  if (js.filter((p) => p.leg).length >= 5) dar(c, "panteon", nuevas);
+  if (c.shinies.length >= 10) dar(c, "cazador_brillos", nuevas);
   c.pokedex = [...dex].sort((a, b) => a - b);
   if (dex.size >= 100) dar(c, "coleccionista", nuevas);
   if (dex.size >= 500) dar(c, "maestro", nuevas);
+  if (dex.size >= TOTAL_DEX) dar(c, "pokedex_completa", nuevas);
   return nuevas;
 }
 
@@ -85,10 +103,15 @@ export function registrarPartido(c, res, lado) {
     if (rivales === 0) dar(c, "valla_invicta", nuevas);
     if (res.remontada[lado]) dar(c, "remontada", nuevas);
     if (res.penales) dar(c, "nervios_acero", nuevas);
+    if (mios - rivales >= 7) dar(c, "paliza", nuevas);
+    if (c.victorias >= 100) dar(c, "centenario", nuevas);
   }
+  if (c.partidos >= 500) dar(c, "veterano", nuevas);
+  if (c.goles >= 500) dar(c, "artillero", nuevas);
   for (const [l, j] of res.jugadores) {
     if (l !== lado) continue;
     if (j.goles >= 3) dar(c, "hat_trick", nuevas);
+    if (j.goles >= 4) dar(c, "poker", nuevas);
     if (j.golesCriticos) dar(c, "critico", nuevas);
     if (j.goles && j.p.shiny) dar(c, "gol_shiny", nuevas);
     if (j.goles && !j.titular) dar(c, "heroe_banca", nuevas);
