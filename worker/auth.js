@@ -16,7 +16,7 @@
 // Registrar comandos una vez abriendo  /discord/registrar
 // Armar o corregir el servidor abriendo  /discord/montar?k=ID_DEL_SERVIDOR  (roles, canales, foros, voz, bienvenida)
 // Unirse desde la web  /discord/unirse?l=es  (permiso guilds.join). Entra con idioma, rol de jugador y rango.
-// Activador cron diario "5 0 * * *" (justo después del cambio de día UTC) para publicar el campeón del día anterior.
+// El campeón de la Copa del día se publica en la pasada de las 12:00 a 12:09 de Chile del cron de limpieza (la copa cambia a mediodía).
 // Activador cron "* * * * *" (cada minuto) para dar la bienvenida en el canal y el rol 🧢 Entrenador a quien entra.
 // Activador cron "*/10 * * * *" (cada 10 minutos) para borrar salas, torneos y cola vencidos de Firestore (usa FIREBASE_SA).
 
@@ -95,7 +95,11 @@ async function tokenFirebase(env, uid) {
 const API = "https://discord.com/api/v10";
 const FIRESTORE = "https://firestore.googleapis.com/v1/projects/pokefc-37e0d/databases/(default)/documents";
 const AMARILLO = 0xffcb05;
-const hoyUTC = (d = 0) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+// La Copa del día cambia a las 12:00 de Chile. Su fecha es el día de Chile en 12 horas más (igual que en la web).
+const fechaChile = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+const fechaCopa = (ms = Date.now()) => fechaChile(ms + 12 * 36e5);
+const horaChile = (ms = Date.now()) => Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", hourCycle: "h23", hour: "numeric", minute: "numeric" })
+  .formatToParts(ms).filter((x) => x.type !== "literal").map((x) => [x.type, +x.value]));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 const COMANDOS = [
@@ -176,12 +180,12 @@ async function interaccion(req, env) {
     }
     if (cmd === "jugar") return responder({ content: L.jugar });
     if (cmd === "ranking") {
-      const fecha = i.data.options?.find((o) => o.name === "fecha")?.value || hoyUTC();
+      const fecha = i.data.options?.find((o) => o.name === "fecha")?.value || fechaCopa();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return responder({ content: L.fecha, flags: 64 });
       return responder({ embeds: [embedRanking(fecha, await ranking(fecha), L.ranking, L)] });
     }
     if (cmd === "copa") {
-      const fecha = hoyUTC(), filas = await ranking(fecha, 50), lider = filas[0];
+      const fecha = fechaCopa(), filas = await ranking(fecha, 50), lider = filas[0];
       const campeones = filas.filter((f) => f.campeon).length;
       const desc = filas.length ? L.resumen(`${filas.length}${filas.length === 50 ? "+" : ""}`, campeones, lider) : L.nadieHoy;
       return responder({ embeds: [{ title: L.copa(fecha), description: `${desc}\n\n[${L.ya}](https://pokefc.com)`, color: AMARILLO }] });
@@ -241,7 +245,7 @@ async function limpiarVencidos(env) {
 
 async function publicarCampeon(env) {
   if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID) return;
-  const fecha = hoyUTC(-1), filas = await ranking(fecha, 10);
+  const fecha = fechaCopa(Date.now() - 36e5), filas = await ranking(fecha, 10);   // la copa que terminó hace un rato
   const canales = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/channels`)).json();
   const ids = (env.ENLACES && (await env.ENLACES.get("canales", "json"))) || {};
   // Cada comunidad lo recibe en su idioma, y #copa-del-dia queda como archivo
@@ -803,9 +807,11 @@ export default {
     return new Response("Poké FC auth", { status: 404 });
   },
   async scheduled(evento, env, ctx) {
-    // "5 0 * * *" publica el campeón del día, "* * * * *" da la bienvenida y cualquier otro (hoy "*/10 * * * *") limpia Firestore.
-    if (evento.cron === "5 0 * * *") ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
-    else if (evento.cron === "* * * * *") ctx.waitUntil(bienvenidas(env).catch((e) => console.log(String(e))));
+    // "* * * * *" da la bienvenida y cualquier otro (hoy "*/10 * * * *") limpia Firestore.
+    // El de cada 10 minutos además publica el campeón en la primera pasada desde las 12:00 de Chile, cuando cambia la copa.
+    const h = horaChile(evento.scheduledTime);
+    if (evento.cron !== "* * * * *" && h.hour === 12 && h.minute < 10) ctx.waitUntil(publicarCampeon(env).catch((e) => console.log(String(e))));
+    if (evento.cron === "* * * * *") ctx.waitUntil(bienvenidas(env).catch((e) => console.log(String(e))));
     else ctx.waitUntil(limpiarVencidos(env).catch((e) => console.log(String(e))));
   },
 };

@@ -1470,9 +1470,21 @@ async function finRanked(rk, marcador, titulo) {
   return colaAleatoria({ ranked: true, elo: rk ? rk.despues : (await NUBE.miRanked().catch(() => null))?.elo ?? 1000 });
 }
 
+// La Copa del día cambia a las 12:00 de Chile (con su horario de verano). Su fecha es el día de Chile en 12 horas más,
+// o sea la copa del día X sale el día anterior a mediodía y dura hasta las 12:00 del día X.
+const fechaChile = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+const fechaCopaDia = () => fechaChile(Date.now() + 12 * 36e5);
+// Momento exacto en que termina la copa de esta fecha y sale la siguiente (mediodía de Chile de ese día)
+function finCopaDia(fecha) {
+  const [y, m, d] = fecha.split("-").map(Number), t = Date.UTC(y, m - 1, d, 12);
+  const pz = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })
+    .formatToParts(t).map((x) => [x.type, +x.value]));
+  return t - (Date.UTC(pz.year, pz.month - 1, pz.day, pz.hour, pz.minute) - t);
+}
+
 // Sugerencias para llenar pantallas cortas: la Copa del día si no se ha jugado, un rival al azar y lo último de Novedades
 function sugerenciasHTML() {
-  const fecha = new Date().toISOString().slice(0, 10), col = COL.cargar();
+  const fecha = fechaCopaDia(), col = COL.cargar();
   const cards = [];
   if (!col.copasDia?.[fecha]) cards.push(`<button class="sug" data-sug="daycup">${img(POR_ID.get(251))}<b>La Copa del día te espera</b><span>Todavía no la juegas hoy. Una sola oportunidad, la misma para todos.</span></button>`);
   cards.push(`<button class="sug" data-sug="random">${img(POR_ID.get(132))}<b>Rival al azar</b><span>Entra a la cola y juega contra cualquier persona conectada.</span></button>`);
@@ -1647,7 +1659,7 @@ async function elegirEvoluciones(evos, eq, { piedra = false } = {}) {
   }
 }
 async function copa(delDia = false, rean = null) {
-  const fecha = rean ? rean.fecha : new Date().toISOString().slice(0, 10);
+  const fecha = rean ? rean.fecha : fechaCopaDia();
   const semilla = rean ? rean.semilla : delDia ? `copa-del-dia-${fecha}` : `copa-${Math.random().toString(36).slice(2, 10)}`;
   const modo = delDia ? "dia" : "copa";
   const col = COL.cargar();
@@ -1661,7 +1673,7 @@ async function copa(delDia = false, rean = null) {
     const hecha = !enDraft && delDia && col.copasDia?.[fecha];
     if (hecha) {
       // Ya jugada: cuenta regresiva, tu equipo de hoy, el top del ranking y otras cosas para hacer
-      const fin = Date.UTC(...fecha.split("-").map((x, i) => +x - (i === 1 ? 1 : 0))) + 864e5;
+      const fin = finCopaDia(fecha);
       const eqHoy = hecha.alin ? equipoDesdeCorta(hecha.alin, hecha.equipo) : null;
       MUS.tocar(["copa-dia", "menu"]);
       pantalla(`<div class="ya-jugada"><div class="carta">${cabezaArmar(`Copa del día · ${fecha}`)}
@@ -1814,7 +1826,7 @@ function equipoDesdeCorta(txt, nombre) {
 }
 
 async function rankingDia(extra = "") {
-  const fecha = new Date().toISOString().slice(0, 10);
+  const fecha = fechaCopaDia();
   pantalla(`<h2>Ranking de la Copa del día · ${fecha}</h2>${extra}<div class="carta" id="rk"><p class="sub">Cargando...</p></div>
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio;
@@ -1999,8 +2011,11 @@ const hashDia = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h 
 const genDe = (id) => GENERACIONES.findIndex(([d, h]) => id >= d && id <= h) + 1;
 const LINEA = { POR: "Arco", DFC: "Defensa", LAT: "Defensa", MCD: "Medio", MC: "Medio", MCO: "Medio", MB: "Medio", EXT: "Ataque", DC: "Ataque" };
 const mediaDe = (p) => Math.max(...Object.values(p.aj));
+// Cambia junto con la Copa del día, a las 12:00 de Chile. POKE_FIJO elige a mano el de una fecha (fecha de la copa).
+const POKE_FIJO = { "2026-12-07": 441 };   // Chatot
 function pokemonDelDia(sal = "dia") {
-  const fecha = new Date().toISOString().slice(0, 10), L = POOL.filter((p) => p.id <= 1025);
+  const fecha = fechaCopaDia(), L = POOL.filter((p) => p.id <= 1025);
+  if (sal === "vitrina" && POR_ID.get(POKE_FIJO[fecha])) return POR_ID.get(POKE_FIJO[fecha]);
   return L[hashDia(`${sal}-${fecha}`) % L.length];
 }
 // Otros juegos de Pokémon que nos gustan (enlaces externos)
