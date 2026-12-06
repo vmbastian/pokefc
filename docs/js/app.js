@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061726";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061726";
-import * as GUARDADO from "./guardado.js?v=202612061726";
-import { NOVEDADES } from "./novedades.js?v=202612061726";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061726";
-import { Azar, derivar } from "./azar.js?v=202612061726";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061729";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061729";
+import * as GUARDADO from "./guardado.js?v=202612061729";
+import { NOVEDADES } from "./novedades.js?v=202612061729";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061729";
+import { Azar, derivar } from "./azar.js?v=202612061729";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061726";
-import * as COL from "./coleccion.js?v=202612061726";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612061729";
+import * as COL from "./coleccion.js?v=202612061729";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061726";
-import { filtrar, simular } from "./partido.js?v=202612061726";
-import * as NUBE from "./nube.js?v=202612061726";
-import { compartir } from "./compartir.js?v=202612061726";
-import { AVATARES } from "./avatares.js?v=202612061726";
-import * as MUS from "./musica.js?v=202612061726";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061726";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061729";
+import { filtrar, simular } from "./partido.js?v=202612061729";
+import * as NUBE from "./nube.js?v=202612061729";
+import { compartir } from "./compartir.js?v=202612061729";
+import { AVATARES } from "./avatares.js?v=202612061729";
+import * as MUS from "./musica.js?v=202612061729";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061729";
 
 const app = document.getElementById("app");
 
@@ -746,7 +746,8 @@ const LINEAS_MINI = (() => {
 function miniCancha(A, B) {
   const jug = (eq, lado) => eq.casillas.map((c, i) => {
     const [x, y] = posMini(lado, c);
-    return `<div class="mj ${lado}${c.rol === "POR" ? " por" : ""}" data-l="${lado}" data-i="${i}" style="left:${x}%;top:${y}%" data-x="${x}" data-y="${y}">
+    const ln = c.rol === "POR" ? "POR" : c.linea || (c.y < 33 ? "DEF" : c.y < 66 ? "MED" : "ATA");
+    return `<div class="mj ${lado}${c.rol === "POR" ? " por" : ""}" data-l="${lado}" data-i="${i}" data-ln="${ln}" data-u="${c.y}" data-rl="${c.rol}" style="left:${x}%;top:${y}%" data-x="${x}" data-y="${y}">
       ${img(c.jug.p)}${eq.capitan === i ? `<span class="cap">C</span>` : ""}<div class="sb" style="background:var(--${lado.toLowerCase()})"></div></div>`;
   }).join("");
   // Pasto con distintos cortes (rayas verticales, horizontales o a cuadros) y la cancha pintada completa
@@ -767,23 +768,69 @@ function animador(res, A, B, lineas = res.lineas) {
   }
   const todos = () => [...mapa.A.values(), ...mapa.B.values()];
   let evActual = null;
-  const pos = (el) => [+el.dataset.x, +el.dataset.y];
-  // Los equipos se mueven en bloque siguiendo la pelota. El arquero se mueve poco. Los que están en la jugada (.on) no.
-  let bx = 50, by = 50;
-  const bloque = () => todos().forEach((el) => {
-    if (el.classList.contains("on")) return;
-    const k = el.classList.contains("por") ? .25 : 1;
-    const x = +el.dataset.x + (bx - 50) * .3 * k, y = +el.dataset.y + (by - 50) * .14 * k;
-    el.style.left = `${Math.max(3, Math.min(97, x))}%`; el.style.top = `${Math.max(6, Math.min(94, y))}%`;
-  });
+  const vel = () => Math.max(1, CONFIG.velocidad || 1);
+  let tiene = null;   // { el, lado } quien lleva la pelota
+  // Cada línea (defensa, medio y ataque) tiene su propio movimiento, como en un manager 2D.
+  // Los dos equipos se juntan alrededor de la pelota. El que ataca se abre y sube, el que defiende se cierra
+  // y queda entre la pelota y su arco. El más cercano presiona. El arquero casi no se mueve. Los que están en la jugada (.on) no.
+  let bx = 50, by = 50, tick = 0;
+  const cur = (el) => [parseFloat(el.style.left) || +el.dataset.x, parseFloat(el.style.top) || +el.dataset.y];
+  const aMini = (L, u) => (L === "A" ? 4 + u * .92 : 96 - u * .92);
+  // w = cuánto sigue la línea a la pelota a lo largo, wy = a lo ancho, tope = hasta dónde sube atacando y defendiendo
+  const LINEAS = {
+    DEF: { w: .8, wy: .55, ata: 58, def: 42 },
+    MED: { w: .92, wy: .7, ata: 84, def: 64 },
+    ATA: { w: .82, wy: .5, ata: 93, def: 74 },
+  };
+  const bloque = () => {
+    tick++;
+    const conPelota = tiene?.lado || null;
+    for (const L of ["A", "B"]) {
+      const ataca = conPelota === L, defiende = conPelota && !ataca;
+      const bu = L === "A" ? (bx - 4) / .92 : (96 - bx) / .92;   // la pelota medida desde el arco propio (0 a 100)
+      const s = ataca ? .5 : .38, sy = ataca ? .8 : .55;
+      // Los dos que presionan: el más cercano va a la pelota y el segundo cierra
+      const libres = [...mapa[L].values()].filter((el) => !el.classList.contains("por") && !el.classList.contains("on"));
+      const presion = defiende ? libres.map((el) => [el, Math.hypot(cur(el)[0] - bx, cur(el)[1] - by)]).sort((a, b) => a[1] - b[1]).slice(0, 2).map((x) => x[0]) : [];
+      mapa[L].forEach((el, id) => {
+        if (el.classList.contains("on") || tiene?.el === el) return;   // el que lleva la pelota la maneja él
+        const ln = el.dataset.ln, u0 = +el.dataset.u, y0 = +el.dataset.y;
+        let u, y;
+        if (ln === "POR") {
+          u = Math.max(2, Math.min(9, 4 + (bu - 50) * .06));
+          y = 50 + (by - 50) * .25;
+        } else {
+          const P = LINEAS[ln] || LINEAS.MED;
+          const meta = bu + (u0 - 50) * s + (ataca ? 4 : -6);
+          u = u0 + (meta - u0) * P.w;
+          if (ln === "DEF" && !ataca) u = Math.min(u, Math.max(4, bu - 3));   // la defensa queda entre la pelota y su arco
+          if (ataca && el.dataset.rl === "LAT" && bu > 55) u += 6;          // los laterales pasan al ataque
+          u = Math.max(ln === "ATA" ? 22 : 4, Math.min(ataca ? P.ata : P.def, u));   // los de arriba no bajan hasta el área propia
+          const metaY = by + (y0 - 50) * sy;
+          y = y0 + (metaY - y0) * P.wy;
+        }
+        // Un poco de vida propia, distinta para cada uno y que cambia de a poco
+        const n = (k) => Math.sin(+el.dataset.i * 12.99 + (L === "A" ? 0 : 7.7) + k * 78.23 + Math.floor(tick / 2) * 1.7);
+        let x = aMini(L, u) + n(1) * 1.4;
+        y += n(2) * 2;
+        const i = presion.indexOf(el);
+        if (i >= 0) { const k = i === 0 ? .72 : .35; x += (bx - x) * k; y += (by - y) * k; }
+        x = Math.max(3, Math.min(97, x)); y = Math.max(7, Math.min(93, y));
+        const [ax, ay] = cur(el);
+        if (Math.hypot(x - ax, y - ay) > 7) { el.classList.add("trota"); clearTimeout(el._trota); el._trota = setTimeout(() => el.classList.remove("trota"), 900); }
+        el.style.left = `${x}%`; el.style.top = `${y}%`;
+      });
+    }
+    mini.style.setProperty("--k", 1 / vel());
+  };
   const pelota = (x, y) => { bx = x; by = y; bal.style.left = `${x}%`; bal.style.top = `${y}%`; bloque(); };
   const reset = () => { todos().forEach((el) => el.classList.remove("on", "corre")); bloque(); };
-  const avanzar = (el, dx) => { if (!el) return; el.classList.add("on"); el.style.left = `${Math.max(3, Math.min(97, +el.dataset.x + dx))}%`; };
+  const avanzar = (el, dx) => { if (!el) return; el.classList.add("on"); el.style.left = `${Math.max(3, Math.min(97, cur(el)[0] + dx))}%`; };
   // Lleva al jugador a una zona de la cancha. Un defensa que va a rematar primero sube hasta el borde del área.
   const ir = (el, xMin, dir, y = null) => {
     if (!el) return;
     el.classList.add("on", "corre");
-    const x = +el.dataset.x, meta = dir > 0 ? Math.max(x + 6, xMin) : Math.min(x - 6, 100 - xMin);
+    const x = cur(el)[0], meta = dir > 0 ? Math.max(x + 6, xMin) : Math.min(x - 6, 100 - xMin);
     el.style.left = `${Math.max(3, Math.min(97, meta))}%`;
     if (y != null) el.style.top = `${y}%`;
   };
@@ -802,12 +849,24 @@ function animador(res, A, B, lineas = res.lineas) {
     m.delete(l.sale); m.set(l.entra, el);
     if (!suave) { el.querySelector("img").src = urlSprite(l.entra); return; }
     // Juego detenido. Todos vuelven a su puesto, la pelota al medio y el que sale da paso al que entra.
-    reset(); evActual = null; pelota(50, 50);
+    reset(); evActual = null; tiene = null; pelota(50, 50);
+    // Cartel del cuarto árbitro con quién entra y quién sale
+    mini.querySelector(".cartel-c")?.remove();
+    const c = document.createElement("div");
+    c.className = "cartel-c"; c.style.setProperty("--c", `var(--${(l.lado || "A").toLowerCase()})`);
+    c.innerHTML = `<div class="cc-top"><span><em>Cambio</em> · ${esc(l.lado === "B" ? B.nombre : A.nombre)}</span><b>${l.m ?? ""}'</b></div>
+      <div class="cc-f in"><i></i>${img(l.entra)}<span>${esc(nomPartido(l.entra))}</span></div>
+      <div class="cc-f out"><i></i>${img(l.sale)}<span>${esc(nomPartido(l.sale))}</span></div>`;
+    mini.appendChild(c);
+    setTimeout(() => { c.classList.add("fuera"); setTimeout(() => c.remove(), 320); }, 2300 / vel());
     el.classList.remove("cambio", "sale-c", "entra-c"); void el.offsetWidth; el.classList.add("sale-c");
     setTimeout(() => {
       el.querySelector("img").src = urlSprite(l.entra);
       el.classList.remove("sale-c"); void el.offsetWidth; el.classList.add("entra-c");
       setTimeout(() => el.classList.remove("entra-c"), 900);
+      el.querySelector(".marca-c")?.remove();
+      el.insertAdjacentHTML("beforeend", `<span class="marca-c" title="Entró"></span>`);
+      setTimeout(() => el.querySelector(".marca-c")?.remove(), 9000 / vel());
     }, 420);
   };
   const mostrados = new Set(lineas.filter((l) => l.sale && l.entra).map(claveCambio));
@@ -825,8 +884,6 @@ function animador(res, A, B, lineas = res.lineas) {
   // Pases. Solo es dibujo, no toca el motor. Usa su propio sorteo, igual en todos los dispositivos.
   let h = (res.eventos.length * 7919 + res.goles[0] * 31 + res.goles[1]) >>> 0;
   const azar = () => ((h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296);
-  const vel = () => Math.max(1, CONFIG.velocidad || 1);
-  let tiene = null;   // { el, lado } quien lleva la pelota
   let turno = 0;
   // La pelota llega a los pies del jugador, después de que el bloque se acomoda
   const dar = (el, lado) => {
@@ -838,11 +895,11 @@ function animador(res, A, B, lineas = res.lineas) {
   const arquero = (L) => [...mapa[L].values()].find((e) => e.classList.contains("por"));
   // Compañero para el pase. Prefiere a alguien cerca y más adelante, casi nunca al arquero.
   const companero = (el, lado, haciaArco = true) => {
-    const dir = lado === "A" ? 1 : -1, x0 = +el.dataset.x, y0 = +el.dataset.y;
+    const dir = lado === "A" ? 1 : -1, [x0, y0] = cur(el);
     const cands = [...mapa[lado].values()].filter((o) => o !== el && !o.classList.contains("por"));
     if (!cands.length) return null;
     const peso = cands.map((o) => {
-      const dx = (+o.dataset.x - x0) * dir, d = Math.hypot(+o.dataset.x - x0, +o.dataset.y - y0);
+      const [ox, oy] = cur(o), dx = (ox - x0) * dir, d = Math.hypot(ox - x0, oy - y0);
       return Math.max(.05, (haciaArco ? 1 + Math.max(-.5, Math.min(1.5, dx / 15)) : 1) * Math.max(.1, 1 - d / 55));
     });
     let r = azar() * peso.reduce((x, y) => x + y, 0);
@@ -860,7 +917,7 @@ function animador(res, A, B, lineas = res.lineas) {
     let el = tiene?.lado === lado ? tiene.el : null;
     if (!el) {   // la recupera el que esté más cerca de la pelota
       el = [...mapa[lado].values()].filter((o) => !o.classList.contains("por"))
-        .reduce((m, o) => (!m || Math.hypot(+o.dataset.x - bx, +o.dataset.y - by) < Math.hypot(+m.dataset.x - bx, +m.dataset.y - by) ? o : m), null);
+        .reduce((m, o) => (!m || Math.hypot(cur(o)[0] - bx, cur(o)[1] - by) < Math.hypot(cur(m)[0] - bx, cur(m)[1] - by) ? o : m), null);
     }
     const pasos = [];
     for (let i = 0; i < n && el; i++) { pasos.push(el); el = companero(el, lado); }
@@ -941,7 +998,7 @@ function animador(res, A, B, lineas = res.lineas) {
     if (!tiene) { const L = bx > 50 ? "B" : "A"; reset(); return dar(arquero(L), L); }
     if (azar() < .12) {   // a veces el rival la corta
       const L = otro(tiene.lado), cerca = [...mapa[L].values()].filter((o) => !o.classList.contains("por"))
-        .reduce((m, o) => (!m || Math.hypot(+o.dataset.x - bx, +o.dataset.y - by) < Math.hypot(+m.dataset.x - bx, +m.dataset.y - by) ? o : m), null);
+        .reduce((m, o) => (!m || Math.hypot(cur(o)[0] - bx, cur(o)[1] - by) < Math.hypot(cur(m)[0] - bx, cur(m)[1] - by) ? o : m), null);
       if (cerca) { dar(cerca, L); anima(cerca, "salta", 450); return; }
     }
     pase();
@@ -1037,7 +1094,7 @@ function conMotes(texto) {
 }
 const nomPartido = (p) => conMotes(nombreCorto(p));
 
-async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null } = {}) {
+async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null } = {}) {
   if (sync) CONFIG.velocidad = 1;   // en un duelo los dos parten en x1
   prepararMotes(A, B, mio);
   const esFinal = /^Final/.test(titulo);
@@ -1112,7 +1169,8 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
     const clase = l.tipo === "marcador" ? "marcador-l" : l.tipo;
     d.className = `lin ${l.lado || ""} ${clase}`;
     const deco = l.tipo === "atajada" ? "🧤✨ " : "";
-    d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(conMotes(l.t))}</span>`;
+    const fichaC = l.sale && l.entra ? `<span class="lin-c"><span class="in"><i></i>${img(l.entra)}${esc(nomPartido(l.entra))}</span><span class="out"><i></i>${img(l.sale)}${esc(nomPartido(l.sale))}</span></span>` : "";
+    d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba
     if (l.s) panel(l.s, l);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
@@ -1121,6 +1179,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
   }
   resEl.textContent = `${res.goles[0]} - ${res.goles[1]}` + (res.penales ? ` (${res.penales[0]}-${res.penales[1]} p)` : "");
   reloj.textContent = "Final";
+  alTerminar?.();
   const gano = res.ganador === lado;
   MUS.tocar(gano ? (esFinal ? ["campeon", "victoria"] : "victoria") : res.ganador ? "derrota" : "menu", { loop: !gano });
   $$(".controles [data-v], #saltar").forEach((b) => b.remove());
@@ -2822,6 +2881,9 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
         etiquetas: llave ? null : { A: mirar.a.cpu ? "" : `♥ ${mirar.antes.A}`, B: mirar.b.cpu ? "" : `♥ ${mirar.antes.B}` } });
       CONFIG.velocidad = velAntes;
     }
+    // Cada uno avisa cuando su partido terminó. Los resultados de la ronda no se ven hasta que terminan todos los que juegan.
+    const fk = `f${ronda.r}`;
+    const avisarFin = () => NUBE.marcarTorneo(codigo, { [`listos.${fk}.${yoUid}`]: true }).catch(() => {});
     let evos = [];
     if (mio) {
       const lado = mio.a.uid === yoUid ? "A" : "B", yo = lado === "A" ? mio.a : mio.b;
@@ -2842,9 +2904,25 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
       const velAntes = CONFIG.velocidad; CONFIG.velocidad = 1;
       const sync = { votar: (v) => NUBE.marcarTorneo(codigo, { [`votos.${rk}.${yoUid}`]: v }), escuchar: (cb) => { alVoto = cb; },
         info: "Todos juegan a la vez. La velocidad cambia cuando todos eligen la misma." };
-      await verPartido(mio.res, mio.A, mio.B, { titulo: `${ronda.nombre} · Torneo LIVE`, lado, sync, extraFinal: extra, etiquetas: { A: vid(mio.a, "A"), B: vid(mio.b, "B") } });
+      await verPartido(mio.res, mio.A, mio.B, { titulo: `${ronda.nombre} · Torneo LIVE`, lado, sync, extraFinal: extra, etiquetas: { A: vid(mio.a, "A"), B: vid(mio.b, "B") },
+        alTerminar: avisarFin });
       dejarV(); CONFIG.velocidad = velAntes;
       evos = revisarEvoluciones(POR_ID, yo.eq, mio.res, derivar(t.semilla, "evo", ronda.r, yoUid), true);
+    }
+    if (mio) avisarFin();   // por si salió del partido antes del final
+    {
+      // Si alguien quedó pegado (pestaña en segundo plano), a los 2 minutos se muestran igual
+      let tope = false;
+      const reloj = setTimeout(() => { tope = true; avisar?.(); }, 120000);
+      await esperar(() => tope || jugando.every((u) => t.listos?.[fk]?.[u] || autoAhora(t, u)), () => {
+        const faltan = jugando.filter((u) => !t.listos?.[fk]?.[u] && !autoAhora(t, u));
+        pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>Esperando que terminen los partidos</p>
+          <p class="sub">Los resultados se ven cuando todos terminen de jugar.</p>
+          <p class="sub tl-faltan">Siguen jugando<br>${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(" · ")}</p></div>
+          ${botonSalir(calc) ? `<div class="fila" style="margin-top:14px">${botonSalir(calc)}</div>` : ""}</div>`);
+        atarSalir();
+      });
+      clearTimeout(reloj);
     }
     const yoJ = calc.jug.find((j) => j.uid === yoUid);
     const sigue = yoJ.vidas > 0 && calc.jug.filter((j) => j.vidas > 0).length > 1 && visto < 15 && !autoEnRonda(t, yoUid, visto + 1);
@@ -3510,7 +3588,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061726")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061729")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
