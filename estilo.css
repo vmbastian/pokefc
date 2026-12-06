@@ -312,8 +312,8 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .item-ico{width:24px;height:24px;vertical-align:middle;image-rendering:pixelated}
 .slot .item-slot{position:absolute;top:22px;left:10px;width:20px;height:20px;image-rendering:pixelated;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .llave{position:relative;display:flex;flex-direction:column;gap:10px;padding:10px 0 4px 26px;max-width:560px}
-.llave::before{content:"";position:absolute;left:10px;top:34px;bottom:22px;width:4px;border-radius:2px;background:#d7ddd5}
-.ll-copa{font-size:34px;margin-left:-26px;animation:brillo 2s ease-in-out infinite}
+.llave::before{content:"";position:absolute;left:10px;top:84px;bottom:22px;width:4px;border-radius:2px;background:#d7ddd5}
+.ll-copa{margin-left:-30px;line-height:0;animation:brillo 2s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes brillo{50%{filter:drop-shadow(0 0 10px #f2b400);transform:scale(1.08)}}
 .ll-fila{position:relative;display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;opacity:0;animation:llEntra .45s ease-out forwards;animation-delay:var(--d)}
 .ll-fila::before{content:"";position:absolute;left:-21px;top:50%;width:12px;height:12px;border-radius:50%;background:#d7ddd5;transform:translateY(-50%);box-shadow:0 0 0 3px #f3f4f0}
@@ -731,3 +731,10 @@ html.oscuro .tip-ficha{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px var(--lin
 html.oscuro .llave::before,html.oscuro .ll-fila:not(.gano):not(.perdio):not(.actual)::before{background:#3a464b}
 html.oscuro .ll-ronda{color:var(--suave)}
 .vs>div{min-width:0}
+/* Nota promedio del equipo junto a su nombre en los paneles del partido */
+.panel-eq h4{display:flex;align-items:center;gap:8px}
+.panel-eq h4 .pj-club{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-prom{font-family:var(--titulo);font-size:17px;background:var(--acento);color:#231a00;border-radius:8px;padding:1px 8px;min-width:42px;text-align:center}
+.pj-prom.alta{background:#2ecc55;color:#0c2a14}.pj-prom.baja{background:#e5484d;color:#fff}
+.aviso.campeon{display:flex;align-items:center;gap:14px;font-size:18px}
+.aviso.campeon small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.75}

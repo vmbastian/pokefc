@@ -3,6 +3,8 @@ export const NOVEDADES = [
   {
     fecha: "2026-12-06", titulo: "Rival al azar, partidos vivos y duelos sincronizados",
     cambios: [
+      "Cuatro trofeos nuevos (Esfera, Iniciales, Arcoíris y Ocho Medallas). Cada copa sortea el suyo.",
+      "Nota promedio de cada equipo junto a su nombre durante el partido.",
       "Corviknight sube un poco (más ritmo, pase, defensa y físico).",
       "Modo oscuro revisado en etiquetas, relato, tablas y fichas flotantes.",
       "La Liga Bebé ahora es de 6 equipos. Nadie descansa y juegas todas las fechas.",

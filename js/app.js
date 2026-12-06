@@ -1,20 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060308";
-import * as GUARDADO from "./guardado.js?v=202612060308";
-import { NOVEDADES } from "./novedades.js?v=202612060308";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060308";
-import { Azar, derivar } from "./azar.js?v=202612060308";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612060312";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060312";
+import * as GUARDADO from "./guardado.js?v=202612060312";
+import { NOVEDADES } from "./novedades.js?v=202612060312";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060312";
+import { Azar, derivar } from "./azar.js?v=202612060312";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060308";
-import * as COL from "./coleccion.js?v=202612060308";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060312";
+import * as COL from "./coleccion.js?v=202612060312";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060308";
-import { filtrar, simular } from "./partido.js?v=202612060308";
-import * as NUBE from "./nube.js?v=202612060308";
-import { compartir } from "./compartir.js?v=202612060308";
-import { AVATARES } from "./avatares.js?v=202612060308";
-import * as MUS from "./musica.js?v=202612060308";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060308";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060312";
+import { filtrar, simular } from "./partido.js?v=202612060312";
+import * as NUBE from "./nube.js?v=202612060312";
+import { compartir } from "./compartir.js?v=202612060312";
+import { AVATARES } from "./avatares.js?v=202612060312";
+import * as MUS from "./musica.js?v=202612060312";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060312";
 
 const app = document.getElementById("app");
 
@@ -588,7 +589,7 @@ function panelesEnVivo(res, A, B) {
     const el = document.getElementById(`panel-${L}`);
     if (!el) continue;
     const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.p, perfil: j.perfil }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nombreCorto(j.p))}</span><span class="pj-g"></span></span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
-    el.innerHTML = `<h4 style="border-color:var(--${L.toLowerCase()})">${esc(eq.nombre)}</h4>
+    el.innerHTML = `<h4 style="border-color:var(--${L.toLowerCase()})"><span class="pj-club">${esc(eq.nombre)}</span><span class="pj-prom" id="prom-${L}" title="Nota promedio del equipo">6.0</span></h4>
       <div class="pj-lista">${filas(L).filter(([j]) => j.titular).map(fila).join("")}</div>
       <div class="pj-sub">Banca</div><div class="pj-lista banca-v">${filas(L).filter(([j]) => !j.titular).map(fila).join("")}</div>`;
   }
@@ -623,6 +624,17 @@ function panelesEnVivo(res, A, B) {
       }
       previo[i] = v;
     });
+    // Nota promedio de cada equipo (los que han jugado algo)
+    for (const L of ["A", "B"]) {
+      const notas = [];
+      s.forEach((v, i) => { if (pl[i]?.lado === L && (v % 4 === 1 || v % 4 === 2)) notas.push(Math.floor(v / 64) / 10); });
+      const pe = document.getElementById(`prom-${L}`);
+      if (pe && notas.length) {
+        const m = notas.reduce((a, b) => a + b, 0) / notas.length;
+        pe.textContent = m.toFixed(1);
+        pe.className = `pj-prom ${m >= 7 ? "alta" : m < 5.8 ? "baja" : ""}`;
+      }
+    }
   };
 }
 
@@ -1052,7 +1064,7 @@ function llaveHTML(eq, rivales, resultados, actual, avanza = false) {
       <div class="ll-caja"><span class="vs-mini">vs</span>
         <span class="ll-rival">${em ? img(em) : ""}<b>${esc(club.n)}</b></span>${marcador}</div></div>`;
   }).reverse().join("");
-  return `<div class="llave"><div class="ll-copa">🏆</div>${filas}</div>`;
+  return `<div class="llave"><div class="ll-copa" title="${TROFEOS[eq.trofeo || "esfera"].n}">${trofeoSVG(eq.trofeo, { alto: 64 })}</div>${filas}</div>`;
 }
 
 // Evoluciones del jugador. Si hay varias formas posibles, elige cuál. En la Liga Bebé puede frenarla con la Piedra Eterna.
@@ -1137,6 +1149,7 @@ async function copa(delDia = false, rean = null) {
     rivales = sortearClubes(delDia ? derivar(semilla, "nombres") : rng, RONDAS.length);
   }
   // Punto de guardado: todo lo necesario para seguir desde aquí
+  if (!eq.trofeo) eq.trofeo = trofeoDe(semilla);   // cada copa sortea su trofeo
   const punto = (n, et, d = {}) => GUARDADO.guardar(modo, { fecha, semilla, delDia, eq, inventario, usados: [...usados], rivales,
     huboPenales, rondaFinal, difTotal, resultadosLlave, est, n, etapa: et, ...d });
   if (!rean || enDraft) {
@@ -1178,7 +1191,7 @@ async function copa(delDia = false, rean = null) {
         COL.dar(col, "campeon", nv);
         if (!huboPenales) COL.dar(col, "copa_perfecta", nv);
       }
-      extra += `<div class="aviso">🏆 ¡${esc(eq.nombre)} es campeón de la Copa!</div>` + insigniasHTML(nv)
+      extra += `<div class="aviso campeon">${trofeoSVG(eq.trofeo, { alto: 96 })}<div><small>${TROFEOS[eq.trofeo || "esfera"].n}</small>¡${esc(eq.nombre)} es campeón de la Copa!</div></div>` + insigniasHTML(nv)
         + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? `Copa del día (${fecha})` : "Copa"} en Poké FC! ⚽`, eq,
           `🏆 Campeón de la ${delDia ? "Copa del día" : "Copa"}`, resumenCopa(resultadosLlave)) + estadisticasHTML(est, { conEquipo: false });
     } else if (!gane) extra += `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`
@@ -2138,7 +2151,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060308")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060312")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
