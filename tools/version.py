@@ -22,6 +22,8 @@ RUTAS = {
     "collection": ("Mi colección · Poké FC", "Todos los Pokémon que has jugado en Poké FC."),
     "ranking": ("Ranking de hoy · Poké FC", "Los mejores puntajes de la Copa del día."),
     "settings": ("Ajustes · Poké FC", None), "account": ("Mi cuenta · Poké FC", None), "credits": ("Créditos · Poké FC", None), "news": ("Novedades · Poké FC", "Lo nuevo en Poké FC, versión por versión."),
+    "pokedle": ("Pokédle · Poké FC", "Adivina el Pokémon del día. El mismo para todos."),
+    "pokemon": ("Pokémon del día · Poké FC", "Cada día un Pokémon distinto con su ficha de futbolista."),
 }
 pagina = (raiz / "index.html").read_text(encoding="utf-8")
 IMAGENES = {"daycup": "compartir-daycup.jpg"}   # imagen propia de la tarjeta (Celebi para la Copa del día)

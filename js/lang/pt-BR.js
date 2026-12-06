@@ -4,6 +4,7 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Únete a la comunidad": "Entre na comunidade", "Pokédle": "Pokédle", "Pokémon del día": "Pokémon do dia", "Online": "Online", "Rival al azar o duelo con un amigo.": "Rival aleatório ou duelo com um amigo.", "Roguelike, Liga Bebé y Copa en vivo.": "Roguelike, Liga Bebê e Copa ao Vivo.", "Partidas con puntaje y divisiones. Pronto.": "Partidas com pontuação e divisões. Em breve.", "Rival al azar": "Rival aleatório", "Entra a la cola y juega contra cualquier persona conectada.": "Entre na fila e jogue contra qualquer pessoa online.", "Novedades": "Novidades", "Probar": "Chutar", "Escribe un Pokémon": "Digite um Pokémon", "Copiar resultado": "Copiar resultado", "Jugar Pokédle": "Jogar Pokédle",
   "Local": "Mandante", "Visita": "Visitante", "Rival": "Rival",
   "Ver Pokédex": "Ver Pokédex", "Generación": "Geração", "Tienes": "Você tem", "Variocolor obtenido": "Brilhante obtido",
   "Poké FC · Fútbol Pokémon": "Poké FC · Futebol Pokémon",

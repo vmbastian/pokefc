@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060231";
-import * as GUARDADO from "./guardado.js?v=202612060231";
-import { NOVEDADES } from "./novedades.js?v=202612060231";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060231";
-import { Azar, derivar } from "./azar.js?v=202612060231";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060233";
+import * as GUARDADO from "./guardado.js?v=202612060233";
+import { NOVEDADES } from "./novedades.js?v=202612060233";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060233";
+import { Azar, derivar } from "./azar.js?v=202612060233";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060231";
-import * as COL from "./coleccion.js?v=202612060231";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060233";
+import * as COL from "./coleccion.js?v=202612060233";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060231";
-import { filtrar, simular } from "./partido.js?v=202612060231";
-import * as NUBE from "./nube.js?v=202612060231";
-import { compartir } from "./compartir.js?v=202612060231";
-import { AVATARES } from "./avatares.js?v=202612060231";
-import * as MUS from "./musica.js?v=202612060231";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060231";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060233";
+import { filtrar, simular } from "./partido.js?v=202612060233";
+import * as NUBE from "./nube.js?v=202612060233";
+import { compartir } from "./compartir.js?v=202612060233";
+import { AVATARES } from "./avatares.js?v=202612060233";
+import * as MUS from "./musica.js?v=202612060233";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060233";
 
 const app = document.getElementById("app");
 
@@ -150,6 +150,8 @@ const PAGINAS = {
   account: { f: () => miCuenta() },
   credits: { f: () => { creditos(); scrollTo(0, 0); } },
   news: { f: () => novedades() },
+  pokedle: { f: () => pokedle() },
+  pokemon: { f: () => pokemonDia() },
 };
 // Copas y Liga Bebé: si hay una partida guardada de ese modo, se retoma
 async function reanudar(modo, nuevo, abrir) {
@@ -893,6 +895,7 @@ function sugerenciasHTML() {
   const cards = [];
   if (!col.copasDia?.[fecha]) cards.push(`<button class="sug" data-sug="daycup">${img(POR_ID.get(251))}<b>La Copa del día te espera</b><span>Todavía no la juegas hoy. Una sola oportunidad, la misma para todos.</span></button>`);
   cards.push(`<button class="sug" data-sug="random">${img(POR_ID.get(132))}<b>Rival al azar</b><span>Entra a la cola y juega contra cualquier persona conectada.</span></button>`);
+  cards.push(`<button class="sug" data-sug="pokedle">${img(POR_ID.get(201))}<b>Pokédle</b><span>Adivina el Pokémon del día.</span></button>`);
   if (NOVEDADES[0]) cards.push(`<button class="sug" data-sug="news">${img(POR_ID.get(137))}<b>Novedades</b><span>${esc(NOVEDADES[0].titulo)}</span></button>`);
   return `<div class="sugerencias">${cards.join("")}</div>`;
 }
@@ -1373,6 +1376,62 @@ function estadisticasHTML(est, { conEquipo = true } = {}) {
     <div class="carta"><h3>🧤 Mejores arqueros</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.por, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
 }
 
+
+// ---------- Pokédle: adivina el Pokémon del día (el mismo para todos) ----------
+const hashDia = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const genDe = (id) => GENERACIONES.findIndex(([d, h]) => id >= d && id <= h) + 1;
+const LINEA = { POR: "Arco", DFC: "Defensa", LAT: "Defensa", MCD: "Medio", MC: "Medio", MCO: "Medio", MB: "Medio", EXT: "Ataque", DC: "Ataque" };
+const mediaDe = (p) => Math.max(...Object.values(p.aj));
+function pokemonDelDia(sal = "dia") {
+  const fecha = new Date().toISOString().slice(0, 10), L = POOL.filter((p) => p.id <= 1025);
+  return L[hashDia(`${sal}-${fecha}`) % L.length];
+}
+function pokedle() {
+  const fecha = new Date().toISOString().slice(0, 10), meta = pokemonDelDia("pokedle");
+  const guardado = (() => { try { return JSON.parse(localStorage.pfc_pokedle || "{}"); } catch (e) { return {}; } })();
+  const intentos = guardado.fecha === fecha ? guardado.intentos : [];
+  const flecha = (a, b) => (a === b ? "" : a < b ? " ↑" : " ↓");
+  const celda = (ok, txt, cerca = false) => `<td class="${ok ? "si" : cerca ? "casi" : "no"}">${txt}</td>`;
+  const fila = (id) => {
+    const p = POR_ID.get(id), g = genDe(p.id), gm = genDe(meta.id), t1 = p.t[0], t2 = p.t[1] || "—", m1 = meta.t[0], m2 = meta.t[1] || "—";
+    return `<tr>${`<td class="pd-sp">${img(p)}<small>${esc(p.n)}</small></td>`}
+      ${celda(g === gm, `Gen ${g}${flecha(g, gm)}`)}
+      ${celda(t1 === m1, TIPOS_ES[t1] || t1, meta.t.includes(t1))}${celda(t2 === m2, TIPOS_ES[t2] || t2, t2 !== "—" && meta.t.includes(t2))}
+      ${celda(p.h === meta.h, `${p.h} m${flecha(p.h, meta.h)}`)}${celda(p.w === meta.w, `${p.w} kg${flecha(p.w, meta.w)}`)}
+      ${celda(p.r[0] === meta.r[0], p.r[0], LINEA[p.r[0]] === LINEA[meta.r[0]])}${celda(mediaDe(p) === mediaDe(meta), `${mediaDe(p)}${flecha(mediaDe(p), mediaDe(meta))}`)}</tr>`;
+  };
+  const gano = intentos.includes(meta.id);
+  const cuadros = () => intentos.map((id) => { const p = POR_ID.get(id); return [genDe(p.id) === genDe(meta.id), p.t[0] === meta.t[0], (p.t[1] || "") === (meta.t[1] || ""), p.h === meta.h, p.w === meta.w, p.r[0] === meta.r[0], mediaDe(p) === mediaDe(meta)].map((x) => (x ? "🟩" : "🟥")).join(""); }).join("\n");
+  pantalla(`<div class="centrado"><h2>Pokédle</h2><p class="sub">Adivina el Pokémon del día. Es el mismo para todos y cambia cada día.
+    Verde es igual, amarillo es parecido (mismo tipo en otro lugar o misma línea de la cancha) y las flechas dicen si el del día es mayor o menor.</p>
+    ${gano ? `<div class="pd-gano">${img(meta)}<div><b>¡Era ${esc(meta.n)}!</b><span>Lo adivinaste en ${intentos.length} intento${intentos.length === 1 ? "" : "s"}.</span>
+      <button class="btn acento" id="pd-copiar">Copiar resultado</button></div></div>`
+      : `<div class="fila"><input id="pd-in" list="pd-lista" placeholder="Escribe un Pokémon" autocomplete="off"><button class="btn acento" id="pd-ok">Probar</button></div>
+      <datalist id="pd-lista">${POOL.filter((p) => p.id <= 1025 && !intentos.includes(p.id)).map((p) => `<option value="${esc(p.n)}">`).join("")}</datalist>`}
+    </div>
+    <div class="pd-tabla"><table><tr><th></th><th>Gen</th><th>Tipo 1</th><th>Tipo 2</th><th>Altura</th><th>Peso</th><th>Puesto</th><th>Media</th></tr>
+      ${[...intentos].reverse().map(fila).join("")}</table></div>
+    <div class="fila" style="justify-content:center;margin-top:14px"><button class="btn sec" id="volver">Volver al inicio</button></div>`);
+  $("#volver").onclick = inicio;
+  if (gano) $("#pd-copiar").onclick = async () => { try { await navigator.clipboard.writeText(`Pokédle de Poké FC · ${fecha}\n${cuadros()}\npokefc.com/pokedle`); $("#pd-copiar").textContent = "¡Copiado!"; } catch (e) {} };
+  else {
+    const probar = () => {
+      const v = $("#pd-in").value.trim().toLowerCase(), p = POOL.find((x) => x.id <= 1025 && x.n.toLowerCase() === v);
+      if (!p || intentos.includes(p.id)) return $("#pd-in").select();
+      intentos.push(p.id); localStorage.pfc_pokedle = JSON.stringify({ fecha, intentos }); pokedle(); $("#pd-in")?.focus();
+    };
+    $("#pd-ok").onclick = probar; $("#pd-in").onkeydown = (e) => { if (e.key === "Enter") probar(); }; $("#pd-in").focus();
+  }
+}
+// Pokémon del día: uno al azar (distinto al del Pokédle), con su ficha y en qué puesto rinde más
+function pokemonDia() {
+  const p = pokemonDelDia("vitrina"), [rol, v] = Object.entries(p.aj).sort((a, b) => b[1] - a[1])[0];
+  pantalla(`<div class="centrado"><h2>Pokémon del día</h2><p class="sub">Hoy le toca a ${esc(p.n)}. En la cancha rinde ${v} como ${NOMBRE_ROL[rol] || rol}.</p></div>
+    <div style="max-width:560px;margin:0 auto">${fichaHTML(p)}</div>
+    <div class="fila" style="justify-content:center;margin-top:14px"><button class="btn acento" id="ir-pd">Jugar Pokédle</button><button class="btn sec" id="volver">Volver al inicio</button></div>`);
+  $("#volver").onclick = inicio; $("#ir-pd").onclick = () => ir("pokedle");
+}
+
 // ---------- Novedades (changelog) ----------
 function novedades() {
   CONFIG.novVista = NOVEDADES[0]?.fecha; guardarConfig();
@@ -1631,13 +1690,15 @@ function inicio() {
         <div class="pildoras"><button class="pildora" data-m="coleccion">${img(POR_ID.get(143))} Mi colección</button>
           <button class="pildora" data-m="ajustes">${img(POR_ID.get(137))} Ajustes</button>
           ${NUBE.nubeActiva() ? `<button class="pildora" data-m="ranking">${img(POR_ID.get(249))} Ranking de hoy</button>` : ""}
+          <button class="pildora" data-m="pokedle">${img(POR_ID.get(201))} Pokédle</button>
+          <button class="pildora" data-m="pokedia">${img(pokemonDelDia("vitrina"))} Pokémon del día</button>
           <button class="pildora" data-m="novedades">${img(POR_ID.get(137))} Novedades${CONFIG.novVista !== NOVEDADES[0]?.fecha ? `<i class="punto-nuevo" title="Hay novedades"></i>` : ""}</button></div>
         ${TRADUCIDO_CON_IA.includes(CONFIG.idioma) && !CONFIG.avisoTrad ? `<div class="aviso-trad"><span>🌐</span><div><b>¿Nos ayudas a traducir?</b>
           <p>Esta traducción la hizo una IA. Buscamos personas que la revisen o la rehagan. Escríbenos en Discord.</p></div>
           <a class="btn acento" href="${DISCORD}" target="_blank" rel="noopener">Quiero ayudar</a><button class="btn sec" id="trad-no">Ahora no</button></div>` : ""}
       </div>
     </section>`);
-  const rutaDe = { azar: "random", cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking", novedades: "news" };
+  const rutaDe = { azar: "random", cpu: "friendly", online: "duel", dia: "daycup", copa: "cup", liga: "baby", vivo: "live", coleccion: "collection", ajustes: "settings", ranking: "ranking", novedades: "news", pokedle: "pokedle", pokedia: "pokemon" };
   let guardada = null;
   $$("[data-m]").forEach((b) => (b.onclick = async () => {
     const m = b.dataset.m;
@@ -1989,7 +2050,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060231")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060233")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
