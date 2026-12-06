@@ -488,22 +488,20 @@ body.en-inicio .pie a{color:#fff}
   text-shadow:0 0 6px rgba(255,203,5,.6);animation:vallas 40s linear infinite}
 @keyframes vallas{to{transform:translateX(-50%)}}
 .pasto{background:repeating-linear-gradient(90deg,#47a447 0 9%,#3d9a3e 9% 18%)}
-.pasto:before{top:60px}.pasto:after{top:134px}
-.banderin{position:absolute;top:-2px;width:3px;height:44px;background:#fff;border-radius:2px}
-.banderin:after{content:"";position:absolute;left:3px;top:0;border-left:20px solid #ffcb05;border-top:7px solid transparent;border-bottom:7px solid transparent;
-  transform-origin:left center;animation:flamea 1.6s ease-in-out infinite}
-.banderin[style*="right"]:after{left:auto;right:3px;border-left:0;border-right:20px solid #ffcb05;transform-origin:right center}
 .bandera-gal{position:absolute;top:22px;width:34px;height:22px;background:var(--c);border-radius:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
   transform-origin:left bottom;animation:flamea 2.2s ease-in-out infinite}
 .bandera-gal:before{content:"";position:absolute;left:-3px;top:-2px;width:3px;height:40px;background:#ddd}
 @keyframes flamea{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-7deg) scaleX(.92)}}
-.arco{position:absolute;left:50%;bottom:6px;width:430px;transform:translateX(-50%);z-index:0;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18))}
 .escena .pk{z-index:1}
 .estadio .escena{margin-top:30px}
 .banderin{top:6px}
 @media (max-width:700px){
-  .estadio{--g:138px}.foco{height:150px;width:46px}.arco{width:300px}.bandera-gal{width:24px;height:16px}
+  .estadio{--g:138px}.foco{height:150px;width:46px}.bandera-gal{width:24px;height:16px}
   .estadio .pasto{top:calc(var(--g) + 112px)}
   .estadio .escena{margin-top:40px}.vidrio{padding-top:26px}.balon-esc{width:42px;height:42px}
 }
-@media (prefers-reduced-motion:reduce){.vallas-txt,.bandera-gal,.banderin:after{animation:none}}
+@media (prefers-reduced-motion:reduce){.vallas-txt,.bandera-gal,.banderin-sv .tela{animation:none}}
+.estadio .pasto:before,.estadio .pasto:after{display:none}
+.cancha-lineas{position:absolute;left:0;top:-40px;width:100%;height:calc(100% + 40px);overflow:visible}
+.banderin-sv .tela{transform-box:fill-box;transform-origin:left center;animation:flamea 1.6s ease-in-out infinite}
+.banderin-sv:last-child .tela{transform-origin:right center}

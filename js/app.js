@@ -1,19 +1,19 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052251";
-import * as GUARDADO from "./guardado.js?v=202612052251";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052251";
-import { Azar, derivar } from "./azar.js?v=202612052251";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612052255";
+import * as GUARDADO from "./guardado.js?v=202612052255";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612052255";
+import { Azar, derivar } from "./azar.js?v=202612052255";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar } from "./base.js?v=202612052251";
-import * as COL from "./coleccion.js?v=202612052251";
+  autoAsignar, mejorar } from "./base.js?v=202612052255";
+import * as COL from "./coleccion.js?v=202612052255";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052251";
-import { filtrar, simular } from "./partido.js?v=202612052251";
-import * as NUBE from "./nube.js?v=202612052251";
-import { compartir } from "./compartir.js?v=202612052251";
-import { AVATARES } from "./avatares.js?v=202612052251";
-import * as MUS from "./musica.js?v=202612052251";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052251";
+  nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612052255";
+import { filtrar, simular } from "./partido.js?v=202612052255";
+import * as NUBE from "./nube.js?v=202612052255";
+import { compartir } from "./compartir.js?v=202612052255";
+import { AVATARES } from "./avatares.js?v=202612052255";
+import * as MUS from "./musica.js?v=202612052255";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612052255";
 
 const app = document.getElementById("app");
 
@@ -1249,7 +1249,7 @@ function ajustes() {
 // ---------- Inicio ----------
 const BALON_SVG = `<svg viewBox="0 0 100 100" class="balon-esc" aria-hidden="true"><ellipse cx="50" cy="90" rx="40" ry="7" fill="#0b3d16" opacity=".55"/><circle cx="50" cy="46" r="44" fill="#fff"/><polygon points="89.1,61.7 78.1,74.6 69.8,84.8 72.4,82.2 83.4,69.3 91.7,59.1" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="46.5,3.9 30.2,7.2 27.6,9.8 41.3,9.2 57.6,5.9 60.2,3.2" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="91.4,33.4 88.9,45.9 89.1,61.7 91.7,59.1 93.1,41.6" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="6.9,50.4 8.6,58.6 17.3,74.0 24.3,81.3 22.5,73.1 13.8,57.7" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="57.6,5.9 71.5,15.0 82.7,18.0 75.7,10.7 60.2,3.2" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="36.2,72.5 22.5,73.1 24.3,81.3 39.8,88.8 53.5,88.1 51.7,80.0" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="51.7,80.0 53.5,88.1 69.8,84.8 78.1,74.6 66.9,71.6" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="23.5,30.0 16.6,22.7 8.3,32.9 6.9,50.4 13.8,57.7 22.1,47.5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="91.4,33.4 82.7,18.0 71.5,15.0 69.0,27.4 77.7,42.9 88.9,45.9" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="38.8,21.6 41.3,9.2 27.6,9.8 16.6,22.7 23.5,30.0" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="88.9,45.9 77.7,42.9 66.7,55.7 66.9,71.6 78.1,74.6 89.1,61.7" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="57.6,5.9 41.3,9.2 38.8,21.6 52.6,30.8 69.0,27.4 71.5,15.0" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="22.5,73.1 36.2,72.5 36.0,56.6 22.1,47.5 13.8,57.7" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="36.0,56.6 36.2,72.5 51.7,80.0 66.9,71.6 66.7,55.7 51.2,48.3" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="52.6,30.8 38.8,21.6 23.5,30.0 22.1,47.5 36.0,56.6 51.2,48.3" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="66.7,55.7 77.7,42.9 69.0,27.4 52.6,30.8 51.2,48.3" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="46" r="44" fill="none" stroke="#111" stroke-width="2.2"/></svg>`;
 // Pokémon que salen en la portada. Se sortean en cada visita.
-// Decorado del estadio: torres de luz, arco con red y banderas en la galería
+// Decorado del estadio: torres de luz, la cancha pintada con sus arcos y banderas en la galería
 const FOCO = (lado) => `<svg class="foco ${lado}" viewBox="0 0 60 200" aria-hidden="true">
   <defs><radialGradient id="brillo-${lado}"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient></defs>
   <circle cx="30" cy="22" r="30" fill="url(#brillo-${lado})"/>
@@ -1257,11 +1257,7 @@ const FOCO = (lado) => `<svg class="foco ${lado}" viewBox="0 0 60 200" aria-hidd
   <rect x="8" y="8" width="44" height="30" rx="3" fill="#39434a"/>
   ${[0, 1, 2].map((f) => [0, 1, 2, 3].map((c) => `<circle cx="${15 + c * 10}" cy="${15 + f * 9}" r="3.4" fill="#fffde8"/>`).join("")).join("")}</svg>`;
 const FOCOS_SVG = FOCO("izq") + FOCO("der");
-const ARCO_SVG = `<svg class="arco" viewBox="0 0 420 150" aria-hidden="true">
-  <defs><pattern id="red" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H9M0 0V9" stroke="#fff" stroke-width="1.1" opacity=".6"/></pattern></defs>
-  <path d="M14 150 L40 22 H380 L406 150 Z" fill="rgba(255,255,255,.12)"/><path d="M14 150 L40 22 H380 L406 150 Z" fill="url(#red)"/>
-  <path d="M10 150 V8 H410 V150" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>
-  <path d="M10 8 L40 22 M410 8 L380 22" stroke="#e8e8e8" stroke-width="3"/></svg>`;
+const CANCHA_SVG = `<svg class="cancha-lineas" viewBox="0 -40 1600 740" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><pattern id="red-i" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern><pattern id="red-d" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#fff" stroke-width="1" opacity=".55"/></pattern></defs><g fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-linejoin="round"><path d="M160 16 H1440 M160.0 16 L-80.1 700 M1440.0 16 L1680.1 700 M800 16 V700"/><ellipse cx="800" cy="215" rx="190" ry="78"/><ellipse cx="800" cy="215" rx="5" ry="2.5" fill="#fff"/><path d="M148.1 50.0 L378.1 50.0 L269.3 360.0 L39.3 360.0"/><path d="M116.5 140.0 L206.5 140.0 L157.3 280.0 L67.3 280.0"/><ellipse cx="251.9" cy="210" rx="5" ry="2.5" fill="#fff"/><path d="M1451.9 50.0 L1221.9 50.0 L1330.7 360.0 L1560.7 360.0"/><path d="M1483.5 140.0 L1393.5 140.0 L1442.7 280.0 L1532.7 280.0"/><ellipse cx="1348.1" cy="210" rx="5" ry="2.5" fill="#fff"/></g><path d="M105.9 92.0 L77.9 158.0 L31.9 172.0 L59.9 104.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M105.9 170.0 L105.9 92.0 L59.9 104.0 L59.9 164.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M77.9 250.0 L77.9 158.0 L31.9 172.0 L31.9 244.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M59.9 164.0 L59.9 104.0 L31.9 172.0 L31.9 244.0 Z" fill="url(#red-i)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M105.9 170.0 L105.9 92.0 L77.9 158.0 L77.9 250.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M1494.1 92.0 L1522.1 158.0 L1568.1 172.0 L1540.1 104.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1494.1 170.0 L1494.1 92.0 L1540.1 104.0 L1540.1 164.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1522.1 250.0 L1522.1 158.0 L1568.1 172.0 L1568.1 244.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1540.1 164.0 L1540.1 104.0 L1568.1 172.0 L1568.1 244.0 Z" fill="url(#red-d)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M1494.1 170.0 L1494.1 92.0 L1522.1 158.0 L1522.1 250.0" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g class="banderin-sv"><path d="M160 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M160 -34 l18 7 l-18 7Z" fill="#ffcb05"/></g><g class="banderin-sv"><path d="M1440 18 V-34" stroke="#fff" stroke-width="3"/><path class="tela" d="M1440 -34 l-18 7 l18 7Z" fill="#ffcb05"/></g></svg>`;
 const BANDERAS = [[9, "#e3350d"], [23, "#ffcb05"], [37, "#2a75bb"], [63, "#ffffff"], [77, "#e3350d"], [91, "#3d7dca"]]
   .map(([x, c], i) => `<i class="bandera-gal" style="left:${x}%;--c:${c};animation-delay:-${i * 0.37}s"></i>`).join("");
 // Cinderace es el emblema (va al centro), el resto se sortea.
@@ -1288,9 +1284,9 @@ function inicio() {
       ${FOCOS_SVG}
       <div class="capa techo"></div><div class="capa gradas">${BANDERAS}</div>
       <div class="capa vallas"><div class="vallas-txt">${"POKÉ FC ⚽ FÚTBOL POKÉMON ⚽ ".repeat(8)}</div></div>
-      <div class="capa pasto"><i class="banderin" style="left:3%"></i><i class="banderin" style="right:3%"></i></div>
+      <div class="capa pasto">${CANCHA_SVG}</div>
       <div class="titulo"></div>
-      <div class="escena">${ARCO_SVG}
+      <div class="escena">
         <div class="pk fondo" style="left:14%">${arte(p3)}</div><div class="pk fondo" style="left:86%">${arte(p4)}</div>
         <div class="pk lado" style="left:28%">${arte(p1)}</div><div class="pk lado" style="left:72%">${arte(p2)}</div>
         <div class="pk centro" style="left:50%">${arte(pika)}</div>
@@ -1654,7 +1650,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612052251")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612052255")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos; POOL = datos.pokemon;
     POR_ID = new Map(POOL.map((p) => [p.id, p]));

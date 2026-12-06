@@ -1,6 +1,6 @@
 // Idiomas de Poké FC (es-ES, es-MX, en-US y pronto pt-BR). El juego está escrito en español y cada idioma tiene su archivo en js/lang/.
 // Solo se descarga el archivo del idioma elegido. Lo que no esté traducido se queda en español.
-import { usarRelato } from "./relato.js?v=202612052251";
+import { usarRelato } from "./relato.js?v=202612052255";
 
 export const IDIOMAS_DISPONIBLES = { "es-ES": null, "es-MX": "es-MX", "en-US": "en-US" };
 let L = null;          // módulo del idioma activo
