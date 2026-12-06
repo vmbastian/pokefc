@@ -65,7 +65,18 @@ export function fusionar(a, b) {
   for (const [k, v] of Object.entries(a.insignias || {})) if (!c.insignias[k] || v < c.insignias[k]) c.insignias[k] = v;
   for (const k of ["partidos", "victorias", "goles", "copas", "mejorCopa"]) c[k] = Math.max(a[k] || 0, b[k] || 0);
   c.copasDia = { ...(b.copasDia || {}), ...(a.copasDia || {}) };
+  c.motes = { ...(b.motes || {}), ...(a.motes || {}) };
   return c;
+}
+
+// Motes. Solo para Pokémon con los que ya jugaste (los que están en tu Pokédex). Un mote por especie.
+export const LARGO_MOTE = 12;
+export const moteDe = (c, id) => (c.motes || {})[id] || "";
+export function ponerMote(c, id, texto) {
+  const t = String(texto || "").replace(/\s+/g, " ").trim().slice(0, LARGO_MOTE).trim();
+  c.motes = { ...(c.motes || {}) };
+  c.motes[id] = t;   // vacío borra (se guarda vacío para que la nube no lo devuelva al fusionar)
+  return t;
 }
 
 export function dar(c, k, nuevas) { if (!c.insignias[k]) { c.insignias[k] = hoy(); nuevas.push(k); } }

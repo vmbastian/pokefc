@@ -1,21 +1,21 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061623";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061623";
-import * as GUARDADO from "./guardado.js?v=202612061623";
-import { NOVEDADES } from "./novedades.js?v=202612061623";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061623";
-import { Azar, derivar } from "./azar.js?v=202612061623";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612061629";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612061629";
+import * as GUARDADO from "./guardado.js?v=202612061629";
+import { NOVEDADES } from "./novedades.js?v=202612061629";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612061629";
+import { Azar, derivar } from "./azar.js?v=202612061629";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612061623";
-import * as COL from "./coleccion.js?v=202612061623";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612061629";
+import * as COL from "./coleccion.js?v=202612061629";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061623";
-import { filtrar, simular } from "./partido.js?v=202612061623";
-import * as NUBE from "./nube.js?v=202612061623";
-import { compartir } from "./compartir.js?v=202612061623";
-import { AVATARES } from "./avatares.js?v=202612061623";
-import * as MUS from "./musica.js?v=202612061623";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061623";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612061629";
+import { filtrar, simular } from "./partido.js?v=202612061629";
+import * as NUBE from "./nube.js?v=202612061629";
+import { compartir } from "./compartir.js?v=202612061629";
+import { AVATARES } from "./avatares.js?v=202612061629";
+import * as MUS from "./musica.js?v=202612061629";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612061629";
 
 const app = document.getElementById("app");
 
@@ -307,6 +307,29 @@ function verInsignia(k) {
     <div class="fila" style="justify-content:center"><button class="btn acento">Cerrar</button></div></div>`;
   document.body.appendChild(m);
   m.onclick = (e) => { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); };
+}
+// Ponerle mote a un Pokémon con el que ya jugaste. Se abre desde la Pokédex, los shinies o la lista de motes.
+function verMote(id, alCerrar) {
+  const p = POR_ID.get(id); if (!p) return;
+  const c = COL.cargar(), sh = c.shinies.some((s) => s.id === id), mote = COL.moteDe(c, id);
+  const m = document.createElement("div"); m.className = "modal-fondo";
+  m.innerHTML = `<div class="caja-confirmar mote-caja">${img(sh ? { ...p, shiny: true } : p)}
+    <h3>${esc(mote || p.n)}</h3>${mote ? `<p class="sub">${esc(p.n)}</p>` : ""}
+    <p class="sub">Ponle un mote. Se ve en tu colección.</p>
+    <input type="text" id="mote-txt" maxlength="${COL.LARGO_MOTE}" value="${esc(mote)}" placeholder="${esc(p.n)}" autocomplete="off">
+    <div class="fila" style="justify-content:center">${mote ? `<button class="btn sec" data-a="quitar">Quitar mote</button>` : ""}<button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn acento" data-a="guardar">Guardar</button></div></div>`;
+  document.body.appendChild(m);
+  const inp = m.querySelector("#mote-txt"); inp.focus(); inp.select();
+  const cerrar = (cambio) => { m.remove(); if (cambio && alCerrar) alCerrar(); };
+  const guardar = (txt) => { const c2 = COL.cargar(); COL.ponerMote(c2, id, txt); COL.guardar(c2); cerrar(true); };
+  inp.onkeydown = (e) => { if (e.key === "Enter") guardar(inp.value); if (e.key === "Escape") cerrar(false); };
+  m.onclick = (e) => {
+    if (e.target === m) return cerrar(false);
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (a === "cerrar") cerrar(false);
+    if (a === "quitar") guardar("");
+    if (a === "guardar") guardar(inp.value);
+  };
 }
 function ayudaPuestos() {
   const m = document.createElement("div"); m.className = "modal-fondo";
@@ -2355,16 +2378,22 @@ async function torneoOnline(codigo = null, { clave = "" } = {}) {
 function coleccion() {
   const c = COL.cargar();
   const finales = POOL.length;
+  const shinies = new Set(c.shinies.map((s) => s.id));
+  const motes = Object.entries(c.motes || {}).filter(([id, t]) => t && POR_ID.get(+id)).sort((a, b) => a[1].localeCompare(b[1]));
   pantalla(`<h2>Mi colección</h2><p class="sub">Se guarda en este navegador. No da ventaja en la cancha.</p>
     <div class="grid modos"><div class="carta"><b>Pokédex</b><h1>${c.pokedex.length}<small style="font-size:18px">/${finales}</small></h1></div>
     <div class="carta"><b>Partidos</b><h1>${c.partidos}</h1><span class="nota">${c.victorias} victorias · ${c.goles} goles</span></div>
     <div class="carta"><b>Copas</b><h1>${c.copas}</h1><span class="nota">Mejor ronda alcanzada ${c.mejorCopa}</span></div></div>
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="ver-dex">📕 Ver Pokédex</button></div>
     <h3 style="margin-top:18px">Shinies (${c.shinies.length})</h3>
-    <div class="banca">${c.shinies.length ? c.shinies.map((s) => `<div class="s" title="${esc(s.n)} · ${s.fecha}">${img({ ...POR_ID.get(s.id), shiny: true })}</div>`).join("") : "<span class='nota'>Todavía ninguno.</span>"}</div>
+    <div class="banca">${c.shinies.length ? c.shinies.map((s) => `<button class="s mote-btn" data-mote="${s.id}" title="${esc(COL.moteDe(c, s.id) || s.n)} · ${s.fecha}">${img({ ...POR_ID.get(s.id), shiny: true })}</button>`).join("") : "<span class='nota'>Todavía ninguno.</span>"}</div>
+    <h3 style="margin-top:18px">Motes (${motes.length})</h3>
+    <p class="sub">Toca un Pokémon de tu Pokédex para ponerle mote.</p>
+    ${motes.length ? `<div class="motes">${motes.map(([id, t]) => `<button class="mote-chip" data-mote="${id}">${img(shinies.has(+id) ? { ...POR_ID.get(+id), shiny: true } : POR_ID.get(+id))}<span><b>${esc(t)}</b><small>${esc(POR_ID.get(+id).n)}</small></span></button>`).join("")}</div>` : ""}
     <h3 style="margin-top:18px">Insignias (${Object.keys(c.insignias).length}/${Object.keys(COL.INSIGNIAS).length})</h3>
     <div class="insignias">${Object.entries(COL.INSIGNIAS).map(([k, [n, d]]) => `<button class="insignia ${c.insignias[k] ? "" : "no"}" data-ins="${k}"><img class="ins-ico" src="${COL.iconoInsignia(k)}" alt="" loading="lazy"><div><b>${n}</b><span class="nota">${d}</span>${c.insignias[k] ? `<span class="ins-fecha">✓ ${c.insignias[k]}</span>` : ""}</div></button>`).join("")}</div>`);
   $("#ver-dex").onclick = () => pokedex(1);
+  $$("[data-mote]").forEach((b) => (b.onclick = () => verMote(+b.dataset.mote, coleccion)));
 }
 
 // Pokédex por generación: en color los que tienes, en gris los que faltan, y los variocolor en su versión shiny
@@ -2382,12 +2411,15 @@ function pokedex(gen) {
     <p class="sub">Generación ${gen} · ${region} · Tienes ${cuenta} de ${ids.length}</p>
     <div class="dex">${ids.map((i) => {
       const p = POR_ID.get(i); if (!p) return "";
-      const sh = shinies.has(i), si = tengo.has(i);
-      return `<div class="dex-p ${si ? "" : "falta"} ${sh ? "sh" : ""}" title="#${String(i).padStart(4, "0")} ${esc(p.n)}${sh ? " · Variocolor obtenido" : ""}">
-        ${img(sh ? { ...p, shiny: true } : p)}<small>${String(i).padStart(4, "0")}</small>${sh ? `<i>✦</i>` : ""}</div>`;
+      const sh = shinies.has(i), si = tengo.has(i), mote = si ? COL.moteDe(c, i) : "";
+      const tag = si ? "button" : "div";
+      return `<${tag} class="dex-p ${si ? "mote-btn" : "falta"} ${sh ? "sh" : ""}" ${si ? `data-mote="${i}"` : ""} title="#${String(i).padStart(4, "0")} ${esc(p.n)}${mote ? ` · ${esc(mote)}` : ""}${sh ? " · Variocolor obtenido" : ""}">
+        ${img(sh ? { ...p, shiny: true } : p)}<small>${String(i).padStart(4, "0")}</small>${mote ? `<em class="dex-mote">${esc(mote)}</em>` : ""}${sh ? `<i>✦</i>` : ""}</${tag}>`;
     }).join("")}</div>
+    <p class="sub" style="margin-top:10px">Toca un Pokémon que tengas para ponerle mote.</p>
     <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver a mi colección</button></div>`);
   $$("[data-gen]").forEach((b) => (b.onclick = () => pokedex(+b.dataset.gen)));
+  $$("[data-mote]").forEach((b) => (b.onclick = () => verMote(+b.dataset.mote, () => pokedex(gen))));
   $("#volver").onclick = coleccion;
 }
 
@@ -2928,7 +2960,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612061623")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612061629")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
