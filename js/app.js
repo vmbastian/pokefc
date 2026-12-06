@@ -427,12 +427,14 @@ function editarEquipo(eq, modo = "cambios") {
 function pantallaCambios(eq, titulo = "Tu equipo para la próxima ronda") {
   if (!eq.banca.length) return Promise.resolve();
   return new Promise((ok) => {
+    let hecho = false;
     const render = () => {
       pantalla(`<div class="centrado"><h2>${titulo}</h2><p class="sub">${esc(eq.nombre)} · si quieres, sube a alguien de la banca al equipo titular.</p>
         <div class="pre-cambios">${canchaHTML(eq)}${bancaHTML(eq)}</div>
         <div class="fila" style="margin-top:14px"><button class="btn sec" id="hacer-c">🔁 Hacer cambios</button><button class="btn acento" id="ok">Listo</button></div></div>`);
-      $("#hacer-c").onclick = async () => { await editarEquipo(eq, "cambios"); render(); };
-      $("#ok").onclick = () => ok();
+      $("#hacer-c").onclick = async () => { await editarEquipo(eq, "cambios"); if (!hecho) render(); };
+      // En el Torneo LIVE el plazo puede apretar Listo con la ventana abierta. Se cierra igual.
+      $("#ok").onclick = () => { hecho = true; document.querySelectorAll(".modal-fondo .caja-equipo").forEach((c) => c.parentNode.remove()); ok(); };
     };
     render();
   });
