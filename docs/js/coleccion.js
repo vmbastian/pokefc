@@ -25,6 +25,8 @@ export const INSIGNIAS = {
   duelista: ["Duelista", "Gana tu primer duelo online contra otra persona.", "linking-cord", "Cordón Unión"],
   rey_live: ["Rey del LIVE", "Gana un Torneo LIVE.", "gold-bottle-cap", "Chapa Dorada"],
   sol_del_dia: ["Sol del día", "Gana la Copa del día.", "sun-stone", "Piedra Solar"],
+  racha_7: ["Semana de copas", "Juega la Copa del día 7 días seguidos.", "soothe-bell", "Cascabel Alivio"],
+  racha_30: ["Mes de copas", "Juega la Copa del día 30 días seguidos.", "shell-bell", "Campana Concha"],
   poker: ["Póker", "Un jugador tuyo hace 4 goles en un partido.", "life-orb", "Vidasfera"],
   paliza: ["Paliza", "Gana por 7 goles o más.", "razor-claw", "Garra Afilada"],
   centenario: ["Centenario", "Gana 100 partidos.", "lucky-egg", "Huevo Suerte"],
@@ -68,6 +70,15 @@ export function fusionar(a, b) {
   c.copasDia = { ...(b.copasDia || {}), ...(a.copasDia || {}) };
   c.motes = { ...(b.motes || {}), ...(a.motes || {}) };
   return c;
+}
+
+// Racha de la Copa del día. Días seguidos jugándola, hasta hoy o hasta ayer (si hoy todavía no se juega).
+const diaAntes = (f) => { const [y, m, d] = f.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d) - 864e5).toISOString().slice(0, 10); };
+export function racha(c, fechaHoy) {
+  const dias = c.copasDia || {}, hoyJugada = !!dias[fechaHoy];
+  let f = hoyJugada ? fechaHoy : diaAntes(fechaHoy), n = 0;
+  while (dias[f]) { n++; f = diaAntes(f); }
+  return { n, hoyJugada };
 }
 
 // Motes. Solo para Pokémon con los que ya jugaste (los que están en tu Pokédex). Un mote por especie.
