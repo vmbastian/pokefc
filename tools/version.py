@@ -22,7 +22,7 @@ RUTAS = {
     "collection": ("Mi colección · Poké FC", "Todos los Pokémon que has jugado en Poké FC."),
     "ranking": ("Ranking de hoy · Poké FC", "Los mejores puntajes de la Copa del día."),
     "settings": ("Ajustes · Poké FC", None), "account": ("Mi cuenta · Poké FC", None), "credits": ("Créditos · Poké FC", None), "news": ("Novedades · Poké FC", "Lo nuevo en Poké FC, versión por versión."),
-    "pokedle": ("Pokédle · Poké FC", "Adivina el Pokémon del día. El mismo para todos."),
+    "games": ("Juegos que nos gustan · Poké FC", "Otros juegos de Pokémon que recomendamos."),
     "pokemon": ("Pokémon del día · Poké FC", "Cada día un Pokémon distinto con su ficha de futbolista."),
 }
 pagina = (raiz / "index.html").read_text(encoding="utf-8")

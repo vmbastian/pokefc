@@ -6,7 +6,7 @@ export const NOVEDADES = [
       "El relato va en cascada, con lo último siempre arriba.",
       "Los jugadores se mueven en la cancha. Corren, saltan al rematar, el arquero se estira y el equipo celebra los goles.",
       "Un defensa ya no remata desde su campo. Primero llega al borde del área.",
-      "Pokédle: adivina el Pokémon del día, el mismo para todos. Y el Pokémon del día con su ficha de futbolista.",
+      "Pokémon del día con su ficha de futbolista, y una sección con juegos que nos gustan (Pokédle y PokéDoku).",
       "Inicio reorganizado en Online, Copas y Ranked (pronto), y una barra superior nueva.",
       "Ranking de la Copa del día con avatares grandes y la alineación de cada uno (toca su fila). Los goles a favor ahora suman puntaje.",
       "Cancha del partido con todas sus líneas, arcos con malla y pasto con cortes distintos (rayas o cuadros).",
