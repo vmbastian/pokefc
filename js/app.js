@@ -1,20 +1,20 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060236";
-import * as GUARDADO from "./guardado.js?v=202612060236";
-import { NOVEDADES } from "./novedades.js?v=202612060236";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060236";
-import { Azar, derivar } from "./azar.js?v=202612060236";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612060237";
+import * as GUARDADO from "./guardado.js?v=202612060237";
+import { NOVEDADES } from "./novedades.js?v=202612060237";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612060237";
+import { Azar, derivar } from "./azar.js?v=202612060237";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060236";
-import * as COL from "./coleccion.js?v=202612060236";
+  autoAsignar, mejorar, volverShiny } from "./base.js?v=202612060237";
+import * as COL from "./coleccion.js?v=202612060237";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060236";
-import { filtrar, simular } from "./partido.js?v=202612060236";
-import * as NUBE from "./nube.js?v=202612060236";
-import { compartir } from "./compartir.js?v=202612060236";
-import { AVATARES } from "./avatares.js?v=202612060236";
-import * as MUS from "./musica.js?v=202612060236";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060236";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612060237";
+import { filtrar, simular } from "./partido.js?v=202612060237";
+import * as NUBE from "./nube.js?v=202612060237";
+import { compartir } from "./compartir.js?v=202612060237";
+import { AVATARES } from "./avatares.js?v=202612060237";
+import * as MUS from "./musica.js?v=202612060237";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612060237";
 
 const app = document.getElementById("app");
 
@@ -201,7 +201,8 @@ function piesHTML(perfil) {
   return `<span class="pies" title="${t}" role="img" aria-label="${t}">${pieSVG(izq, true)}${pieSVG(der, false)}</span>`;
 }
 
-function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "" } = {}) {
+// tinte: la ficha toma el color del tipo principal del Pokémon, para que se distinga del fondo
+function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", tinte = false } = {}) {
   const chips = [];
   if (p.shiny) chips.push(`<span class="chip shiny">✦ Shiny</span>`);
   if (p.leg) chips.push(`<span class="chip leg">Legendario</span>`);
@@ -215,7 +216,8 @@ function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "" } =
       .map((k) => `${k} ${p.a[k]}→${p.alt.a[k]}`).slice(0, 4).join(" · ");
     forma = `<p class="nota"><strong>${esc(p.alt.n)}</strong> ${REGLAS_FORMA[p.alt.r]}. ${cambios}</p>`;
   }
-  return `<div class="ficha">
+  const col = COLOR_TIPO[p.t[0]] || "#888", col2 = COLOR_TIPO[p.t[1]] || col;
+  return `<div class="ficha ${tinte ? "tinte" : ""}" ${tinte ? `style="--t1:${col};--t2:${col2}"` : ""}>
     <div class="cab">${rinde != null ? `<div class="rinde" title="Lo que rinde en ese puesto"><b>${rinde}</b><small>${rindeEtq}</small></div>` : ""}${img(p)}<div><div class="nom">${esc(p.n)}</div>
       <div class="tipos">${p.t.map(tipoHTML).join("")}</div>
       <div class="meta">${FORMAS_ES[p.f] || p.f} · ${p.h} m · ${p.w} kg</div></div></div>
@@ -1397,20 +1399,11 @@ function juegos() {
     <div class="fila" style="justify-content:center;margin-top:18px"><button class="btn sec" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio;
 }
-// Carta estilo FUT: media en su mejor puesto, puesto, sprite, nombre y los seis atributos. El color sale de la media.
-function cartaFUT(p) {
-  const [rol, v] = Object.entries(p.aj).sort((x, y) => y[1] - x[1])[0];
-  const tier = p.shiny ? "shiny" : v >= 85 ? "elite" : v >= 75 ? "oro" : v >= 65 ? "plata" : "bronce";
-  const at = ["RIT", "TIR", "PAS", "REG", "DEF", "FIS"].map((k) => `<div><b>${p.a[k]}</b> ${k}</div>`).join("");
-  return `<div class="carta-fut ${tier}"><div class="cf-top"><div class="cf-media"><b>${v}</b><span>${rol}</span>
-      <div class="cf-tipos">${p.t.map(tipoHTML).join("")}</div></div>${img(p)}</div>
-    <div class="cf-nom">${esc(p.n)}</div><div class="cf-at">${at}</div></div>`;
-}
 // Pokémon del día: uno al azar (distinto al del Pokédle), con su ficha y en qué puesto rinde más
 function pokemonDia() {
   const p = pokemonDelDia("vitrina"), [rol, v] = Object.entries(p.aj).sort((a, b) => b[1] - a[1])[0];
   pantalla(`<div class="centrado"><h2>Pokémon del día</h2><p class="sub">Hoy le toca a ${esc(p.n)}. En la cancha rinde ${v} como ${NOMBRE_ROL[rol] || rol}.</p></div>
-    <div class="pd-dia">${cartaFUT(p)}<div class="pd-ficha">${fichaHTML(p)}</div></div>
+    <div class="pd-dia">${fichaHTML(p, { rinde: v, rindeEtq: rol, tinte: true })}</div>
     <div class="fila" style="justify-content:center;margin-top:14px"><button class="btn acento" id="ir-pd">Más juegos</button><button class="btn sec" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio; $("#ir-pd").onclick = () => ir("games");
 }
@@ -2033,7 +2026,7 @@ document.getElementById("ir-inicio").onclick = async () => {
   const pantallaCarga = cargando({ ms: 60000, k: "poke" });
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
-    const datos = await (await fetch("data/pokemon.json?v=202612060236")).json();
+    const datos = await (await fetch("data/pokemon.json?v=202612060237")).json();
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
