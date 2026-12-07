@@ -763,6 +763,11 @@ async function darRol(env, discordId) {
 // Quien está en el servidor puede pintar su nombre de un color plano en pokefc.com. La web manda la sesión y el color,
 // el bot revisa que la persona siga en el servidor y lo guarda en colores/todos ({uid: color}). Las reglas no dejan escribir ahí.
 const COLORES_NOMBRE = ["rojo", "naranjo", "amarillo", "verde", "turquesa", "celeste", "azul", "morado", "rosado"];
+// Los devs además pueden elegir degradados prismáticos y no necesitan pasar por el Discord.
+// Misma huella que docs/js/nube.js (sha-256 de "pokefc-dev:" + uid).
+const DEGRADADOS_DEV = ["aurora", "prisma", "fuego", "oceano", "galaxia"];
+const HUELLAS_DEV = ["884cd97bc7bf8c261df26a6acf04ec2f24d09d0d210386ae5021268e167ac6ca", "d728f3a8805ab04c92e7885b9a0a2c584245959b3586a5b62755128525e7f00a"];
+const esDev = async (uid) => HUELLAS_DEV.includes([...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`pokefc-dev:${uid}`)))].map((b) => b.toString(16).padStart(2, "0")).join(""));
 // La cuenta de Discord de un perfil. Si entró con Discord está en el uid. Si la enlazó, en KV (uid:UID, se guarda al enlazar).
 const discordDe = async (env, uid) => uid.startsWith("discord:") ? uid.slice(8) : (env.ENLACES ? await env.ENLACES.get(`uid:${uid}`) : null);
 async function colorNombre(req, env) {
@@ -772,9 +777,11 @@ async function colorNombre(req, env) {
   if (req.method !== "POST") return res({ error: "POST" }, 405);
   let b; try { b = JSON.parse(await req.text()); } catch (e) { return res({ error: "json" }, 400); }
   const c = String(b?.c || "");
-  if (c && !COLORES_NOMBRE.includes(c)) return res({ error: "color" }, 400);
+  if (c && !COLORES_NOMBRE.includes(c) && !DEGRADADOS_DEV.includes(c)) return res({ error: "color" }, 400);
   let uid; try { uid = await verificarSesion(String(b?.token || ""), JSON.parse(env.FIREBASE_SA).project_id); } catch (e) { return res({ error: "sesion" }, 401); }
-  if (c) {
+  const dev = await esDev(uid);
+  if (DEGRADADOS_DEV.includes(c) && !dev) return res({ error: "color" }, 400);
+  if (c && !dev) {
     const id = await discordDe(env, uid);
     if (!id) return res({ falta: "enlazar" });
     const m = await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${id}`);

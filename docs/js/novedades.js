@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.2.3", fecha: "2026-12-07", hora: "15:17:57", titulo: "Arreglos y mejoras",
+    cambios: [
+      ["general", "Los devs pueden elegir su nombre con degradados prismáticos en Mi cuenta."],
+    ],
+  },
+  {
     version: "1.5.2.2", fecha: "2026-12-07", hora: "14:44:07", titulo: "Arreglos y mejoras",
     cambios: [
       ["general", "Al iniciar sesión por primera vez eliges tu nick, en vez de quedar con el nombre de Google, Discord o X."],

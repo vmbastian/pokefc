@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612071744";
+import { firebaseConfig } from "./firebase-config.js?v=202612071817";
 
 const V = "13.4.0";
 let fb = null;
@@ -32,12 +32,14 @@ export async function revisarDevs(uids) {
 // Nombre de color, la recompensa por estar en el Discord. Todos los colores viven en un solo documento (colores/todos,
 // {uid: color}) que se lee una vez por visita. Solo el Worker lo escribe, después de revisar que la persona está en el servidor.
 export const COLORES_NOMBRE = ["rojo", "naranjo", "amarillo", "verde", "turquesa", "celeste", "azul", "morado", "rosado"];
+// Degradados prismáticos, solo para las cuentas dev (el Worker lo revisa)
+export const DEGRADADOS_DEV = ["aurora", "prisma", "fuego", "oceano", "galaxia"];
 const COLORES = new Map();
 export const colorDe = (uid) => (uid && COLORES.get(uid)) || "";
 let colores = null;
 export function cargarColores() {
   colores ||= fb.F.getDoc(fb.F.doc(fb.db, "colores", "todos")).then((s) => {
-    for (const [u, c] of Object.entries(s.exists() ? s.data() : {})) if (COLORES_NOMBRE.includes(c)) COLORES.set(u, c);
+    for (const [u, c] of Object.entries(s.exists() ? s.data() : {})) if (COLORES_NOMBRE.includes(c) || DEGRADADOS_DEV.includes(c)) COLORES.set(u, c);
     return true;
   }).catch(() => { colores = null; return false; });
   return colores;
