@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612070015";
+import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612070016";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
