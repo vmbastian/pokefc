@@ -3,6 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Semifinalista": "Semifinalist", "Finalista": "Runner-up", "🏆 Campeón": "🏆 Champion",
   // Nombre de color (Discord)
   "💬 Nombre de color": "💬 Name color", "Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.": "Reward for being on the Poké FC Discord. Your name shows in this color in LIVE Tournament and leaderboards.", "Revisando…": "Checking…", "✓ Listo. Así te ven los demás.": "✓ Done. This is how others see you.", "Volviste al color normal.": "Back to the normal color.", "Primero entra al Discord de Poké FC.": "Join the Poké FC Discord first.", "Entra al Discord desde aquí para que reconozcamos tu cuenta.": "Join the Discord from here so we can recognize your account.", "Entrar al Discord": "Join the Discord", ". Después vuelve y elige tu color.": ". Then come back and pick your color.", "No se pudo guardar el color. Inténtalo de nuevo.": "Couldn't save the color. Try again.", "Miembro del Discord": "Discord member", "Sin color": "No color",
   // Torneo LIVE (abandonar, hinchas)

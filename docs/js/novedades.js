@@ -16,6 +16,14 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.2.5", fecha: "2026-12-07", hora: "18:05:14", titulo: "Copa del día",
+    cambios: [
+      ["dia", "El ranking de la Copa del día muestra hasta dónde llegó cada uno (Campeón, Finalista, Semifinalista...) en vez del número de ronda."],
+      ["dia", "En los rankings y el Torneo LIVE todos salen con su entrenador, nunca con la foto de Google o Discord."],
+      ["dia", "Los botones Copiar resultado y Retar ya no tapan la tabla del ranking."],
+    ],
+  },
+  {
     version: "1.5.2.4", fecha: "2026-12-07", hora: "17:31:46", titulo: "Copa del día",
     cambios: [
       ["dia", "La Copa del día guarda tu resultado y lo sube al ranking apenas termina la llave, aunque salgas o recargues durante la final."],
