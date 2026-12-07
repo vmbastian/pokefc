@@ -16,6 +16,14 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.2.2", fecha: "2026-12-07", hora: "14:44:07", titulo: "Arreglos y mejoras",
+    cambios: [
+      ["general", "Al iniciar sesión por primera vez eliges tu nick, en vez de quedar con el nombre de Google, Discord o X."],
+      ["general", "Los demás ven siempre a tu entrenador. Ya no se muestra la foto de tu cuenta."],
+      ["general", "Recompensa del Discord. Si estás en el servidor puedes pintar tu nombre de un color en Mi cuenta. Se ve en el Torneo LIVE y en los rankings."],
+    ],
+  },
+  {
     version: "1.5.2.1", fecha: "2026-12-06", hora: "21:19:38", titulo: "Pokémon",
     cambios: [
       ["general", "Penales con la cara de Mundo Misterioso de cada pateador, más grande, con borde verde si la mete y rojo si la falla."],

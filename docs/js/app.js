@@ -1,23 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612070019";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612070019";
-import * as GUARDADO from "./guardado.js?v=202612070019";
-import { NOVEDADES } from "./novedades.js?v=202612070019";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612070019";
-import { Azar, derivar } from "./azar.js?v=202612070019";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612071744";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612071744";
+import * as GUARDADO from "./guardado.js?v=202612071744";
+import { esGrosero } from "./filtro.js?v=202612071744";
+import { NOVEDADES } from "./novedades.js?v=202612071744";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612071744";
+import { Azar, derivar } from "./azar.js?v=202612071744";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612070019";
-import * as COL from "./coleccion.js?v=202612070019";
-import * as EST from "./estadisticas.js?v=202612070019";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612071744";
+import * as COL from "./coleccion.js?v=202612071744";
+import * as EST from "./estadisticas.js?v=202612071744";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612070019";
-import { OC, filtrar, simular } from "./partido.js?v=202612070019";
-import * as NUBE from "./nube.js?v=202612070019";
-import { compartir } from "./compartir.js?v=202612070019";
-import { AVATARES } from "./avatares.js?v=202612070019";
-import * as MUS from "./musica.js?v=202612070019";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612070019";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612070019";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612071744";
+import { OC, filtrar, simular } from "./partido.js?v=202612071744";
+import * as NUBE from "./nube.js?v=202612071744";
+import { compartir } from "./compartir.js?v=202612071744";
+import { AVATARES } from "./avatares.js?v=202612071744";
+import * as MUS from "./musica.js?v=202612071744";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612071744";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612071744";
 
 const app = document.getElementById("app");
 
@@ -2935,7 +2936,9 @@ function torneoLive() {
 }
 // Foto de un jugador en la sala. Su entrenador, o la foto de su cuenta si la eligió en Mi cuenta
 // Nombre de una persona. El del creador del juego sale de otro color.
-const nomJ = (nombre, uid) => NUBE.uidDev(uid) ? `<span class="nombre-dev" title="Creador de Poké FC">${esc(nombre)}</span>` : esc(nombre);
+// Nombre de un jugador. El creador lleva su degradado y quien está en el Discord puede llevar un color plano.
+const nomJ = (nombre, uid) => NUBE.uidDev(uid) ? `<span class="nombre-dev" title="Creador de Poké FC">${esc(nombre)}</span>`
+  : NUBE.colorDe(uid) ? `<span class="nombre-color nc-${NUBE.colorDe(uid)}" title="Miembro del Discord">${esc(nombre)}</span>` : esc(nombre);
 const fotoJugador = (j) => j.foto ? `<img src="${esc(j.foto)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
   : j.dt ? `<img src="${esc(j.dt)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" class="tl-foto dt">` : `<span class="tl-ini" title="${esc(j.nombre)}">${esc((j.nombre || "?")[0])}</span>`;
 
@@ -3956,6 +3959,41 @@ function menuEntrar() {
   o.querySelector("#e-google").onclick = () => { cerrar(); NUBE.entrar().catch(() => alert("No se pudo iniciar sesión.")); };
 }
 
+// Nick. Al entrar por primera vez se pide, en vez de dejar el nombre de Google, Discord o X.
+// perfil.nick marca que ya lo eligió (lo pone NUBE.cambiarNombre, también desde Mi cuenta).
+function nickInvalido(n) {
+  if (n.length < 2) return "Tu nick necesita al menos 2 letras.";
+  if (esGrosero(n)) return "Ese nick no se puede usar. Prueba con otro.";
+  return "";
+}
+function pedirNick() {
+  if (document.getElementById("pide-nick")) return;
+  const o = document.createElement("div");
+  o.className = "modal"; o.id = "pide-nick";
+  o.innerHTML = `<form class="carta entrar-caja nick-caja" role="dialog" aria-label="Elige tu nick">
+    ${imgEntrenador(CONFIG.entrenador || "red", 'class="avatar-medio"')}
+    <h3>Elige tu nick</h3>
+    <p class="sub">Es el nombre que ven los demás en el Torneo LIVE, los duelos y el ranking. Lo puedes cambiar después en Mi cuenta.</p>
+    <input type="text" id="nick-ent" maxlength="20" autocomplete="nickname" placeholder="Tu nick" value="${esc(CONFIG.nombreInvitado || "")}">
+    <p class="sub nick-aviso" id="nick-aviso"></p>
+    <button class="btn acento" type="submit">Listo</button></form>`;
+  document.body.appendChild(o);
+  const ent = o.querySelector("#nick-ent"), aviso = o.querySelector("#nick-aviso"), boton = o.querySelector("button");
+  setTimeout(() => ent.focus(), 50);
+  o.querySelector("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const n = ent.value.trim().replace(/\s+/g, " ").slice(0, 20), malo = nickInvalido(n);
+    aviso.textContent = malo;
+    if (malo) return;
+    boton.disabled = true;
+    try {
+      await NUBE.cambiarNombre(n);
+      o.remove();
+      if ($("#nom-ent")) $("#nom-ent").value = n;
+    } catch (err) { boton.disabled = false; aviso.textContent = "No se pudo guardar. Intenta de nuevo."; }
+  };
+}
+
 // Selector de avatar: los destacados y, abajo, todos los de Showdown con buscador
 const nombreAvatar = (k) => (ENTRENADORES.find(([x]) => x === k) || [, k.split("-")[0].replace(/^./, (c) => c.toUpperCase())])[1];
 function selectorAvatarHTML(av) {
@@ -4112,7 +4150,7 @@ async function menuPerfil() {
     const google = NUBE.conGoogle() || enl.google, x = enl.x || u.uid.startsWith("x:"), discord = enl.discord || u.uid.startsWith("discord:");
     const fila = (clase, nombre, listo, k, pronto = false) => `<div class="enlace"><span class="logo-red ${clase}">${nombre}</span>
       ${listo ? `<span class="chip ok">✓</span>` : pronto ? `<span class="chip">Pronto</span>` : `<button class="btn sec" data-enlazar="${k}">Enlazar</button>`}</div>`;
-    m.innerHTML = `<div class="perfil-cabeza">${imgEntrenador(CONFIG.entrenador || "red", 'class="avatar-medio"')}<div><b>${esc(u.displayName || "Entrenador")}</b><small>Tu perfil</small></div></div>
+    m.innerHTML = `<div class="perfil-cabeza">${imgEntrenador(CONFIG.entrenador || "red", 'class="avatar-medio"')}<div><b>${nomJ(u.displayName || "Entrenador", u.uid)}</b><small>Tu perfil</small></div></div>
       ${fila("google", "Google", google, "google")}${fila("x", "X", x, "x")}${fila("discord", "Discord", discord, "discord", !NUBE.PROVEEDORES_LISTOS.discord)}
       <button class="btn sec" id="p-editar">Editar nombre y avatar</button>
       <button class="btn sec" id="p-salir">Cerrar sesión</button>`;
@@ -4143,50 +4181,37 @@ async function miCuenta() {
     <span class="logo-red ${clase}">${nombre}</span>
     ${listo ? `<span class="chip ok">✓ Enlazada</span>` : pronto ? `<span class="chip">Pronto</span>` : `<button class="btn sec" data-enlazar="${accion}">Enlazar</button>`}</div>`;
   const av = CONFIG.entrenador || "red";
-  // Fotos de las cuentas enlazadas. La de la cuenta con que se creó el perfil viene en photoURL.
-  const fotos = [], vistas = new Set(), sumar = (k, nom, url) => { if (url && !vistas.has(url)) { vistas.add(url); fotos.push([k, nom, url]); } };
-  const fg = u.providerData.find((d) => d.providerId === "google.com")?.photoURL;
-  sumar("google", "Google", perfil.fotos?.google || fg);
-  sumar("discord", "Discord", perfil.fotos?.discord || (u.uid.startsWith("discord:") ? u.photoURL : ""));
-  sumar("x", "X", perfil.fotos?.x || (u.uid.startsWith("x:") ? u.photoURL : ""));
-  sumar("cuenta", "Foto de mi cuenta", u.photoURL);
-  const elegida = fotos.some(([k]) => k === CONFIG.fotoDe) ? CONFIG.fotoDe : "";
   pantalla(`<h2>Mi cuenta</h2>
     <div class="carta cuenta-carta">
       <div class="cuenta-cabeza">${imgEntrenador(av, 'class="avatar-grande"')}
         <div style="flex:1;min-width:0"><label for="nom-ent">Nombre de entrenador</label>
-          <div class="fila" style="flex-wrap:nowrap"><input type="text" id="nom-ent" maxlength="30" value="${esc(u.displayName || "")}">
+          <div class="fila" style="flex-wrap:nowrap"><input type="text" id="nom-ent" maxlength="20" value="${esc(u.displayName || "")}">
           <button class="btn acento" id="guardar-nom">Guardar</button></div>
-          <p class="sub" style="margin:6px 0 0">Es el nombre que sale en el ranking.</p></div></div>
+          <p class="sub" id="nom-aviso" style="margin:6px 0 0">Es el nombre que sale en el ranking.</p></div></div>
       <h3 style="margin-top:18px">Tu club</h3><p class="sub">El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.</p>
     <div class="fila" style="flex-wrap:nowrap;max-width:520px"><input type="text" id="nom-club" maxlength="22" value="${esc(CONFIG.club || "Atlético Paleta")}"><button class="btn acento" id="guardar-club">Guardar</button></div>
     <p class="sub" id="club-ok" style="margin:6px 0 0"></p>
+    <h3 style="margin-top:18px">💬 Nombre de color</h3>
+    <p class="sub">Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.</p>
+    <div class="color-elige" id="color-elige"></div>
+    <p class="sub" id="color-msg" style="margin:6px 0 0"></p>
     <h3 style="margin-top:18px">Cuentas enlazadas</h3>
       <p class="sub">Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.</p>
       ${fila("google", "Google", google, "google")}
       ${fila("x", "X", x, "x")}
       ${fila("discord", "Discord", discord, "discord", !NUBE.PROVEEDORES_LISTOS.discord)}
     </div>
-    ${fotos.length ? `<h3 style="margin-top:18px">Foto que ven los demás</h3><p class="sub">En el Torneo LIVE y en los rankings. Si falta una cuenta, entra una vez con ella.</p>
-    <div class="foto-elige">
-      <button class="estilo ${elegida ? "" : "on"}" data-foto=""><div class="muestras">${imgEntrenador(av, 'id="fe-dt"')}</div><span>Mi entrenador</span></button>
-      ${fotos.map(([k, nom, url]) => `<button class="estilo ${elegida === k ? "on" : ""}" data-foto="${k}"><div class="muestras"><img src="${esc(url)}" alt="" referrerpolicy="no-referrer" class="foto-cuenta"></div><span>${esc(nom)}</span></button>`).join("")}
-    </div>` : ""}
     <h3 style="margin-top:18px">Tu avatar</h3><p class="sub">Sale arriba, en tu banca como DT y en el ranking.</p>
     ${selectorAvatarHTML(av)}
     <div class="fila" style="margin-top:18px"><button class="btn sec" id="salir">Cerrar sesión</button></div>`);
   $("#guardar-nom").onclick = async () => {
-    const n = $("#nom-ent").value.trim().slice(0, 30);
-    if (!n) return;
+    const n = $("#nom-ent").value.trim().replace(/\s+/g, " ").slice(0, 20);
+    const malo = nickInvalido(n);
+    $("#nom-aviso").textContent = malo || "Es el nombre que sale en el ranking.";
+    if (malo) return;
     try { await NUBE.cambiarNombre(n); $("#guardar-nom").textContent = "✓ Guardado"; } catch (e) { alert("No se pudo guardar el nombre."); }
   };
-  activarSelectorAvatar(() => { for (const g of [$(".avatar-grande"), $("#fe-dt")]) if (g) g.src = urlEntrenador(CONFIG.entrenador); });
-  $$("[data-foto]").forEach((b) => (b.onclick = () => {
-    const f = fotos.find(([k]) => k === b.dataset.foto);
-    CONFIG.fotoDe = f ? f[0] : ""; CONFIG.fotoUrl = f ? f[2] : ""; delete CONFIG.fotoCuenta; guardarConfig();
-    NUBE.guardarPerfil({ fotoDe: CONFIG.fotoDe, fotoUrl: CONFIG.fotoUrl }).catch(() => {});
-    $$("[data-foto]").forEach((x) => x.classList.toggle("on", x === b));
-  }));
+  activarSelectorAvatar(() => { const g = $(".avatar-grande"); if (g) g.src = urlEntrenador(CONFIG.entrenador); });
   $$("[data-enlazar]").forEach((b) => (b.onclick = async () => {
     const p = b.dataset.enlazar;
     if (p === "google") {
@@ -4197,6 +4222,29 @@ async function miCuenta() {
     } else NUBE.enlazarCon(p);
   }));
   $("#salir").onclick = async () => { await NUBE.salir(); inicio(); };
+  pintarColores(u);
+}
+// Elegir el nombre de color. El Worker revisa que la persona esté en el Discord antes de guardarlo.
+async function pintarColores(u) {
+  const caja = $("#color-elige"), msg = $("#color-msg");
+  if (!caja) return;
+  await NUBE.cargarColores();
+  const pintar = () => {
+    const actual = NUBE.colorDe(u.uid);
+    caja.innerHTML = `<span class="color-vista">${nomJ(u.displayName || "Entrenador", u.uid)}</span>
+      <div class="color-puntos">${["", ...NUBE.COLORES_NOMBRE].map((c) => `<button class="color-punto ${c ? `nc-${c}` : "sin"} ${c === actual ? "on" : ""}" data-color="${c}" title="${c ? c[0].toUpperCase() + c.slice(1) : "Sin color"}" aria-label="${c || "Sin color"}"></button>`).join("")}</div>`;
+    caja.querySelectorAll("[data-color]").forEach((b) => (b.onclick = async () => {
+      const c = b.dataset.color;
+      if (c === NUBE.colorDe(u.uid)) return;
+      msg.textContent = "Revisando…";
+      try {
+        const r = await NUBE.elegirColor(c);
+        if (r.ok) { msg.textContent = c ? "✓ Listo. Así te ven los demás." : "Volviste al color normal."; pintar(); return; }
+        msg.innerHTML = `${r.falta === "unirse" ? "Primero entra al Discord de Poké FC." : "Entra al Discord desde aquí para que reconozcamos tu cuenta."} <a href="${DISCORD}" target="_blank" rel="noopener">Entrar al Discord</a>. Después vuelve y elige tu color.`;
+      } catch (e) { msg.textContent = "No se pudo guardar el color. Inténtalo de nuevo."; }
+    }));
+  };
+  pintar();
 }
 
 // Compartir en X. Abre la ventana de publicar con el texto listo, la persona decide si lo publica.
@@ -4487,7 +4535,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612070019").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612071744").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
@@ -4536,8 +4584,8 @@ document.getElementById("ir-inicio").onclick = async (e) => {
     history.replaceState(null, "", location.pathname + location.search);
   }
   try {
-    // Foto que ven los demás. fotoCuenta (true) es de la versión anterior, cuando solo se podía elegir la foto de la cuenta.
-    NUBE.fijarFoto(() => ({ foto: CONFIG.fotoDe ? CONFIG.fotoUrl || "" : CONFIG.fotoCuenta ? NUBE.usuario()?.photoURL || "" : "", dt: urlEntrenador(CONFIG.entrenador || "red") }));
+    // Los demás ven siempre tu entrenador. Ya no se elige la foto de Google, Discord o X (2026-12-07).
+    NUBE.fijarFoto(() => ({ foto: "", dt: urlEntrenador(CONFIG.entrenador || "red") }));
     await NUBE.iniciarNube(async (u) => {
       if (u && document.getElementById("d-pide-cuenta")) abrirRuta(history.state?.r || "duel");
       if (!u) {
@@ -4550,8 +4598,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
         const perfil = await NUBE.bajarPerfil();
         if (perfil.avatar && perfil.avatar !== CONFIG.entrenador) { CONFIG.entrenador = perfil.avatar; guardarConfig(); pintarAvatar(); }
         else if (!perfil.avatar) NUBE.guardarPerfil({ avatar: CONFIG.entrenador || "red" }).catch(() => {});
-        if (typeof perfil.fotoDe === "string" && (perfil.fotoDe !== CONFIG.fotoDe || perfil.fotoUrl !== CONFIG.fotoUrl)) { CONFIG.fotoDe = perfil.fotoDe; CONFIG.fotoUrl = perfil.fotoUrl || ""; delete CONFIG.fotoCuenta; guardarConfig(); }
-        else if (typeof perfil.fotoDe !== "string" && typeof perfil.fotoCuenta === "boolean" && perfil.fotoCuenta !== !!CONFIG.fotoCuenta) { CONFIG.fotoCuenta = perfil.fotoCuenta; guardarConfig(); }
+        if (!perfil.nick) pedirNick();
         if (NUBE.conGoogle() && !perfil.enlaces?.google) NUBE.guardarPerfil({ enlaces: { google: true } }).catch(() => {});
       } catch (e) { /* nada */ }
       try {

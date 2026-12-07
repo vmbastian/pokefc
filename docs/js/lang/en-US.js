@@ -3,6 +3,8 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Nombre de color (Discord)
+  "💬 Nombre de color": "💬 Name color", "Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.": "Reward for being on the Poké FC Discord. Your name shows in this color in LIVE Tournament and leaderboards.", "Revisando…": "Checking…", "✓ Listo. Así te ven los demás.": "✓ Done. This is how others see you.", "Volviste al color normal.": "Back to the normal color.", "Primero entra al Discord de Poké FC.": "Join the Poké FC Discord first.", "Entra al Discord desde aquí para que reconozcamos tu cuenta.": "Join the Discord from here so we can recognize your account.", "Entrar al Discord": "Join the Discord", ". Después vuelve y elige tu color.": ". Then come back and pick your color.", "No se pudo guardar el color. Inténtalo de nuevo.": "Couldn't save the color. Try again.", "Miembro del Discord": "Discord member", "Sin color": "No color",
   // Torneo LIVE (abandonar, hinchas)
   "De 3 a 8 jugadores, online o en un mismo dispositivo.": "3 to 8 players, online or on a single device.", "Abandonar torneo": "Leave tournament", "Ver resultados ya": "See results now", "Volver a entrar": "Rejoin", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "You left this tournament. Your team keeps playing on autopilot.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Leave the tournament? Your team keeps playing on its own, on autopilot.", "Seguir jugando": "Keep playing", "1 hincha mirando": "1 fan watching",
   // Estadísticas de balance
@@ -112,6 +114,10 @@ export const TEXTOS = {
   "Iniciar sesión": "Log in", "Cerrar sesión": "Log out", "Mi cuenta": "My account", "Tu perfil": "Your profile", "Editar nombre y avatar": "Edit name and avatar",
   "Continuar con Google": "Continue with Google", "Continuar con X": "Continue with X", "Continuar con Discord": "Continue with Discord",
   "Cuentas enlazadas": "Linked accounts", "Enlazar": "Link", "✓ Enlazada": "✓ Linked", "Nombre de entrenador": "Trainer name", "Tu avatar": "Your avatar",
+  "Elige tu nick": "Choose your nickname", "Tu nick": "Your nickname",
+  "Es el nombre que ven los demás en el Torneo LIVE, los duelos y el ranking. Lo puedes cambiar después en Mi cuenta.": "It's the name others see in LIVE Tournament, duels and the leaderboard. You can change it later in My account.",
+  "Tu nick necesita al menos 2 letras.": "Your nickname needs at least 2 letters.", "Ese nick no se puede usar. Prueba con otro.": "That nickname can't be used. Try another one.",
+  "No se pudo guardar. Intenta de nuevo.": "Couldn't save. Try again.",
   "Es el nombre que sale en el ranking.": "This is the name shown on the leaderboard.",
   "Sale arriba, en tu banca como DT y en el ranking.": "Shown at the top, on your bench as coach and on the leaderboard.", "Foto que ven los demás": "Photo others see", "En el Torneo LIVE y en los rankings. Si falta una cuenta, entra una vez con ella.": "In LIVE Tournament and leaderboards. If an account is missing, sign in with it once.", "Mi entrenador": "My trainer", "Foto de mi cuenta": "My account photo",
   "Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.": "Log in with any of them and you'll reach the same profile and collection.",

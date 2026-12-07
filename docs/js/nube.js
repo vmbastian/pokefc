@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612070019";
+import { firebaseConfig } from "./firebase-config.js?v=202612071744";
 
 const V = "13.4.0";
 let fb = null;
@@ -29,6 +29,28 @@ export async function revisarDevs(uids) {
   }
   return nuevo;
 }
+// Nombre de color, la recompensa por estar en el Discord. Todos los colores viven en un solo documento (colores/todos,
+// {uid: color}) que se lee una vez por visita. Solo el Worker lo escribe, después de revisar que la persona está en el servidor.
+export const COLORES_NOMBRE = ["rojo", "naranjo", "amarillo", "verde", "turquesa", "celeste", "azul", "morado", "rosado"];
+const COLORES = new Map();
+export const colorDe = (uid) => (uid && COLORES.get(uid)) || "";
+let colores = null;
+export function cargarColores() {
+  colores ||= fb.F.getDoc(fb.F.doc(fb.db, "colores", "todos")).then((s) => {
+    for (const [u, c] of Object.entries(s.exists() ? s.data() : {})) if (COLORES_NOMBRE.includes(c)) COLORES.set(u, c);
+    return true;
+  }).catch(() => { colores = null; return false; });
+  return colores;
+}
+// Devuelve { ok } o { falta: "enlazar" | "unirse" } si todavía no se puede
+export async function elegirColor(c) {
+  const u = usuario(); if (!u) return { falta: "cuenta" };
+  const r = await fetch(`${AUTH}/discord/color`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ token: await u.getIdToken(), c }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || r.status);
+  if (d.ok) { if (c) COLORES.set(u.uid, c); else COLORES.delete(u.uid); }
+  return d;
+}
 // Invitado: entra a una sala sin cuenta, solo con un nombre
 export async function entrarInvitado(nombre) {
   const u = sesion()?.isAnonymous ? sesion() : (await fb.A.signInAnonymously(fb.auth)).user;
@@ -42,6 +64,7 @@ export async function iniciarNube(alCambiarUsuario) {
   const [A0, A, F] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)]);
   const app = A0.initializeApp(firebaseConfig);
   fb = { auth: A.getAuth(app), db: F.getFirestore(app), A, F };
+  cargarColores();
   A.onAuthStateChanged(fb.auth, (u) => alCambiarUsuario(u && !u.isAnonymous ? u : null));
   return true;
 }
@@ -98,7 +121,7 @@ export async function entrarConToken({ t, n, f, p, enl }) {
 export const conGoogle = () => !!usuario()?.providerData.some((d) => d.providerId === "google.com");
 export async function cambiarNombre(nombre) {
   await fb.A.updateProfile(fb.auth.currentUser, { displayName: nombre });
-  await guardarPerfil({ nombre });
+  await guardarPerfil({ nombre, nick: true });
 }
 
 // ----- Perfil (avatar, nombre y cuentas enlazadas) -----

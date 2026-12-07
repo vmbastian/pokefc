@@ -4,6 +4,8 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Nombre de color (Discord)
+  "💬 Nombre de color": "💬 Nome colorido", "Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.": "Recompensa por estar no Discord do Poké FC. Seu nome aparece nesta cor no Torneio LIVE e nos rankings.", "Revisando…": "Verificando…", "✓ Listo. Así te ven los demás.": "✓ Pronto. É assim que os outros te veem.", "Volviste al color normal.": "Voltou à cor normal.", "Primero entra al Discord de Poké FC.": "Primeiro entre no Discord do Poké FC.", "Entra al Discord desde aquí para que reconozcamos tu cuenta.": "Entre no Discord por aqui para reconhecermos sua conta.", "Entrar al Discord": "Entrar no Discord", ". Después vuelve y elige tu color.": ". Depois volte e escolha sua cor.", "No se pudo guardar el color. Inténtalo de nuevo.": "Não foi possível salvar a cor. Tente de novo.", "Miembro del Discord": "Membro do Discord", "Sin color": "Sem cor",
   // Torneo LIVE (abandonar, hinchas)
   "De 3 a 8 jugadores, online o en un mismo dispositivo.": "De 3 a 8 jogadores, online ou num mesmo dispositivo.", "Abandonar torneo": "Sair do torneio", "Ver resultados ya": "Ver resultados agora", "Volver a entrar": "Voltar a entrar", "Abandonaste este torneo. Tu equipo sigue jugando en automático.": "Você saiu deste torneio. Seu time continua jogando no automático.", "¿Abandonar el torneo? Tu equipo sigue jugando solo, en automático.": "Sair do torneio? Seu time continua jogando sozinho, no automático.", "Seguir jugando": "Continuar jogando", "1 hincha mirando": "1 torcedor assistindo",
   // Estadísticas de balance
@@ -193,6 +195,10 @@ export const TEXTOS = {
   "✓ Enlazada": "✓ Vinculada",
   "Nombre de entrenador": "Nome de treinador",
   "Tu avatar": "Seu avatar",
+  "Elige tu nick": "Escolha seu nick", "Tu nick": "Seu nick",
+  "Es el nombre que ven los demás en el Torneo LIVE, los duelos y el ranking. Lo puedes cambiar después en Mi cuenta.": "É o nome que os outros veem no Torneio LIVE, nos duelos e no ranking. Você pode mudar depois em Minha conta.",
+  "Tu nick necesita al menos 2 letras.": "Seu nick precisa de pelo menos 2 letras.", "Ese nick no se puede usar. Prueba con otro.": "Esse nick não pode ser usado. Tente outro.",
+  "No se pudo guardar. Intenta de nuevo.": "Não foi possível salvar. Tente de novo.",
   "Es el nombre que sale en el ranking.": "É o nome que aparece no ranking.",
   "Sale arriba, en tu banca como DT y en el ranking.": "Aparece no topo, no seu banco como técnico e no ranking.", "Foto que ven los demás": "Foto que os outros veem", "En el Torneo LIVE y en los rankings. Si falta una cuenta, entra una vez con ella.": "No Torneio LIVE e nos rankings. Se faltar uma conta, entre uma vez com ela.", "Mi entrenador": "Meu treinador", "Foto de mi cuenta": "Foto da minha conta",
   "Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.": "Entre com qualquer uma delas e você chega ao mesmo perfil, com a sua coleção.",
