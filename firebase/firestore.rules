@@ -11,6 +11,12 @@ service cloud.firestore {
     }
 
 
+    // Nombres de color (recompensa del Discord). Todos los ven, solo el Worker los escribe.
+    match /colores/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Salas de duelo online. Cualquier sesión puede leerlas (para entrar con el código). Crearlas pide cuenta.
     // Un invitado anónimo puede entrar si hay cupo, y los dos participantes pueden actualizarla.
     match /salas/{codigo} {

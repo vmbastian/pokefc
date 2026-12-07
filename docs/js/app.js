@@ -1,23 +1,23 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612070019";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612070019";
-import * as GUARDADO from "./guardado.js?v=202612070019";
-import { NOVEDADES } from "./novedades.js?v=202612070019";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612070019";
-import { Azar, derivar } from "./azar.js?v=202612070019";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612071733";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612071733";
+import * as GUARDADO from "./guardado.js?v=202612071733";
+import { NOVEDADES } from "./novedades.js?v=202612071733";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612071733";
+import { Azar, derivar } from "./azar.js?v=202612071733";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612070019";
-import * as COL from "./coleccion.js?v=202612070019";
-import * as EST from "./estadisticas.js?v=202612070019";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612071733";
+import * as COL from "./coleccion.js?v=202612071733";
+import * as EST from "./estadisticas.js?v=202612071733";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612070019";
-import { OC, filtrar, simular } from "./partido.js?v=202612070019";
-import * as NUBE from "./nube.js?v=202612070019";
-import { compartir } from "./compartir.js?v=202612070019";
-import { AVATARES } from "./avatares.js?v=202612070019";
-import * as MUS from "./musica.js?v=202612070019";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612070019";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612070019";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612071733";
+import { OC, filtrar, simular } from "./partido.js?v=202612071733";
+import * as NUBE from "./nube.js?v=202612071733";
+import { compartir } from "./compartir.js?v=202612071733";
+import { AVATARES } from "./avatares.js?v=202612071733";
+import * as MUS from "./musica.js?v=202612071733";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612071733";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612071733";
 
 const app = document.getElementById("app");
 
@@ -2935,7 +2935,9 @@ function torneoLive() {
 }
 // Foto de un jugador en la sala. Su entrenador, o la foto de su cuenta si la eligió en Mi cuenta
 // Nombre de una persona. El del creador del juego sale de otro color.
-const nomJ = (nombre, uid) => NUBE.uidDev(uid) ? `<span class="nombre-dev" title="Creador de Poké FC">${esc(nombre)}</span>` : esc(nombre);
+// Nombre de un jugador. El creador lleva su degradado y quien está en el Discord puede llevar un color plano.
+const nomJ = (nombre, uid) => NUBE.uidDev(uid) ? `<span class="nombre-dev" title="Creador de Poké FC">${esc(nombre)}</span>`
+  : NUBE.colorDe(uid) ? `<span class="nombre-color nc-${NUBE.colorDe(uid)}" title="Miembro del Discord">${esc(nombre)}</span>` : esc(nombre);
 const fotoJugador = (j) => j.foto ? `<img src="${esc(j.foto)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
   : j.dt ? `<img src="${esc(j.dt)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" class="tl-foto dt">` : `<span class="tl-ini" title="${esc(j.nombre)}">${esc((j.nombre || "?")[0])}</span>`;
 
@@ -4112,7 +4114,7 @@ async function menuPerfil() {
     const google = NUBE.conGoogle() || enl.google, x = enl.x || u.uid.startsWith("x:"), discord = enl.discord || u.uid.startsWith("discord:");
     const fila = (clase, nombre, listo, k, pronto = false) => `<div class="enlace"><span class="logo-red ${clase}">${nombre}</span>
       ${listo ? `<span class="chip ok">✓</span>` : pronto ? `<span class="chip">Pronto</span>` : `<button class="btn sec" data-enlazar="${k}">Enlazar</button>`}</div>`;
-    m.innerHTML = `<div class="perfil-cabeza">${imgEntrenador(CONFIG.entrenador || "red", 'class="avatar-medio"')}<div><b>${esc(u.displayName || "Entrenador")}</b><small>Tu perfil</small></div></div>
+    m.innerHTML = `<div class="perfil-cabeza">${imgEntrenador(CONFIG.entrenador || "red", 'class="avatar-medio"')}<div><b>${nomJ(u.displayName || "Entrenador", u.uid)}</b><small>Tu perfil</small></div></div>
       ${fila("google", "Google", google, "google")}${fila("x", "X", x, "x")}${fila("discord", "Discord", discord, "discord", !NUBE.PROVEEDORES_LISTOS.discord)}
       <button class="btn sec" id="p-editar">Editar nombre y avatar</button>
       <button class="btn sec" id="p-salir">Cerrar sesión</button>`;
@@ -4161,6 +4163,10 @@ async function miCuenta() {
       <h3 style="margin-top:18px">Tu club</h3><p class="sub">El nombre que viene puesto en cada draft. Igual lo puedes cambiar en cada partida.</p>
     <div class="fila" style="flex-wrap:nowrap;max-width:520px"><input type="text" id="nom-club" maxlength="22" value="${esc(CONFIG.club || "Atlético Paleta")}"><button class="btn acento" id="guardar-club">Guardar</button></div>
     <p class="sub" id="club-ok" style="margin:6px 0 0"></p>
+    <h3 style="margin-top:18px">💬 Nombre de color</h3>
+    <p class="sub">Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.</p>
+    <div class="color-elige" id="color-elige"></div>
+    <p class="sub" id="color-msg" style="margin:6px 0 0"></p>
     <h3 style="margin-top:18px">Cuentas enlazadas</h3>
       <p class="sub">Entra con cualquiera de ellas y llegas al mismo perfil, con tu colección.</p>
       ${fila("google", "Google", google, "google")}
@@ -4197,6 +4203,29 @@ async function miCuenta() {
     } else NUBE.enlazarCon(p);
   }));
   $("#salir").onclick = async () => { await NUBE.salir(); inicio(); };
+  pintarColores(u);
+}
+// Elegir el nombre de color. El Worker revisa que la persona esté en el Discord antes de guardarlo.
+async function pintarColores(u) {
+  const caja = $("#color-elige"), msg = $("#color-msg");
+  if (!caja) return;
+  await NUBE.cargarColores();
+  const pintar = () => {
+    const actual = NUBE.colorDe(u.uid);
+    caja.innerHTML = `<span class="color-vista">${nomJ(u.displayName || "Entrenador", u.uid)}</span>
+      <div class="color-puntos">${["", ...NUBE.COLORES_NOMBRE].map((c) => `<button class="color-punto ${c ? `nc-${c}` : "sin"} ${c === actual ? "on" : ""}" data-color="${c}" title="${c ? c[0].toUpperCase() + c.slice(1) : "Sin color"}" aria-label="${c || "Sin color"}"></button>`).join("")}</div>`;
+    caja.querySelectorAll("[data-color]").forEach((b) => (b.onclick = async () => {
+      const c = b.dataset.color;
+      if (c === NUBE.colorDe(u.uid)) return;
+      msg.textContent = "Revisando…";
+      try {
+        const r = await NUBE.elegirColor(c);
+        if (r.ok) { msg.textContent = c ? "✓ Listo. Así te ven los demás." : "Volviste al color normal."; pintar(); return; }
+        msg.innerHTML = `${r.falta === "unirse" ? "Primero entra al Discord de Poké FC." : "Entra al Discord desde aquí para que reconozcamos tu cuenta."} <a href="${DISCORD}" target="_blank" rel="noopener">Entrar al Discord</a>. Después vuelve y elige tu color.`;
+      } catch (e) { msg.textContent = "No se pudo guardar el color. Inténtalo de nuevo."; }
+    }));
+  };
+  pintar();
 }
 
 // Compartir en X. Abre la ventana de publicar con el texto listo, la persona decide si lo publica.
@@ -4487,7 +4516,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612070019").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612071733").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

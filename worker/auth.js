@@ -759,6 +759,37 @@ async function darRol(env, discordId) {
   catch (e) { console.log(String(e)); }
 }
 
+// ---------- Nombre de color (recompensa del Discord) ----------
+// Quien está en el servidor puede pintar su nombre de un color plano en pokefc.com. La web manda la sesión y el color,
+// el bot revisa que la persona siga en el servidor y lo guarda en colores/todos ({uid: color}). Las reglas no dejan escribir ahí.
+const COLORES_NOMBRE = ["rojo", "naranjo", "amarillo", "verde", "turquesa", "celeste", "azul", "morado", "rosado"];
+// La cuenta de Discord de un perfil. Si entró con Discord está en el uid. Si la enlazó, en KV (uid:UID, se guarda al enlazar).
+const discordDe = async (env, uid) => uid.startsWith("discord:") ? uid.slice(8) : (env.ENLACES ? await env.ENLACES.get(`uid:${uid}`) : null);
+async function colorNombre(req, env) {
+  const cors = corsEst(req);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  const res = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+  if (req.method !== "POST") return res({ error: "POST" }, 405);
+  let b; try { b = JSON.parse(await req.text()); } catch (e) { return res({ error: "json" }, 400); }
+  const c = String(b?.c || "");
+  if (c && !COLORES_NOMBRE.includes(c)) return res({ error: "color" }, 400);
+  let uid; try { uid = await verificarSesion(String(b?.token || ""), JSON.parse(env.FIREBASE_SA).project_id); } catch (e) { return res({ error: "sesion" }, 401); }
+  if (c) {
+    const id = await discordDe(env, uid);
+    if (!id) return res({ falta: "enlazar" });
+    const m = await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${id}`);
+    if (m.status === 404) return res({ falta: "unirse" });
+    if (!m.ok) return res({ error: `discord ${m.status}` }, 502);
+  }
+  // Sin color se borra el campo (va en la máscara y no en el cuerpo)
+  const campo = "`" + uid.replace(/[`\\]/g, "") + "`";
+  const r = await fetch(`${FIRESTORE}/colores/todos?updateMask.fieldPaths=${encodeURIComponent(campo)}`, { method: "PATCH",
+    headers: { Authorization: `Bearer ${await accesoGoogle(env)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: c ? { [uid]: { stringValue: c } } : {} }) });
+  if (!r.ok) { console.log("color", r.status, (await r.text()).slice(0, 300)); return res({ error: "firestore" }, 502); }
+  return res({ ok: true, c });
+}
+
 // ---------- Estadísticas de balance ----------
 // La web manda lo que juntó (js/estadisticas.js) y el Worker lo suma en Firestore con la cuenta de servicio.
 // Las reglas no dejan escribir estadisticas desde el navegador. Aquí se bota lo imposible y se limita por IP.
@@ -824,6 +855,7 @@ export default {
     const url = new URL(req.url);
     const [, prov, paso] = url.pathname.split("/"); // /x/entrar  /x/vuelta
     if (prov === "estadisticas") return recibirEstadisticas(req, env).catch((e) => new Response("error", { status: 500, headers: corsEst(req) }));
+    if (prov === "discord" && paso === "color") return colorNombre(req, env).catch((e) => new Response(JSON.stringify({ error: "error" }), { status: 500, headers: corsEst(req) }));
     if (prov === "discord" && paso === "interacciones" && req.method === "POST") return interaccion(req, env);
     if (prov === "discord" && paso === "registrar") return registrar(env);
     if (prov === "discord" && paso === "montar" && url.searchParams.get("k") === env.DISCORD_GUILD_ID) return montar(env).catch((e) => new Response(`Error ${e.message}`, { status: 500 }));
@@ -875,6 +907,8 @@ export default {
           if (guardado && guardado !== dueño) { if (!uniendo) return volver({ error: "Esa cuenta ya está enlazada a otro perfil de Poké FC." }); }
           else { if (env.ENLACES) await env.ENLACES.put(clave, dueño); uid = dueño; }
         }
+        // Para la recompensa del nombre de color hay que saber qué Discord tiene cada perfil
+        if (prov === "discord" && env.ENLACES && uid !== clave) await env.ENLACES.put(`uid:${uid}`, perfil.id);
         if (uniendo) {
           await unirAlServidor(env, perfil, access_token, uid, modo.slice(1));
           return Response.redirect(await destinoDiscord(env), 302);

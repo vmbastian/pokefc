@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Recompensa del Discord. Si estás en el servidor puedes pintar tu nombre de un color en Mi cuenta. Se ve en el Torneo LIVE y en los rankings."],
     ],
   },
   {
