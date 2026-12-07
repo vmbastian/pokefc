@@ -1,24 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612071817";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612071817";
-import * as GUARDADO from "./guardado.js?v=202612071817";
-import { esGrosero } from "./filtro.js?v=202612071817";
-import { NOVEDADES } from "./novedades.js?v=202612071817";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612071817";
-import { Azar, derivar } from "./azar.js?v=202612071817";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612071838";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612071838";
+import * as GUARDADO from "./guardado.js?v=202612071838";
+import { esGrosero } from "./filtro.js?v=202612071838";
+import { NOVEDADES } from "./novedades.js?v=202612071838";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612071838";
+import { Azar, derivar } from "./azar.js?v=202612071838";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612071817";
-import * as COL from "./coleccion.js?v=202612071817";
-import * as EST from "./estadisticas.js?v=202612071817";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612071838";
+import * as COL from "./coleccion.js?v=202612071838";
+import * as EST from "./estadisticas.js?v=202612071838";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612071817";
-import { OC, filtrar, simular } from "./partido.js?v=202612071817";
-import * as NUBE from "./nube.js?v=202612071817";
-import { compartir } from "./compartir.js?v=202612071817";
-import { AVATARES } from "./avatares.js?v=202612071817";
-import * as MUS from "./musica.js?v=202612071817";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612071817";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612071817";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612071838";
+import { OC, filtrar, simular } from "./partido.js?v=202612071838";
+import * as NUBE from "./nube.js?v=202612071838";
+import { compartir } from "./compartir.js?v=202612071838";
+import { AVATARES } from "./avatares.js?v=202612071838";
+import * as MUS from "./musica.js?v=202612071838";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612071838";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612071838";
 
 const app = document.getElementById("app");
 
@@ -2116,10 +2116,10 @@ async function copa(delDia = false, rean = null) {
         if (delDia) COL.dar(col, "sol_del_dia", nv);
       }
       extra += `<div class="aviso campeon">${trofeoSVG(eq.trofeo, { alto: 96 })}<div><small>${TROFEOS[eq.trofeo || "esfera"].n}</small>¡${esc(eq.nombre)} es campeón de la Copa!</div></div>` + insigniasHTML(nv)
-        + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? `Copa del día (${fecha})` : "Copa"} en Poké FC! ⚽`, eq,
+        + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? "Copa del día" : "Copa"} en Poké FC! ⚽`, eq,
           `🏆 Campeón de la ${delDia ? "Copa del día" : "Copa"}`, resumenCopa(resultadosLlave)) + estadisticasHTML(est, { conEquipo: false });
     } else if (!gane) extra += `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`
-      + enlaceX(`${eq.nombre} llegó hasta ${ronda.toLowerCase()} en la ${delDia ? `Copa del día (${fecha})` : "Copa"} de Poké FC ⚽`, eq,
+      + enlaceX(`${eq.nombre} llegó hasta ${ronda.toLowerCase()} en la ${delDia ? "Copa del día" : "Copa"} de Poké FC ⚽`, eq,
         `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave)) + (n > 1 ? estadisticasHTML(est, { conEquipo: false }) : "");
     COL.guardar(col);
     punto(n, "partido", previo);
@@ -4542,7 +4542,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612071817").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612071838").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

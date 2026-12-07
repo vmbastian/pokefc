@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["dia", "El texto para compartir tu Copa del día ya no muestra la fecha de mañana."],
+      ["general", "El pie de página deja claro que Poké FC es un juego no oficial que no pide contraseñas ni pagos."],
     ],
   },
   {
