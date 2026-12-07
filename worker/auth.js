@@ -481,6 +481,30 @@ async function bienvenidas(env) {
   // Todas las personas con el rol de entrenador (de a 20 por pasada)
   if (entrenador) for (const m of personas.filter((x) => !x.roles.includes(entrenador)).slice(0, 20))
     await bot(env, `/guilds/${g}/members/${m.user.id}/roles/${entrenador}`, { method: "PUT", headers: { "X-Audit-Log-Reason": "Miembro de Poké FC" } });
+  await sincronizarEquipo(env, roles, personas);
+}
+// Nombre prismático para el equipo. Quien tenga 🛠️ Dev o 🟨 Árbitro en el Discord queda en colores/equipo ({uid: "dev" | "arbitro"}).
+// Se rehace entero cuando cambia, así al quitar el rol se le quita también el degradado.
+async function sincronizarEquipo(env, roles, personas) {
+  const rid = { dev: rolPorNombre(roles, "🛠️ Dev", ["Dev", "Creador"])?.id, arbitro: rolPorNombre(roles, "🟨 Árbitro", ["Árbitro", "Mod", "Moderador"])?.id };
+  const equipo = {};
+  for (const m of personas) {
+    const k = m.roles.includes(rid.dev) ? "dev" : m.roles.includes(rid.arbitro) ? "arbitro" : "";
+    if (k) equipo[await uidDe(env, m.user.id)] = k;
+  }
+  const texto = JSON.stringify(Object.keys(equipo).sort().map((u) => [u, equipo[u]]));
+  if (texto === (await env.ENLACES.get("equipo"))) return;
+  const r = await fetch(`${FIRESTORE}/colores/equipo`, { method: "PATCH",
+    headers: { Authorization: `Bearer ${await accesoGoogle(env)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(equipo).map(([u, k]) => [u, { stringValue: k }])) }) });
+  if (!r.ok) throw new Error(`equipo ${r.status} ${(await r.text()).slice(0, 160)}`);
+  await env.ENLACES.put("equipo", texto);
+}
+// ¿La persona tiene un rol del equipo en el Discord? (el miembro que devuelve la API de Discord)
+async function rolEquipo(env, miembro) {
+  const roles = await (await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/roles`)).json();
+  const ids = [rolPorNombre(roles, "🛠️ Dev", ["Dev", "Creador"])?.id, rolPorNombre(roles, "🟨 Árbitro", ["Árbitro", "Mod", "Moderador"])?.id].filter(Boolean);
+  return (miembro.roles || []).some((x) => ids.includes(x));
 }
 const BIENVENIDA = (rolJugador) => ({
   embeds: [{
@@ -764,6 +788,7 @@ async function darRol(env, discordId) {
 // el bot revisa que la persona siga en el servidor y lo guarda en colores/todos ({uid: color}). Las reglas no dejan escribir ahí.
 const COLORES_NOMBRE = ["rojo", "naranjo", "amarillo", "verde", "turquesa", "celeste", "azul", "morado", "rosado"];
 // Los devs además pueden elegir degradados prismáticos y no necesitan pasar por el Discord.
+// Los árbitros (y quien tenga 🛠️ Dev en el Discord) también, el bot revisa su rol al guardar.
 // Misma huella que docs/js/nube.js (sha-256 de "pokefc-dev:" + uid).
 const DEGRADADOS_DEV = ["aurora", "prisma", "fuego", "oceano", "galaxia"];
 const HUELLAS_DEV = ["884cd97bc7bf8c261df26a6acf04ec2f24d09d0d210386ae5021268e167ac6ca", "d728f3a8805ab04c92e7885b9a0a2c584245959b3586a5b62755128525e7f00a"];
@@ -780,13 +805,14 @@ async function colorNombre(req, env) {
   if (c && !COLORES_NOMBRE.includes(c) && !DEGRADADOS_DEV.includes(c)) return res({ error: "color" }, 400);
   let uid; try { uid = await verificarSesion(String(b?.token || ""), JSON.parse(env.FIREBASE_SA).project_id); } catch (e) { return res({ error: "sesion" }, 401); }
   const dev = await esDev(uid);
-  if (DEGRADADOS_DEV.includes(c) && !dev) return res({ error: "color" }, 400);
   if (c && !dev) {
     const id = await discordDe(env, uid);
     if (!id) return res({ falta: "enlazar" });
     const m = await bot(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${id}`);
     if (m.status === 404) return res({ falta: "unirse" });
     if (!m.ok) return res({ error: `discord ${m.status}` }, 502);
+    // Los degradados son para el equipo (🛠️ Dev y 🟨 Árbitro en el Discord)
+    if (DEGRADADOS_DEV.includes(c) && !(await rolEquipo(env, await m.json()))) return res({ error: "color" }, 400);
   }
   // Sin color se borra el campo (va en la máscara y no en el cuerpo)
   const campo = "`" + uid.replace(/[`\\]/g, "") + "`";

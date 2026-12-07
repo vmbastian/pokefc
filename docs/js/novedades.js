@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.3", fecha: "2026-12-07", hora: "20:43:42", titulo: "Arreglos y mejoras",
+    cambios: [
+      ["general", "Los Árbitros del Discord ahora llevan nombre prismático, igual que el creador. Se activa y se quita solo según los roles del servidor."],
+    ],
+  },
+  {
     version: "1.5.2.5", fecha: "2026-12-07", hora: "18:05:14", titulo: "Copa del día",
     cambios: [
       ["dia", "El ranking de la Copa del día muestra hasta dónde llegó cada uno (Campeón, Finalista, Semifinalista...) en vez del número de ronda."],
