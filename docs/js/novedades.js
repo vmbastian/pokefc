@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.2.2", fecha: "2026-12-07", hora: "14:44:07", titulo: "Arreglos y mejoras",
+    cambios: [
       ["general", "Al iniciar sesión por primera vez eliges tu nick, en vez de quedar con el nombre de Google, Discord o X."],
       ["general", "Los demás ven siempre a tu entrenador. Ya no se muestra la foto de tu cuenta."],
       ["general", "Recompensa del Discord. Si estás en el servidor puedes pintar tu nombre de un color en Mi cuenta. Se ve en el Torneo LIVE y en los rankings."],
