@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Penales con la cara de Mundo Misterioso de cada pateador, más grande, con borde verde si la mete y rojo si la falla."],
     ],
   },
   {
