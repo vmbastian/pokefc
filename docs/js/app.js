@@ -1,24 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612072105";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612072105";
-import * as GUARDADO from "./guardado.js?v=202612072105";
-import { esGrosero } from "./filtro.js?v=202612072105";
-import { NOVEDADES } from "./novedades.js?v=202612072105";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612072105";
-import { Azar, derivar } from "./azar.js?v=202612072105";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612072124";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612072124";
+import * as GUARDADO from "./guardado.js?v=202612072124";
+import { esGrosero } from "./filtro.js?v=202612072124";
+import { NOVEDADES } from "./novedades.js?v=202612072124";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612072124";
+import { Azar, derivar } from "./azar.js?v=202612072124";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612072105";
-import * as COL from "./coleccion.js?v=202612072105";
-import * as EST from "./estadisticas.js?v=202612072105";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612072124";
+import * as COL from "./coleccion.js?v=202612072124";
+import * as EST from "./estadisticas.js?v=202612072124";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612072105";
-import { OC, filtrar, simular } from "./partido.js?v=202612072105";
-import * as NUBE from "./nube.js?v=202612072105";
-import { compartir } from "./compartir.js?v=202612072105";
-import { AVATARES } from "./avatares.js?v=202612072105";
-import * as MUS from "./musica.js?v=202612072105";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612072105";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612072105";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612072124";
+import { OC, filtrar, simular } from "./partido.js?v=202612072124";
+import * as NUBE from "./nube.js?v=202612072124";
+import { compartir } from "./compartir.js?v=202612072124";
+import { AVATARES } from "./avatares.js?v=202612072124";
+import * as MUS from "./musica.js?v=202612072124";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612072124";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612072124";
 
 const app = document.getElementById("app");
 
@@ -2950,10 +2950,14 @@ function torneoLive() {
 // Nombre de una persona. El del creador del juego sale de otro color.
 // Nombre de un jugador. El creador lleva su degradado y quien está en el Discord puede llevar un color plano.
 // Los devs pueden elegir otro degradado o un color plano. Sin elección llevan el degradado aurora.
+// El equipo del Discord (🛠️ Dev y 🟨 Árbitro) también lleva el degradado, según sus roles.
 const nomJ = (nombre, uid) => {
-  const c = NUBE.colorDe(uid);
-  if (NUBE.uidDev(uid)) return NUBE.COLORES_NOMBRE.includes(c) ? `<span class="nombre-color nc-${c}" title="Creador de Poké FC">${esc(nombre)}</span>`
-    : `<span class="nombre-dev ${c ? `nd-${c}` : ""}" title="Creador de Poké FC">${esc(nombre)}</span>`;
+  const c = NUBE.colorDe(uid), rol = NUBE.rolEquipo(uid);
+  if (rol) {
+    const t = rol === "dev" ? "Creador de Poké FC" : "Árbitro de Poké FC";
+    return NUBE.COLORES_NOMBRE.includes(c) ? `<span class="nombre-color nc-${c}" title="${t}">${esc(nombre)}</span>`
+      : `<span class="nombre-dev ${c ? `nd-${c}` : ""}" title="${t}">${esc(nombre)}</span>`;
+  }
   return NUBE.COLORES_NOMBRE.includes(c) ? `<span class="nombre-color nc-${c}" title="Miembro del Discord">${esc(nombre)}</span>` : esc(nombre);
 };
 const fotoJugador = (j) => j.foto ? `<img src="${esc(soloEntrenador(j.foto))}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
@@ -4248,7 +4252,7 @@ async function pintarColores(u) {
   const caja = $("#color-elige"), msg = $("#color-msg");
   if (!caja) return;
   await Promise.all([NUBE.cargarColores(), NUBE.revisarDevs([u.uid])]);
-  const dev = NUBE.uidDev(u.uid);
+  const dev = !!NUBE.rolEquipo(u.uid);   // dev o árbitro, puede elegir degradados
   const punto = (c, actual) => `<button class="color-punto ${!c ? "sin" : NUBE.DEGRADADOS_DEV.includes(c) ? `dg nd-${c}` : `nc-${c}`} ${c === actual ? "on" : ""}" data-color="${c}" title="${c ? c[0].toUpperCase() + c.slice(1) : "Sin color"}" aria-label="${c || "Sin color"}"></button>`;
   const pintar = () => {
     const actual = NUBE.colorDe(u.uid);
@@ -4560,7 +4564,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612072105").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612072124").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612072105";
+import { firebaseConfig } from "./firebase-config.js?v=202612072124";
 
 const V = "13.4.0";
 let fb = null;
@@ -37,9 +37,15 @@ export const DEGRADADOS_DEV = ["aurora", "prisma", "fuego", "oceano", "galaxia"]
 const COLORES = new Map();
 export const colorDe = (uid) => (uid && COLORES.get(uid)) || "";
 let colores = null;
+// El equipo (🛠️ Dev y 🟨 Árbitro en el Discord) también lleva nombre prismático. El bot del Worker mantiene colores/equipo
+// ({uid: "dev" | "arbitro"}) al día con los roles del servidor, así al dar o quitar el rol cambia solo.
+const EQUIPO = new Map();
+export const rolEquipo = (uid) => (uid && EQUIPO.get(uid)) || (uidDev(uid) ? "dev" : "");
 export function cargarColores() {
-  colores ||= fb.F.getDoc(fb.F.doc(fb.db, "colores", "todos")).then((s) => {
-    for (const [u, c] of Object.entries(s.exists() ? s.data() : {})) if (COLORES_NOMBRE.includes(c) || DEGRADADOS_DEV.includes(c)) COLORES.set(u, c);
+  const leer = (d) => fb.F.getDoc(fb.F.doc(fb.db, "colores", d)).then((s) => Object.entries(s.exists() ? s.data() : {}));
+  colores ||= Promise.all([leer("todos"), leer("equipo").catch(() => [])]).then(([todos, equipo]) => {
+    for (const [u, c] of todos) if (COLORES_NOMBRE.includes(c) || DEGRADADOS_DEV.includes(c)) COLORES.set(u, c);
+    for (const [u, r] of equipo) if (r === "dev" || r === "arbitro") EQUIPO.set(u, r);
     return true;
   }).catch(() => { colores = null; return false; });
   return colores;
