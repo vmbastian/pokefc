@@ -121,7 +121,7 @@ export async function entrarConToken({ t, n, f, p, enl }) {
 export const conGoogle = () => !!usuario()?.providerData.some((d) => d.providerId === "google.com");
 export async function cambiarNombre(nombre) {
   await fb.A.updateProfile(fb.auth.currentUser, { displayName: nombre });
-  await guardarPerfil({ nombre });
+  await guardarPerfil({ nombre, nick: true });
 }
 
 // ----- Perfil (avatar, nombre y cuentas enlazadas) -----
