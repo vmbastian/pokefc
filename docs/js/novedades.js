@@ -14,7 +14,7 @@ export const NOVEDADES = [
     version: "", fecha: "", titulo: "",
     cambios: [
       ["pokemon", "Gastrodon sube harto y queda como defensa central sólido. Shellos ahora también es defensa."],
-      ["pokemon", "Crobat sube un poco."],
+      ["pokemon", "Crobat y Togekiss suben un poco."],
     ],
   },
   {
