@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.3", fecha: "2026-12-07", hora: "20:43:42", titulo: "Arreglos y mejoras",
+    cambios: [
       ["general", "Los Árbitros del Discord ahora llevan nombre prismático, igual que el creador. Se activa y se quita solo según los roles del servidor."],
     ],
   },
