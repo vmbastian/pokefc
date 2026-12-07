@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.2.3", fecha: "2026-12-07", hora: "15:17:57", titulo: "Arreglos y mejoras",
+    cambios: [
       ["general", "Los devs pueden elegir su nombre con degradados prismáticos en Mi cuenta."],
     ],
   },
