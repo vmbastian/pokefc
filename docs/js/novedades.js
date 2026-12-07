@@ -15,6 +15,7 @@ export const NOVEDADES = [
     cambios: [
       ["pokemon", "Gastrodon sube harto y queda como defensa central sólido. Shellos ahora también es defensa."],
       ["pokemon", "Crobat y Togekiss suben un poco."],
+      ["pokemon", "Kricketune sube harto y ahora es extremo o volante por banda, rápido y con buen regate y pase."],
     ],
   },
   {
