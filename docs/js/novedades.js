@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.2.5", fecha: "2026-12-07", hora: "18:05:14", titulo: "Copa del día",
+    cambios: [
       ["dia", "El ranking de la Copa del día muestra hasta dónde llegó cada uno (Campeón, Finalista, Semifinalista...) en vez del número de ronda."],
       ["dia", "En los rankings y el Torneo LIVE todos salen con su entrenador, nunca con la foto de Google o Discord."],
       ["dia", "Los botones Copiar resultado y Retar ya no tapan la tabla del ranking."],
