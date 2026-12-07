@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Vuelven los Pokémon a los botones de cada modo en el inicio."],
     ],
   },
   {
