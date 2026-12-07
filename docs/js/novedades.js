@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Penales con la cara de Mundo Misterioso de cada pateador, más grande, con borde verde si la mete y rojo si la falla."],
       ["pokemon", "Gastrodon sube harto y queda como defensa central sólido. Shellos ahora también es defensa."],
       ["pokemon", "Crobat y Togekiss suben un poco."],
       ["pokemon", "Slowking sube y queda como volante mixto que reparte el juego."],

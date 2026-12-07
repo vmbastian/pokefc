@@ -1284,3 +1284,15 @@ html.oscuro .guia-burbuja{box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 1px rgba(2
 .bv-iconos .ico-modo:first-child{transform:rotate(-8deg)}.bv-iconos .ico-modo:last-child{transform:rotate(8deg)}
 .fin-guia .ico-modo{width:76px;height:76px;border-radius:22px;margin-bottom:8px}.fin-guia .ico-modo svg{width:44px;height:44px}
 .fin-guia .sub{max-width:440px}
+/* Penales con la cara del pateador. Verde si la mete, rojo si la falla. */
+.fila-p i.cara{width:auto;height:auto;background:none;border-radius:8px;display:inline-flex}
+.fila-p i.cara img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated;border-radius:7px;display:block}
+.fila-p i.cara.si img{box-shadow:0 0 0 3px #2ecc55,0 0 10px #2ecc55}
+.fila-p i.cara.no img{box-shadow:0 0 0 3px #e5484d,0 0 10px #e5484d}
+.fila-p span{gap:9px;padding:3px}
+.tanda{gap:8px;padding:8px 12px}
+.pj-penales .pen{grid-template-columns:56px 1fr auto;padding:4px}
+.pj-penales .pen-cara{display:inline-flex;justify-content:center}
+.pj-penales .pen-cara img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;border-radius:8px}
+.pj-penales .pen.ok .pen-cara img{box-shadow:0 0 0 3px #2ecc55,0 0 10px rgba(46,204,85,.6)}
+.pj-penales .pen.no .pen-cara img{box-shadow:0 0 0 3px #e5484d,0 0 10px rgba(229,72,77,.6)}

@@ -1201,7 +1201,8 @@ function panelesEnVivo(res, A, B) {
       const el = document.getElementById(`panel-${l.lado}`);
       let lista = el?.querySelector(".pj-penales");
       if (el && !lista) { el.insertAdjacentHTML("beforeend", `<div class="pj-sub">Penales</div><div class="pj-penales"></div>`); lista = el.querySelector(".pj-penales"); }
-      lista?.insertAdjacentHTML("beforeend", `<div class="pen ${l.ok ? "ok" : "no"}">${img(l.pj)}<span>${esc(nomPartido(l.pj))}</span><b>${l.ok ? "✅" : "❌"}</b></div>`);
+      const cara = retrato(l.pj, l.ok ? "Joyous" : "Crying") || img(l.pj);
+      lista?.insertAdjacentHTML("beforeend", `<div class="pen ${l.ok ? "ok" : "no"}"><span class="pen-cara">${cara}</span><span>${esc(nomPartido(l.pj))}</span><b>${l.ok ? "✅" : "❌"}</b></div>`);
     }
     s.forEach((v, i) => {
       if (previo[i] === v) return;
@@ -1329,7 +1330,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
   const goles = { A: 0, B: 0 };
   let relojMin = 0;
   // Panel de la tanda de penales: un punto verde por gol y uno rojo por fallo
-  const penal = (lado, ok) => {
+  const penal = (lado, ok, pj) => {
     let p = $("#tanda");
     if (!p) {
       p = document.createElement("div"); p.id = "tanda"; p.className = "tanda";
@@ -1337,6 +1338,8 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
       $(".tablero .marcador").after(p);
     }
     const punto = document.createElement("i"); punto.className = ok ? "si" : "no";
+    const cara = pj && (retrato(pj, ok ? "Joyous" : "Crying") || img(pj));
+    if (cara) { punto.className += " cara"; punto.innerHTML = cara; punto.title = nomPartido(pj); }
     p.querySelector(`[data-l="${lado}"]`).appendChild(punto);
   };
   const esperar = async (seg) => {
@@ -1360,7 +1363,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}${cara}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba
     if (l.s) panel(l.s, l);
-    if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
+    if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok, l.pj);
     if (!ctl.saltar) animar(l);
     if (l.tipo === "ocasion" && ocasion) {
       // El partido se detiene. Lo que pasó antes no cambia, así que se sigue desde esta misma línea.
