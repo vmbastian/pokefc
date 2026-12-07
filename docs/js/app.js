@@ -1,24 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612071817";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612071817";
-import * as GUARDADO from "./guardado.js?v=202612071817";
-import { esGrosero } from "./filtro.js?v=202612071817";
-import { NOVEDADES } from "./novedades.js?v=202612071817";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612071817";
-import { Azar, derivar } from "./azar.js?v=202612071817";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612072031";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612072031";
+import * as GUARDADO from "./guardado.js?v=202612072031";
+import { esGrosero } from "./filtro.js?v=202612072031";
+import { NOVEDADES } from "./novedades.js?v=202612072031";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612072031";
+import { Azar, derivar } from "./azar.js?v=202612072031";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612071817";
-import * as COL from "./coleccion.js?v=202612071817";
-import * as EST from "./estadisticas.js?v=202612071817";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612072031";
+import * as COL from "./coleccion.js?v=202612072031";
+import * as EST from "./estadisticas.js?v=202612072031";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612071817";
-import { OC, filtrar, simular } from "./partido.js?v=202612071817";
-import * as NUBE from "./nube.js?v=202612071817";
-import { compartir } from "./compartir.js?v=202612071817";
-import { AVATARES } from "./avatares.js?v=202612071817";
-import * as MUS from "./musica.js?v=202612071817";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612071817";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612071817";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612072031";
+import { OC, filtrar, simular } from "./partido.js?v=202612072031";
+import * as NUBE from "./nube.js?v=202612072031";
+import { compartir } from "./compartir.js?v=202612072031";
+import { AVATARES } from "./avatares.js?v=202612072031";
+import * as MUS from "./musica.js?v=202612072031";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612072031";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612072031";
 
 const app = document.getElementById("app");
 
@@ -2016,6 +2016,7 @@ async function copa(delDia = false, rean = null) {
   const modo = delDia ? "dia" : "copa";
   const col = COL.cargar();
   let eq, inventario, usados, rivales, huboPenales = false, rondaFinal = 0, difTotal = 0, resultadosLlave = [], n0 = 1, etapa = "previa", est = {};
+  let cierreDia = null;   // registro de la Copa del día (puntaje, oficial y el aviso del ranking)
   const enDraft = rean?.etapa === "draft";   // se recargó a mitad del draft
   if (rean && !enDraft) {
     ({ eq, inventario, rivales, huboPenales, rondaFinal, difTotal, resultadosLlave, est = {} } = rean);
@@ -2123,6 +2124,9 @@ async function copa(delDia = false, rean = null) {
         `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave)) + (n > 1 ? estadisticasHTML(est, { conEquipo: false }) : "");
     COL.guardar(col);
     punto(n, "partido", previo);
+    // La Copa del día queda registrada apenas se sabe el resultado, antes de ver el partido.
+    // Así no se pierde si alguien sale o recarga a mitad de la animación de la final.
+    if (delDia && (!gane || n === RONDAS.length)) cierreDia = registrarCopaDia(col, fecha, eq, rondaFinal, difTotal, resultadosLlave);
     await verPartido(res, eq, rival, { titulo: ronda, extraFinal: extra });
     await elegirEvoluciones(evos, eq);
     if (!gane || n === RONDAS.length) break;
@@ -2141,35 +2145,43 @@ async function copa(delDia = false, rean = null) {
   enJuego = false;
   COL.guardar(col);
   if (delDia) {
-    col.copasDia = col.copasDia || {};
-    const oficial = !col.copasDia[fecha] || col.copasDia[fecha].enCurso;
-    // Puntaje: rondas superadas, más la diferencia de gol, más los goles a favor
-    const gf = resultadosLlave.reduce((s, x) => s + x.gf, 0);
-    const puntaje = Math.max(0, rondaFinal * 100 + 50 + difTotal + gf);
-    let aviso = "", rachaAviso = "";
-    if (oficial) {
-      col.copasDia[fecha] = { puntaje, equipo: eq.nombre, alin: alineacionCorta(eq), ronda: rondaFinal,
-        r: resultadosLlave.map((x) => (x.gano ? (x.pen ? "P" : "G") : "L")).join("") };
-      // Racha de días seguidos. A los 7 y a los 30 hay insignia.
-      const { n: dias } = COL.racha(col, fecha), nvR = [];
-      if (dias >= 7) COL.dar(col, "racha_7", nvR);
-      if (dias >= 30) COL.dar(col, "racha_30", nvR);
-      COL.guardar(col);
-      rachaAviso = (dias > 1 ? ` 🔥 Llevas ${dias} días seguidos.` : "") + insigniasHTML(nvR);
-      if (NUBE.usuario()) {
-        try {
-          const ok = await NUBE.enviarCopaDia(fecha, { equipo: eq.nombre, puntaje, ronda: Math.min(6, rondaFinal),
-            dif: Math.max(-60, Math.min(60, difTotal)), gf: Math.min(60, gf), campeon: rondaFinal > RONDAS.length, foto: urlEntrenador(CONFIG.entrenador || "red"),
-            alineacion: alineacionCorta(eq) });
-          aviso = ok ? "Tu resultado quedó en el ranking de hoy." : "Ya tenías un resultado registrado hoy en tu cuenta.";
-        } catch (e) { aviso = "No se pudo enviar el resultado al ranking."; }
-      } else if (NUBE.nubeActiva()) aviso = "Entra con Google para que tus copas del día cuenten en el ranking.";
-    } else aviso = "Este intento fue de práctica. El oficial de hoy ya estaba registrado.";
+    const { puntaje, oficial, aviso, rachaAviso } = await (cierreDia || registrarCopaDia(col, fecha, eq, rondaFinal, difTotal, resultadosLlave));
     await rankingDia(`<div class="aviso">Puntaje ${puntaje}. ${aviso}${rachaAviso}</div>
       ${oficial ? `<div class="fila res-dia">${botonResultadoDia(fecha)}${botonReto(eq, "⚔️ Retar a un amigo con este equipo")}</div>` : ""}`);
     return;
   }
   inicio();
+}
+
+// Guarda el resultado oficial de la Copa del día (en el navegador y en el ranking). Se llama apenas termina la llave.
+// Si se recargó y se repite la final, reconoce el mismo resultado como oficial y reintenta el envío si había fallado.
+async function registrarCopaDia(col, fecha, eq, rondaFinal, difTotal, resultadosLlave) {
+  col.copasDia = col.copasDia || {};
+  // Puntaje: rondas superadas, más la diferencia de gol, más los goles a favor
+  const gf = resultadosLlave.reduce((s, x) => s + x.gf, 0);
+  const puntaje = Math.max(0, rondaFinal * 100 + 50 + difTotal + gf);
+  const previo = col.copasDia[fecha];
+  const mismo = previo && !previo.enCurso && previo.puntaje === puntaje && previo.equipo === eq.nombre;
+  const oficial = !previo || previo.enCurso || mismo;
+  if (!oficial) return { puntaje, oficial, aviso: "Este intento fue de práctica. El oficial de hoy ya estaba registrado.", rachaAviso: "" };
+  let aviso = "", rachaAviso = "";
+  col.copasDia[fecha] = { puntaje, equipo: eq.nombre, alin: alineacionCorta(eq), ronda: rondaFinal,
+    r: resultadosLlave.map((x) => (x.gano ? (x.pen ? "P" : "G") : "L")).join("") };
+  // Racha de días seguidos. A los 7 y a los 30 hay insignia.
+  const { n: dias } = COL.racha(col, fecha), nvR = [];
+  if (dias >= 7) COL.dar(col, "racha_7", nvR);
+  if (dias >= 30) COL.dar(col, "racha_30", nvR);
+  COL.guardar(col);
+  rachaAviso = (dias > 1 ? ` 🔥 Llevas ${dias} días seguidos.` : "") + insigniasHTML(nvR);
+  if (NUBE.usuario()) {
+    try {
+      const ok = await NUBE.enviarCopaDia(fecha, { equipo: eq.nombre, puntaje, ronda: Math.min(6, rondaFinal),
+        dif: Math.max(-60, Math.min(60, difTotal)), gf: Math.min(60, gf), campeon: rondaFinal > RONDAS.length, foto: urlEntrenador(CONFIG.entrenador || "red"),
+        alineacion: alineacionCorta(eq) });
+      aviso = ok || mismo ? "Tu resultado quedó en el ranking de hoy." : "Ya tenías un resultado registrado hoy en tu cuenta.";
+    } catch (e) { aviso = "No se pudo enviar el resultado al ranking."; }
+  } else if (NUBE.nubeActiva()) aviso = "Entra con Google para que tus copas del día cuenten en el ranking.";
+  return { puntaje, oficial, aviso, rachaAviso };
 }
 
 // Alineación en texto corto para el ranking: "formación|id,id,...|banca" (los shiny van en negativo)
@@ -3912,6 +3924,8 @@ function inicio() {
       if (m.startsWith("g-")) $$(".sec.tres .sub-modos").forEach((s) => { s.hidden = true; }), $$(".sec.tres .modo").forEach((x) => x.classList.remove("abierto"));
       sub.hidden = !abrir; b.classList.toggle("abierto", abrir); return;
     }
+    // La Copa del día es una sola por día. Si hay una guardada, su botón la continúa (no se puede empezar otra).
+    if (guardada?.modo === "dia" && m === "dia" && guardada.datos?.fecha === fechaCopaDia()) return ir("daycup");
     if (guardada && ["copa", "dia", "liga"].includes(m)
       && !(await confirmar(`Tienes una ${GUARDADO.NOMBRE_MODO[guardada.modo]} guardada. Si empiezas otra, se pierde. ¿Seguir?`))) return;
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
@@ -4542,7 +4556,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612071817").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612072031").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
