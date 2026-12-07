@@ -16,6 +16,13 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.2.4", fecha: "2026-12-07", hora: "17:31:46", titulo: "Copa del día",
+    cambios: [
+      ["dia", "La Copa del día guarda tu resultado y lo sube al ranking apenas termina la llave, aunque salgas o recargues durante la final."],
+      ["dia", "Si tienes una Copa del día a medias, su botón la continúa en vez de ofrecer borrarla."],
+    ],
+  },
+  {
     version: "1.5.2.3", fecha: "2026-12-07", hora: "15:17:57", titulo: "Arreglos y mejoras",
     cambios: [
       ["general", "Los devs pueden elegir su nombre con degradados prismáticos en Mi cuenta."],
