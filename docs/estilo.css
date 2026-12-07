@@ -1133,10 +1133,20 @@ html.oscuro .pj.sube{animation-name:flash-sube-o}html.oscuro .pj.baja-n{animatio
 .lv-fin .tl-col-tabla{order:-1}
 .lv-fin .tl-col-cancha{width:100%;max-width:520px;margin:0 auto}
 /* Nombre del creador del juego (rankings, Torneo LIVE) */
-.nombre-dev{font-weight:800;background:linear-gradient(90deg,#7c3aed,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent}
-html[data-tema="oscuro"] .nombre-dev,html.oscuro .nombre-dev{background-image:linear-gradient(90deg,#c4a1ff,#ff7ab8)}
-@media (prefers-color-scheme:dark){html:not([data-tema="claro"]) .nombre-dev{background-image:linear-gradient(90deg,#c4a1ff,#ff7ab8)}}
-html body .estadio .nombre-dev{background-image:linear-gradient(90deg,#7c3aed,#db2777)}
+/* Nombre de los devs. Degradado (aurora por defecto) y otros prismáticos que eligen en Mi cuenta */
+.nombre-dev{font-weight:800;--nd:linear-gradient(90deg,#7c3aed,#db2777);background:var(--nd);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-tema="oscuro"] .nombre-dev,html.oscuro .nombre-dev{--nd:linear-gradient(90deg,#c4a1ff,#ff7ab8)}
+@media (prefers-color-scheme:dark){html:not([data-tema="claro"]) .nombre-dev{--nd:linear-gradient(90deg,#c4a1ff,#ff7ab8)}}
+html body .estadio .nombre-dev{--nd:linear-gradient(90deg,#7c3aed,#db2777)}
+.nombre-dev.nd-aurora,.nd-aurora{--nd:linear-gradient(90deg,#7c3aed,#db2777)}.nombre-dev.nd-prisma,.nd-prisma{--nd:linear-gradient(90deg,#e11d48,#ea580c,#ca8a04,#16a34a,#0284c7,#7c3aed,#e11d48)}.nombre-dev.nd-fuego,.nd-fuego{--nd:linear-gradient(90deg,#dc2626,#ea580c,#ca8a04)}.nombre-dev.nd-oceano,.nd-oceano{--nd:linear-gradient(90deg,#0369a1,#0d9488)}.nombre-dev.nd-galaxia,.nd-galaxia{--nd:linear-gradient(90deg,#4338ca,#c026d3,#0891b2)}
+html[data-tema="oscuro"] .nd-aurora,html.oscuro .nd-aurora{--nd:linear-gradient(90deg,#c4a1ff,#ff7ab8)}html[data-tema="oscuro"] .nd-prisma,html.oscuro .nd-prisma{--nd:linear-gradient(90deg,#ff6b81,#ffa94d,#ffe066,#69db7c,#4dabf7,#b197fc,#ff6b81)}html[data-tema="oscuro"] .nd-fuego,html.oscuro .nd-fuego{--nd:linear-gradient(90deg,#ff6b6b,#ffa94d,#ffe066)}html[data-tema="oscuro"] .nd-oceano,html.oscuro .nd-oceano{--nd:linear-gradient(90deg,#4dabf7,#5eead4)}html[data-tema="oscuro"] .nd-galaxia,html.oscuro .nd-galaxia{--nd:linear-gradient(90deg,#a5b4fc,#f0abfc,#67e8f9)}
+@media (prefers-color-scheme:dark){html:not([data-tema="claro"]) .nd-aurora{--nd:linear-gradient(90deg,#c4a1ff,#ff7ab8)}html:not([data-tema="claro"]) .nd-prisma{--nd:linear-gradient(90deg,#ff6b81,#ffa94d,#ffe066,#69db7c,#4dabf7,#b197fc,#ff6b81)}html:not([data-tema="claro"]) .nd-fuego{--nd:linear-gradient(90deg,#ff6b6b,#ffa94d,#ffe066)}html:not([data-tema="claro"]) .nd-oceano{--nd:linear-gradient(90deg,#4dabf7,#5eead4)}html:not([data-tema="claro"]) .nd-galaxia{--nd:linear-gradient(90deg,#a5b4fc,#f0abfc,#67e8f9)}}
+html body .estadio .nd-aurora{--nd:linear-gradient(90deg,#7c3aed,#db2777)}html body .estadio .nd-prisma{--nd:linear-gradient(90deg,#e11d48,#ea580c,#ca8a04,#16a34a,#0284c7,#7c3aed,#e11d48)}html body .estadio .nd-fuego{--nd:linear-gradient(90deg,#dc2626,#ea580c,#ca8a04)}html body .estadio .nd-oceano{--nd:linear-gradient(90deg,#0369a1,#0d9488)}html body .estadio .nd-galaxia{--nd:linear-gradient(90deg,#4338ca,#c026d3,#0891b2)}
+.nombre-dev.nd-prisma{background-size:200% 100%;animation:prisma 6s linear infinite}
+@keyframes prisma{to{background-position:200% 0}}
+@media (prefers-reduced-motion:reduce){.nombre-dev.nd-prisma{animation:none}}
+.color-punto.dg{background:var(--nd);background-origin:border-box}
+.color-sep{width:1px;align-self:stretch;background:var(--linea);margin:0 2px}
 /* Nombre de color, recompensa del Discord. Un tono para modo claro y otro más luminoso para oscuro */
 .nc-rojo{--nc:#dc2626}.nc-naranjo{--nc:#ea580c}.nc-amarillo{--nc:#c28a00}.nc-verde{--nc:#15803d}.nc-turquesa{--nc:#0f766e}.nc-celeste{--nc:#0369a1}.nc-azul{--nc:#2563eb}.nc-morado{--nc:#7c3aed}.nc-rosado{--nc:#db2777}
 html[data-tema="oscuro"] .nc-rojo,html.oscuro .nc-rojo{--nc:#f87171}html[data-tema="oscuro"] .nc-naranjo,html.oscuro .nc-naranjo{--nc:#fb923c}html[data-tema="oscuro"] .nc-amarillo,html.oscuro .nc-amarillo{--nc:#facc15}html[data-tema="oscuro"] .nc-verde,html.oscuro .nc-verde{--nc:#4ade80}html[data-tema="oscuro"] .nc-turquesa,html.oscuro .nc-turquesa{--nc:#2dd4bf}html[data-tema="oscuro"] .nc-celeste,html.oscuro .nc-celeste{--nc:#38bdf8}html[data-tema="oscuro"] .nc-azul,html.oscuro .nc-azul{--nc:#7aa2ff}html[data-tema="oscuro"] .nc-morado,html.oscuro .nc-morado{--nc:#b794ff}html[data-tema="oscuro"] .nc-rosado,html.oscuro .nc-rosado{--nc:#f472b6}

@@ -8,7 +8,7 @@ const PARECIDA = { Joyous: "Happy", Inspired: "Happy", Happy: "Normal", Determin
 let DATOS = null, activo = true;
 
 export async function cargarRetratos() {
-  try { DATOS = await (await fetch("data/retratos.json?v=202612071744")).json(); } catch (e) { DATOS = null; }
+  try { DATOS = await (await fetch("data/retratos.json?v=202612071813")).json(); } catch (e) { DATOS = null; }
 }
 export const activarRetratos = (si) => { activo = !!si; };
 export const hayRetratos = () => !!DATOS && activo;
