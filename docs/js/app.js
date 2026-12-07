@@ -1,23 +1,23 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612062345";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612062345";
-import * as GUARDADO from "./guardado.js?v=202612062345";
-import { NOVEDADES } from "./novedades.js?v=202612062345";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612062345";
-import { Azar, derivar } from "./azar.js?v=202612062345";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612070019";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612070019";
+import * as GUARDADO from "./guardado.js?v=202612070019";
+import { NOVEDADES } from "./novedades.js?v=202612070019";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612070019";
+import { Azar, derivar } from "./azar.js?v=202612070019";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612062345";
-import * as COL from "./coleccion.js?v=202612062345";
-import * as EST from "./estadisticas.js?v=202612062345";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612070019";
+import * as COL from "./coleccion.js?v=202612070019";
+import * as EST from "./estadisticas.js?v=202612070019";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612062345";
-import { OC, filtrar, simular } from "./partido.js?v=202612062345";
-import * as NUBE from "./nube.js?v=202612062345";
-import { compartir } from "./compartir.js?v=202612062345";
-import { AVATARES } from "./avatares.js?v=202612062345";
-import * as MUS from "./musica.js?v=202612062345";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612062345";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612062345";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612070019";
+import { OC, filtrar, simular } from "./partido.js?v=202612070019";
+import * as NUBE from "./nube.js?v=202612070019";
+import { compartir } from "./compartir.js?v=202612070019";
+import { AVATARES } from "./avatares.js?v=202612070019";
+import * as MUS from "./musica.js?v=202612070019";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612070019";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612070019";
 
 const app = document.getElementById("app");
 
@@ -1201,7 +1201,8 @@ function panelesEnVivo(res, A, B) {
       const el = document.getElementById(`panel-${l.lado}`);
       let lista = el?.querySelector(".pj-penales");
       if (el && !lista) { el.insertAdjacentHTML("beforeend", `<div class="pj-sub">Penales</div><div class="pj-penales"></div>`); lista = el.querySelector(".pj-penales"); }
-      lista?.insertAdjacentHTML("beforeend", `<div class="pen ${l.ok ? "ok" : "no"}">${img(l.pj)}<span>${esc(nomPartido(l.pj))}</span><b>${l.ok ? "✅" : "❌"}</b></div>`);
+      const cara = retrato(l.pj, l.ok ? "Joyous" : "Crying") || img(l.pj);
+      lista?.insertAdjacentHTML("beforeend", `<div class="pen ${l.ok ? "ok" : "no"}"><span class="pen-cara">${cara}</span><span>${esc(nomPartido(l.pj))}</span><b>${l.ok ? "✅" : "❌"}</b></div>`);
     }
     s.forEach((v, i) => {
       if (previo[i] === v) return;
@@ -1329,7 +1330,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
   const goles = { A: 0, B: 0 };
   let relojMin = 0;
   // Panel de la tanda de penales: un punto verde por gol y uno rojo por fallo
-  const penal = (lado, ok) => {
+  const penal = (lado, ok, pj) => {
     let p = $("#tanda");
     if (!p) {
       p = document.createElement("div"); p.id = "tanda"; p.className = "tanda";
@@ -1337,6 +1338,8 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
       $(".tablero .marcador").after(p);
     }
     const punto = document.createElement("i"); punto.className = ok ? "si" : "no";
+    const cara = pj && (retrato(pj, ok ? "Joyous" : "Crying") || img(pj));
+    if (cara) { punto.className += " cara"; punto.innerHTML = cara; punto.title = nomPartido(pj); }
     p.querySelector(`[data-l="${lado}"]`).appendChild(punto);
   };
   const esperar = async (seg) => {
@@ -1360,7 +1363,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}${cara}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba
     if (l.s) panel(l.s, l);
-    if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok);
+    if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok, l.pj);
     if (!ctl.saltar) animar(l);
     if (l.tipo === "ocasion" && ocasion) {
       // El partido se detiene. Lo que pasó antes no cambia, así que se sigue desde esta misma línea.
@@ -3850,7 +3853,9 @@ function inicio() {
   const pika = POR_ID.get(EMBLEMA) || POR_ID.get(25);
   const nubes = [[6, 18, 160, 46], [38, 8, 220, 60], [70, 26, 180, 48], [88, 6, 140, 40], [22, 52, 120, 30]]
     .map(([x, y, w, h]) => `<div class="nube" style="left:${x}%;top:${y}px;width:${w}px;height:${h}px"></div>`).join("");
-  const modo = (id, titulo, texto) => `<button class="modo" data-m="${id}">${iconoModo(id)}<div><b>${titulo}</b><span>${texto}</span></div></button>`;
+  // Cada modo con su Pokémon (Bastián los prefiere a los íconos)
+  const SPRITE_MODO = { "g-amistoso": 700, amistoso: 700, dia: 251, cpu: 25, azar: 132, online: 133, "g-copas": 445, vivo: 94, ranked: 150, copa: 445, liga: 172 };
+  const modo = (id, titulo, texto) => `<button class="modo" data-m="${id}">${img(POR_ID.get(SPRITE_MODO[id]))}<div><b>${titulo}</b><span>${texto}</span></div></button>`;
   pantalla(`<section class="estadio">
       <div class="capa" style="top:0;height:150px">${nubes}</div>
       ${FOCOS_SVG}
@@ -4482,7 +4487,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612062345").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612070019").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

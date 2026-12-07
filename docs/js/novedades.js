@@ -16,6 +16,17 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.2.1", fecha: "2026-12-06", hora: "21:19:38", titulo: "Pokémon",
+    cambios: [
+      ["general", "Penales con la cara de Mundo Misterioso de cada pateador, más grande, con borde verde si la mete y rojo si la falla."],
+      ["pokemon", "Gastrodon sube harto y queda como defensa central sólido. Shellos ahora también es defensa."],
+      ["pokemon", "Crobat y Togekiss suben un poco."],
+      ["pokemon", "Slowking sube y queda como volante mixto que reparte el juego."],
+      ["pokemon", "Kricketune sube harto y ahora es extremo o volante por banda, rápido y con buen regate y pase."],
+      ["general", "Vuelven los Pokémon a los botones de cada modo en el inicio."],
+    ],
+  },
+  {
     version: "1.5.2", fecha: "2026-12-06", hora: "20:45:06", titulo: "Torneo LIVE, Pokémon y más",
     cambios: [
       ["general", "El Torneo LIVE pasa a ser el modo destacado del inicio, junto a la Copa del día. El Amistoso queda en la fila de abajo."],
