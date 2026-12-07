@@ -1296,3 +1296,9 @@ html.oscuro .guia-burbuja{box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 1px rgba(2
 .pj-penales .pen-cara img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;border-radius:8px}
 .pj-penales .pen.ok .pen-cara img{box-shadow:0 0 0 3px #2ecc55,0 0 10px rgba(46,204,85,.6)}
 .pj-penales .pen.no .pen-cara img{box-shadow:0 0 0 3px #e5484d,0 0 10px rgba(229,72,77,.6)}
+/* Elegir nick al entrar por primera vez */
+.nick-caja{align-items:center;text-align:center}
+.nick-caja .avatar-medio{width:96px;height:96px}
+.nick-caja input{width:100%;text-align:center;font-size:1.1rem}
+.nick-caja .btn{width:100%}
+.nick-caja .nick-aviso{margin:0;min-height:1.2em;color:#d9534f}

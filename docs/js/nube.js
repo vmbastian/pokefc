@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612070019";
+import { firebaseConfig } from "./firebase-config.js?v=202612071742";
 
 const V = "13.4.0";
 let fb = null;
@@ -98,7 +98,7 @@ export async function entrarConToken({ t, n, f, p, enl }) {
 export const conGoogle = () => !!usuario()?.providerData.some((d) => d.providerId === "google.com");
 export async function cambiarNombre(nombre) {
   await fb.A.updateProfile(fb.auth.currentUser, { displayName: nombre });
-  await guardarPerfil({ nombre });
+  await guardarPerfil({ nombre, nick: true });
 }
 
 // ----- Perfil (avatar, nombre y cuentas enlazadas) -----

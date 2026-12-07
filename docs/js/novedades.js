@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Al iniciar sesión por primera vez eliges tu nick, en vez de quedar con el nombre de Google, Discord o X."],
+      ["general", "Los demás ven siempre a tu entrenador. Ya no se muestra la foto de tu cuenta."],
     ],
   },
   {
