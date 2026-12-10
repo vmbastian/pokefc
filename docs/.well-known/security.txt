@@ -1,0 +1,7 @@
+# Poké FC (pokefc.com) es un fan game gratuito y no oficial de fútbol con Pokémon.
+# Poké FC is a free, unofficial Pokémon football fan game. It never asks for passwords or payments.
+Contact: https://discord.gg/qGCtRj6CcD
+Contact: https://github.com/vmbastian/pokefc/issues
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: es, en, pt
+Canonical: https://pokefc.com/.well-known/security.txt
