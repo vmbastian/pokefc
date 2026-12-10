@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612101745";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612101745";
-import * as COL from "../coleccion.js?v=202612101745";
-import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612101745";
-import { filtrar } from "../partido.js?v=202612101745";
-import * as MUS from "../musica.js?v=202612101745";
-import { procedencia } from "../equipos.js?v=202612101745";
-import { emocionNota, retrato } from "../retratos.js?v=202612101745";
-import { inicio } from "../paginas/inicio.js?v=202612101745";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612101745";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612101745";
-import { ir, pantalla } from "../rutas.js?v=202612101745";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612101745";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612101745";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612101745";
-import { guia } from "./guia.js?v=202612101745";
-import { nomJ } from "./sesion.js?v=202612101745";
-import { soloEntrenador } from "./social.js?v=202612101745";
+import { cargando } from "../balls.js?v=202612102012";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612102012";
+import * as COL from "../coleccion.js?v=202612102012";
+import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612102012";
+import { filtrar } from "../partido.js?v=202612102012";
+import * as MUS from "../musica.js?v=202612102012";
+import { procedencia } from "../equipos.js?v=202612102012";
+import { emocionNota, retrato } from "../retratos.js?v=202612102012";
+import { inicio } from "../paginas/inicio.js?v=202612102012";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612102012";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612102012";
+import { ir, pantalla } from "../rutas.js?v=202612102012";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612102012";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612102012";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612102012";
+import { guia } from "./guia.js?v=202612102012";
+import { nomJ } from "./sesion.js?v=202612102012";
+import { soloEntrenador } from "./social.js?v=202612102012";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -496,7 +496,7 @@ function conMotes(texto) {
 export const nomPartido = (p) => conMotes(nombreCorto(p));
 
 // ocasion (Ranked): se llama en cada ocasión clara. Devuelve el partido recalculado con las elecciones, o null.
-export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null, grada = null } = {}) {
+export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null, grada = null, textoSeguir = "Continuar", botonMenu = "" } = {}) {
   if (sync) CONFIG.velocidad = 1;   // en un duelo los dos parten en x1
   prepararMotes(A, B, mio);
   const esFinal = /^Final/.test(titulo);
@@ -623,11 +623,12 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
       ${extraFinal}
       <div class="vs fin-tablas" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)}</h3>${tabla("B")}</div></div>
-      <div class="fila" style="margin-top:14px"><button class="btn acento" id="seguir">Continuar</button></div></div>`;
+      <div class="fila" style="margin-top:14px">${botonMenu ? `<button class="btn sec" id="menu-fin">${botonMenu}</button>` : ""}<button class="btn acento" id="seguir">${textoSeguir}</button></div></div>`;
     const filaFin = $("#seguir").parentElement;
     $$("#fin .compartir").forEach((b) => filaFin.prepend(b));   // Compartir y Continuar en la misma fila
     $("#fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    $("#seguir").onclick = () => ok();
+    $("#seguir").onclick = () => ok("seguir");
+    if (botonMenu) $("#menu-fin").onclick = () => ok("menu");
   });
 }
 
