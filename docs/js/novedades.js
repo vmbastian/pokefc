@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Antes del partido los clubes de la CPU muestran su ciudad junto a la región."],
     ],
   },
   {

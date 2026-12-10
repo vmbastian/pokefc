@@ -3,6 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Antes del partido los clubes de la CPU muestran su ciudad junto a la región.": "Before the match, CPU clubs show their city next to their region.",
   // Carga por ruta
   "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "The site opens faster. Each mode loads only when you enter it.",
   "No se pudo cargar esta parte del juego. Revisa tu conexión y recarga la página.": "Couldn't load this part of the game. Check your connection and reload the page.",
