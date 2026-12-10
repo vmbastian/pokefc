@@ -13,10 +13,18 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Llegan las Megas a las Copas. Compra Megapiedras con tus medallas en el Centro de entrenamiento. Con la piedra, ese Pokémon siempre te sale en el draft y megaevoluciona en el partido. Hay 35 Megas y una por equipo."],
       ["copas", "La Copa roguelike ahora se llama Copas. Hay 10 copas con sede, 5 en Sudamérica y 5 en Europa. Cada una tiene su propio trofeo y se abre al ser campeón de la anterior. Las más lejanas traen rivales más fuertes."],
       ["copas", "Cada copa te da Medallas de Copa. Gástalas en el Centro de entrenamiento en mejoras que duran para siempre. Más cambios en el draft, pretemporada, mochila con objeto, más recompensas y partir cada copa con el Mineral Evolutivo."],
       ["copas", "Liga Bebé. Cuando juegas de visita ya puedes hacer cambios, elegir capitán y cambiar el nombre del equipo."],
       ["general", "El arquero ahora puede ser capitán en todos los modos."],
+      ["pokemon", "Hatenna, Hattrem y Hatterene quedan como Enganche y suben en pase, regate y tiro. Hatterene ya rinde como un 87 en su puesto."],
+      ["pokemon", "Torterra es más defensa central y menos delantero. Sube en defensa y baja en tiro."],
+      ["pokemon", "Yveltal juega de volante hacia arriba. Rinde bastante menos atrás y un poco más en ataque."],
+      ["pokemon", "Igglybuff, Jigglypuff, Wigglytuff, Happiny, Chansey y Blissey ahora son defensas centrales decentes (y siguen sirviendo de arquero)."],
+      ["general", "En el draft ya no te ofrecen la preevolución ni la evolución de un Pokémon que ya tienes. Si tienes a Machamp, no sale Machoke."],
+      ["pokemon", "Drampa estaba muy bajo para lo que es. Sube en pase, regate, defensa y ritmo y ya rinde como un 83 de volante."],
+      ["copas", "Nuevo objeto en la Copa, el Mineral Evolutivo. Sube +8, +6 y +4 los tres atributos que más le sirven en su puesto (un arquero mejora el arco, un delantero el tiro), pero solo a Pokémon que todavía pueden evolucionar. Ideal para Chansey."],
     ],
   },
   {

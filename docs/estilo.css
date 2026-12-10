@@ -1375,3 +1375,17 @@ main:has(> .centro-copa){display:flex;flex-direction:column;justify-content:cent
 .centro-copa h3{margin:14px 0 4px}
 .centro-copa h3+.sub{margin:0 0 10px}
 @media (max-width:760px){.sedes{grid-template-columns:1fr}.paradas{grid-template-columns:repeat(5,minmax(0,1fr))}.parada span{font-size:10px}}
+/* Tienda de Megapiedras */
+.caja-megas{max-width:900px;width:calc(100vw - 32px);text-align:center;max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+.caja-megas .medallas-c{align-self:center;margin-bottom:10px;font-size:17px;padding:6px 14px}
+.caja-megas .medallas-c b{font-size:22px}
+.megas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;overflow:auto;padding:4px;min-height:0}
+.mega-c{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:12px;background:var(--carta);box-shadow:0 0 0 1px var(--linea);padding:6px 4px;color:inherit;font-size:12px}
+.mega-c img{width:64px;height:64px;object-fit:contain}
+.mega-c b{font-family:var(--titulo);font-size:15px;line-height:1.1}
+.mega-c span{font-weight:700;color:var(--suave)}
+.mega-c:not(:disabled):hover{box-shadow:0 0 0 2px var(--acento)}
+.mega-c:disabled:not(.tengo){opacity:.55;cursor:default}
+.mega-c.tengo{box-shadow:0 0 0 2px #2f9e4f;cursor:default}
+.mega-c.tengo span{color:#2f9e4f}
+.aviso.mega-aviso{background:linear-gradient(90deg,#f3e6ff,#e6f0ff);color:#3a1f5c}
