@@ -7,18 +7,15 @@ import {
   aBanca, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie,
   ratingEn, revisarEvoluciones, TAM_BANCA, valoracion
 } from "../draft.js?v=1";
-import { simular } from "../partido.js?v=1";
 import * as NUBE from "../nube.js?v=1";
 import { AVATARES } from "../avatares.js?v=1";
-import { sortearClubes, urlEntrenador } from "../equipos.js?v=1";
+import { urlEntrenador } from "../equipos.js?v=1";
 import { inicio } from "../paginas/inicio.js?v=1";
 import { fijarRuta, pantalla } from "../rutas.js?v=1";
-import {
-  anotarLlave, anotarStats, copiaEq, crucesLlave, dano, emparejar, fotoLlave, nuevaLlave, ordenTorneo, sumarEst, VIDAS
-} from "../torneo.js?v=1";
+import { copiaEq, crucesRonda, fotoLlave, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=1";
 import { bancaHTML, canchaHTML, pantallaCambios } from "../ui/cancha.js?v=1";
 import {
-  $, $$, colorValido, CONFIG, confirmar, detenerTorneo, equipoClub, esc, ESTADO, guardarConfig, img, miEntrenador, POOL, POR_ID
+  $, $$, colorValido, CONFIG, confirmar, detenerTorneo, esc, ESTADO, guardarConfig, img, miEntrenador, POOL, POR_ID
 } from "../ui/comun.js?v=1";
 import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=1";
 import { llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=1";
@@ -215,41 +212,14 @@ function calcularTorneo(t, docs, hasta) {
     let vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
     if (vivos.some((j) => !j.eq)) return { jug, rondas, est, ll, falta: vivos.filter((j) => !j.eq).map((j) => j.uid), r };
-    const rng = derivar(t.semilla, "ronda", r);
-    if (!llave) { rng.shuffle(vivos); vivos = emparejar(vivos, ultimo, sinRival); }
-    const cruces = [], cl = llave ? crucesLlave(ll, vivos) : null;
-    if (cl) cl.cruces.forEach((c) => cruces.push([c.a, c.b, c]));
-    else for (let i = 0; i + 1 < vivos.length; i += 2) cruces.push([vivos[i], vivos[i + 1]]);
-    if (!llave && vivos.length % 2) {
-      // Si hay eliminados, el que queda sin rival juega contra el último equipo de uno de ellos. Si no, contra un club de la CPU.
-      const rc = derivar(t.semilla, "cpu", r);
-      const fuera = jug.filter((j) => j.vidas <= 0 && j.ultimo);
-      if (fuera.length) {
-        const e = rc.choice(fuera), f = copiaEq(e.ultimo);
-        f.nombre += " (eliminado)";
-        cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, fantasma: e.uid, nombre: e.nombre, eq: f, vidas: 1 }]);
-      } else {
-        const f = equipoClub(sortearClubes(rc, 1)[0], rc, new Set(), 1 + Math.min(2, Math.floor(r / 3)));
-        f.nombre += " (CPU)";
-        autoAsignar(f, rc.sample(Object.keys(OBJETOS), Math.min(14, r)));
-        cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, nombre: f.nombre, eq: f, vidas: 1 }]);
-      }
-      sinRival = vivos[vivos.length - 1].uid;
-    } else sinRival = null;
+    const ronda = crucesRonda({ jug, ll, r, ultimo, sinRival, rng: derivar(t.semilla, "ronda", r), rngCpu: derivar(t.semilla, "cpu", r) });
+    const { cruces, cl } = ronda;
+    vivos = ronda.vivos; sinRival = ronda.sinRival;
     const antes = new Map(jug.map((j) => [j.uid, { vidas: j.vidas, dif: j.dif, s: j.s && { ...j.s } }]));   // la tabla como estaba al empezar la ronda
     const llAntes = ll && fotoLlave(ll);
-    const partidos = cruces.map(([a, b, c], i) => {
-      ultimo.set(a.uid, b.uid); ultimo.set(b.uid, a.uid);
-      const antes = { A: a.vidas, B: b.vidas };
-      const res = simular(a.eq, b.eq, derivar(t.semilla, "partido", r, i), c ? c.opts : { eliminatoria: true });
-      const [ga, gb] = res.goles;
-      const pierde = c ? anotarLlave(ll, c, res) : res.ganador === "A" ? b : a;
-      const d = llave ? 1 : dano(Math.abs(ga - gb), r, !!res.penales);
-      if (!a.cpu) a.dif += ga - gb;
-      if (!b.cpu) b.dif += gb - ga;
-      if (pierde && !pierde.cpu) pierde.vidas -= d;
-      anotarStats(a, b, res);
-      for (const x of [a, b]) if (!x.cpu) sumarEst(est, res, a.eq, b.eq, x.eq);
+    const partidos = cruces.map((cruce, i) => {
+      const [a, b] = cruce, antes = { A: a.vidas, B: b.vidas };
+      const { res, pierde, d } = jugarCruce(cruce, { ll, r, rng: derivar(t.semilla, "partido", r, i), ultimo, est });
       return { a, b, A: a.eq, B: b.eq, res, d, pierde, antes };
     });
     // Quien sigue en automático evoluciona y elige su recompensa al azar para la ronda siguiente

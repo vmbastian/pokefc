@@ -1,5 +1,10 @@
 // Reglas de los torneos con varios equipos, sin pantallas. Cruces, vidas, llave, rival CPU y estadísticas.
 // Lo usan el Torneo LIVE online (todos los dispositivos calculan lo mismo) y el de un dispositivo.
+// Para un modo nuevo con rondas basta armar la lista de jugadores y llamar a crucesRonda y jugarCruce en cada ronda.
+import { autoAsignar, OBJETOS } from "./base.js?v=1";
+import { simular } from "./partido.js?v=1";
+import { sortearClubes } from "./equipos.js?v=1";
+import { equipoClub } from "./ui/comun.js?v=1";
 
 // Estadísticas de torneos con más de un partido: goleadores, asistentes y mejores promedios (mínimo 2 partidos para el promedio)
 export function sumarEst(est, res, A, B, solo = null) {
@@ -88,3 +93,44 @@ export function emparejar(vivos, ultimo, sinRival) {
   return vivos;
 }
 export const ordenTorneo = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;
+
+// Cruces de una ronda. Cada jugador es { uid, nombre, eq, vidas, dif, ultimo }.
+// Con vidas se sortea el orden y se empareja sin repetir el rival de la ronda pasada. En llave salen de la llave.
+// Si quedan impares, el último juega contra el último equipo de un eliminado. Si no hay eliminados, contra un club de la CPU.
+// ultimo es un Map uid -> rival de la ronda pasada y sinRival el uid que jugó contra la CPU (lo devuelve la ronda anterior).
+// rng sortea los cruces y rngCpu el rival de relleno. El Torneo LIVE online los saca de la semilla, así todos ven lo mismo.
+export function crucesRonda({ jug, ll = null, r, ultimo, sinRival = null, rng, rngCpu = rng }) {
+  let vivos = jug.filter((j) => j.vidas > 0);
+  if (!ll) { rng.shuffle(vivos); vivos = emparejar(vivos, ultimo, sinRival); }
+  const cruces = [], cl = ll ? crucesLlave(ll, vivos) : null;
+  if (cl) cl.cruces.forEach((c) => cruces.push([c.a, c.b, c]));
+  else for (let i = 0; i + 1 < vivos.length; i += 2) cruces.push([vivos[i], vivos[i + 1]]);
+  if (ll || vivos.length % 2 === 0) return { vivos, cruces, cl, sinRival: null };
+  const fuera = jug.filter((j) => j.vidas <= 0 && j.ultimo);
+  if (fuera.length) {
+    const e = rngCpu.choice(fuera), f = copiaEq(e.ultimo);
+    f.nombre += " (eliminado)";
+    cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, fantasma: e.uid, nombre: e.nombre, eq: f, vidas: 1 }]);
+  } else {
+    const f = equipoClub(sortearClubes(rngCpu, 1)[0], rngCpu, new Set(), 1 + Math.min(2, Math.floor(r / 3)));
+    f.nombre += " (CPU)";
+    autoAsignar(f, rngCpu.sample(Object.keys(OBJETOS), Math.min(14, r)));
+    cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, nombre: f.nombre, eq: f, vidas: 1 }]);
+  }
+  return { vivos, cruces, cl, sinRival: vivos[vivos.length - 1].uid };
+}
+// Juega un cruce y anota todo. Resultado, llave, vidas, diferencia de gol, tabla y goleadores.
+// Devuelve el resultado, quién pierde (null en una ida de la llave) y cuántas vidas pierde.
+export function jugarCruce([a, b, c], { ll = null, r, rng, ultimo, est }) {
+  ultimo.set(a.uid, b.uid); ultimo.set(b.uid, a.uid);
+  const res = simular(a.eq, b.eq, rng, c ? c.opts : { eliminatoria: true });
+  const [ga, gb] = res.goles;
+  const pierde = c ? anotarLlave(ll, c, res) : res.ganador === "A" ? b : a;
+  const d = ll ? 1 : dano(Math.abs(ga - gb), r, !!res.penales);
+  if (!a.cpu) a.dif += ga - gb;
+  if (!b.cpu) b.dif += gb - ga;
+  if (pierde && !pierde.cpu) pierde.vidas -= d;
+  anotarStats(a, b, res);
+  for (const x of [a, b]) if (!x.cpu) sumarEst(est, res, a.eq, b.eq, x.eq);
+  return { res, pierde, d };
+}

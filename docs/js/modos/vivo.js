@@ -1,16 +1,15 @@
 // Torneo LIVE en un dispositivo.
 import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=1";
 import { Azar } from "../azar.js?v=1";
-import { autoAsignar, FORMACIONES, OBJETOS } from "../base.js?v=1";
+import { FORMACIONES } from "../base.js?v=1";
 import * as COL from "../coleccion.js?v=1";
 import { draftCompleto, nuevoEquipo, revisarEvoluciones, TAM_BANCA } from "../draft.js?v=1";
-import { simular } from "../partido.js?v=1";
-import { ENTRENADORES, sortearClubes } from "../equipos.js?v=1";
+import { ENTRENADORES } from "../equipos.js?v=1";
 import { inicio } from "../paginas/inicio.js?v=1";
 import { pantalla } from "../rutas.js?v=1";
-import { anotarLlave, anotarStats, copiaEq, crucesLlave, dano, nuevaLlave, sumarEst, VIDAS } from "../torneo.js?v=1";
+import { crucesRonda, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=1";
 import { canchaHTML, pantallaCambios } from "../ui/cancha.js?v=1";
-import { $, $$, colorValido, CONFIG, equipoClub, esc, ESTADO, guardarConfig, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=1";
+import { $, $$, colorValido, CONFIG, esc, ESTADO, guardarConfig, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=1";
 import { draftCompletoUI, elegirEvoluciones, registrarPartido, turnoDraft } from "../ui/draft.js?v=1";
 import { avisoLlave, llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=1";
 import { verPartido } from "../ui/partido.js?v=1";
@@ -71,7 +70,7 @@ export async function copaVivo() {
   const jug = conf.equipos.map((c, i) => {
     const eq = nuevoEquipo(c.nombre, c.formacion); eq.canteranos = true;
     if (i === 0) miEntrenador(eq); else { const [s, n] = rng.choice(ENTRENADORES.slice(0, 20)); eq.entrenador = s; eq.dt = n; }
-    return { eq, vidas: llave ? 1 : VIDAS, inv: [], dif: 0 };
+    return { uid: `e${i}`, nombre: c.nombre, eq, ultimo: eq, vidas: llave ? 1 : VIDAS, inv: [], dif: 0 };
   });
   if (llave) rng.shuffle(jug);   // la llave se sortea una vez y queda fija
   const ll = llave ? nuevaLlave(jug) : null, trofeo = trofeoDe(jug.map((j) => j.eq.nombre).join() + rng.random());
@@ -96,33 +95,14 @@ export async function copaVivo() {
   jug.forEach((j) => COL.registrarEquipo(col, j.eq));
   COL.guardar(col);
   if (llave) await sorteoLlave(ll, infoLl, { trofeo });
-  const orden = (x, y) => (y.vidas > 0) - (x.vidas > 0) || (x.vidas > 0 && y.vidas > 0 ? y.vidas - x.vidas : 0) || y.dif - x.dif;   // vivos por vidas, el resto por diferencia de goles
-  const tabla = () => tablaStats(jug, llave, orden);
-  let ultimo = new Map();
+  const tabla = () => tablaStats(jug, llave, ordenTorneo);   // vivos por vidas, el resto por diferencia de goles
+  const ultimo = new Map();
+  let sinRival = null;
   const est = {};
   for (let ronda = 1; ronda <= 15; ronda++) {
-    let vivos = jug.filter((j) => j.vidas > 0);
-    if (vivos.length <= 1) break;
-    if (!llave) rng.shuffle(vivos);
-    for (let i = 0; !llave && i + 1 < vivos.length; i += 2) {
-      if (ultimo.get(vivos[i]) === vivos[i + 1] && i + 2 < vivos.length) [vivos[i + 1], vivos[i + 2]] = [vivos[i + 2], vivos[i + 1]];
-    }
-    const cruces = [], cl = llave ? crucesLlave(ll, vivos) : null;
-    if (cl) cl.cruces.forEach((c) => cruces.push([c.a, c.b, c]));
-    else for (let i = 0; i + 1 < vivos.length; i += 2) cruces.push([vivos[i], vivos[i + 1]]);
-    if (!llave && vivos.length % 2) {
-      const fuera = jug.filter((j) => j.vidas <= 0);
-      if (fuera.length) {
-        const f = copiaEq(rng.choice(fuera).eq);
-        f.nombre += " (eliminado)";
-        cruces.push([vivos[vivos.length - 1], { eq: f, cpu: true }]);
-      } else {
-        const f = equipoClub(sortearClubes(rng, 1)[0], rng, new Set(), 1 + Math.min(2, Math.floor(ronda / 3)));
-        f.nombre += " (CPU)";
-        autoAsignar(f, rng.sample(Object.keys(OBJETOS), Math.min(14, ronda)));
-        cruces.push([vivos[vivos.length - 1], { eq: f, cpu: true }]);
-      }
-    }
+    if (jug.filter((j) => j.vidas > 0).length <= 1) break;
+    const { cruces, cl, ...resto } = crucesRonda({ jug, ll, r: ronda, ultimo, sinRival, rng });
+    sinRival = resto.sinRival;
     let verRapido = false;
     const nombreRonda = cl ? cl.nombre : `Ronda ${ronda}`, etapa = ll ? ll.etapas.length - 1 : -1;
     await new Promise((ok) => {
@@ -132,16 +112,9 @@ export async function copaVivo() {
       $("#ok").onclick = () => ok(false); $("#rap").onclick = () => { verRapido = true; ok(); };
     });
     const resumen = [];
-    for (const [a, b, c] of cruces) {
-      ultimo.set(a, b); ultimo.set(b, a);
-      const res = simular(a.eq, b.eq, rng, c ? c.opts : { eliminatoria: true });
-      const [ga, gb] = res.goles;
-      for (const x of [a, b]) if (!x.cpu) sumarEst(est, res, a.eq, b.eq, x.eq);
-      const pierde = c ? anotarLlave(ll, c, res) : res.ganador === "A" ? b : a;
-      const d = llave ? 1 : dano(Math.abs(ga - gb), ronda, !!res.penales);
-      if (!a.cpu) a.dif += ga - gb;
-      if (!b.cpu) b.dif += gb - ga;
-      anotarStats(a, b, res);
+    for (const cruce of cruces) {
+      const [a, b] = cruce;
+      const { res, pierde, d } = jugarCruce(cruce, { ll, r: ronda, rng, ultimo, est });
       let extra = "";
       for (const [x, l] of [[a, "A"], [b, "B"]]) {
         if (x.cpu) continue;
@@ -150,8 +123,8 @@ export async function copaVivo() {
         ev.forEach((e) => { extra += `<div class="aviso">${esc(x.eq.nombre)} · ${esc(e.texto)}</div>`; });
         x.evos = ev;
       }
-      if (llave) { if (pierde) pierde.vidas -= d; if (pierde || !verRapido) extra += `<div class="aviso">${avisoLlave(res, pierde, esc(pierde?.eq.nombre || ""))}</div>`; }
-      else if (!pierde.cpu) { pierde.vidas -= d; extra += `<div class="aviso">${esc(pierde.eq.nombre)} pierde ${d} vida${d > 1 ? "s" : ""}.</div>`; }
+      if (llave) { if (pierde || !verRapido) extra += `<div class="aviso">${avisoLlave(res, pierde, esc(pierde?.eq.nombre || ""))}</div>`; }
+      else if (!pierde.cpu) extra += `<div class="aviso">${esc(pierde.eq.nombre)} pierde ${d} vida${d > 1 ? "s" : ""}.</div>`;
       COL.guardar(col);
       const vid = (x) => (x.cpu || llave ? "" : `♥ ${x.vidas + (x === pierde ? d : 0)}`);   // vidas con que entraron al partido
       if (verRapido) resumen.push({ a, b, res, extra });
@@ -169,7 +142,7 @@ export async function copaVivo() {
       });
       for (const { a, b } of resumen) for (const x of [a, b]) if (!x.cpu && x.evos?.length) { await elegirEvoluciones(x.evos, x.eq); x.evos = null; }
     }
-    vivos = jug.filter((j) => j.vidas > 0);
+    const vivos = jug.filter((j) => j.vidas > 0);
     if (vivos.length <= 1) break;
     for (const j of [...vivos].sort((x, y) => x.vidas - y.vidas || x.dif - y.dif)) {
       await overlay(`Recompensa de ${esc(j.eq.nombre)}`, llave ? (cl.ida ? "Se viene la vuelta. Elige tu recompensa." : "Pasaste de ronda. Elige tu recompensa.") : `Tienes ${j.vidas} vidas. Elige primero el que va peor.`);
@@ -184,7 +157,7 @@ export async function copaVivo() {
       await pantallaCambios(j.eq, `${esc(j.eq.nombre)} · cambios`);
     }
   }
-  const campeon = [...jug].sort(orden)[0];
+  const campeon = [...jug].sort(ordenTorneo)[0];
   ESTADO.enJuego = false;
   pantalla(`<div class="tl-final">
     <div class="aviso campeon tl-campeon">${trofeoSVG(trofeo, { alto: 120 })}<div><small>${TROFEOS[trofeo].n} · Torneo LIVE</small>
