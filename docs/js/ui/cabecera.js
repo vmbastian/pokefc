@@ -1,8 +1,8 @@
 // Barra de arriba. Ajustes rápidos, idioma, música y links del pie.
-import * as MUS from "../musica.js?v=202612100322";
-import { inicio } from "../paginas/inicio.js?v=202612100322";
-import { ir } from "../rutas.js?v=202612100322";
-import { $$, CONFIG, confirmar, esc, guardarConfig, sePierde } from "./comun.js?v=202612100322";
+import * as MUS from "../musica.js?v=202612101146";
+import { inicio } from "../paginas/inicio.js?v=202612101146";
+import { ir } from "../rutas.js?v=202612101146";
+import { $$, CONFIG, confirmar, esc, guardarConfig, sePierde } from "./comun.js?v=202612101146";
 
 // ---------- Arranque ----------
 // Ajustes rápidos en un desplegable bajo la ruedita. Lo demás (sprites, avatar) sigue en la página de Ajustes.

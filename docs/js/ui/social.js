@@ -1,13 +1,13 @@
 // Compartir, resultado de la Copa del día y links de reto.
-import { trofeoSVG } from "../trofeos.js?v=202612100322";
-import { FORMACIONES, volverShiny } from "../base.js?v=202612100322";
-import * as COL from "../coleccion.js?v=202612100322";
-import { aBanca, colocar, nuevoEquipo, ratingEn } from "../draft.js?v=202612100322";
-import * as NUBE from "../nube.js?v=202612100322";
-import { compartir } from "../compartir.js?v=202612100322";
-import { urlEntrenador } from "../equipos.js?v=202612100322";
-import { HASH_INICIAL, prof } from "../rutas.js?v=202612100322";
-import { colorValido, CONFIG, fechaCopaDia, nombreAvatar, POR_ID, RONDAS } from "./comun.js?v=202612100322";
+import { trofeoSVG } from "../trofeos.js?v=202612101146";
+import { FORMACIONES, volverShiny } from "../base.js?v=202612101146";
+import * as COL from "../coleccion.js?v=202612101146";
+import { aBanca, colocar, nuevoEquipo, ratingEn } from "../draft.js?v=202612101146";
+import * as NUBE from "../nube.js?v=202612101146";
+import { compartir } from "../compartir.js?v=202612101146";
+import { urlEntrenador } from "../equipos.js?v=202612101146";
+import { HASH_INICIAL, prof } from "../rutas.js?v=202612101146";
+import { colorValido, CONFIG, fechaCopaDia, nombreAvatar, POR_ID, RONDAS } from "./comun.js?v=202612101146";
 
 // Alineación en texto corto para el ranking: "formación|id,id,...|banca" (los shiny van en negativo)
 export const alineacionCorta = (eq) => `${eq.formacion}|${eq.casillas.map((c) => (c.jug ? (c.jug.p.shiny ? -c.jug.p.id : c.jug.p.id) : 0)).join(",")}|${eq.banca.map((b) => b.p.id).join(",")}`;
@@ -103,7 +103,7 @@ export function leerReto() {
     if (!eq || eq.casillas.some((c) => !c.jug)) return null;
     eq.entrenador = String(d.e || "red"); eq.dt = nombreAvatar(eq.entrenador);
     if (colorValido(d.c)) eq.color = d.c;
-    if (eq.casillas[d.k]?.jug && eq.casillas[d.k].rol !== "POR") eq.capitan = d.k;
+    if (eq.casillas[d.k]?.jug) eq.capitan = d.k;
     return { eq, jugador: String(d.j || "").slice(0, 20), semilla: `reto-${d.s}-${d.a}` };
   } catch (e) { return null; }
 }

@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612100322";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612100322";
-import * as COL from "../coleccion.js?v=202612100322";
-import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612100322";
-import { filtrar } from "../partido.js?v=202612100322";
-import * as MUS from "../musica.js?v=202612100322";
-import { procedencia } from "../equipos.js?v=202612100322";
-import { emocionNota, retrato } from "../retratos.js?v=202612100322";
-import { inicio } from "../paginas/inicio.js?v=202612100322";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612100322";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612100322";
-import { ir, pantalla } from "../rutas.js?v=202612100322";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612100322";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612100322";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612100322";
-import { guia } from "./guia.js?v=202612100322";
-import { nomJ } from "./sesion.js?v=202612100322";
-import { soloEntrenador } from "./social.js?v=202612100322";
+import { cargando } from "../balls.js?v=202612101146";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612101146";
+import * as COL from "../coleccion.js?v=202612101146";
+import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612101146";
+import { filtrar } from "../partido.js?v=202612101146";
+import * as MUS from "../musica.js?v=202612101146";
+import { procedencia } from "../equipos.js?v=202612101146";
+import { emocionNota, retrato } from "../retratos.js?v=202612101146";
+import { inicio } from "../paginas/inicio.js?v=202612101146";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612101146";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612101146";
+import { ir, pantalla } from "../rutas.js?v=202612101146";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612101146";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612101146";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612101146";
+import { guia } from "./guia.js?v=202612101146";
+import { nomJ } from "./sesion.js?v=202612101146";
+import { soloEntrenador } from "./social.js?v=202612101146";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -30,34 +30,42 @@ const sinergiaEevee = (eq) => { const n = eq.casillas.filter((c) => c.jug && esE
 
 export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null, fijo = false, cambios = false } = {}) {
   capitanPorDefecto(A); capitanPorDefecto(B);
-  MUS.tocar([MUS.pistaPueblo(B.ciudad), "previa"]);
+  MUS.tocar([MUS.pistaPueblo(B.ciudad || A.ciudad), "previa"]);
   return new Promise((res) => {
-    const vA = valoracion(A), vB = valoracion(B);
-    const mio = !A.ciudad && !fijo;
-    const cap = A.casillas[A.capitan]?.jug;
-    const selCap = mio ? `<div class="fila pre-botones"><button class="btn sec" id="cap">${cap ? img(cap.p) : ""}<span>Capitán <b>${cap ? esc(nombreCorto(cap.p)) : "—"}</b> <small>+3 a todo</small></span></button>
-      ${cambios && A.banca.length ? `<button class="btn sec" id="hacer-c">🔁 Cambios</button>` : ""}</div>` : "";
+    // Tu equipo es el que no es un club de la CPU. Puede jugar de local (A) o de visita (B, en la Liga Bebé).
+    const yo = fijo ? null : !A.ciudad ? A : !B.ciudad ? B : null;
+    const otraVez = () => res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios }));
+    const lado = (E, esA) => {
+      const mio = E === yo, v = valoracion(E);
+      const cap = E.casillas[E.capitan]?.jug;
+      const botones = mio ? `<div class="fila pre-botones"><button class="btn sec" id="cap">${cap ? img(cap.p) : ""}<span>Capitán <b>${cap ? esc(nombreCorto(cap.p)) : "—"}</b> <small>+3 a todo</small></span></button>
+        ${cambios && E.banca.length ? `<button class="btn sec" id="hacer-c">🔁 Cambios</button>` : ""}</div>` : "";
+      const sub = E.ciudad ? procedencia(E) : fijo ? (esA ? "Local" : "Visita") : mio ? (esA ? "Tu club" : "Tu club · de visita") : "Rival";
+      const nombre = mio ? `<span id="nom-eq">${esc(E.nombre)}</span><button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : esc(E.nombre);
+      return `<div><h3 class="marca-a"${esA ? "" : ` style="border-color:var(--b)"`}>${nombre} · ${E.formacion} · rating ${v.TOTAL}${(yo ? mio : esA) ? ` ${botonAyuda()}` : ""}</h3>
+        <p class="sub pre-sub">${sub}${E.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(E.lider.n)}, tipo ${TIPOS_ES[E.lider.t]}</span>` : ""} ${sinergiaEevee(E)}</p>
+        ${canchaHTML(E, esA ? {} : { colorBase: "var(--b)" })}${bancaHTML(E)}${botones}</div>`;
+    };
     pantalla(`<h2>${titulo}</h2>${extra}
-      <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL} ${botonAyuda()}</h3><p class="sub pre-sub">${A.ciudad ? procedencia(A) : fijo ? "Local" : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
-      <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub pre-sub">${B.ciudad ? procedencia(B) : fijo ? "Visita" : "Rival"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""} ${sinergiaEevee(B)}</p>${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
+      <div class="vs">${lado(A, true)}${lado(B, false)}</div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     coloresPartido(A, B);
     $("#ok").onclick = () => res();
-    if (mio) $("#ren-eq").onclick = () => {
+    if (yo) $("#ren-eq").onclick = () => {
       const h = $("#nom-eq");
-      h.innerHTML = `<input id="in-eq" maxlength="30" value="${esc(A.nombre)}" aria-label="Nombre del equipo">`;
+      h.innerHTML = `<input id="in-eq" maxlength="30" value="${esc(yo.nombre)}" aria-label="Nombre del equipo">`;
       $("#ren-eq").style.display = "none";
       const inp = $("#in-eq"); inp.focus(); inp.select();
       let hecho = false;
-      const fin = () => { if (hecho) return; hecho = true; const v = inp.value.trim().slice(0, 30); if (v) A.nombre = v; res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios })); };
-      inp.onkeydown = (e) => { if (e.key === "Enter") fin(); if (e.key === "Escape") { inp.value = A.nombre; fin(); } };
+      const fin = () => { if (hecho) return; hecho = true; const v = inp.value.trim().slice(0, 30); if (v) yo.nombre = v; otraVez(); };
+      inp.onkeydown = (e) => { if (e.key === "Enter") fin(); if (e.key === "Escape") { inp.value = yo.nombre; fin(); } };
       inp.onblur = fin;
     };
-    const otraVez = () => res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios }));
-    if (mio) $("#cap").onclick = async () => { await editarEquipo(A, "capitan"); otraVez(); };
-    if ($("#hacer-c")) $("#hacer-c").onclick = async () => { await editarEquipo(A, "cambios"); otraVez(); };
+    const color = yo === B ? "var(--b)" : "var(--a)";
+    if (yo) $("#cap").onclick = async () => { await editarEquipo(yo, "capitan", color); otraVez(); };
+    if ($("#hacer-c")) $("#hacer-c").onclick = async () => { await editarEquipo(yo, "cambios", color); otraVez(); };
     if (onObjetos) $("#obj").onclick = async () => { await onObjetos(); otraVez(); };
-    if (mio && ESTADO.guia) {
+    if (yo && ESTADO.guia) {
       if (!ESTADO.guia.vistos.has("capitan")) guia("#cap", "Elige a tu capitán. Juega con +3 en todo.", { clave: "capitan", boton: "Siguiente", alBoton: () => guia("#ok", "Todo listo. ¡A jugar!", { clave: "jugar" }) });
       else guia("#ok", "Todo listo. ¡A jugar!", { clave: "jugar" });
     }

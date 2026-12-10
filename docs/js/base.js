@@ -194,9 +194,25 @@ export const OBJETOS = {
   cinturon_experto: { n: "Cinturón Experto", bono: {}, efecto: "Duplica su ventaja cuando su tipo es súper eficaz.", ideal: ["DC", "EXT", "MCO", "MC"] },
   baya_zidra: { n: "Baya Zidra", bono: {}, efecto: "Una vez por partido, cuando el aguante baja del 35%, recupera un 30%.", ideal: ["MC", "MB", "LAT", "EXT"] },
   cinta_fuerte: { n: "Cinta Fuerte", bono: { TIR: 3, FIS: 3, AER: 3 }, efecto: "+3 tiro, físico y juego aéreo.", ideal: ["DC", "DFC"] },
+  mineral_evolutivo: { n: "Mineral Evolutivo", bono: {}, efecto: "+8, +6 y +4 a los tres atributos que más pesan en su puesto, solo si el Pokémon todavía puede evolucionar.", ideal: ["POR", "DFC", "LAT", "MCD", "MC", "MCO", "MB", "EXT", "DC"], soloEvo: true },
 };
 export const GARRA_PROB = 0.10, POLVO_PROB = 0.06, CASCO_DANO = 0.035;
-export const bonoObj = (oid, k) => (oid ? OBJETOS[oid].bono[k] || 0 : 0);
+// Mineral Evolutivo solo cuenta si el Pokémon todavía puede evolucionar.
+export const puedeEvolucionar = (p) => !!p?.evo?.length;
+// Sube lo que le sirve en el puesto donde juega (o en su rol natural si no se sabe).
+export const MINERAL = [8, 6, 4];
+export function bonoMineral(p, rol) {
+  const pesos = PESOS[rol] || PESOS[p?.r?.[0]] || PESOS.MC;
+  const top = Object.entries(pesos).sort((a, b) => b[1] - a[1]).slice(0, MINERAL.length);
+  return Object.fromEntries(top.map(([k], i) => [k, MINERAL[i]]));
+}
+export function bonoObj(oid, k, p, rol) {
+  if (!oid) return 0;
+  const o = OBJETOS[oid];
+  if (o.soloEvo && !puedeEvolucionar(p)) return 0;
+  if (oid === "mineral_evolutivo") return bonoMineral(p, rol)[k] || 0;
+  return o.bono[k] || 0;
+}
 
 export function autoAsignar(eq, disponibles) {
   const disp = [...(disponibles || Object.keys(OBJETOS))];
@@ -204,7 +220,7 @@ export function autoAsignar(eq, disponibles) {
   jugadores.forEach((c) => { c.jug.obj = null; });
   disp.sort((a, b) => OBJETOS[a].ideal.length - OBJETOS[b].ideal.length);
   for (const oid of disp) {
-    const libres = jugadores.filter((c) => !c.jug.obj && OBJETOS[oid].ideal.includes(c.rol));
+    const libres = jugadores.filter((c) => !c.jug.obj && OBJETOS[oid].ideal.includes(c.rol) && (!OBJETOS[oid].soloEvo || puedeEvolucionar(c.jug.p)));
     if (libres.length) {
       libres.sort((a, b) => b.jug.p.aj[b.rol] - a.jug.p.aj[a.rol]);
       libres[0].jug.obj = oid;

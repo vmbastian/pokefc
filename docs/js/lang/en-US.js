@@ -6,6 +6,17 @@ export const TEXTOS = {
   // Carga por ruta
   "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "The site opens faster. Each mode loads only when you enter it.",
   "No se pudo cargar esta parte del juego. Revisa tu conexión y recarga la página.": "Couldn't load this part of the game. Check your connection and reload the page.",
+  "Jugar la temporada": "Play the season",
+  "Siguiente temporada": "Next season",
+  "Estás aquí": "You are here",
+  "Rivales más fuertes": "Stronger rivals",
+  "Los 2 primeros suben de división y los 2 últimos bajan.": "The top 2 go up a division and the bottom 2 go down.",
+  "Tus bebés evolucionan en plena temporada solo si sacan nota 7 o son la figura del partido.": "Your babies evolve mid-season only if they get a 7+ rating or are man of the match.",
+  "Cada temporada da Medallas de Copa para el Centro de entrenamiento. Más en las divisiones altas.": "Every season gives Cup Medals for the Training Center. More in the higher divisions.",
+  "Suben 2": "Top 2 go up",
+  "Bajan 2": "Bottom 2 go down",
+  "El primero es campeón de la Liga Bebé": "First place wins the Baby League",
+  "👑 ¡Campeón de la Primera División! Eres el mejor de la Liga Bebé.": "👑 First Division champion! You are the best in the Baby League.",
   "Semifinalista": "Semifinalist", "Finalista": "Runner-up", "🏆 Campeón": "🏆 Champion",
   // Nombre de color (Discord)
   "💬 Nombre de color": "💬 Name color", "Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.": "Reward for being on the Poké FC Discord. Your name shows in this color in LIVE Tournament and leaderboards.", "Revisando…": "Checking…", "✓ Listo. Así te ven los demás.": "✓ Done. This is how others see you.", "Volviste al color normal.": "Back to the normal color.", "Primero entra al Discord de Poké FC.": "Join the Poké FC Discord first.", "Entra al Discord desde aquí para que reconozcamos tu cuenta.": "Join the Discord from here so we can recognize your account.", "Entrar al Discord": "Join the Discord", ". Después vuelve y elige tu color.": ". Then come back and pick your color.", "No se pudo guardar el color. Inténtalo de nuevo.": "Couldn't save the color. Try again.", "Miembro del Discord": "Discord member", "Sin color": "No color", "Creador de Poké FC": "Poké FC creator", "Árbitro de Poké FC": "Poké FC referee",
@@ -94,6 +105,7 @@ export const TEXTOS = {
   "Descargar imagen": "Download image", "Publicar en X": "Post on X", "Preparando la imagen...": "Preparing the image...", "Tarjeta de tu equipo": "Your team card",
   "En X, descarga primero la imagen y adjúntala al post.": "On X, download the image first and attach it to your post.",
   "Cargando...": "Loading...", "Pronto": "Soon", "pronto": "soon", "Libre": "Free",
+  "Cargando…": "Loading…", "Preparando la imagen…": "Preparing the image…", "Conectando…": "Connecting…", "Esperando…": "Waiting…", "Buscando salas…": "Looking for rooms…", "Buscando rival…": "Looking for an opponent…", "Tu equipo está listo. Esperando al resto…": "Your team is ready. Waiting for the others…", "¡Listo! El partido parte cuando los dos estén listos.": "Ready! The match starts when you're both ready.", "¡Listo! Los partidos parten todos juntos.": "Ready! All matches start together.", "Quien no diga listo en 30 segundos entra igual.": "Anyone who isn't ready in 30 seconds joins anyway.", "Los partidos parten cuando todos digan listo.": "Matches start when everyone is ready.", "Salir de la cola": "Leave the queue",
   // Header, music and language
   "Música": "Music", "Volumen de la música": "Music volume", "Silenciar": "Mute", "Silenciar música": "Mute music", "Activar música": "Turn music on",
   "Pausar": "Pause", "Aleatorio": "Shuffle", "Repetir canción": "Repeat song", "Elegir canción": "Choose song", "Automática según el juego": "Automatic (follows the game)",
@@ -195,6 +207,7 @@ export const TEXTOS = {
   "Íconos de objetos de PokéAPI.": "Item icons from PokéAPI.",
   "Pokémon y sus nombres, imágenes, sprites y música pertenecen a Nintendo, Game Freak y The Pokémon Company. Este proyecto no está afiliado a ellos.": "Pokémon and its names, images, sprites and music belong to Nintendo, Game Freak and The Pokémon Company. This project is not affiliated with them.",
   "y sus artistas.": "and its artists.", "Hecho con ayuda de Claude (IA).": "Made with help from Claude (AI).",
+  "Juego no oficial, sin relación con Nintendo, Game Freak ni The Pokémon Company. No pide contraseñas ni pagos.": "Unofficial game, not affiliated with Nintendo, Game Freak or The Pokémon Company. It never asks for passwords or payments.",
   "Fan game gratuito y sin fines de lucro, hecho por diversión. Pokémon y sus nombres, imágenes y sprites": "Free, non-profit fan game made for fun. Pokémon and its names, images and sprites",
   "pertenecen a Nintendo, Game Freak y The Pokémon Company. Datos y sprites de Pokémon de": "belong to Nintendo, Game Freak and The Pokémon Company. Pokémon data and sprites from",
   "Datos y sprites de Pokémon de": "Pokémon data and sprites from",
@@ -223,6 +236,7 @@ export const TEXTOS = {
   "+8 ritmo y +3 regate.": "+8 pace and +3 dribbling.",
   "+4 tiro y +3 regate, pero se cansa un 30% más rápido.": "+4 shooting and +3 dribbling, but tires 30% faster.",
   "+8 defensa, -3 pase.": "+8 defending, -3 passing.",
+  "+8, +6 y +4 a los tres atributos que más pesan en su puesto, solo si el Pokémon todavía puede evolucionar.": "+8, +6 and +4 to the three stats that matter most in its position, only if the Pokémon can still evolve.",
   "La primera vez que recibe un crítico no queda tocado.": "The first time it takes a critical hit, it isn't hurt.",
   "Aumenta un 50% la probabilidad de crítico con su emblema.": "Raises the critical chance of its signature move by 50%.",
   "Más evasión. Al defender a veces gana el duelo solo, y de arquero duplica las atajadas imposibles.": "More evasion. When defending it sometimes wins the duel outright, and in goal it doubles impossible saves.",
@@ -305,6 +319,18 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Temporada (\d+)\. Arma un equipo de bebés y pelea el ascenso\.$/, "Season $1. Draft a team of babies and fight for promotion."],
+  [/^(.+) División de (.+) · fecha (\d+) de (\d+)$/, "$1 División, $2 · matchday $3 of $4"],
+  [/^Rivales más fuertes y \+(\d+) en todo$/, "Stronger rivals and +$1 in everything"],
+  [/^Medallas ×(.+)$/, "Medals ×$1"],
+  [/^Liga Bebé · (.+)$/, "Baby League · $1"],
+  [/^Liga Bebé, (.+)\. Solo salen Pokémon en su primera etapa\. Evolucionan durante la liga si sacan nota 7 o son la figura del partido\. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga\.$/, "Baby League, $1. Only first-stage Pokémon show up. They evolve during the league after a 7+ rating or being man of the match. You have 1 Everstone to stop an evolution you don\'t want."],
+  [/^¡Campeón de la (.+)!$/, "$1 champion!"],
+  [/^Campeón de la (.+)\. Terminaste en el puesto (\d+)\.$/, "$1 champion. You finished in position $2."],
+  [/^⬆️ ¡Ascenso! La próxima temporada juegas en (.+)\.$/, "⬆️ Promoted! Next season you play in $1."],
+  [/^⬇️ Descenso\. La próxima temporada juegas en (.+)\.$/, "⬇️ Relegated. Next season you play in $1."],
+  [/^Te mantienes en (.+)\.$/, "You stay in $1."],
+  [/^🏅 Ganaste (\d+) Medallas? de Copa\. Gástalas en el Centro de entrenamiento de las Copas\.$/, "🏅 You earned $1 Cup Medal(s). Spend them at the Cups Training Center."],
   [/^(\d+) puntos para (.+)$/, "$1 points to $2"],
   [/^¡Subiste a (.+)!$/, "You moved up to $1!"],
   [/^Bajaste a (.+)\.$/, "You dropped to $1."],
@@ -317,6 +343,8 @@ export const PATRONES = [
   [/^Duelo · (.+) vs (.+)$/, "Duel · $1 vs $2"],
   [/^(.+) cerró la sala\.$/, "$1 closed the room."],
   [/^Esperando a que (.+) termine su draft…$/, "Waiting for $1 to finish their draft…"],
+  [/^Esperando a que (.+) diga listo…$/, "Waiting for $1 to get ready…"],
+  [/^Esperando a que (.+) empiece el torneo…$/, "Waiting for $1 to start the tournament…"],
   [/^Copa del día · (\d{4}-\d{2}-\d{2})$/, "Daily Cup · $1"],
   [/^(.+) · la llave$/, "$1 · the bracket"],
   [/^(.+) · recompensa$/, "$1 · reward"],
@@ -369,6 +397,9 @@ export const PATRONES = [
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Primera División": "First Division",
+  "Segunda División": "Second Division",
+  "Tercera División": "Third Division",
 "Golpe Cuerpo": "Body Slam",
 "Lanzallamas": "Flamethrower",
 "Chispazo": "Discharge",
@@ -576,6 +607,7 @@ export const NOMBRES = {
 "Cinturón Experto": "Expert Belt",
 "Baya Zidra": "Sitrus Berry",
 "Cinta Fuerte": "Muscle Band",
+"Mineral Evolutivo": "Eviolite",
 "Pueblo Paleta": "Pallet Town",
 "Ciudad Verde": "Viridian City",
 "Ciudad Plateada": "Pewter City",

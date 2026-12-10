@@ -1,9 +1,10 @@
 // Estadísticas de balance (/stats).
-import * as EST from "../estadisticas.js?v=202612100322";
-import * as NUBE from "../nube.js?v=202612100322";
-import { pantalla } from "../rutas.js?v=202612100322";
-import { $, $$, esc, img, POR_ID } from "../ui/comun.js?v=202612100322";
-import { inicio } from "./inicio.js?v=202612100322";
+import { cargandoHTML } from "../balls.js?v=202612101146";
+import * as EST from "../estadisticas.js?v=202612101146";
+import * as NUBE from "../nube.js?v=202612101146";
+import { pantalla } from "../rutas.js?v=202612101146";
+import { $, $$, esc, img, POR_ID } from "../ui/comun.js?v=202612101146";
+import { inicio } from "./inicio.js?v=202612101146";
 
 // ---------- Estadísticas de balance (/stats) ----------
 // Lo que suben los navegadores (js/estadisticas.js). Picks, goles y arqueros por Pokémon, en el rango de días que elijas.
@@ -24,7 +25,7 @@ export async function estadisticas() {
       `<button data-r="${d}" class="${d === estRango ? "on" : ""}">${n}</button>`).join("")}</div>
       <div class="seg" id="est-vista">${Object.entries(EST_VISTAS).map(([k, v]) => `<button data-v="${k}" class="${k === estVista ? "on" : ""}">${v.n}</button>`).join("")}</div>
       <input id="est-buscar" class="est-buscar" placeholder="Buscar Pokémon" autocomplete="off"></div>
-    <div class="carta est-carta"><p class="sub est-resumen" id="est-resumen">Cargando...</p><div class="est-tabla" id="est-tabla"></div></div>
+    <div class="carta est-carta"><div class="sub est-resumen" id="est-resumen">${cargandoHTML()}</div><div class="est-tabla" id="est-tabla"></div></div>
     <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver al inicio</button></div></div>`);
   $("#volver").onclick = inicio;
   if (!NUBE.nubeActiva()) { $("#est-resumen").textContent = "Las estadísticas necesitan la nube."; return; }
@@ -55,7 +56,7 @@ export async function estadisticas() {
     }));
   };
   const cargar = async () => {
-    tot = null; $("#est-resumen").textContent = "Cargando..."; $("#est-tabla").innerHTML = "";
+    tot = null; $("#est-resumen").innerHTML = cargandoHTML(); $("#est-tabla").innerHTML = "";
     const hasta = dia(0), desde = estRango ? dia(estRango - 1) : EST_INICIO;
     for (let i = 0; i < 40 && !NUBE.nubeLista(); i++) await new Promise((ok) => setTimeout(ok, 200));   // al entrar directo a /stats
     try {

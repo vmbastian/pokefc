@@ -1,18 +1,19 @@
 // Duelo online con sala (/duel, /room/CODIGO) y rival al azar (/random).
-import { derivar } from "../azar.js?v=202612100322";
-import * as COL from "../coleccion.js?v=202612100322";
-import { libres, nuevoEquipo } from "../draft.js?v=202612100322";
-import { simular } from "../partido.js?v=202612100322";
-import * as NUBE from "../nube.js?v=202612100322";
-import { BALON_SVG, inicio } from "../paginas/inicio.js?v=202612100322";
-import { fijarRuta, ir, pantalla } from "../rutas.js?v=202612100322";
-import { $, $$, CONFIG, esc, ESTADO, guardarConfig, miEntrenador } from "../ui/comun.js?v=202612100322";
-import { armarEquipo, draftCompletoUI, registrarPartido } from "../ui/draft.js?v=202612100322";
-import { prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612100322";
-import { menuEntrar } from "../ui/sesion.js?v=202612100322";
-import { enlaceX } from "../ui/social.js?v=202612100322";
-import { aplicarTema } from "../ui/tema.js?v=202612100322";
-import { cartelOcasion, eleccionesDe, finRanked, guardarPendienteRanked, huella, SEG_OCASION } from "./ranked.js?v=202612100322";
+import { esperaHTML } from "../balls.js?v=202612101146";
+import { derivar } from "../azar.js?v=202612101146";
+import * as COL from "../coleccion.js?v=202612101146";
+import { libres, nuevoEquipo } from "../draft.js?v=202612101146";
+import { simular } from "../partido.js?v=202612101146";
+import * as NUBE from "../nube.js?v=202612101146";
+import { inicio } from "../paginas/inicio.js?v=202612101146";
+import { fijarRuta, ir, pantalla } from "../rutas.js?v=202612101146";
+import { $, $$, CONFIG, esc, ESTADO, guardarConfig, miEntrenador } from "../ui/comun.js?v=202612101146";
+import { armarEquipo, draftCompletoUI, registrarPartido } from "../ui/draft.js?v=202612101146";
+import { prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612101146";
+import { menuEntrar } from "../ui/sesion.js?v=202612101146";
+import { enlaceX } from "../ui/social.js?v=202612101146";
+import { aplicarTema } from "../ui/tema.js?v=202612101146";
+import { cartelOcasion, eleccionesDe, finRanked, guardarPendienteRanked, huella, SEG_OCASION } from "./ranked.js?v=202612101146";
 
 // ---------- Duelo online ----------
 export async function duelo(codigoInicial = null) {
@@ -80,9 +81,9 @@ export async function duelo(codigoInicial = null) {
   const link = `${location.origin}/room/${codigo}`;
   // Sala de espera hasta que entre el amigo
   if (!(sala && sala.invitado)) {
-    pantalla(`<h2>Sala ${codigo}</h2><div class="carta sala-espera"><p>Comparte este código o el link con tu amigo.</p>
-      <div class="codigo-sala">${codigo}</div><div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div>
-      <p class="sub">Esperando a que entre tu rival…</p></div><div class="fila"><button class="btn sec" id="d-salir">Salir</button></div>`);
+    pantalla(esperaHTML({ titulo: `Sala ${codigo}`, texto: "Esperando a que entre tu rival…",
+      cuerpo: `<p class="sub">Comparte este código o el link con tu amigo.</p><div class="codigo-sala">${codigo}</div><div class="fila"><button class="btn sec" id="d-copiar">Copiar link</button></div>`,
+      botones: `<button class="btn sec" id="d-salir">Salir</button>` }));
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
     $("#d-salir").onclick = () => { quitar(); inicio(); };
     await cuando((d) => !!d.invitado);
@@ -108,8 +109,8 @@ export async function duelo(codigoInicial = null) {
       await NUBE.subirEquipoSala(codigo, JSON.stringify(eq));
       try { localStorage.removeItem(clave); } catch (e) { /* nada */ }
     }
-    pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>Tu equipo está listo.</p><p class="sub" id="d-esp">Esperando a que ${esc(rival().nombre)} termine su draft…</p></div>
-      <div class="fila"><button class="btn sec" id="d-salir2">Salir</button></div>`);
+    pantalla(esperaHTML({ titulo: `Duelo · sala ${codigo}`, texto: `<span id="d-esp">Esperando a que ${esc(rival().nombre)} termine su draft…</span>`,
+      sub: "Tu equipo está listo.", botones: `<button class="btn sec" id="d-salir2">Salir</button>` }));
     $("#d-salir2").onclick = () => { quitar(); dejarEsp(); inicio(); };
     // Si el rival dijo que no a la revancha, se avisa en vez de esperar para siempre
     const dejarEsp = NUBE.escucharSala(codigo, (x) => {
@@ -125,7 +126,7 @@ export async function duelo(codigoInicial = null) {
     await prePartido(A, B, { titulo: `Duelo · ${d.anfitrion.nombre} vs ${d.invitado.nombre}`, boton: "Estoy listo", fijo: true });
     // El partido parte cuando los dos dicen listo
     await NUBE.marcarSala(codigo, `listos.${r}.${yoUid}`, true);
-    pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>¡Listo!</p><p class="sub">Esperando a que ${esc(rival().nombre)} diga listo…</p></div>`);
+    pantalla(esperaHTML({ titulo: `Duelo · sala ${codigo}`, texto: `Esperando a que ${esc(rival().nombre)} diga listo…`, sub: "¡Listo! El partido parte cuando los dos estén listos." }));
     await cuando((x) => x.listos?.[r]?.[x.anfitrion.uid] && x.listos?.[r]?.[x.invitado.uid]);
     const esRanked = d.modo === "ranked";
     // Ranked: en cada ocasión clara los dos eligen (ataque y arquero) y el partido se recalcula con esas elecciones
@@ -243,10 +244,8 @@ export async function colaAleatoria({ ranked = false, elo = 1000 } = {}) {
   }
   const t0 = Date.now();
   ESTADO.temaRanked = ranked;
-  pantalla(`<h2>${ranked ? "Ranked" : "Rival al azar"}</h2><div class="carta sala-espera cola">${BALON_SVG.replace(`class="balon-esc"`, `class="balon-cola"`).replace(/(<\/ellipse>|<ellipse[^>]*\/>)/, "$1<g class=\"gira\">").replace("</svg>", "</g></svg>")}
-    <p><b>${ranked ? "Buscando rival de tu nivel…" : "Buscando rival…"}</b> <span id="cola-t">0:00</span></p>
-    <p class="sub">En cuanto aparezca alguien, empieza el draft. Cada elección tiene 25 segundos.</p>
-    <div class="fila" style="justify-content:center"><button class="btn sec" id="cola-salir">Salir de la cola</button></div></div>`);
+  pantalla(esperaHTML({ titulo: ranked ? "Ranked" : "Rival al azar", texto: `${ranked ? "Buscando rival de tu nivel…" : "Buscando rival…"} <span id="cola-t" class="espera-reloj">0:00</span>`,
+    sub: "En cuanto aparezca alguien, empieza el draft. Cada elección tiene 25 segundos.", botones: `<button class="btn sec" id="cola-salir">Salir de la cola</button>` }));
   const tic = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), el = $("#cola-t"); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; else clearInterval(tic); }, 1000);
   const b = NUBE.buscarRival(undefined, { ranked, elo });
   $("#cola-salir").onclick = () => { b.cancelar(); clearInterval(tic); inicio(); };

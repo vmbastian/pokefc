@@ -1,8 +1,8 @@
 // Fichas de Pokémon, ficha flotante, siglas de puestos, insignias y motes.
-import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, TIPOS_ES } from "../base.js?v=202612100322";
-import * as COL from "../coleccion.js?v=202612100322";
-import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612100322";
-import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612100322";
+import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, TIPOS_ES } from "../base.js?v=202612101146";
+import * as COL from "../coleccion.js?v=202612101146";
+import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612101146";
+import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612101146";
 
 export const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -170,5 +170,5 @@ document.addEventListener("click", (e) => {
 // Íconos de objetos (sprites de PokéAPI)
 export const ITEM_SPRITE = { restos: "leftovers", cinta_eleccion: "choice-band", gafas_eleccion: "choice-specs", panuelo_eleccion: "choice-scarf",
   vidasfera: "life-orb", chaleco_asalto: "assault-vest", banda_focus: "focus-sash", lupa: "wide-lens", polvo_brillo: "bright-powder",
-  casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band" };
+  casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band", mineral_evolutivo: "eviolite" };
 export const iconoObjeto = (o, clase = "") => `<img class="item-ico${clase ? " " + clase : ""}" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${ITEM_SPRITE[o]}.png" alt="">`;

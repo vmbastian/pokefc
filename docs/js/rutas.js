@@ -1,11 +1,11 @@
 // Rutas y pantalla. Cada menú tiene su dirección y cada modo se baja recién al entrar.
-import * as GUARDADO from "./guardado.js?v=202612100322";
-import { inicio } from "./paginas/inicio.js?v=202612100322";
-import { novedades } from "./paginas/novedades.js?v=202612100322";
-import { juegos, pokemonDia } from "./paginas/pokemon.js?v=202612100322";
-import { app, confirmar, detenerTorneo, ESTADO, sePierde } from "./ui/comun.js?v=202612100322";
-import { quitarGuia } from "./ui/guia.js?v=202612100322";
-import { aplicarTema } from "./ui/tema.js?v=202612100322";
+import * as GUARDADO from "./guardado.js?v=202612101146";
+import { inicio } from "./paginas/inicio.js?v=202612101146";
+import { novedades } from "./paginas/novedades.js?v=202612101146";
+import { juegos, pokemonDia } from "./paginas/pokemon.js?v=202612101146";
+import { app, confirmar, detenerTorneo, ESTADO, sePierde } from "./ui/comun.js?v=202612101146";
+import { quitarGuia } from "./ui/guia.js?v=202612101146";
+import { aplicarTema } from "./ui/tema.js?v=202612101146";
 
 // Los modos y las páginas se bajan recién al entrar a su ruta, así el inicio abre más rápido.
 // Llevan la misma versión (?v=) que este archivo, para que nadie quede con uno viejo en caché.

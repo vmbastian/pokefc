@@ -1,17 +1,17 @@
 // Recompensas entre rondas (entrenamiento, objetos, fichajes). Copa roguelike y Torneo LIVE.
-import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612100322";
-import { nombreCorto, ofrecer, pie, ratingEn } from "../draft.js?v=202612100322";
-import { pantalla } from "../rutas.js?v=202612100322";
-import { $, $$, esc, img, POOL } from "./comun.js?v=202612100322";
-import { asignarObjetos } from "./draft.js?v=202612100322";
-import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612100322";
+import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612101146";
+import { nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612101146";
+import { pantalla } from "../rutas.js?v=202612101146";
+import { $, $$, esc, img, POOL } from "./comun.js?v=202612101146";
+import { asignarObjetos } from "./draft.js?v=202612101146";
+import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612101146";
 
 const ENTRENO = 3;
 
 // Recompensas con rareza: común 50, rara 30, épica 10 (en peso)
 const RAREZA = { comun: ["Común", "#8a948c"], raro: ["Rara", "#2f7de1"], epico: ["Épica", "#9b4dde"] };
-const RAREZA_OBJ = { restos: "comun", chaleco_asalto: "comun", cinta_fuerte: "comun", baya_zidra: "comun", panuelo_eleccion: "comun", gafas_eleccion: "comun",
-  cinta_eleccion: "raro", vidasfera: "raro", lupa: "raro", garra_rapida: "raro", casco_dentado: "raro",
+export const RAREZA_OBJ = { restos: "comun", chaleco_asalto: "comun", cinta_fuerte: "comun", baya_zidra: "comun", panuelo_eleccion: "comun", gafas_eleccion: "comun",
+  cinta_eleccion: "raro", vidasfera: "raro", lupa: "raro", garra_rapida: "raro", casco_dentado: "raro", mineral_evolutivo: "raro",
   banda_focus: "epico", polvo_brillo: "epico", cinturon_experto: "epico" };
 const ICONO = {
   entreno: `<span class="rec-ico">🏋️</span>`,
@@ -19,10 +19,10 @@ const ICONO = {
   fichaje: `<svg class="rec-ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="22" rx="4" fill="#fff" stroke="#1d3a26" stroke-width="2.5"/><circle cx="15" cy="18" r="4" fill="#1d3a26"/><path d="M8 28c1-4 4-6 7-6s6 2 7 6" fill="#1d3a26"/><path d="M24 16h8M24 21h8M24 26h5" stroke="#1d3a26" stroke-width="2.5" stroke-linecap="round"/></svg>`,
 };
 
-export function opcionesRecompensa(rng, inventario) {
+export function opcionesRecompensa(rng, inventario, cuantas = 3) {
   const sinUsar = Object.keys(OBJETOS).filter((o) => !inventario.includes(o));
   const ops = [];
-  for (let intento = 0; ops.length < 3 && intento < 30; intento++) {
+  for (let intento = 0; ops.length < cuantas && intento < 40; intento++) {
     const rz = rng.choices(["comun", "raro", "epico"], [50, 30, 10]);
     const tipos = { comun: ["entreno", "fichaje", "objeto"], raro: ["entreno", "global", "fichaje", "objeto"], epico: ["global", "fichaje", "objeto"] }[rz];
     const t = rng.choice(tipos);
@@ -91,7 +91,7 @@ export async function aplicarRecompensa(rec, eq, inventario, usados, rng) {
     for (const b of eq.banca) b.p = sube(b.p);
   } else {
     // Mejor de N ofertas según la rareza
-    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng));
+    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng, { excluir: parientes(POOL, pokesDe(eq)) }));
     const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
     const sel = await elegirJugador(eq, "Fichaje", { banca: true, cancelar: "No fichar", nuevo: p,
       extra: `<p class="sub">Llega este Pokémon al club. Elige a quién reemplaza.</p><div style="max-width:520px;margin-bottom:12px">${fichaHTML(p)}</div>` });

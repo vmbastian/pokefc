@@ -1,16 +1,16 @@
 // Ranked con Elo (/ranked).
-import { ball } from "../balls.js?v=202612100322";
-import { derivar } from "../azar.js?v=202612100322";
-import { OC, simular } from "../partido.js?v=202612100322";
-import * as NUBE from "../nube.js?v=202612100322";
-import { inicio } from "../paginas/inicio.js?v=202612100322";
-import { pantalla } from "../rutas.js?v=202612100322";
-import { $, esc, ESTADO, img } from "../ui/comun.js?v=202612100322";
-import { tipoHTML } from "../ui/fichas.js?v=202612100322";
-import { nomPartido } from "../ui/partido.js?v=202612100322";
-import { menuEntrar, nomJ } from "../ui/sesion.js?v=202612100322";
-import { soloEntrenador } from "../ui/social.js?v=202612100322";
-import { colaAleatoria } from "./duelo.js?v=202612100322";
+import { ball, cargandoHTML, esperaHTML } from "../balls.js?v=202612101146";
+import { derivar } from "../azar.js?v=202612101146";
+import { OC, simular } from "../partido.js?v=202612101146";
+import * as NUBE from "../nube.js?v=202612101146";
+import { inicio } from "../paginas/inicio.js?v=202612101146";
+import { pantalla } from "../rutas.js?v=202612101146";
+import { $, esc, ESTADO, img } from "../ui/comun.js?v=202612101146";
+import { tipoHTML } from "../ui/fichas.js?v=202612101146";
+import { nomPartido } from "../ui/partido.js?v=202612101146";
+import { menuEntrar, nomJ } from "../ui/sesion.js?v=202612101146";
+import { soloEntrenador } from "../ui/social.js?v=202612101146";
+import { colaAleatoria } from "./duelo.js?v=202612101146";
 
 // ---------- Ranked ----------
 // Divisiones por Elo, con la ball de cada una. Todos parten en Poké Ball con 1000.
@@ -27,12 +27,13 @@ function progresoDiv(elo) {
 }
 export async function ranked() {
   // Al entrar directo a /ranked, Firebase puede tardar un poco en estar listo
+  if (NUBE.nubeActiva() && !NUBE.nubeLista()) pantalla(esperaHTML({ titulo: "Ranked", texto: "Conectando…" }));
   for (let i = 0; i < 25 && NUBE.nubeActiva() && !NUBE.nubeLista(); i++) await new Promise((ok) => setTimeout(ok, 200));
   if (history.state?.r !== "ranked") return;   // se fue a otra pantalla mientras tanto
   const sesion = NUBE.nubeActiva() && NUBE.usuario();
   pantalla(`<h2 style="text-align:center">Ranked</h2><div class="vs ranked">
-      <div class="carta rk-yo" id="rk-yo"><p class="sub">Cargando...</p></div>
-      <div class="carta"><h3>Mejores 10</h3><div id="rk-tabla"><p class="sub">Cargando...</p></div></div></div>
+      <div class="carta rk-yo" id="rk-yo">${cargandoHTML()}</div>
+      <div class="carta"><h3>Mejores 10</h3><div id="rk-tabla">${cargandoHTML()}</div></div></div>
     <div class="fila" style="margin-top:14px;justify-content:center"><button class="btn sec" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio;
   if (!NUBE.nubeActiva()) { $("#rk-yo").innerHTML = $("#rk-tabla").innerHTML = `<p class="sub">El juego online no está disponible ahora.</p>`; return; }
@@ -104,7 +105,7 @@ export function cartelOcasion(l, ataco) {
     esperando: () => {
       el.querySelectorAll(".oc-op").forEach((b) => (b.disabled = true));
       el.classList.add("listo");
-      el.querySelector(".oc-esp").textContent = el.querySelector(".oc-op.on") ? "Esperando a tu rival…" : "Se eligió solo. Esperando a tu rival…";
+      el.querySelector(".oc-esp").innerHTML = cargandoHTML(el.querySelector(".oc-op.on") ? "Esperando a tu rival…" : "Se eligió solo. Esperando a tu rival…");
     },
     cerrar: () => { el.classList.add("fuera"); setTimeout(() => el.remove(), 250); },
   };

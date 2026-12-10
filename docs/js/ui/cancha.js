@@ -1,10 +1,10 @@
 // La cancha con el equipo, la banca y la pantalla de cambios.
-import { OBJETOS } from "../base.js?v=202612100322";
-import { nombreCorto, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612100322";
-import { artistaDe } from "../equipos.js?v=202612100322";
-import { pantalla } from "../rutas.js?v=202612100322";
-import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612100322";
-import { iconoObjeto, ITEM_SPRITE, regFicha, SIGLAS } from "./fichas.js?v=202612100322";
+import { OBJETOS } from "../base.js?v=202612101146";
+import { nombreCorto, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612101146";
+import { artistaDe } from "../equipos.js?v=202612101146";
+import { pantalla } from "../rutas.js?v=202612101146";
+import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612101146";
+import { iconoObjeto, ITEM_SPRITE, regFicha, SIGLAS } from "./fichas.js?v=202612101146";
 
 export const LINEAS_CANCHA = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
     <div class="l" style="left:calc(50% - 15%);width:30%;aspect-ratio:1;top:50%;transform:translateY(-50%);border-radius:50%"></div>
@@ -36,7 +36,7 @@ export const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div cla
 
 // Ventana con la formación para elegir capitán o hacer cambios (banca ↔ titulares).
 // modo "capitan" toca a un jugador y listo. modo "cambios" toca a uno de la banca y después su puesto, o al revés.
-export function editarEquipo(eq, modo = "cambios") {
+export function editarEquipo(eq, modo = "cambios", color = "var(--a)") {
   return new Promise((ok) => {
     const fondo = document.createElement("div");
     fondo.className = "modal-fondo";
@@ -49,13 +49,13 @@ export function editarEquipo(eq, modo = "cambios") {
       const otro = elegido();
       const slots = eq.casillas.map((c, i) => {
         const j = c.jug, r = ratingEn(j.p, c, j.perfil);
-        const puede = modo === "capitan" ? c.rol !== "POR" : sel?.slot == null || sel.slot === i;
+        const puede = modo === "capitan" || sel?.slot == null || sel.slot === i;
         // Con alguien de la banca elegido, cada puesto muestra cuánto rendiría ahí
         const num = modo === "cambios" && sel?.banca != null
           ? (() => { const r2 = ratingEn(otro.p, c, otro.perfil); return `<span class="num ${r2 >= 80 ? "alto" : ""}">${r2} ${dif(r2, r)}</span>`; })()
           : `<span class="num ${r >= 80 ? "alto" : ""}">${c.etq} ${r}</span>`;
         return `<button class="slot ed ${sel?.slot === i ? "sel" : ""} ${eq.capitan === i && modo === "capitan" ? "sel" : ""}" style="left:${c.x}%;bottom:${(8 + c.y * 0.84).toFixed(1)}%" data-slot="${i}" ${puede ? "" : "disabled"}>
-          ${img(j.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}<div class="base" style="background:var(--a)"></div>
+          ${img(j.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}<div class="base" style="background:${color}"></div>
           <span class="etq">${esc(nombreCorto(j.p))}</span>${num}</button>`;
       }).join("");
       const banca = modo === "cambios" ? `<div class="banca ed-banca">${eq.banca.map((b, i) => {

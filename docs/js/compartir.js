@@ -1,3 +1,4 @@
+import { cargandoHTML } from "./balls.js?v=202612101146";
 // Tarjeta para compartir: el once en la cancha del juego, con lo que rinde cada uno, la media del equipo y el trofeo si salió campeón.
 const SPR = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/";
 
@@ -98,7 +99,7 @@ export async function tarjetaEquipo(eq, { titulo, lineas = [], rating = null, tr
 export async function compartir(eq, { titulo, lineas, texto, rating = null, trofeo = "" }) {
   const o = document.createElement("div");
   o.className = "modal";
-  o.innerHTML = `<div class="carta comp-caja"><h3>Compartir</h3><p class="sub">Preparando la imagen...</p></div>`;
+  o.innerHTML = `<div class="carta comp-caja"><h3>Compartir</h3>${cargandoHTML("Preparando la imagen…")}</div>`;
   document.body.appendChild(o);
   o.onclick = (e) => { if (e.target === o) o.remove(); };
   const blob = await tarjetaEquipo(eq, { titulo, lineas, rating, trofeo });

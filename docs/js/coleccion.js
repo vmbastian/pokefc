@@ -1,5 +1,5 @@
 // Colección. Lo único que se acumula entre partidas; se guarda en este navegador y no da ventaja en la cancha.
-import { esGrosero } from "./filtro.js?v=202612100322";
+import { esGrosero } from "./filtro.js?v=202612101146";
 const CLAVE = "p11_coleccion";
 
 // Cada insignia es un guiño a un objeto de los juegos (el tercer valor es su sprite de PokéAPI)
@@ -66,8 +66,17 @@ export function fusionar(a, b) {
   c.shinies = [...(a.shinies || []), ...(b.shinies || []).filter((s) => !uids.has(s.uid))];
   c.insignias = { ...(b.insignias || {}) };
   for (const [k, v] of Object.entries(a.insignias || {})) if (!c.insignias[k] || v < c.insignias[k]) c.insignias[k] = v;
-  for (const k of ["partidos", "victorias", "goles", "copas", "mejorCopa"]) c[k] = Math.max(a[k] || 0, b[k] || 0);
+  for (const k of ["partidos", "victorias", "goles", "copas", "mejorCopa", "medallasCopa", "nivelCopa"]) c[k] = Math.max(a[k] || 0, b[k] || 0);
+  // Mejoras de la Copa roguelike. Se queda el nivel más alto de cada una.
+  c.mejorasCopa = { ...(b.mejorasCopa || {}) };
+  for (const [k, v] of Object.entries(a.mejorasCopa || {})) c.mejorasCopa[k] = Math.max(v, c.mejorasCopa[k] || 0);
+  c.megas = { ...(b.megas || {}), ...(a.megas || {}) };
+  c.megasSede = { ...(b.megasSede || {}), ...(a.megasSede || {}) };
+  c.copasSede = { ...(b.copasSede || {}) };
+  for (const [k, v] of Object.entries(a.copasSede || {})) c.copasSede[k] = Math.max(v, c.copasSede[k] || 0);
   c.copasDia = { ...(b.copasDia || {}), ...(a.copasDia || {}) };
+  // División de la Liga Bebé. Puede bajar, así que gana la temporada más reciente (no el máximo).
+  if (a.liga || b.liga) c.liga = (b.liga?.t || 0) > (a.liga?.t || 0) ? b.liga : a.liga;
   c.motes = { ...(b.motes || {}), ...(a.motes || {}) };
   return c;
 }

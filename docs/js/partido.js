@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612100322";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612100322";
-import { R, formato } from "./relato.js?v=202612100322";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612101146";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612101146";
+import { R, formato } from "./relato.js?v=202612101146";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -37,7 +37,7 @@ class Jug {
   get nombreForma() { return this.p.alt ? this.p.alt.n : ""; }
   at(k) {
     const base = this.forma && this.p.alt ? this.p.alt.a : this.p.a;
-    const v = (base[k] + bonoObj(this.obj, k) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
+    const v = (base[k] + bonoObj(this.obj, k, this.p, this.c?.rol) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
     return this.tocado ? v * 0.88 : v;
   }
   gastar() {

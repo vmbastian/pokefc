@@ -1,17 +1,19 @@
 // Armar equipo, draft, objetos y evoluciones. Lo comparten todos los modos.
-import { ajuste, ATRIB_ES, ATRIBUTOS, autoAsignar, baseFormacion, bonoObj, DESC_VARIANTE, FORMACIONES, OBJETOS, VARIANTES } from "../base.js?v=202612100322";
-import * as COL from "../coleccion.js?v=202612100322";
-import * as EST from "../estadisticas.js?v=202612100322";
+import {
+  ajuste, ATRIB_ES, ATRIBUTOS, autoAsignar, baseFormacion, bonoObj, DESC_VARIANTE, FORMACIONES, OBJETOS, puedeEvolucionar, VARIANTES
+} from "../base.js?v=202612101146";
+import * as COL from "../coleccion.js?v=202612101146";
+import * as EST from "../estadisticas.js?v=202612101146";
 import {
   aBanca, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, pie, ratingEn,
   TAM_BANCA
-} from "../draft.js?v=202612100322";
-import * as MUS from "../musica.js?v=202612100322";
-import { pantalla } from "../rutas.js?v=202612100322";
-import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612100322";
-import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612100322";
-import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612100322";
-import { guia } from "./guia.js?v=202612100322";
+} from "../draft.js?v=202612101146";
+import * as MUS from "../musica.js?v=202612101146";
+import { pantalla } from "../rutas.js?v=202612101146";
+import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612101146";
+import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612101146";
+import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612101146";
+import { guia } from "./guia.js?v=202612101146";
 
 // ---------- Armar equipo ----------
 // Encabezado de "arma tu equipo": la Copa del día lleva un calendario con la fecha
@@ -87,7 +89,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
       return `<div class="crono" id="crono" data-tok="${tok}">⏱ ${t}</div>`;
     };
     const iArq = casillaArquero(eq);
-    if (iArq >= 0 && !eq.casillas[iArq].jug) {
+    if (iArq >= 0 && !eq.casillas[iArq].jug && !eq.megaPrimero) {
       const nuevos = !eq.pendArq;
       const cands = eq.pendArq || ofertasArquero(POOL, eq, usados, rngDe);
       eq.pendArq = cands; guardar?.();
@@ -111,7 +113,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
     if (!eq.pend) EST.ofrecidos([eq.pend = nuevaOferta(POOL, eq, usados, rngDe)]);
     let oferta = eq.pend;
     guardar?.();
-    const listo = (solo = false) => { if (!solo) EST.elegido(oferta); delete eq.pend; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
+    const listo = (solo = false) => { if (!solo) EST.elegido(oferta); delete eq.pend; delete eq.megaPrimero; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
     const render = () => {
       const titular = libres(eq).length > 0;
       const botones = titular
@@ -150,8 +152,8 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
   });
 }
 
-export async function draftCompletoUI(eq, usados, rngDe, encabezado, guardar = null, limite = 0) {
-  while (!draftCompleto(eq)) await turnoDraft(eq, usados, rngDe, encabezado, guardar, limite);
+export async function draftCompletoUI(eq, usados, rngDe, encabezado, guardar = null, limite = 0, antes = null) {
+  while (!draftCompleto(eq)) { antes?.(); await turnoDraft(eq, usados, rngDe, encabezado, guardar, limite); }
 }
 
 // ---------- Objetos ----------
@@ -168,12 +170,12 @@ export function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
       if (de >= 0 && de !== i) eq.casillas[de].jug.obj = antes || null;   // si venía de otro jugador, intercambian
       c.jug.obj = o; selJug = i; selObj = null;
     };
-    const conBono = (p, o) => Object.fromEntries(ATRIBUTOS.map((k) => [k, Math.min(99, p.a[k] + bonoObj(o, k))]));
-    const rindeCon = (c, o) => Math.min(99, ratingEn(c.jug.p, c, c.jug.perfil) + (o ? ajuste(conBono(c.jug.p, o), c.rol) - ajuste(c.jug.p.a, c.rol) : 0));
+    const conBono = (p, o, rol) => Object.fromEntries(ATRIBUTOS.map((k) => [k, Math.min(99, p.a[k] + bonoObj(o, k, p, rol))]));
+    const rindeCon = (c, o) => Math.min(99, ratingEn(c.jug.p, c, c.jug.perfil) + (o ? ajuste(conBono(c.jug.p, o, c.rol), c.rol) - ajuste(c.jug.p.a, c.rol) : 0));
     const fichaJug = () => {
       const i = vista ? vista[0] : selJug, c = eq.casillas[i];
       if (!c?.jug) return `<p class="sub">Toca a un jugador para ver sus stats.</p>`;
-      const o = vista ? vista[1] : c.jug.obj, p = c.jug.p, a2 = conBono(p, o);
+      const o = vista ? vista[1] : c.jug.obj, p = c.jug.p, a2 = conBono(p, o, c.rol);
       const r0 = ratingEn(p, c, c.jug.perfil), r1 = rindeCon(c, o);
       const filas = ATRIBUTOS.map((k) => {
         const d = a2[k] - p.a[k];
@@ -188,7 +190,7 @@ export function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
     const render = () => {
       const slots = eq.casillas.map((c, i) => {
         const j = c.jug, o = j.obj, r = rindeCon(c, o);
-        const ideal = selObj && OBJETOS[selObj].ideal.includes(c.rol);
+        const ideal = selObj && OBJETOS[selObj].ideal.includes(c.rol) && (!OBJETOS[selObj].soloEvo || puedeEvolucionar(c.jug?.p));
         return `<button class="slot ed obj-slot ${selJug === i ? "sel" : ""} ${ideal ? "ideal" : ""}" style="left:${c.x}%;bottom:${(8 + c.y * 0.84).toFixed(1)}%" data-slot="${i}">
           ${img(j.p)}${o ? `<span class="obj-en" draggable="true" data-arr="${o}" title="${esc(OBJETOS[o].n)}">${iconoObjeto(o)}</span>` : ""}<div class="base" style="background:var(--a)"></div>
           <span class="etq">${esc(nombreCorto(j.p))}</span><span class="num ${r >= 80 ? "alto" : ""}">${c.etq} ${r}</span></button>`;

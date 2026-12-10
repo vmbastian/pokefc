@@ -1,31 +1,32 @@
 // Torneo LIVE online con salas (/live, /live/CODIGO).
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612100322";
-import { derivar } from "../azar.js?v=202612100322";
-import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS, PESOS } from "../base.js?v=202612100322";
-import * as COL from "../coleccion.js?v=202612100322";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612101146";
+import { cargandoHTML, esperaHTML } from "../balls.js?v=202612101146";
+import { derivar } from "../azar.js?v=202612101146";
+import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS, PESOS } from "../base.js?v=202612101146";
+import * as COL from "../coleccion.js?v=202612101146";
 import {
-  aBanca, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie,
-  ratingEn, revisarEvoluciones, TAM_BANCA, valoracion
-} from "../draft.js?v=202612100322";
-import * as NUBE from "../nube.js?v=202612100322";
-import { AVATARES } from "../avatares.js?v=202612100322";
-import { urlEntrenador } from "../equipos.js?v=202612100322";
-import { inicio } from "../paginas/inicio.js?v=202612100322";
-import { fijarRuta, pantalla } from "../rutas.js?v=202612100322";
-import { copiaEq, crucesRonda, fotoLlave, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202612100322";
-import { bancaHTML, canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202612100322";
+  aBanca, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer,
+  parientes, pie, pokesDe, ratingEn, revisarEvoluciones, TAM_BANCA, valoracion
+} from "../draft.js?v=202612101146";
+import * as NUBE from "../nube.js?v=202612101146";
+import { AVATARES } from "../avatares.js?v=202612101146";
+import { urlEntrenador } from "../equipos.js?v=202612101146";
+import { inicio } from "../paginas/inicio.js?v=202612101146";
+import { fijarRuta, pantalla } from "../rutas.js?v=202612101146";
+import { copiaEq, crucesRonda, fotoLlave, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202612101146";
+import { bancaHTML, canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202612101146";
 import {
   $, $$, colorValido, CONFIG, confirmar, detenerTorneo, esc, ESTADO, guardarConfig, img, miEntrenador, POOL, POR_ID
-} from "../ui/comun.js?v=202612100322";
-import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612100322";
-import { llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202612100322";
-import { verPartido } from "../ui/partido.js?v=202612100322";
-import { aplicarRecompensa, ENTRENO_RZ, FICHAJE_RZ, GLOBAL_RZ, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202612100322";
-import { fotoJugador, menuEntrar, nomJ } from "../ui/sesion.js?v=202612100322";
-import { compartirTexto } from "../ui/social.js?v=202612100322";
-import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202612100322";
-import { duelo } from "./duelo.js?v=202612100322";
-import { copaVivo } from "./vivo.js?v=202612100322";
+} from "../ui/comun.js?v=202612101146";
+import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612101146";
+import { llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202612101146";
+import { verPartido } from "../ui/partido.js?v=202612101146";
+import { aplicarRecompensa, ENTRENO_RZ, FICHAJE_RZ, GLOBAL_RZ, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202612101146";
+import { fotoJugador, menuEntrar, nomJ } from "../ui/sesion.js?v=202612101146";
+import { compartirTexto } from "../ui/social.js?v=202612101146";
+import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202612101146";
+import { duelo } from "./duelo.js?v=202612101146";
+import { copaVivo } from "./vivo.js?v=202612101146";
 
 // ---------- Torneo LIVE ----------
 // Salas abiertas a la vista, crear una (pública o con clave), entrar con código, o jugar en un mismo dispositivo
@@ -48,7 +49,7 @@ export function torneoLive() {
   const nube = NUBE.nubeActiva();
   pantalla(`<div class="tl-lobby"><div class="tl-cab"><h2>Torneo LIVE</h2><p class="sub">De 3 a 8 jugadores, cada uno desde su dispositivo. Con vidas o en llave.</p></div>
     <div class="tl-cols">
-      <div class="carta tl-abiertas"><h3>Salas abiertas</h3><div id="tl-lista" class="tl-salas"><p class="sub">${nube ? "Buscando salas…" : "El juego online no está disponible ahora."}</p></div></div>
+      <div class="carta tl-abiertas"><h3>Salas abiertas</h3><div id="tl-lista" class="tl-salas">${nube ? cargandoHTML("Buscando salas…") : `<p class="sub">El juego online no está disponible ahora.</p>`}</div></div>
       <div class="tl-acciones">
         <div class="carta"><h3>Crear sala</h3>
           <input type="text" id="tl-nombre" maxlength="40" placeholder="Nombre de la sala (opcional)">
@@ -174,7 +175,7 @@ function avanzarAutomatico(t, uid, r, eq0, res, lado) {
     for (const b of eq.banca) b.p = sube(b.p);
   } else {
     const usados = idsEquipo(eq);
-    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rr));
+    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rr, { excluir: parientes(POOL, pokesDe(eq)) }));
     const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
     // Reemplaza a quien más mejora con el fichaje. Si no mejora a nadie, no ficha.
     let mejor = null, gana = 0;
@@ -381,7 +382,7 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
         <p class="sub" style="margin:8px 0 0">${t.modo === "llave" ? "Eliminación directa. Cuartos y semis a ida y vuelta, la final a un partido." : `Todos parten con ${VIDAS} vidas. Perder quita vidas según la diferencia. Si quedan impares, uno juega contra la CPU.`}</p></div></div></div>
       ${soyAnf ? `<div class="fila tl-botones"><button class="btn acento" id="tl-empezar" ${puede ? "" : "disabled"}>Empezar el torneo</button>${n === 2 ? `<button class="btn acento" id="tl-duelo">Son dos. Jugar un duelo</button>` : ""}<button class="btn sec" id="tl-salir">Salir</button></div>
         <p class="sub">${n < 3 ? "Faltan jugadores. Se necesitan al menos 3." : t.modo === "llave" && !llaveOk ? "La llave necesita 4 u 8 jugadores." : "Cuando estén todos, empieza. Cada elección del draft tiene 30 segundos."}</p>`
-        : `<p class="sub">Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…</p><div class="fila tl-botones"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
+        : `${cargandoHTML(`Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…`)}<div class="fila tl-botones"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
     // Con dos personas no alcanza para un torneo: se pasan los dos a un duelo
     if ($("#tl-duelo")) $("#tl-duelo").onclick = async () => {
@@ -594,7 +595,7 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
       return calc.fin || calc.rondas.length > visto;
     }, () => {
       pantalla(`<div class="centrado tl-espera"><h2>${visto ? `Ronda ${visto + 1}` : "Draft"} · esperando</h2>
-        <p class="sub">${miDoc(visto + 1) ? "Tu equipo está listo." : "Esperando…"} ${visto ? "Cada uno elige su recompensa." : "Cada elección tiene 30 segundos."} Si alguien se va, sigue en automático.</p>
+        ${cargandoHTML(miDoc(visto + 1) ? "Tu equipo está listo. Esperando al resto…" : "Esperando…")}<p class="sub">${visto ? "Cada uno elige su recompensa." : "Cada elección tiene 30 segundos."} Si alguien se va, sigue en automático.</p>
         <div class="tl-paneles">${panelesEspera(calc)}</div>
         ${calc.jug.some((j) => j.eq) && visto ? (llave ? verLlave(calc.ll) : `<div class="carta" style="margin-top:14px">${tablaTorneo(calc.jug, llave, yoUid)}</div>`) : ""}
         <div class="fila" style="margin-top:14px">${botonSalir(calc)}</div></div>`);
@@ -639,10 +640,9 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
       await NUBE.marcarTorneo(codigo, { [`listos.${rk}.${yoUid}`]: true }).catch(() => {});
       await esperar(todosListos, () => {
         const faltan = jugando.filter((u) => !t.listos?.[rk]?.[u] && !autoAhora(t, u));
-        pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>¡Listo!</p>
-          <p class="sub">Los partidos parten todos juntos. Falta${faltan.length > 1 ? "n" : ""} ${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(", ")}.</p>
-          <p class="sub" style="font-size:13px">Quien no diga listo en 30 segundos entra igual.</p></div>
-          <div class="fila" style="margin-top:14px">${botonSalir(calc)}</div></div>`);
+        pantalla(esperaHTML({ titulo: ronda.nombre, texto: "¡Listo! Los partidos parten todos juntos.",
+          sub: [`Falta${faltan.length > 1 ? "n" : ""} ${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(", ")}.`, "Quien no diga listo en 30 segundos entra igual."],
+          botones: botonSalir(calc) }));
       });
     }
     // Los que miran un partido salen en la grada como hinchas neutrales, con su entrenador
@@ -656,8 +656,7 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
     } });
     if (!mio && mirar) {
       await esperar(todosListos, () => {
-        pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>Mirando ${esc(mirar.A.nombre)} vs ${esc(mirar.B.nombre)}</p>
-          <p class="sub">Los partidos parten cuando todos digan listo.</p></div></div>`);
+        pantalla(esperaHTML({ titulo: ronda.nombre, texto: `Mirando ${esc(mirar.A.nombre)} vs ${esc(mirar.B.nombre)}`, sub: "Los partidos parten cuando todos digan listo." }));
       });
       corte();
       const velAntes = CONFIG.velocidad;
@@ -705,10 +704,9 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
       inst.limpiar.push(() => clearTimeout(reloj));
       await esperar(() => tope || jugando.every((u) => t.listos?.[fk]?.[u] || autoAhora(t, u)), () => {
         const faltan = jugando.filter((u) => !t.listos?.[fk]?.[u] && !autoAhora(t, u));
-        pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>Esperando que terminen los partidos</p>
-          <p class="sub">Los resultados se ven cuando todos terminen de jugar.</p>
-          <p class="sub tl-faltan">Siguen jugando<br>${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(" · ")}</p></div>
-          <div class="fila" style="margin-top:14px"><button class="btn acento" id="tl-ver-ya">Ver resultados ya</button>${botonSalir(calc)}</div></div>`);
+        pantalla(esperaHTML({ titulo: ronda.nombre, texto: "Esperando que terminen los partidos",
+          sub: ["Los resultados se ven cuando todos terminen de jugar.", `<p class="sub tl-faltan">Siguen jugando<br>${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(" · ")}</p>`],
+          botones: `<button class="btn acento" id="tl-ver-ya">Ver resultados ya</button>${botonSalir(calc)}` }));
         $("#tl-ver-ya").onclick = () => { tope = true; avisar?.(); };
       });
       clearTimeout(reloj);
