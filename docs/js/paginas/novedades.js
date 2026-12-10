@@ -1,8 +1,8 @@
 // Novedades (/news).
-import { NOVEDADES } from "../novedades.js?v=1";
-import { pantalla } from "../rutas.js?v=1";
-import { $, $$, CONFIG, esc, guardarConfig, img, POR_ID } from "../ui/comun.js?v=1";
-import { inicio } from "./inicio.js?v=1";
+import { NOVEDADES } from "../novedades.js?v=202612100322";
+import { pantalla } from "../rutas.js?v=202612100322";
+import { $, $$, CONFIG, esc, guardarConfig, img, POR_ID } from "../ui/comun.js?v=202612100322";
+import { inicio } from "./inicio.js?v=202612100322";
 
 // ---------- Novedades (changelog) ----------
 // Secciones según los botones del inicio, con el mismo sprite

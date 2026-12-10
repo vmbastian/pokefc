@@ -53,7 +53,12 @@ Es un sitio estático en JavaScript con módulos, sin frameworks ni paso de comp
 docs/                       todo lo que se publica en pokefc.com
   index.html                la página (barra superior y tema claro u oscuro)
   estilo.css                todo el diseño
-  js/app.js                 pantallas, router, draft y modos de juego
+  js/app.js                 arranque (carga datos, abre la ruta y la cuenta)
+  js/rutas.js               rutas y pantalla. Cada modo se baja recién al entrar
+  js/ui/                    piezas que comparten todos los modos (partido, draft, cancha, fichas, llave, recompensas, tablas)
+  js/modos/                 un archivo por modo (amistoso, duelo, ranked, copa, liga, live, vivo, amigos)
+  js/paginas/               lo que no es partido (inicio, colección, ajustes, cuenta, novedades, stats, créditos)
+  js/torneo.js              reglas de torneo sin pantallas (cruces, vidas, llave, rival CPU)
   js/partido.js             motor del partido, determinista a partir de una semilla
   js/draft.js               ofertas del draft y evoluciones
   js/nube.js                Firebase (cuentas, duelos, cola, Torneo LIVE, Copa del día)

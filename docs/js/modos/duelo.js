@@ -1,18 +1,18 @@
 // Duelo online con sala (/duel, /room/CODIGO) y rival al azar (/random).
-import { derivar } from "../azar.js?v=1";
-import * as COL from "../coleccion.js?v=1";
-import { libres, nuevoEquipo } from "../draft.js?v=1";
-import { simular } from "../partido.js?v=1";
-import * as NUBE from "../nube.js?v=1";
-import { BALON_SVG, inicio } from "../paginas/inicio.js?v=1";
-import { fijarRuta, ir, pantalla } from "../rutas.js?v=1";
-import { $, $$, CONFIG, esc, ESTADO, guardarConfig, miEntrenador } from "../ui/comun.js?v=1";
-import { armarEquipo, draftCompletoUI, registrarPartido } from "../ui/draft.js?v=1";
-import { prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=1";
-import { menuEntrar } from "../ui/sesion.js?v=1";
-import { enlaceX } from "../ui/social.js?v=1";
-import { aplicarTema } from "../ui/tema.js?v=1";
-import { cartelOcasion, eleccionesDe, finRanked, guardarPendienteRanked, huella, SEG_OCASION } from "./ranked.js?v=1";
+import { derivar } from "../azar.js?v=202612100322";
+import * as COL from "../coleccion.js?v=202612100322";
+import { libres, nuevoEquipo } from "../draft.js?v=202612100322";
+import { simular } from "../partido.js?v=202612100322";
+import * as NUBE from "../nube.js?v=202612100322";
+import { BALON_SVG, inicio } from "../paginas/inicio.js?v=202612100322";
+import { fijarRuta, ir, pantalla } from "../rutas.js?v=202612100322";
+import { $, $$, CONFIG, esc, ESTADO, guardarConfig, miEntrenador } from "../ui/comun.js?v=202612100322";
+import { armarEquipo, draftCompletoUI, registrarPartido } from "../ui/draft.js?v=202612100322";
+import { prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612100322";
+import { menuEntrar } from "../ui/sesion.js?v=202612100322";
+import { enlaceX } from "../ui/social.js?v=202612100322";
+import { aplicarTema } from "../ui/tema.js?v=202612100322";
+import { cartelOcasion, eleccionesDe, finRanked, guardarPendienteRanked, huella, SEG_OCASION } from "./ranked.js?v=202612100322";
 
 // ---------- Duelo online ----------
 export async function duelo(codigoInicial = null) {

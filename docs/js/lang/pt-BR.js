@@ -4,6 +4,9 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Carga por ruta
+  "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "O site abre mais rápido. Cada modo carrega só quando você entra nele.",
+  "No se pudo cargar esta parte del juego. Revisa tu conexión y recarga la página.": "Não foi possível carregar esta parte do jogo. Verifique sua conexão e recarregue a página.",
   "Semifinalista": "Semifinalista", "Finalista": "Finalista", "🏆 Campeón": "🏆 Campeão",
   // Nombre de color (Discord)
   "💬 Nombre de color": "💬 Nome colorido", "Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.": "Recompensa por estar no Discord do Poké FC. Seu nome aparece nesta cor no Torneio LIVE e nos rankings.", "Revisando…": "Verificando…", "✓ Listo. Así te ven los demás.": "✓ Pronto. É assim que os outros te veem.", "Volviste al color normal.": "Voltou à cor normal.", "Primero entra al Discord de Poké FC.": "Primeiro entre no Discord do Poké FC.", "Entra al Discord desde aquí para que reconozcamos tu cuenta.": "Entre no Discord por aqui para reconhecermos sua conta.", "Entrar al Discord": "Entrar no Discord", ". Después vuelve y elige tu color.": ". Depois volte e escolha sua cor.", "No se pudo guardar el color. Inténtalo de nuevo.": "Não foi possível salvar a cor. Tente de novo.", "Miembro del Discord": "Membro do Discord", "Sin color": "Sem cor", "Creador de Poké FC": "Criador do Poké FC", "Árbitro de Poké FC": "Árbitro do Poké FC",

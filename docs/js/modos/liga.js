@@ -1,18 +1,18 @@
 // Liga Bebé (/baby).
-import * as GUARDADO from "../guardado.js?v=1";
-import { Azar, derivar } from "../azar.js?v=1";
-import * as COL from "../coleccion.js?v=1";
-import { nuevoEquipo, revisarEvoluciones } from "../draft.js?v=1";
-import { simular } from "../partido.js?v=1";
-import { REGIONES, sortearClubes } from "../equipos.js?v=1";
-import { inicio } from "../paginas/inicio.js?v=1";
-import { pantalla } from "../rutas.js?v=1";
-import { sumarEst } from "../torneo.js?v=1";
-import { bancaHTML, canchaHTML } from "../ui/cancha.js?v=1";
-import { $, BUSQUEDA, equipoClub, esc, ESTADO, img, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=1";
-import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=1";
-import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=1";
-import { estadisticasHTML } from "../ui/tablas.js?v=1";
+import * as GUARDADO from "../guardado.js?v=202612100322";
+import { Azar, derivar } from "../azar.js?v=202612100322";
+import * as COL from "../coleccion.js?v=202612100322";
+import { nuevoEquipo, revisarEvoluciones } from "../draft.js?v=202612100322";
+import { simular } from "../partido.js?v=202612100322";
+import { REGIONES, sortearClubes } from "../equipos.js?v=202612100322";
+import { inicio } from "../paginas/inicio.js?v=202612100322";
+import { pantalla } from "../rutas.js?v=202612100322";
+import { sumarEst } from "../torneo.js?v=202612100322";
+import { bancaHTML, canchaHTML } from "../ui/cancha.js?v=202612100322";
+import { $, BUSQUEDA, equipoClub, esc, ESTADO, img, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612100322";
+import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612100322";
+import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612100322";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612100322";
 
 // ---------- Liga Bebé ----------
 // Todos contra todos, ida y vuelta. Con un número impar de equipos, uno descansa cada fecha.

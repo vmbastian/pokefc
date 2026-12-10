@@ -1,8 +1,8 @@
 // Llave del Torneo LIVE dibujada y su sorteo animado.
-import { trofeoSVG } from "../trofeos.js?v=1";
-import { pantalla } from "../rutas.js?v=1";
-import { ETAPAS_LLAVE, nuevaLlave } from "../torneo.js?v=1";
-import { $, $$, esc } from "./comun.js?v=1";
+import { trofeoSVG } from "../trofeos.js?v=202612100322";
+import { pantalla } from "../rutas.js?v=202612100322";
+import { ETAPAS_LLAVE, nuevaLlave } from "../torneo.js?v=202612100322";
+import { $, $$, esc } from "./comun.js?v=202612100322";
 
 export const marcadorRes = (res) => `${res.goles[0]} - ${res.goles[1]}${res.penales ? ` <small>(pen. ${res.penales[0]}-${res.penales[1]})</small>` : ""}${res.global ? ` <small>· global ${res.global[0]}-${res.global[1]}</small>` : ""}`;
 // Texto bajo el partido para quien jugó (o para los dos en un mismo dispositivo)

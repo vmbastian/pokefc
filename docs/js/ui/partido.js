@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=1";
-import { esEevee, TIPOS_ES } from "../base.js?v=1";
-import * as COL from "../coleccion.js?v=1";
-import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=1";
-import { filtrar } from "../partido.js?v=1";
-import * as MUS from "../musica.js?v=1";
-import { procedencia } from "../equipos.js?v=1";
-import { emocionNota, retrato } from "../retratos.js?v=1";
-import { inicio } from "../paginas/inicio.js?v=1";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=1";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=1";
-import { ir, pantalla } from "../rutas.js?v=1";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=1";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=1";
-import { botonAyuda, regFicha } from "./fichas.js?v=1";
-import { guia } from "./guia.js?v=1";
-import { nomJ } from "./sesion.js?v=1";
-import { soloEntrenador } from "./social.js?v=1";
+import { cargando } from "../balls.js?v=202612100322";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612100322";
+import * as COL from "../coleccion.js?v=202612100322";
+import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612100322";
+import { filtrar } from "../partido.js?v=202612100322";
+import * as MUS from "../musica.js?v=202612100322";
+import { procedencia } from "../equipos.js?v=202612100322";
+import { emocionNota, retrato } from "../retratos.js?v=202612100322";
+import { inicio } from "../paginas/inicio.js?v=202612100322";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612100322";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612100322";
+import { ir, pantalla } from "../rutas.js?v=202612100322";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612100322";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612100322";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612100322";
+import { guia } from "./guia.js?v=202612100322";
+import { nomJ } from "./sesion.js?v=202612100322";
+import { soloEntrenador } from "./social.js?v=202612100322";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)

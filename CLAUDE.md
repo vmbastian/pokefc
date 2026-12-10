@@ -25,7 +25,11 @@ Vanilla JS con módulos ES, sin build. GitHub Pages con dominio propio.
 Todo lo que se publica vive en **`docs/`** (GitHub Pages publica desde esa carpeta). Las rutas de abajo son dentro de `docs/`. En la raíz quedan solo `docs/`, `firebase/`, `worker/`, `tools/` y los README.
 
 - `index.html` · barra superior, script inline del tema (pone `html.oscuro` y `data-tema`).
-- `js/app.js` · casi todo. Router (`PAGINAS`, `ir()`, `abrirRuta`, `fijarRuta`), pantallas, draft UI, `verPartido` (animación, relato en cascada, paneles con notas y nota promedio por equipo), modos de juego.
+- `js/app.js` · solo el arranque. `js/rutas.js` · router (`PAGINAS`, `ir()`, `abrirRuta`, `fijarRuta`, `pantalla`). Los modos y páginas se cargan con `modulo("modos/x.js")` al entrar a su ruta.
+- `js/ui/` · piezas comunes. `comun.js` (CONFIG, POOL, `ESTADO` con enJuego, modoActual, temaRanked, torneoVigente, guia), `partido.js` (`verPartido`, animación, relato, paneles), `draft.js`, `cancha.js`, `fichas.js`, `llave.js`, `recompensas.js`, `tablas.js`, `sesion.js`, `social.js`, `cabecera.js`, `tema.js`, `guia.js`.
+- `js/modos/` · un archivo por modo. `js/paginas/` · inicio, colección, ajustes, cuenta, novedades, stats, créditos.
+- `js/torneo.js` · reglas de torneo sin pantallas. `crucesRonda` y `jugarCruce` los usan el LIVE online (`calcularTorneo` en `modos/live.js`) y el de un dispositivo (`modos/vivo.js`). Un modo nuevo con rondas parte de ahí.
+- El estado que se cambia desde varios archivos va en `ESTADO` (un import no se puede reasignar). Los imports internos llevan `?v=` y `tools/version.py` los actualiza en todas las subcarpetas.
 - `js/partido.js` · motor del partido (`simular`). **Determinista** con `derivar(semilla, ...)`. Duelos y Torneo LIVE dependen de que todos los dispositivos calculen lo mismo. No meter `Math.random` en el motor.
 - `js/draft.js` · ofertas, evoluciones (`revisarEvoluciones`, `evolucionarA`, `BONO_CANTERA=4`), lluvia de Eevees.
 - `js/nube.js` · Firebase (auth, salas de duelo, cola al azar, Torneo LIVE, copa del día).
