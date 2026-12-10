@@ -13,6 +13,10 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Hatenna, Hattrem y Hatterene quedan como Enganche y suben en pase, regate y tiro. Hatterene ya rinde como un 87 en su puesto."],
+      ["pokemon", "Torterra es más defensa central y menos delantero. Sube en defensa y baja en tiro."],
+      ["pokemon", "Yveltal juega de volante hacia arriba. Rinde bastante menos atrás y un poco más en ataque."],
+      ["pokemon", "Igglybuff, Jigglypuff, Wigglytuff, Happiny, Chansey y Blissey ahora son defensas centrales decentes (y siguen sirviendo de arquero)."],
     ],
   },
   {
