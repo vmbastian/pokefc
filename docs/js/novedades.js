@@ -14,8 +14,7 @@ export const NOVEDADES = [
     version: "", fecha: "", titulo: "",
     cambios: [
       ["copas", "La Copa roguelike ahora se llama Copas. Hay 10 copas con sede, 5 en Sudamérica y 5 en Europa. Cada una tiene su propio trofeo y se abre al ser campeón de la anterior. Las más lejanas traen rivales más fuertes."],
-      ["copas", "Cada copa te da Medallas de Copa. Gástalas en el Centro de entrenamiento en mejoras que duran para siempre. Más cambios en el draft, pretemporada, mochila con objeto, más recompensas y el Mineral Evolutivo."],
-      ["pokemon", "Nuevo objeto Mineral Evolutivo. Da +8 en defensa, físico y arco a quien todavía puede evolucionar. Se desbloquea en el Centro de entrenamiento de las Copas."],
+      ["copas", "Cada copa te da Medallas de Copa. Gástalas en el Centro de entrenamiento en mejoras que duran para siempre. Más cambios en el draft, pretemporada, mochila con objeto, más recompensas y partir cada copa con el Mineral Evolutivo."],
       ["copas", "Liga Bebé. Cuando juegas de visita ya puedes hacer cambios, elegir capitán y cambiar el nombre del equipo."],
       ["general", "El arquero ya no puede ser capitán en ningún modo."],
     ],

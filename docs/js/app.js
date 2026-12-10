@@ -1,24 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100326";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100326";
-import * as GUARDADO from "./guardado.js?v=202612100326";
-import { esGrosero } from "./filtro.js?v=202612100326";
-import { NOVEDADES } from "./novedades.js?v=202612100326";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100326";
-import { Azar, derivar } from "./azar.js?v=202612100326";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100359";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100359";
+import * as GUARDADO from "./guardado.js?v=202612100359";
+import { esGrosero } from "./filtro.js?v=202612100359";
+import { NOVEDADES } from "./novedades.js?v=202612100359";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100359";
+import { Azar, derivar } from "./azar.js?v=202612100359";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny, OBJ_SORTEO } from "./base.js?v=202612100326";
-import * as COL from "./coleccion.js?v=202612100326";
-import * as EST from "./estadisticas.js?v=202612100326";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612100359";
+import * as COL from "./coleccion.js?v=202612100359";
+import * as EST from "./estadisticas.js?v=202612100359";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100326";
-import { OC, filtrar, simular } from "./partido.js?v=202612100326";
-import * as NUBE from "./nube.js?v=202612100326";
-import { compartir } from "./compartir.js?v=202612100326";
-import { AVATARES } from "./avatares.js?v=202612100326";
-import * as MUS from "./musica.js?v=202612100326";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100326";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100326";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100359";
+import { OC, filtrar, simular } from "./partido.js?v=202612100359";
+import * as NUBE from "./nube.js?v=202612100359";
+import { compartir } from "./compartir.js?v=202612100359";
+import { AVATARES } from "./avatares.js?v=202612100359";
+import * as MUS from "./musica.js?v=202612100359";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100359";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100359";
 
 const app = document.getElementById("app");
 
@@ -1881,12 +1881,12 @@ const ENTRENO = 3;
 // Recompensas con rareza: común 50, rara 30, épica 10 (en peso)
 const RAREZA = { comun: ["Común", "#8a948c"], raro: ["Rara", "#2f7de1"], epico: ["Épica", "#9b4dde"] };
 const RAREZA_OBJ = { restos: "comun", chaleco_asalto: "comun", cinta_fuerte: "comun", baya_zidra: "comun", panuelo_eleccion: "comun", gafas_eleccion: "comun",
-  cinta_eleccion: "raro", vidasfera: "raro", lupa: "raro", garra_rapida: "raro", casco_dentado: "raro",
+  cinta_eleccion: "raro", vidasfera: "raro", lupa: "raro", garra_rapida: "raro", casco_dentado: "raro", mineral_evolutivo: "raro",
   banda_focus: "epico", polvo_brillo: "epico", cinturon_experto: "epico" };
 // Íconos de objetos (sprites de PokéAPI)
 const ITEM_SPRITE = { restos: "leftovers", cinta_eleccion: "choice-band", gafas_eleccion: "choice-specs", panuelo_eleccion: "choice-scarf",
   vidasfera: "life-orb", chaleco_asalto: "assault-vest", banda_focus: "focus-sash", lupa: "wide-lens", polvo_brillo: "bright-powder",
-  casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band", eviolita: "eviolite" };
+  casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band", mineral_evolutivo: "eviolite" };
 const iconoObjeto = (o, clase = "") => `<img class="item-ico${clase ? " " + clase : ""}" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${ITEM_SPRITE[o]}.png" alt="">`;
 const ICONO = {
   entreno: `<span class="rec-ico">🏋️</span>`,
@@ -1895,7 +1895,7 @@ const ICONO = {
 };
 
 function opcionesRecompensa(rng, inventario, cuantas = 3) {
-  const sinUsar = OBJ_SORTEO.filter((o) => !inventario.includes(o));
+  const sinUsar = Object.keys(OBJETOS).filter((o) => !inventario.includes(o));
   const ops = [];
   for (let intento = 0; ops.length < cuantas && intento < 40; intento++) {
     const rz = rng.choices(["comun", "raro", "epico"], [50, 30, 10]);
@@ -2027,7 +2027,7 @@ const MEJORAS_COPA = {
   pretemporada: { n: "Pretemporada", ico: "💪", costos: [6, 10], d: (k) => `+${k} a todos los atributos del plantel al terminar el draft.` },
   mochila: { n: "Mochila", ico: "🎒", costos: [4, 8], d: (k) => (k === 1 ? "Partes la copa con un objeto común." : "Partes la copa con un objeto raro.") },
   opciones: { n: "Más recompensas", ico: "🎁", costos: [6], d: () => "Después de cada victoria eliges entre 4 recompensas, no 3." },
-  eviolita: { n: "Mineral Evolutivo", obj: "eviolita", costos: [5], d: () => "Partes con este objeto. +8 defensa, físico y arco a quien todavía puede evolucionar." },
+  eviolita: { n: "Mineral Evolutivo", obj: "mineral_evolutivo", costos: [5], d: () => "Partes cada copa con este objeto. +8 defensa, +6 físico y +4 arquero a quien todavía puede evolucionar." },
 };
 // Copas con sede. Cada una es un nivel. Se abren en orden al salir campeón de la anterior.
 const SEDES = [
@@ -2096,8 +2096,8 @@ function centroCopa(col) {
 async function empezarConMejoras(eq, rng) {
   const m = eq.mejoras || {}, inv = [];
   if (m.pretemporada) subirPlantel(eq, m.pretemporada);
-  if (m.mochila) inv.push(rng.choice(OBJ_SORTEO.filter((o) => RAREZA_OBJ[o] === (m.mochila >= 2 ? "raro" : "comun"))));
-  if (m.eviolita) inv.push("eviolita");
+  if (m.mochila) inv.push(rng.choice(Object.keys(OBJETOS).filter((o) => o !== "mineral_evolutivo" && RAREZA_OBJ[o] === (m.mochila >= 2 ? "raro" : "comun"))));
+  if (m.eviolita) inv.push("mineral_evolutivo");
   if (inv.length) await asignarObjetos(eq, inv, "Tus objetos de partida");
   return inv;
 }
@@ -2204,7 +2204,7 @@ async function copa(delDia = false, rean = null) {
     const rival = equipoClub(rivales[n - 1], rr, delDia ? new Set() : new Set(usados), calidad);
     const nivel = delDia ? 1 : eq.nivel || 1;
     if (nivel > 1) subirPlantel(rival, nivel - 1);   // en niveles altos los rivales vienen más entrenados
-    autoAsignar(rival, rr.sample(OBJ_SORTEO, Math.min(OBJ_SORTEO.length, nObj + nivel - 1)));
+    autoAsignar(rival, rr.sample(Object.keys(OBJETOS), Math.min(Object.keys(OBJETOS).length, nObj + nivel - 1)));
     if (!yaJugado) await prePartido(eq, rival, { titulo: `${ronda} · Copa${delDia ? " del día" : ""}`, extra: insigniasHTML(nuevas),
       onObjetos: inventario.length ? () => asignarObjetos(eq, inventario) : null, cambios: true });
     const previo = { eq: GUARDADO.clonar(eq), huboPenales, rondaFinal, difTotal, resultadosLlave: GUARDADO.clonar(resultadosLlave) };
@@ -2909,7 +2909,7 @@ async function copaVivo() {
       } else {
         const f = equipoClub(sortearClubes(rng, 1)[0], rng, new Set(), 1 + Math.min(2, Math.floor(ronda / 3)));
         f.nombre += " (CPU)";
-        autoAsignar(f, rng.sample(OBJ_SORTEO, Math.min(14, ronda)));
+        autoAsignar(f, rng.sample(Object.keys(OBJETOS), Math.min(14, ronda)));
         cruces.push([vivos[vivos.length - 1], { eq: f, cpu: true }]);
       }
     }
@@ -3248,7 +3248,7 @@ function calcularTorneo(t, docs, hasta) {
       } else {
         const f = equipoClub(sortearClubes(rc, 1)[0], rc, new Set(), 1 + Math.min(2, Math.floor(r / 3)));
         f.nombre += " (CPU)";
-        autoAsignar(f, rc.sample(OBJ_SORTEO, Math.min(14, r)));
+        autoAsignar(f, rc.sample(Object.keys(OBJETOS), Math.min(14, r)));
         cruces.push([vivos[vivos.length - 1], { uid: null, cpu: true, nombre: f.nombre, eq: f, vidas: 1 }]);
       }
       sinRival = vivos[vivos.length - 1].uid;
@@ -4678,7 +4678,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100326").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100359").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
