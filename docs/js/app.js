@@ -1,24 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100412";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100412";
-import * as GUARDADO from "./guardado.js?v=202612100412";
-import { esGrosero } from "./filtro.js?v=202612100412";
-import { NOVEDADES } from "./novedades.js?v=202612100412";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100412";
-import { Azar, derivar } from "./azar.js?v=202612100412";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100415";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100415";
+import * as GUARDADO from "./guardado.js?v=202612100415";
+import { esGrosero } from "./filtro.js?v=202612100415";
+import { NOVEDADES } from "./novedades.js?v=202612100415";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100415";
+import { Azar, derivar } from "./azar.js?v=202612100415";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612100412";
-import * as COL from "./coleccion.js?v=202612100412";
-import * as EST from "./estadisticas.js?v=202612100412";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612100415";
+import * as COL from "./coleccion.js?v=202612100415";
+import * as EST from "./estadisticas.js?v=202612100415";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100412";
-import { OC, filtrar, simular } from "./partido.js?v=202612100412";
-import * as NUBE from "./nube.js?v=202612100412";
-import { compartir } from "./compartir.js?v=202612100412";
-import { AVATARES } from "./avatares.js?v=202612100412";
-import * as MUS from "./musica.js?v=202612100412";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100412";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100412";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, parientes, pie, pokesDe, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100415";
+import { OC, filtrar, simular } from "./partido.js?v=202612100415";
+import * as NUBE from "./nube.js?v=202612100415";
+import { compartir } from "./compartir.js?v=202612100415";
+import { AVATARES } from "./avatares.js?v=202612100415";
+import * as MUS from "./musica.js?v=202612100415";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100415";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100415";
 
 const app = document.getElementById("app");
 
@@ -1958,7 +1958,7 @@ async function aplicarRecompensa(rec, eq, inventario, usados, rng) {
     for (const b of eq.banca) b.p = sube(b.p);
   } else {
     // Mejor de N ofertas según la rareza
-    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng));
+    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng, { excluir: parientes(POOL, pokesDe(eq)) }));
     const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
     const sel = await elegirJugador(eq, "Fichaje", { banca: true, cancelar: "No fichar", nuevo: p,
       extra: `<p class="sub">Llega este Pokémon al club. Elige a quién reemplaza.</p><div style="max-width:520px;margin-bottom:12px">${fichaHTML(p)}</div>` });
@@ -3040,7 +3040,7 @@ function avanzarAutomatico(t, uid, r, eq0, res, lado) {
     for (const b of eq.banca) b.p = sube(b.p);
   } else {
     const usados = idsEquipo(eq);
-    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rr));
+    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rr, { excluir: parientes(POOL, pokesDe(eq)) }));
     const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
     // Reemplaza a quien más mejora con el fichaje. Si no mejora a nadie, no ficha.
     let mejor = null, gana = 0;
@@ -4564,7 +4564,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100412").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100415").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
