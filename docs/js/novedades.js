@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.4", fecha: "2026-12-10", hora: "08:44:34", titulo: "Copas, Pokémon y más",
+    cambios: [
       ["copas", "Liga Bebé con divisiones. Partes en Tercera y los 2 primeros suben, los 2 últimos bajan. En Primera los rivales eligen mejor y vienen más entrenados. Tu división queda guardada de una temporada a otra."],
       ["copas", "La Liga Bebé ahora da Medallas de Copa para el Centro de entrenamiento. Más si ganas partidos, sales campeón o subes, y valen más en las divisiones altas."],
       ["copas", "En la Liga Bebé los bebés ya no evolucionan solo por sumar partidos. Ahora tienen que ganárselo con nota 7 o siendo la figura del partido."],

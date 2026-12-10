@@ -1,4 +1,4 @@
-import { cargandoHTML } from "./balls.js?v=202612100257";
+import { cargandoHTML } from "./balls.js?v=202612101144";
 // Tarjeta para compartir: el once en la cancha del juego, con lo que rinde cada uno, la media del equipo y el trofeo si salió campeón.
 const SPR = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/";
 
