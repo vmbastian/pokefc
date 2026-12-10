@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Todas las pantallas de espera y carga se ven iguales. Una ball que bota y gira, centrada y legible en modo claro y oscuro. Salas de duelo, rival al azar, Ranked, Torneo LIVE, rankings y estadísticas."],
     ],
   },
   {

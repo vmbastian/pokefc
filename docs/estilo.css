@@ -458,6 +458,27 @@ a.btn{text-decoration:none;display:inline-block}
 @keyframes bota{0%,10%,30%,50%,100%{transform:translateY(0)}20%{transform:translateY(-28px)}40%{transform:translateY(-12px)}}
 @keyframes polvo{0%,8%{opacity:0;transform:scale(.4)}12%{opacity:.8}32%,100%{opacity:0;transform:scale(1.8) translateX(-22px)}}
 @keyframes brilla{0%,76%{opacity:0;transform:translate(-50%,0) scale(.5)}84%{opacity:1;transform:translate(-50%,-10px) scale(1.2)}96%,100%{opacity:0;transform:translate(-50%,-18px)}}
+/* Pantallas de espera (esperaHTML y cargandoHTML en balls.js). Un solo estilo para todo el sitio. */
+.espera .espera-c{display:flex;flex-direction:column;align-items:center;text-align:center;box-sizing:border-box;width:min(480px,calc(100vw - 32px));margin:12px auto 0;padding:24px 22px 20px}
+.espera .espera-c .sub{margin:4px 0 0;max-width:420px}
+.espera .espera-c .codigo-sala{margin:4px 0 10px}
+.espera .espera-c .fila{justify-content:center}
+.espera-ball{position:relative;width:64px;height:82px;margin:10px auto 6px}
+.espera-ball .ball-gira{position:absolute;left:0;top:0;width:64px;height:64px;animation:esp-bota .9s cubic-bezier(.45,0,.55,1) infinite alternate}
+.espera-sombra{position:absolute;left:12px;right:12px;bottom:2px;height:8px;border-radius:50%;background:var(--tinta);opacity:.14;animation:esp-sombra .9s cubic-bezier(.45,0,.55,1) infinite alternate}
+.ball-gira{display:inline-block;line-height:0}.ball-gira .ball{width:100%;height:100%;display:block;filter:drop-shadow(0 0 1.5px color-mix(in srgb,var(--tinta) 40%,transparent))}
+.ball-gira .ball-g{transform-origin:92px 70px;animation:esp-gira 1.1s linear infinite}
+.espera-t{margin:6px 0 0;font-weight:700;font-size:18px;color:var(--tinta)}
+.espera-botones{margin-top:16px;justify-content:center}
+.cargando-mini{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 0;color:var(--suave);font-size:15px}
+.cargando-mini .ball-gira{width:24px;height:24px;flex:none}
+.espera-reloj{font-variant-numeric:tabular-nums;color:var(--suave);font-weight:600;margin-left:4px}
+.oc-esp .cargando-mini{padding:0;color:inherit;font-size:inherit;gap:8px}.oc-esp .cargando-mini .ball-gira{width:18px;height:18px}
+.tl-espera .cargando-mini{padding:2px 0 6px;font-weight:600;color:var(--tinta)}
+@keyframes esp-gira{to{transform:rotate(360deg)}}
+@keyframes esp-bota{from{transform:translateY(16px)}to{transform:translateY(0)}}
+@keyframes esp-sombra{from{transform:scaleX(1);opacity:.2}to{transform:scaleX(.6);opacity:.08}}
+@media (prefers-reduced-motion:reduce){.ball-gira .ball-g,.espera-ball .ball-gira,.espera-sombra{animation-duration:3s}}
 .top .marca{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
 .top .logo-pfc{font-size:34px;margin:0}
 .top .logo-pfc span{text-shadow:2.5px 0px 0 #2a2a2a,-2.5px 0px 0 #2a2a2a,0px 2.5px 0 #2a2a2a,0px -2.5px 0 #2a2a2a,2.5px 2.5px 0 #2a2a2a,-2.5px 2.5px 0 #2a2a2a,2.5px -2.5px 0 #2a2a2a,-2.5px -2.5px 0 #2a2a2a,1.25px 2.5px 0 #2a2a2a,-1.25px 2.5px 0 #2a2a2a,2.5px 1.25px 0 #2a2a2a,-2.5px 1.25px 0 #2a2a2a,1.25px -2.5px 0 #2a2a2a,-1.25px -2.5px 0 #2a2a2a,2.5px -1.25px 0 #2a2a2a,-2.5px -1.25px 0 #2a2a2a,2.5px 4px 0 #2a2a2a;letter-spacing:1.5px}
@@ -631,8 +652,6 @@ body.en-inicio .pie a{color:#fff}
 .crono{position:sticky;top:64px;z-index:20;float:right;margin:0 0 8px 12px;padding:6px 14px;border-radius:999px;background:#1b2a20;color:#fff;font-family:var(--titulo);font-size:22px}
 .crono.urge{background:#e3350d;animation:latido .5s ease-in-out infinite alternate}
 @keyframes latido{to{transform:scale(1.08)}}
-.cola{text-align:center}.cola .balon-cola{width:70px;height:70px;margin:6px auto}
-.balon-cola .gira{transform-box:view-box;transform-origin:50px 46px;animation:girar 1.2s linear infinite}   /* gira solo el balón, la sombra queda quieta */
 @keyframes girar{to{transform:rotate(360deg)}}
 .gen-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0}
 .gen-tab{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:0;border-radius:12px;background:var(--carta);box-shadow:0 0 0 1px var(--linea);cursor:pointer;line-height:1.2}

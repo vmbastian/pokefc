@@ -91,6 +91,7 @@ export const TEXTOS = {
   "Descargar imagen": "Download image", "Publicar en X": "Post on X", "Preparando la imagen...": "Preparing the image...", "Tarjeta de tu equipo": "Your team card",
   "En X, descarga primero la imagen y adjúntala al post.": "On X, download the image first and attach it to your post.",
   "Cargando...": "Loading...", "Pronto": "Soon", "pronto": "soon", "Libre": "Free",
+  "Cargando…": "Loading…", "Preparando la imagen…": "Preparing the image…", "Conectando…": "Connecting…", "Esperando…": "Waiting…", "Buscando salas…": "Looking for rooms…", "Buscando rival…": "Looking for an opponent…", "Tu equipo está listo. Esperando al resto…": "Your team is ready. Waiting for the others…", "¡Listo! El partido parte cuando los dos estén listos.": "Ready! The match starts when you're both ready.", "¡Listo! Los partidos parten todos juntos.": "Ready! All matches start together.", "Quien no diga listo en 30 segundos entra igual.": "Anyone who isn't ready in 30 seconds joins anyway.", "Los partidos parten cuando todos digan listo.": "Matches start when everyone is ready.", "Salir de la cola": "Leave the queue",
   // Header, music and language
   "Música": "Music", "Volumen de la música": "Music volume", "Silenciar": "Mute", "Silenciar música": "Mute music", "Activar música": "Turn music on",
   "Pausar": "Pause", "Aleatorio": "Shuffle", "Repetir canción": "Repeat song", "Elegir canción": "Choose song", "Automática según el juego": "Automatic (follows the game)",
@@ -314,6 +315,8 @@ export const PATRONES = [
   [/^Duelo · (.+) vs (.+)$/, "Duel · $1 vs $2"],
   [/^(.+) cerró la sala\.$/, "$1 closed the room."],
   [/^Esperando a que (.+) termine su draft…$/, "Waiting for $1 to finish their draft…"],
+  [/^Esperando a que (.+) diga listo…$/, "Waiting for $1 to get ready…"],
+  [/^Esperando a que (.+) empiece el torneo…$/, "Waiting for $1 to start the tournament…"],
   [/^Copa del día · (\d{4}-\d{2}-\d{2})$/, "Daily Cup · $1"],
   [/^(.+) · la llave$/, "$1 · the bracket"],
   [/^(.+) · recompensa$/, "$1 · reward"],
