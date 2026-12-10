@@ -1,5 +1,5 @@
 // Colección. Lo único que se acumula entre partidas; se guarda en este navegador y no da ventaja en la cancha.
-import { esGrosero } from "./filtro.js?v=202612100358";
+import { esGrosero } from "./filtro.js?v=202612100359";
 const CLAVE = "p11_coleccion";
 
 // Cada insignia es un guiño a un objeto de los juegos (el tercer valor es su sprite de PokéAPI)
