@@ -1,6 +1,7 @@
 // Puerta con clave del sitio de prueba (prueba.pokefc.com, Cloudflare Pages).
 // tools/prueba.sh la copia a functions/ solo en la rama "prueba". El sitio real no la usa.
-// La clave vive en Cloudflare como variable secreta CLAVE del proyecto pokefc-prueba.
+// En Cloudflare (proyecto pokefc-prueba) se guarda solo la huella de la clave, en la variable CLAVE_HUELLA.
+// Para cambiar la clave: python3 -c "import hashlib;print(hashlib.sha256(b'pokefc-prueba:CLAVE').hexdigest())"
 const GALLETA = "pokefc_prueba";
 const DIAS = 30;
 
@@ -44,19 +45,20 @@ function lista(info) {
 
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
-  if (!env.CLAVE) return html("<h1>Falta la clave</h1><p>Hay que poner la variable CLAVE en Cloudflare.</p>", 500);
-  const buena = await huella(env.CLAVE);
+  const buena = (env.CLAVE_HUELLA || "").trim().toLowerCase();
+  if (!buena) return html("<h1>Falta la clave</h1><p>Hay que poner la variable CLAVE_HUELLA en Cloudflare.</p>", 500);
+  const pase = await huella("galleta:" + buena);   // lo que guarda la galleta, distinto de la huella
 
   if (url.pathname === "/__entrar" && request.method === "POST") {
     const f = await request.formData();
     const volver = volverSeguro(f.get("volver"));
     if ((await huella(f.get("clave") || "")) !== buena) return entrada(volver, true);
     return new Response(null, { status: 303, headers: { Location: volver, "Cache-Control": "no-store",
-      "Set-Cookie": `${GALLETA}=${buena}; Path=/; Max-Age=${DIAS * 86400}; HttpOnly; Secure; SameSite=Lax` } });
+      "Set-Cookie": `${GALLETA}=${pase}; Path=/; Max-Age=${DIAS * 86400}; HttpOnly; Secure; SameSite=Lax` } });
   }
 
   const galleta = (request.headers.get("Cookie") || "").split(/;\s*/).find((c) => c.startsWith(GALLETA + "="));
-  if (!galleta || galleta.slice(GALLETA.length + 1) !== buena) return entrada(url.pathname + url.search, false);
+  if (!galleta || galleta.slice(GALLETA.length + 1) !== pase) return entrada(url.pathname + url.search, false);
 
   if (url.pathname === "/__prueba") {
     const info = await datos(env, url);
