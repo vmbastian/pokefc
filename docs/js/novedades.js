@@ -17,6 +17,7 @@ export const NOVEDADES = [
       ["pokemon", "Torterra es más defensa central y menos delantero. Sube en defensa y baja en tiro."],
       ["pokemon", "Yveltal juega de volante hacia arriba. Rinde bastante menos atrás y un poco más en ataque."],
       ["pokemon", "Igglybuff, Jigglypuff, Wigglytuff, Happiny, Chansey y Blissey ahora son defensas centrales decentes (y siguen sirviendo de arquero)."],
+      ["pokemon", "Drampa estaba muy bajo para lo que es. Sube en pase, regate, defensa y ritmo y ya rinde como un 82 de volante."],
       ["copas", "Nuevo objeto en la Copa, el Mineral Evolutivo. Da +8 defensa, +6 físico y +4 arquero, pero solo a Pokémon que todavía pueden evolucionar. Ideal para Chansey."],
     ],
   },
