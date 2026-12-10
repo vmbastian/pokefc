@@ -10,6 +10,11 @@ RUTA = pathlib.Path(__file__).resolve().parent.parent / "docs" / "data" / "pokem
 BASE = (RUTA.parent.parent / "js" / "base.js").read_text(encoding="utf-8")
 PESOS = {rol: {k: float(v) for k, v in re.findall(r"(\w+): (\.?\d+)", cuerpo)}
          for rol, cuerpo in re.findall(r"^  (\w+): \{([^}]*)\},$", BASE.split("export const PESOS = {")[1].split("};")[0], re.M)}
+# Roles fijados a mano. Le ganan al cálculo.
+FIJOS = {
+    160: ["DC"],          # Feraligatr, delantero y nunca central
+    464: ["DFC", "MCD"],  # Rhyperior, siempre defensa
+}
 datos = json.loads(RUTA.read_text(encoding="utf-8"))
 cambios = 0
 for p in datos["pokemon"]:
@@ -19,7 +24,7 @@ for p in datos["pokemon"]:
     hab = p["hab"][1] if p.get("hab") else {}
     usa = lambda rol: sum(v * PESOS.get(rol, {}).get(k, 0) for k, v in hab.items())
     orden = sorted(p["aj"], key=lambda k: (-p["aj"][k], -usa(k), antes.index(k) if k in antes else 9))
-    nuevo = orden[:2]
+    nuevo = FIJOS.get(p["id"], orden[:2])
     if nuevo != antes:
         p["r"] = nuevo
         cambios += 1

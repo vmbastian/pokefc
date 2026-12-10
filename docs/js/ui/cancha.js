@@ -1,10 +1,10 @@
 // La cancha con el equipo, la banca y la pantalla de cambios.
-import { OBJETOS } from "../base.js?v=202612102018";
-import { nombreCorto, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612102018";
-import { artistaDe } from "../equipos.js?v=202612102018";
-import { pantalla } from "../rutas.js?v=202612102018";
-import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612102018";
-import { iconoObjeto, ITEM_SPRITE, regFicha, SIGLAS } from "./fichas.js?v=202612102018";
+import { OBJETOS } from "../base.js?v=202612102020";
+import { nombreCorto, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612102020";
+import { artistaDe } from "../equipos.js?v=202612102020";
+import { pantalla } from "../rutas.js?v=202612102020";
+import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612102020";
+import { iconoObjeto, ITEM_SPRITE, regFicha, SIGLAS } from "./fichas.js?v=202612102020";
 
 export const LINEAS_CANCHA = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
     <div class="l" style="left:calc(50% - 15%);width:30%;aspect-ratio:1;top:50%;transform:translateY(-50%);border-radius:50%"></div>
