@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Ventanas de cambio como en el fútbol real. Cada equipo para el juego hasta 3 veces (el entretiempo no cuenta) y en una misma parada pueden entrar dos o tres. Si un equipo cambia, el otro suele aprovechar ese mismo minuto. Un solo cartel muestra todos los cambios de esa parada."],
     ],
   },
   {

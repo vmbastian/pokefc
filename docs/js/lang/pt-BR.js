@@ -80,7 +80,7 @@ export const TEXTOS = {
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
   // Partido
   "Siguen jugando": "Ainda jogando",
-  "Cambio": "Substituição", "Entró": "Entrou", "Esperando que terminen los partidos": "Esperando os jogos terminarem", "Los resultados se ven cuando todos terminen de jugar.": "Os resultados aparecem quando todos terminarem de jogar.",
+  "Cambio": "Substituição", "Cambios": "Substituições", "Entró": "Entrou", "Esperando que terminen los partidos": "Esperando os jogos terminarem", "Los resultados se ven cuando todos terminen de jugar.": "Os resultados aparecem quando todos terminarem de jogar.",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Dê um apelido. Ele aparece na sua coleção e nas suas partidas.", "Ese mote no se puede. Prueba con otro.": "Esse apelido não pode. Tente outro.",
   "Ponle un mote. Se ve en tu colección.": "Dê um apelido. Ele aparece na sua coleção.", "Quitar mote": "Tirar apelido", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Toque um Pokémon da sua Pokédex para dar um apelido.", "Toca un Pokémon que tengas para ponerle mote.": "Toque um Pokémon que você tem para dar um apelido.",
@@ -995,6 +995,8 @@ export const R = {
   CRITICO_DUELO: ["Golpe crítico na dividida! {d} fica no chão sentindo."],
   LESION: ["{d} não tem condições de seguir. Pedem substituição."],
   CAMBIO: ["Substituição no {eq}. Sai {sale}, entra {entra}.", "{eq} mexe no time. Sai {sale} e entra {entra}."],
+  CAMBIO_VARIOS: ["Substituição dupla no {eq}. Sai {sale}, entra {entra}.", "Substituição tripla no {eq}. Sai {sale}, entra {entra}."],
+  CAMBIO_OTRO: ["Sai também {sale} para a entrada de {entra}.", "E {entra} entra no lugar de {sale}."],
   MOTIVO: { lesion: ["{sale} sai lesionado."], cansancio: ["{sale} está sem gás."],
     rendimiento: ["{sale} não estava numa noite boa."] },
   ENTRA_HEROE: ["E foi quem saiu do banco! {a} mudou o jogo!"],
