@@ -1326,3 +1326,52 @@ html.oscuro .guia-burbuja{box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 1px rgba(2
 .nick-caja input{width:100%;text-align:center;font-size:1.1rem}
 .nick-caja .btn{width:100%}
 .nick-caja .nick-aviso{margin:0;min-height:1.2em;color:#d9534f}
+/* Centro de entrenamiento de la Copa roguelike */
+.centro-copa{width:100%;max-width:1000px;margin:0 auto;text-align:center}
+.centro-copa h3{margin:18px 0 10px}
+.centro-copa .recompensas{text-align:left}
+.centro-copa .fila{justify-content:center;margin-top:16px}
+main:has(> .centro-copa){display:flex;flex-direction:column;justify-content:center}
+.medallas-c{display:inline-flex;gap:8px;align-items:center;font-size:20px;background:var(--carta);box-shadow:0 0 0 1px var(--linea);border-radius:999px;padding:8px 18px}
+.medallas-c b{font-family:var(--titulo);font-size:26px}
+.mejora-c{--rz:#8a948c;display:flex;flex-direction:column;cursor:pointer;font:inherit;color:inherit}
+.mejora-c.alcanza{--rz:#d9a400}
+.mejora-c.llena{--rz:#2f9e4f}
+.mejora-c:disabled{cursor:default}
+.mejora-c:disabled:not(.llena){opacity:.6}
+.mejora-c:disabled:hover{box-shadow:0 0 0 1px var(--linea)}
+.nv-c{display:flex;gap:5px;margin-top:auto;padding-top:10px}
+.nv-c i{width:22px;height:6px;border-radius:3px;background:var(--linea)}
+.nv-c i.on{background:var(--rz)}
+.aviso.medallas-fin{border-color:#d9a400}
+.centro-copa .recompensas{grid-template-columns:repeat(5,minmax(0,1fr))}
+.centro-copa .recompensa b{font-size:19px;margin-right:52px}
+@media (max-width:900px){.centro-copa .recompensas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.centro-copa .recompensas{grid-template-columns:1fr}}
+.centro-cab{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.centro-cab h2{margin:0}
+.centro-copa>.sub{margin:6px 0 0}
+.sedes{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;text-align:left;margin-top:12px}
+.sede-elegida{background:var(--carta);box-shadow:0 0 0 1px var(--linea);border-radius:var(--radio);padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px}
+.sede-elegida b{font-family:var(--titulo);font-size:22px;line-height:1.1}
+.sede-elegida span{color:var(--suave);font-size:14px}
+.sede-elegida small{font-size:12px;color:var(--suave)}
+.sede-trofeo{animation:trofeo-llega .7s cubic-bezier(.2,1.5,.4,1);filter:drop-shadow(0 6px 14px rgba(242,183,5,.45))}
+@keyframes trofeo-llega{from{transform:translateY(30px) scale(.3) rotate(-18deg);opacity:0}to{transform:none;opacity:1}}
+.rutas{display:flex;flex-direction:column;gap:12px}
+.ruta{background:var(--carta);box-shadow:0 0 0 1px var(--linea);border-radius:var(--radio);padding:10px 12px}
+.ruta h4{margin:0 0 6px;font-family:var(--titulo);font-size:18px}
+.paradas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:relative}
+.paradas::before{content:"";position:absolute;left:10%;right:10%;top:28px;border-top:3px dashed var(--linea)}
+.parada{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:var(--carta);color:inherit;border-radius:12px;padding:6px 4px;font-size:12px;line-height:1.2;text-align:center}
+.parada:hover:not(:disabled){box-shadow:0 0 0 2px var(--acento)}
+.parada.on{box-shadow:0 0 0 2px var(--acento);background:color-mix(in srgb,var(--acento) 16%,var(--carta))}
+.parada.cerrada .trofeo{filter:grayscale(1) brightness(.6);opacity:.45}
+.parada.cerrada{cursor:default;color:var(--suave)}
+.parada.ganada::after{content:"🏆";position:absolute;top:2px;right:6px;font-size:13px}
+.centro-copa .recompensa{padding:12px 14px}
+.centro-copa .recompensa .item-ico,.centro-copa .rec-ico{width:34px;height:34px;font-size:26px;line-height:34px}
+.centro-copa .recompensa b{font-size:18px}
+.centro-copa h3{margin:14px 0 4px}
+.centro-copa h3+.sub{margin:0 0 10px}
+@media (max-width:760px){.sedes{grid-template-columns:1fr}.paradas{grid-template-columns:repeat(5,minmax(0,1fr))}.parada span{font-size:10px}}
