@@ -249,38 +249,50 @@ function animador(res, A, B, lineas = res.lineas) {
   const claveCambio = (l) => `${l.lado}|${l.m}|${l.sale?.id}|${l.entra?.id}`;
   const hechos = new Set();
   const cambiar = (l, suave = true) => {
-    const k = claveCambio(l);
-    if (hechos.has(k)) return;
-    hechos.add(k);
-    const m = mapa[l.lado] || mapa.A, el = m.get(l.sale);
-    if (!el) return;
-    m.delete(l.sale); m.set(l.entra, el);
-    if (!suave) { el.querySelector("img").src = urlSprite(l.entra); return; }
-    // Juego detenido. Todos vuelven a su puesto, la pelota al medio y el que sale da paso al que entra.
+    // Una ventana de cambios es una sola parada. Entran todos los del mismo minuto (de los dos equipos) con un solo cartel.
+    const grupo = res.lineas.filter((x) => x.sale && x.entra && x.m === l.m && !hechos.has(claveCambio(x)));
+    if (!grupo.some((x) => claveCambio(x) === claveCambio(l))) return;
+    const hechosAhora = [];
+    for (const x of grupo) {
+      hechos.add(claveCambio(x));
+      const m = mapa[x.lado] || mapa.A, el = m.get(x.sale);
+      if (!el) continue;
+      m.delete(x.sale); m.set(x.entra, el);
+      if (!suave) el.querySelector("img").src = urlSprite(x.entra);
+      else hechosAhora.push([x, el]);
+    }
+    if (!hechosAhora.length) return;
+    // Juego detenido. Todos vuelven a su puesto, la pelota al medio y los que salen dan paso a los que entran.
     reset(); evActual = null; tiene = null; pelota(50, 50);
-    // Cartel del cuarto árbitro con quién entra y quién sale
+    // Cartel del cuarto árbitro con quién entra y quién sale, por equipo
     mini.querySelector(".cartel-c")?.remove();
     const c = document.createElement("div");
-    c.className = "cartel-c"; c.style.setProperty("--c", `var(--${(l.lado || "A").toLowerCase()})`);
-    c.innerHTML = `<div class="cc-top"><span><em>Cambio</em> · ${esc(l.lado === "B" ? B.nombre : A.nombre)}</span><b>${l.m ?? ""}'</b></div>
-      <div class="cc-f in"><i></i>${img(l.entra)}<span>${esc(nomPartido(l.entra))}</span></div>
-      <div class="cc-f out"><i></i>${img(l.sale)}<span>${esc(nomPartido(l.sale))}</span></div>`;
+    const lados = ["A", "B"].filter((L) => hechosAhora.some(([x]) => (x.lado || "A") === L));
+    c.className = `cartel-c${hechosAhora.length > 2 ? " chico" : ""}`; c.style.setProperty("--c", `var(--${lados[0].toLowerCase()})`);
+    c.innerHTML = lados.map((L, k) => {
+      const pares = hechosAhora.filter(([x]) => (x.lado || "A") === L);
+      return `<div class="cc-top${k ? " otro" : ""}" style="--c:var(--${L.toLowerCase()})"><span><em>${pares.length > 1 ? "Cambios" : "Cambio"}</em>${pares.length > 1 ? ` ×${pares.length}` : ""} · ${esc(L === "B" ? B.nombre : A.nombre)}</span>${k ? "" : `<b>${l.m ?? ""}'</b>`}</div>` +
+        pares.map(([x]) => `<div class="cc-par"><div class="cc-f in"><i></i>${img(x.entra)}<span>${esc(nomPartido(x.entra))}</span></div>
+      <div class="cc-f out"><i></i>${img(x.sale)}<span>${esc(nomPartido(x.sale))}</span></div></div>`).join("");
+    }).join("");
     mini.appendChild(c);
-    setTimeout(() => { c.classList.add("fuera"); setTimeout(() => c.remove(), 320); }, 2300 / vel());
-    el.classList.remove("cambio", "sale-c", "entra-c"); void el.offsetWidth; el.classList.add("sale-c");
-    setTimeout(() => {
-      el.querySelector("img").src = urlSprite(l.entra);
-      el.classList.remove("sale-c"); void el.offsetWidth; el.classList.add("entra-c");
-      setTimeout(() => el.classList.remove("entra-c"), 900);
-      el.querySelector(".marca-c")?.remove();
-      el.insertAdjacentHTML("beforeend", `<span class="marca-c" title="Entró"></span>`);
-      setTimeout(() => el.querySelector(".marca-c")?.remove(), 9000 / vel());
-    }, 420);
+    setTimeout(() => { c.classList.add("fuera"); setTimeout(() => c.remove(), 320); }, (2300 + 700 * (hechosAhora.length - 1)) / vel());
+    for (const [x, el] of hechosAhora) {
+      el.classList.remove("cambio", "sale-c", "entra-c"); void el.offsetWidth; el.classList.add("sale-c");
+      setTimeout(() => {
+        el.querySelector("img").src = urlSprite(x.entra);
+        el.classList.remove("sale-c"); void el.offsetWidth; el.classList.add("entra-c");
+        setTimeout(() => el.classList.remove("entra-c"), 900);
+        el.querySelector(".marca-c")?.remove();
+        el.insertAdjacentHTML("beforeend", `<span class="marca-c" title="Entró"></span>`);
+        setTimeout(() => el.querySelector(".marca-c")?.remove(), 9000 / vel());
+      }, 420);
+    }
   };
   // Cambios y jugadas que no salen en el relato. Se rearman si el partido cambia (Ranked, después de cada ocasión).
   let cambiosOcultos = [], ocultosPorMin = new Map();
   const preparar = (lineas) => {
-    const mostrados = new Set(lineas.filter((l) => l.sale && l.entra).map(claveCambio));
+    const mostrados = new Set(lineas.filter((l) => l.sale && l.entra).flatMap((l) => [l, ...(l.mas || []).map((x) => ({ ...l, ...x }))]).map(claveCambio));
     cambiosOcultos = res.lineas.filter((l) => l.sale && l.entra && !mostrados.has(claveCambio(l)))
       .map((l) => [l.m === "ET" ? 45 : minutoNum(l.m), l]);
     const evVistos = new Set(lineas.map((l) => l.ev).filter((x) => x !== null && x !== undefined));
@@ -611,7 +623,7 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
     const clase = l.tipo === "marcador" ? "marcador-l" : l.tipo;
     d.className = `lin ${l.lado || ""} ${clase}`;
     const deco = l.tipo === "atajada" ? "🧤✨ " : "";
-    const fichaC = l.sale && l.entra ? `<span class="lin-c"><span class="in"><i></i>${img(l.entra)}${esc(nomPartido(l.entra))}</span><span class="out"><i></i>${img(l.sale)}${esc(nomPartido(l.sale))}</span></span>` : "";
+    const fichaC = l.sale && l.entra ? [l, ...(l.mas || [])].map((x) => `<span class="lin-c"><span class="in"><i></i>${img(x.entra)}${esc(nomPartido(x.entra))}</span><span class="out"><i></i>${img(x.sale)}${esc(nomPartido(x.sale))}</span></span>`).join("") : "";
     const cara = l.r ? retrato(l.r[0], l.r[1], "ret-lin") : "";
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}${cara}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba

@@ -80,7 +80,7 @@ export const TEXTOS = {
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
   // Partido
   "Siguen jugando": "Still playing",
-  "Cambio": "Substitution", "Entró": "Came on", "Esperando que terminen los partidos": "Waiting for the matches to finish", "Los resultados se ven cuando todos terminen de jugar.": "Results show up when everyone finishes playing.",
+  "Cambio": "Substitution", "Cambios": "Substitutions", "Entró": "Came on", "Esperando que terminen los partidos": "Waiting for the matches to finish", "Los resultados se ven cuando todos terminen de jugar.": "Results show up when everyone finishes playing.",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Give it a nickname. It shows in your collection and your matches.", "Ese mote no se puede. Prueba con otro.": "That nickname isn't allowed. Try another one.",
   "Ponle un mote. Se ve en tu colección.": "Give it a nickname. It shows in your collection.", "Quitar mote": "Remove nickname", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Tap a Pokémon in your Pokédex to give it a nickname.", "Toca un Pokémon que tengas para ponerle mote.": "Tap a Pokémon you have to give it a nickname.",
@@ -812,6 +812,8 @@ export const R = {
   CRITICO_DUELO: ["Critical hit in the challenge! {d} is down and hurting."],
   LESION: ["{d} can't continue. They signal to the bench."],
   CAMBIO: ["Substitution for {eq}. {sale} off, {entra} on.", "{eq} make a change. {sale} goes off, {entra} comes on."],
+  CAMBIO_VARIOS: ["Double change for {eq}. {sale} off, {entra} on.", "Triple change for {eq}. {sale} off, {entra} on."],
+  CAMBIO_OTRO: ["{sale} also makes way for {entra}.", "And {entra} replaces {sale}."],
   MOTIVO: { lesion: ["{sale} goes off injured."], cansancio: ["{sale} is running on empty."],
     rendimiento: ["{sale} just wasn't having a good night."], revulsivo: ["{sale} makes way. The coach has an ace up the sleeve."] },
   REVULSIVO: ["The bench stands up! On comes {a} and everyone knows what's next.", "On comes {a}, the super sub as always. Watch out."],
