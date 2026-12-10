@@ -1,24 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100401";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100401";
-import * as GUARDADO from "./guardado.js?v=202612100401";
-import { esGrosero } from "./filtro.js?v=202612100401";
-import { NOVEDADES } from "./novedades.js?v=202612100401";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100401";
-import { Azar, derivar } from "./azar.js?v=202612100401";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100416";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100416";
+import * as GUARDADO from "./guardado.js?v=202612100416";
+import { esGrosero } from "./filtro.js?v=202612100416";
+import { NOVEDADES } from "./novedades.js?v=202612100416";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100416";
+import { Azar, derivar } from "./azar.js?v=202612100416";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612100401";
-import * as COL from "./coleccion.js?v=202612100401";
-import * as EST from "./estadisticas.js?v=202612100401";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612100416";
+import * as COL from "./coleccion.js?v=202612100416";
+import * as EST from "./estadisticas.js?v=202612100416";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100401";
-import { OC, filtrar, simular } from "./partido.js?v=202612100401";
-import * as NUBE from "./nube.js?v=202612100401";
-import { compartir } from "./compartir.js?v=202612100401";
-import { AVATARES } from "./avatares.js?v=202612100401";
-import * as MUS from "./musica.js?v=202612100401";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100401";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100401";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100416";
+import { OC, filtrar, simular } from "./partido.js?v=202612100416";
+import * as NUBE from "./nube.js?v=202612100416";
+import { compartir } from "./compartir.js?v=202612100416";
+import { AVATARES } from "./avatares.js?v=202612100416";
+import * as MUS from "./musica.js?v=202612100416";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100416";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100416";
 
 const app = document.getElementById("app");
 
@@ -433,7 +433,7 @@ function editarEquipo(eq, modo = "cambios", color = "var(--a)") {
       const otro = elegido();
       const slots = eq.casillas.map((c, i) => {
         const j = c.jug, r = ratingEn(j.p, c, j.perfil);
-        const puede = modo === "capitan" ? c.rol !== "POR" : sel?.slot == null || sel.slot === i;
+        const puede = modo === "capitan" || sel?.slot == null || sel.slot === i;
         // Con alguien de la banca elegido, cada puesto muestra cuánto rendiría ahí
         const num = modo === "cambios" && sel?.banca != null
           ? (() => { const r2 = ratingEn(otro.p, c, otro.perfil); return `<span class="num ${r2 >= 80 ? "alto" : ""}">${r2} ${dif(r2, r)}</span>`; })()
@@ -460,7 +460,7 @@ function editarEquipo(eq, modo = "cambios", color = "var(--a)") {
       fondo.querySelectorAll("[data-pref]").forEach((b) => (b.onclick = () => { eq.prefCambios = b.dataset.pref || null; render(); }));
       fondo.querySelectorAll("[data-slot]").forEach((b) => (b.onclick = () => {
         const i = +b.dataset.slot;
-        if (modo === "capitan") { if (eq.casillas[i].rol !== "POR") eq.capitan = i; return cerrar(); }
+        if (modo === "capitan") { eq.capitan = i; return cerrar(); }
         if (sel?.banca != null) {
           const k = sel.banca, c = eq.casillas[i];
           [c.jug, eq.banca[k]] = [eq.banca[k], c.jug];
@@ -803,7 +803,7 @@ function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
 function capitanPorDefecto(eq) {
-  if (eq.capitan != null && eq.casillas[eq.capitan]?.jug && eq.casillas[eq.capitan].rol !== "POR") return;
+  if (eq.capitan != null && eq.casillas[eq.capitan]?.jug) return;
   let mejor = -1, r = -1;
   eq.casillas.forEach((c, i) => { if (c.jug && c.rol !== "POR") { const v = ratingEn(c.jug.p, c, c.jug.perfil); if (v > r) { r = v; mejor = i; } } });
   eq.capitan = mejor;
@@ -4464,7 +4464,7 @@ function leerReto() {
     if (!eq || eq.casillas.some((c) => !c.jug)) return null;
     eq.entrenador = String(d.e || "red"); eq.dt = nombreAvatar(eq.entrenador);
     if (colorValido(d.c)) eq.color = d.c;
-    if (eq.casillas[d.k]?.jug && eq.casillas[d.k].rol !== "POR") eq.capitan = d.k;
+    if (eq.casillas[d.k]?.jug) eq.capitan = d.k;
     return { eq, jugador: String(d.j || "").slice(0, 20), semilla: `reto-${d.s}-${d.a}` };
   } catch (e) { return null; }
 }
@@ -4678,7 +4678,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100401").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100416").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
