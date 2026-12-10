@@ -3,7 +3,7 @@
 // En la nube quedan por día en estadisticas/{AAAA-MM-DD}_{0..3}. Cuatro documentos por día para que no choquen.
 // Campos (mapas por id de Pokémon) o ofrecido · e elegido · p partidos · g goles · q partidos en el arco · a atajadas · r goles recibidos.
 // n = partidos contados. Se ven en pokefc.com/stats.
-import * as NUBE from "./nube.js?v=202612101745";
+import * as NUBE from "./nube.js?v=202612102029";
 
 const CLAVE = "pokefc-estadisticas";
 export const CAMPOS = ["o", "e", "p", "g", "q", "a", "r"];

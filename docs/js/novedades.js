@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "En la animación del partido nadie chuta de lejos. El que remata lleva la pelota hasta el último cuarto de la cancha rival y recién ahí patea."],
     ],
   },
   {

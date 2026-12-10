@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612101745";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612101745";
-import * as COL from "../coleccion.js?v=202612101745";
-import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612101745";
-import { filtrar } from "../partido.js?v=202612101745";
-import * as MUS from "../musica.js?v=202612101745";
-import { procedencia } from "../equipos.js?v=202612101745";
-import { emocionNota, retrato } from "../retratos.js?v=202612101745";
-import { inicio } from "../paginas/inicio.js?v=202612101745";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612101745";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612101745";
-import { ir, pantalla } from "../rutas.js?v=202612101745";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612101745";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612101745";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612101745";
-import { guia } from "./guia.js?v=202612101745";
-import { nomJ } from "./sesion.js?v=202612101745";
-import { soloEntrenador } from "./social.js?v=202612101745";
+import { cargando } from "../balls.js?v=202612102029";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612102029";
+import * as COL from "../coleccion.js?v=202612102029";
+import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612102029";
+import { filtrar } from "../partido.js?v=202612102029";
+import * as MUS from "../musica.js?v=202612102029";
+import { procedencia } from "../equipos.js?v=202612102029";
+import { emocionNota, retrato } from "../retratos.js?v=202612102029";
+import { inicio } from "../paginas/inicio.js?v=202612102029";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612102029";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612102029";
+import { ir, pantalla } from "../rutas.js?v=202612102029";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612102029";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612102029";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612102029";
+import { guia } from "./guia.js?v=202612102029";
+import { nomJ } from "./sesion.js?v=202612102029";
+import { soloEntrenador } from "./social.js?v=202612102029";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -223,6 +223,25 @@ function animador(res, A, B, lineas = res.lineas) {
     const x = dest(el)[0], mx = dir > 0 ? Math.max(x + 6, xMin) : Math.min(x - 6, 100 - xMin);
     meta(el, mx, y ?? dest(el)[1]);
   };
+  // Remate. Nadie chuta de lejos. El que remata conduce la pelota hasta el último cuarto de la cancha rival y recién ahí patea.
+  // Si el gol o la atajada llegan antes, cambian hacia dónde va el tiro y lo que pasa después.
+  let tiro = null, pateado = null;
+  const enZona = (el, lado) => (lado === "A" ? el._x >= aMini("A", 75) : el._x <= aMini("B", 75));
+  const patear = (el, lado, y, destino, luego) => {
+    const ev = evActual, t0 = performance.now();
+    el.classList.add("on", "corre");
+    meta(el, lado === "A" ? Math.max(dest(el)[0], aMini("A", 80)) : Math.min(dest(el)[0], aMini("B", 80)), y);
+    tiene = { el, lado };
+    tiro = { el, destino, luego };
+    const mirar = () => {
+      if (tiro?.el !== el || evActual !== ev || !mini.isConnected) { if (tiro?.el === el) tiro = null; return; }
+      if (!enZona(el, lado) && (performance.now() - t0) * vel() < 2600) return requestAnimationFrame(mirar);
+      const { destino: d, luego: f } = tiro;
+      tiro = null; pateado = ev; tiene = null;
+      anima(el, "remata"); pelota(...d); f?.();
+    };
+    requestAnimationFrame(mirar);
+  };
   const anima = (el, cls, ms = 700) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   const otro = (L) => (L === "A" ? "B" : "A");
 
@@ -365,24 +384,31 @@ function animador(res, A, B, lineas = res.lineas) {
     else if (l.f === "remate" && (ev.remata ? at.get(ev.remata) : fin)) {
       const fin = ev.remata ? at.get(ev.remata) : at.get(ev.finaliza);
       const y = (+fin.dataset.y + 50) / 2;
-      ir(fin, 74, dir, y);   // nadie remata desde su campo: primero llega al borde del área
-      tiene = null;
-      setTimeout(() => { anima(fin, "remata"); pelota(dir > 0 ? 90 : 10, (y + 50) / 2); }, 260);
       // Si se fue afuera, saque de arco del rival
-      setTimeout(() => { if (t === turno && arq) { reset(); dar(arq, otro(ev.equipo)); } }, 1500 / vel());
+      patear(fin, ev.equipo, y, [dir > 0 ? 90 : 10, (y + 50) / 2],
+        () => setTimeout(() => { if (t === turno && arq) { reset(); dar(arq, otro(ev.equipo)); } }, 1240 / vel()));
     }
     else if (l.f === "gol") {
-      tiene = null;
-      pelota(dir > 0 ? 99 : 1, 50);
-      if (l.tipo === "gol") {
+      const festejo = () => {
+        if (l.tipo !== "gol") return;
         const f = document.createElement("div"); f.className = "flash"; f.textContent = "¡GOL!"; mini.appendChild(f); setTimeout(() => f.remove(), 1700);
         mapa[ev.equipo].forEach((el) => anima(el, "festeja", 1600));
         setTimeout(() => { if (t === turno) { reset(); pelota(50, 50); } }, 1800);   // al medio para sacar
+      };
+      const red = [dir > 0 ? 99 : 1, 50];
+      if (tiro) { tiro.destino = red; tiro.luego = festejo; }   // todavía va llegando: el gol entra cuando patea
+      else if (pateado !== l.ev && (ev.remata ? at.get(ev.remata) : fin)) {
+        const rem = ev.remata ? at.get(ev.remata) : fin;
+        patear(rem, ev.equipo, (+rem.dataset.y + 50) / 2, red, festejo);
       }
+      else { tiene = null; pelota(...red); festejo(); }
     } else if (l.f === "atajada" && arq) {
-      arq.classList.add("on"); anima(arq, "ataja"); dar(arq, otro(ev.equipo));
-      // El arquero no se queda con la pelota. Saca a un compañero.
-      setTimeout(() => { if (t === turno) { arq.classList.remove("on"); reset(); pase(); } }, 1100 / vel());
+      const ataja = () => {
+        arq.classList.add("on"); anima(arq, "ataja"); dar(arq, otro(ev.equipo));
+        // El arquero no se queda con la pelota. Saca a un compañero.
+        setTimeout(() => { if (t === turno) { arq.classList.remove("on"); reset(); pase(); } }, 1100 / vel());
+      };
+      if (tiro) { tiro.destino = dest(arq); tiro.luego = ataja; } else ataja();
     }
   };
   // Cada minuto que avanza el reloj. animar=false cuando se saltó al final (solo se ponen los sprites al día).
