@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612072343";
+import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612101144";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -37,8 +37,27 @@ export function ratingEn(p, casilla, perfil) {
   return Math.min(99, r);
 }
 
+// Preevoluciones y evoluciones de los Pokémon dados (Machamp en el equipo saca a Machop y Machoke de las ofertas).
+// Solo la línea directa. La familia Eevee queda fuera (su easter egg es justamente juntarlas).
+const LINEAS = new WeakMap();
+export function parientes(pool, ps) {
+  let l = LINEAS.get(pool);
+  if (!l) {
+    const pre = new Map();
+    for (const x of pool) for (const e of x.evo || []) (pre.get(e) || pre.set(e, []).get(e)).push(x.id);
+    const evo = new Map(pool.map((x) => [x.id, x.evo || []]));
+    l = { pre, evo }; LINEAS.set(pool, l);
+  }
+  const out = new Set();
+  const subir = (id) => { for (const a of l.pre.get(id) || []) if (!out.has(a)) { out.add(a); subir(a); } };
+  const bajar = (id) => { for (const d of l.evo.get(id) || []) if (!out.has(d)) { out.add(d); bajar(d); } };
+  for (const p of ps) { if (esEevee(p)) continue; const id = p.base || p.id; subir(id); bajar(id); }
+  return [...out];
+}
+export const pokesDe = (eq) => [...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p), ...eq.banca.map((b) => b.p)];
+
 export function ofrecer(pool, eq, usados, rng, { rol = null, excluir = [], canteranoOk = true } = {}) {
-  const fuera = new Set([...usados, ...excluir]);
+  const fuera = new Set([...usados, ...excluir, ...parientes(pool, pokesDe(eq))]);
   const abiertas = libres(eq).filter((i) => eq.casillas[i].rol !== "POR");
   if (!rol && abiertas.length) rol = eq.casillas[rng.choice(abiertas)].rol;
   let base, cand;
@@ -174,7 +193,8 @@ export function evolucionar(porId, p, rng, bono = 0) {
 
 // Después de un partido, los canteranos que jugaron bien (o que ya suman partidos) evolucionan
 // diferir: el equipo del jugador no cambia todavía. Se aplica después del partido, cuando elige (elegirEvoluciones).
-export function revisarEvoluciones(porId, eq, res, rng, diferir = false) {
+// soloExcelente (Liga Bebé): no cuentan los partidos jugados. Solo evoluciona el que saca nota 7 o es la figura.
+export function revisarEvoluciones(porId, eq, res, rng, diferir = false, { soloExcelente = false } = {}) {
   const jugaron = new Map(res.jugadores.map(([, j]) => [j.p, j]));
   const msgs = [];
   for (const jug of [...eq.casillas.filter((c) => c.jug).map((c) => c.jug), ...eq.banca]) {
@@ -183,7 +203,8 @@ export function revisarEvoluciones(porId, eq, res, rng, diferir = false) {
     // Los de la banca que no entraron también crecen, pero a la mitad (entrenan aunque no jueguen)
     jug.pj = (jug.pj || 0) + (jugaron.has(p) ? 1 : 0.5);
     const nota = jugaron.has(p) ? jugaron.get(p).nota : 0;
-    if (nota >= NOTA_EVOLUCION || jug.pj >= PARTIDOS_EVOLUCION) {
+    const figura = jugaron.has(p) && res.figura?.[1] === jugaron.get(p);
+    if (nota >= NOTA_EVOLUCION || figura || (!soloExcelente && jug.pj >= PARTIDOS_EVOLUCION)) {
       const bono = eq.canteranos ? BONO_CANTERA : 0;
       const nuevo = evolucionar(porId, p, rng, bono);
       if (nuevo !== p) {

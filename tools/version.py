@@ -14,7 +14,7 @@ for f in [raiz / "index.html", *sorted((raiz / "js").glob("*.js"))]:
 # Las salas (/room/CODIGO) caen en el 404.html, que también es una copia.
 RUTAS = {
     "daycup": ("Copa del día · Poké FC", "La misma copa para todos hoy. Arma tu once Pokémon y entra al ranking."),
-    "cup": ("Copa roguelike · Poké FC", "Cinco eliminatorias, recompensas y canteranos. ¿Llegas a la final?"),
+    "cup": ("Copas · Poké FC", "Copas por Sudamérica y Europa. Cinco eliminatorias, recompensas y mejoras. ¿Llegas a la final?"),
     "baby": ("Liga Bebé · Poké FC", "5 equipos, ida y vuelta. Tus Pokémon bebés evolucionan partido a partido."),
     "live": ("Torneo LIVE · Poké FC", "De 3 a 8 jugadores, online con sala o en un mismo dispositivo. Con vidas o en llave."),
     "friendly": ("Amistoso · Poké FC", "Haz tu draft y juega un partido contra un club al azar."),

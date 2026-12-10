@@ -1,0 +1,29 @@
+# Arma el sitio de prueba (prueba.pokefc.com) cada vez que cambia main o un PR.
+name: Prueba
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
+  workflow_dispatch:
+concurrency:
+  group: prueba
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  armar:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Armar y subir la rama prueba
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "vmbastian"
+          git config user.email "vmbastian@users.noreply.github.com"
+          bash tools/prueba.sh
