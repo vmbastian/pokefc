@@ -3,6 +3,17 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Jugar la temporada": "Play the season",
+  "Siguiente temporada": "Next season",
+  "Estás aquí": "You are here",
+  "Rivales más fuertes": "Stronger rivals",
+  "Los 2 primeros suben de división y los 2 últimos bajan.": "The top 2 go up a division and the bottom 2 go down.",
+  "Tus bebés evolucionan en plena temporada solo si sacan nota 7 o son la figura del partido.": "Your babies evolve mid-season only if they get a 7+ rating or are man of the match.",
+  "Cada temporada da Medallas de Copa para el Centro de entrenamiento. Más en las divisiones altas.": "Every season gives Cup Medals for the Training Center. More in the higher divisions.",
+  "Suben 2": "Top 2 go up",
+  "Bajan 2": "Bottom 2 go down",
+  "El primero es campeón de la Liga Bebé": "First place wins the Baby League",
+  "👑 ¡Campeón de la Primera División! Eres el mejor de la Liga Bebé.": "👑 First Division champion! You are the best in the Baby League.",
   "Semifinalista": "Semifinalist", "Finalista": "Runner-up", "🏆 Campeón": "🏆 Champion",
   // Nombre de color (Discord)
   "💬 Nombre de color": "💬 Name color", "Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.": "Reward for being on the Poké FC Discord. Your name shows in this color in LIVE Tournament and leaderboards.", "Revisando…": "Checking…", "✓ Listo. Así te ven los demás.": "✓ Done. This is how others see you.", "Volviste al color normal.": "Back to the normal color.", "Primero entra al Discord de Poké FC.": "Join the Poké FC Discord first.", "Entra al Discord desde aquí para que reconozcamos tu cuenta.": "Join the Discord from here so we can recognize your account.", "Entrar al Discord": "Join the Discord", ". Después vuelve y elige tu color.": ". Then come back and pick your color.", "No se pudo guardar el color. Inténtalo de nuevo.": "Couldn't save the color. Try again.", "Miembro del Discord": "Discord member", "Sin color": "No color", "Creador de Poké FC": "Poké FC creator", "Árbitro de Poké FC": "Poké FC referee",
@@ -222,7 +233,7 @@ export const TEXTOS = {
   "+8 ritmo y +3 regate.": "+8 pace and +3 dribbling.",
   "+4 tiro y +3 regate, pero se cansa un 30% más rápido.": "+4 shooting and +3 dribbling, but tires 30% faster.",
   "+8 defensa, -3 pase.": "+8 defending, -3 passing.",
-  "+8 defensa, +6 físico y +4 arquero, solo si el Pokémon todavía puede evolucionar.": "+8 defense, +6 physical and +4 goalkeeping, only if the Pokémon can still evolve.",
+  "+8, +6 y +4 a los tres atributos que más pesan en su puesto, solo si el Pokémon todavía puede evolucionar.": "+8, +6 and +4 to the three stats that matter most in its position, only if the Pokémon can still evolve.",
   "La primera vez que recibe un crítico no queda tocado.": "The first time it takes a critical hit, it isn't hurt.",
   "Aumenta un 50% la probabilidad de crítico con su emblema.": "Raises the critical chance of its signature move by 50%.",
   "Más evasión. Al defender a veces gana el duelo solo, y de arquero duplica las atajadas imposibles.": "More evasion. When defending it sometimes wins the duel outright, and in goal it doubles impossible saves.",
@@ -305,6 +316,18 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Temporada (\d+)\. Arma un equipo de bebés y pelea el ascenso\.$/, "Season $1. Draft a team of babies and fight for promotion."],
+  [/^(.+) División de (.+) · fecha (\d+) de (\d+)$/, "$1 División, $2 · matchday $3 of $4"],
+  [/^Rivales más fuertes y \+(\d+) en todo$/, "Stronger rivals and +$1 in everything"],
+  [/^Medallas ×(.+)$/, "Medals ×$1"],
+  [/^Liga Bebé · (.+)$/, "Baby League · $1"],
+  [/^Liga Bebé, (.+)\. Solo salen Pokémon en su primera etapa\. Evolucionan durante la liga si sacan nota 7 o son la figura del partido\. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga\.$/, "Baby League, $1. Only first-stage Pokémon show up. They evolve during the league after a 7+ rating or being man of the match. You have 1 Everstone to stop an evolution you don\'t want."],
+  [/^¡Campeón de la (.+)!$/, "$1 champion!"],
+  [/^Campeón de la (.+)\. Terminaste en el puesto (\d+)\.$/, "$1 champion. You finished in position $2."],
+  [/^⬆️ ¡Ascenso! La próxima temporada juegas en (.+)\.$/, "⬆️ Promoted! Next season you play in $1."],
+  [/^⬇️ Descenso\. La próxima temporada juegas en (.+)\.$/, "⬇️ Relegated. Next season you play in $1."],
+  [/^Te mantienes en (.+)\.$/, "You stay in $1."],
+  [/^🏅 Ganaste (\d+) Medallas? de Copa\. Gástalas en el Centro de entrenamiento de las Copas\.$/, "🏅 You earned $1 Cup Medal(s). Spend them at the Cups Training Center."],
   [/^(\d+) puntos para (.+)$/, "$1 points to $2"],
   [/^¡Subiste a (.+)!$/, "You moved up to $1!"],
   [/^Bajaste a (.+)\.$/, "You dropped to $1."],
@@ -371,6 +394,9 @@ export const PATRONES = [
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Primera División": "First Division",
+  "Segunda División": "Second Division",
+  "Tercera División": "Third Division",
 "Golpe Cuerpo": "Body Slam",
 "Lanzallamas": "Flamethrower",
 "Chispazo": "Discharge",

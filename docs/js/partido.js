@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612100407";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612100407";
-import { R, formato } from "./relato.js?v=202612100407";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612101145";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612101145";
+import { R, formato } from "./relato.js?v=202612101145";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -37,7 +37,7 @@ class Jug {
   get nombreForma() { return this.p.alt ? this.p.alt.n : ""; }
   at(k) {
     const base = this.forma && this.p.alt ? this.p.alt.a : this.p.a;
-    const v = (base[k] + bonoObj(this.obj, k, this.p) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
+    const v = (base[k] + bonoObj(this.obj, k, this.p, this.c?.rol) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
     return this.tocado ? v * 0.88 : v;
   }
   gastar() {
@@ -61,7 +61,7 @@ class Equipo {
     this.salieron = []; this.cambios = 0; this.goles = 0; this.peorDiferencia = 0; this.penales = null;
     this.pref = eq.prefCambios || null;   // "cantera" o "experiencia": a quién prefiere el DT al hacer cambios
     // Capitán: +3 a todo. Si no eligieron, lo es el que mejor rinde en su puesto.
-    if (eq.capitan == null || !this.cancha[eq.capitan] || this.cancha[eq.capitan].rol === "POR") {
+    if (eq.capitan == null || !this.cancha[eq.capitan]) {
       let mejor = -1, r = -1;
       this.cancha.forEach((j, i) => { if (j.rol !== "POR" && j.p.aj[j.rol] > r) { r = j.p.aj[j.rol]; mejor = i; } });
       eq.capitan = mejor;

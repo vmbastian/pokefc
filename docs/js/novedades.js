@@ -13,18 +13,29 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
-      ["dia", "El texto para compartir tu Copa del día ya no muestra la fecha de mañana."],
-      ["general", "El pie de página deja claro que Poké FC es un juego no oficial que no pide contraseñas ni pagos."],
+    ],
+  },
+  {
+    version: "1.5.4", fecha: "2026-12-10", hora: "08:44:34", titulo: "Copas, Pokémon y más",
+    cambios: [
+      ["copas", "Liga Bebé con divisiones. Partes en Tercera y los 2 primeros suben, los 2 últimos bajan. En Primera los rivales eligen mejor y vienen más entrenados. Tu división queda guardada de una temporada a otra."],
+      ["copas", "La Liga Bebé ahora da Medallas de Copa para el Centro de entrenamiento. Más si ganas partidos, sales campeón o subes, y valen más en las divisiones altas."],
+      ["copas", "En la Liga Bebé los bebés ya no evolucionan solo por sumar partidos. Ahora tienen que ganárselo con nota 7 o siendo la figura del partido."],
+      ["copas", "Llegan las Megas a las Copas. Desde la segunda sede, cada copa que ganas por primera vez te regala 2 Megapiedras, y también se compran con medallas. Antes de cada copa eliges tu Mega. Te sale primero en el draft (o entre los arqueros si es arquero) y megaevoluciona en el partido. Hay 35 y una por equipo."],
+      ["copas", "La Copa roguelike ahora se llama Copas. Hay 10 copas con sede, 5 en Sudamérica y 5 en Europa. Cada una tiene su propio trofeo y se abre al ser campeón de la anterior. Las más lejanas traen rivales más fuertes."],
+      ["copas", "Cada copa te da Medallas de Copa. Gástalas en el Centro de entrenamiento en mejoras que duran para siempre. Más cambios en el draft, pretemporada, mochila con objeto, más recompensas y partir cada copa con el Mineral Evolutivo."],
+      ["copas", "Liga Bebé. Cuando juegas de visita ya puedes hacer cambios, elegir capitán y cambiar el nombre del equipo."],
+      ["general", "El arquero ahora puede ser capitán en todos los modos."],
+      ["general", "Todas las pantallas de espera y carga se ven iguales. Una ball que bota y gira, centrada y legible en modo claro y oscuro. Salas de duelo, rival al azar, Ranked, Torneo LIVE, rankings y estadísticas."],
       ["pokemon", "Hatenna, Hattrem y Hatterene quedan como Enganche y suben en pase, regate y tiro. Hatterene ya rinde como un 87 en su puesto."],
       ["pokemon", "Torterra es más defensa central y menos delantero. Sube en defensa y baja en tiro."],
       ["pokemon", "Yveltal juega de volante hacia arriba. Rinde bastante menos atrás y un poco más en ataque."],
       ["pokemon", "Igglybuff, Jigglypuff, Wigglytuff, Happiny, Chansey y Blissey ahora son defensas centrales decentes (y siguen sirviendo de arquero)."],
-      ["copas", "Nuevo objeto en la Copa, el Mineral Evolutivo. Da +8 defensa, +6 físico y +4 arquero, pero solo a Pokémon que todavía pueden evolucionar. Ideal para Chansey."],
-      ["general", "Todas las pantallas de espera y carga se ven iguales. Una ball que bota y gira, centrada y legible en modo claro y oscuro. Salas de duelo, rival al azar, Ranked, Torneo LIVE, rankings y estadísticas."],
-      ["copas", "La Copa roguelike ahora se llama Copas. Hay 10 copas con sede, 5 en Sudamérica y 5 en Europa. Cada una tiene su propio trofeo y se abre al ser campeón de la anterior. Las más lejanas traen rivales más fuertes."],
-      ["copas", "Cada copa te da Medallas de Copa. Gástalas en el Centro de entrenamiento en mejoras que duran para siempre. Más cambios en el draft, pretemporada, mochila con objeto, más recompensas y partir cada copa con el Mineral Evolutivo."],
-      ["copas", "Liga Bebé. Cuando juegas de visita ya puedes hacer cambios, elegir capitán y cambiar el nombre del equipo."],
-      ["general", "El arquero ya no puede ser capitán en ningún modo."],
+      ["general", "En el draft ya no te ofrecen la preevolución ni la evolución de un Pokémon que ya tienes. Si tienes a Machamp, no sale Machoke."],
+      ["pokemon", "Drampa estaba muy bajo para lo que es. Sube en pase, regate, defensa y ritmo y ya rinde como un 83 de volante."],
+      ["copas", "Nuevo objeto en la Copa, el Mineral Evolutivo. Sube +8, +6 y +4 los tres atributos que más le sirven en su puesto (un arquero mejora el arco, un delantero el tiro), pero solo a Pokémon que todavía pueden evolucionar. Ideal para Chansey."],
+      ["dia", "El texto para compartir tu Copa del día ya no muestra la fecha de mañana."],
+      ["general", "El pie de página deja claro que Poké FC es un juego no oficial que no pide contraseñas ni pagos."],
     ],
   },
   {
@@ -46,8 +57,6 @@ export const NOVEDADES = [
     cambios: [
       ["dia", "La Copa del día guarda tu resultado y lo sube al ranking apenas termina la llave, aunque salgas o recargues durante la final."],
       ["dia", "Si tienes una Copa del día a medias, su botón la continúa en vez de ofrecer borrarla."],
-      ["dia", "El texto para compartir tu Copa del día ya no muestra la fecha de mañana."],
-      ["general", "El pie de página deja claro que Poké FC es un juego no oficial que no pide contraseñas ni pagos."],
     ],
   },
   {
