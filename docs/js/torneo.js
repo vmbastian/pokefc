@@ -1,10 +1,10 @@
 // Reglas de los torneos con varios equipos, sin pantallas. Cruces, vidas, llave, rival CPU y estadísticas.
 // Lo usan el Torneo LIVE online (todos los dispositivos calculan lo mismo) y el de un dispositivo.
 // Para un modo nuevo con rondas basta armar la lista de jugadores y llamar a crucesRonda y jugarCruce en cada ronda.
-import { autoAsignar, OBJETOS } from "./base.js?v=202612102008";
-import { simular } from "./partido.js?v=202612102008";
-import { sortearClubes } from "./equipos.js?v=202612102008";
-import { equipoClub } from "./ui/comun.js?v=202612102008";
+import { autoAsignar, OBJETOS } from "./base.js?v=202612102018";
+import { simular } from "./partido.js?v=202612102018";
+import { sortearClubes } from "./equipos.js?v=202612102018";
+import { equipoClub } from "./ui/comun.js?v=202612102018";
 
 // Estadísticas de torneos con más de un partido: goleadores, asistentes y mejores promedios (mínimo 2 partidos para el promedio)
 export function sumarEst(est, res, A, B, solo = null) {

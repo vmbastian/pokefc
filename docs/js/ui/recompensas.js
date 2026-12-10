@@ -1,10 +1,10 @@
 // Recompensas entre rondas (entrenamiento, objetos, fichajes). Copa roguelike y Torneo LIVE.
-import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612102008";
-import { nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612102008";
-import { pantalla } from "../rutas.js?v=202612102008";
-import { $, $$, esc, img, POOL } from "./comun.js?v=202612102008";
-import { asignarObjetos } from "./draft.js?v=202612102008";
-import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612102008";
+import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612102018";
+import { nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612102018";
+import { pantalla } from "../rutas.js?v=202612102018";
+import { $, $$, esc, img, POOL } from "./comun.js?v=202612102018";
+import { asignarObjetos } from "./draft.js?v=202612102018";
+import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612102018";
 
 const ENTRENO = 3;
 

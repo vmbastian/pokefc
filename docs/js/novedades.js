@@ -13,7 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
-      ["pokemon", "El rol natural de cada Pokémon ahora son sus dos mejores puestos. Ya no pasa que Exeggutor diga volante y rinda más de central. Cambió en 560 Pokémon, y también cambia qué Pokémon te ofrecen para cada puesto en el draft."],
+      ["pokemon", "El rol natural de cada Pokémon ahora son sus dos mejores puestos. Ya no pasa que Exeggutor diga volante y rinda más de central. Si dos puestos empatan, gana el que aprovecha su habilidad (Feraligatr ahora es delantero primero). Cambió en 560 Pokémon, y también cambia qué Pokémon te ofrecen para cada puesto en el draft."],
     ],
   },
   {
