@@ -1,6 +1,6 @@
 // La cancha con el equipo, la banca y la pantalla de cambios.
 import { OBJETOS } from "../base.js?v=202612102020";
-import { nombreCorto, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612102020";
+import { nombreCorto, pEnCasilla, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612102011";
 import { artistaDe } from "../equipos.js?v=202612102020";
 import { pantalla } from "../rutas.js?v=202612102020";
 import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612102020";
@@ -16,9 +16,9 @@ export function canchaHTML(eq, { oferta = null, clic = false, colorBase = colorV
   const slots = eq.casillas.map((c, i) => {
     const pos = `left:${c.x}%;bottom:${(8 + c.y * 0.84).toFixed(1)}%`;
     if (c.jug) {
-      const r = ratingEn(c.jug.p, c, c.jug.perfil);
+      const pc = pEnCasilla(eq, i), r = ratingEn(pc, c, c.jug.perfil);
       const obj = c.jug.obj ? ` · ${OBJETOS[c.jug.obj].n}` : "";
-      return `<div class="slot" style="${pos}" data-ficha="${regFicha(c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, "item-slot") : ""}<div class="base" style="background:${colorBase}"></div>
+      return `<div class="slot" style="${pos}" data-ficha="${regFicha(eq.capitan === i ? { ...c.jug, p: pc, capitan: true } : c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, "item-slot") : ""}<div class="base" style="background:${colorBase}"></div>
         <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num" title="${SIGLAS[c.etq] || c.etq}">${c.etq} ${r}</span></div>`;
     }
     const puede = clic && oferta && c.rol !== "POR";
@@ -48,7 +48,7 @@ export function editarEquipo(eq, modo = "cambios", color = "var(--a)") {
     const render = () => {
       const otro = elegido();
       const slots = eq.casillas.map((c, i) => {
-        const j = c.jug, r = ratingEn(j.p, c, j.perfil);
+        const j = c.jug, r = ratingEn(pEnCasilla(eq, i), c, j.perfil);
         const puede = modo === "capitan" || sel?.slot == null || sel.slot === i;
         // Con alguien de la banca elegido, cada puesto muestra cuánto rendiría ahí
         const num = modo === "cambios" && sel?.banca != null

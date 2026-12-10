@@ -5,7 +5,7 @@ import {
 import * as COL from "../coleccion.js?v=202612102020";
 import * as EST from "../estadisticas.js?v=202612102020";
 import {
-  aBanca, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, pie, ratingEn,
+  aBanca, BONO_CANTERA, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, pie, ratingEn,
   TAM_BANCA
 } from "../draft.js?v=202612102020";
 import * as MUS from "../musica.js?v=202612102020";
@@ -98,7 +98,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
       const crono = cronometro(() => { solo = true; $$("[data-k]")[0]?.click(); });
       pantalla(`${encabezado}${crono}<h2>Elige tu arquero</h2><p class="sub">Tres candidatos. El número es lo que rinde en el arco.</p>
         <div class="arqueros">${cands.map((p, k) => fichaHTML(p, {
-          rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR",
+          rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR", bono: eq.canteranos ? BONO_CANTERA : 0,
           botones: `<button class="btn acento" data-k="${k}">Al arco</button>` })).join("")}</div>`);
       $$("[data-k]").forEach((b) => (b.onclick = () => {
         const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo) EST.elegido(p); resolver();
@@ -131,7 +131,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
       const mejorCasilla = () => libres(eq).reduce((m, i) => (m < 0 || ratingEn(oferta, eq.casillas[i], pie(oferta)) > ratingEn(oferta, eq.casillas[m], pie(oferta)) ? i : m), -1);
       const crono = cronometro(() => { const i = mejorCasilla(); if (i >= 0) colocar(eq, i, oferta); else aBanca(eq, oferta); listo(true); });
       pantalla(`${encabezado}${crono}<div class="draft"><div>${canchaHTML(eq, { oferta, clic: titular })}${bancaHTML(eq)}</div>
-        <div><h2>${esc(eq.nombre)} ${botonAyuda()}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones })}</div></div>`);
+        <div><h2>${esc(eq.nombre)} ${botonAyuda()}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones, bono: eq.canteranos ? BONO_CANTERA : 0 })}</div></div>`);
       $$("[data-forma]").forEach((b) => (b.onclick = () => {
         oferta = eq.pend = evolucionarA(oferta, POR_ID.get(+b.dataset.forma)); guardar?.(); render();
       }));

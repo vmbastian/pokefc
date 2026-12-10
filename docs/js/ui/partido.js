@@ -2,7 +2,7 @@
 import { cargando } from "../balls.js?v=202612102020";
 import { esEevee, TIPOS_ES } from "../base.js?v=202612102020";
 import * as COL from "../coleccion.js?v=202612102020";
-import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612102020";
+import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612102011";
 import { filtrar } from "../partido.js?v=202612102020";
 import * as MUS from "../musica.js?v=202612102020";
 import { procedencia } from "../equipos.js?v=202612102020";
@@ -408,7 +408,7 @@ function animador(res, A, B, lineas = res.lineas) {
 
 // Paneles laterales con las alineaciones y las notas cambiando en vivo (solo en pantallas anchas)
 // Media de cada Pokémon. Los titulares en su puesto y los de la banca en su puesto natural.
-const mediaPanel = (j) => (j.c ? ratingEn(j.p, j.c, j.perfil) : j.p.aj?.[j.p.r?.[0]] ?? "");
+const mediaPanel = (j) => (j.c ? ratingEn(j.capitan ? conCapitan(j.p, j.c) : j.p, j.c, j.perfil) : j.p.aj?.[j.p.r?.[0]] ?? "");
 function panelesEnVivo(res, A, B) {
   const pl = res.plantel || [];
   if (!pl.length) return () => {};
@@ -416,7 +416,7 @@ function panelesEnVivo(res, A, B) {
   for (const [L, eq] of [["A", A], ["B", B]]) {
     const el = document.getElementById(`panel-${L}`);
     if (!el) continue;
-    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.p, perfil: j.perfil }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nomPartido(j.p))}</span><span class="pj-g"></span></span><span class="pj-media" title="Media${j.c ? ` en ${j.etq}` : " en su puesto natural"}">${mediaPanel(j)}</span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
+    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.capitan && j.c ? conCapitan(j.p, j.c) : j.p, perfil: j.perfil, capitan: j.capitan }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nomPartido(j.p))}</span><span class="pj-g"></span></span><span class="pj-media" title="Media${j.c ? ` en ${j.etq}` : " en su puesto natural"}">${mediaPanel(j)}</span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
     el.innerHTML = `<h4 style="border-color:var(--${L.toLowerCase()})"><span class="pj-club">${esc(eq.nombre)}</span><span class="pj-prom" id="prom-${L}" title="Nota promedio del equipo">6.0</span></h4>
       <div class="pj-lista">${filas(L).filter(([j]) => j.titular).map(fila).join("")}</div>
       <div class="pj-sub">Banca</div><div class="pj-lista banca-v">${filas(L).filter(([j]) => !j.titular).map(fila).join("")}</div>`;

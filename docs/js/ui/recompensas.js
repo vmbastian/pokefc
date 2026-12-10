@@ -1,6 +1,6 @@
 // Recompensas entre rondas (entrenamiento, objetos, fichajes). Copa roguelike y Torneo LIVE.
 import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612102020";
-import { nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612102020";
+import { BONO_CANTERA, nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612102011";
 import { pantalla } from "../rutas.js?v=202612102020";
 import { $, $$, esc, img, POOL } from "./comun.js?v=202612102020";
 import { asignarObjetos } from "./draft.js?v=202612102020";
@@ -94,7 +94,7 @@ export async function aplicarRecompensa(rec, eq, inventario, usados, rng) {
     const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng, { excluir: parientes(POOL, pokesDe(eq)) }));
     const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
     const sel = await elegirJugador(eq, "Fichaje", { banca: true, cancelar: "No fichar", nuevo: p,
-      extra: `<p class="sub">Llega este Pokémon al club. Elige a quién reemplaza.</p><div style="max-width:520px;margin-bottom:12px">${fichaHTML(p)}</div>` });
+      extra: `<p class="sub">Llega este Pokémon al club. Elige a quién reemplaza.</p><div style="max-width:520px;margin-bottom:12px">${fichaHTML(p, { bono: eq.canteranos ? BONO_CANTERA : 0 })}</div>` });
     if (sel) { usados.add(p.id); sel[1].p = p; sel[1].perfil = pie(p); }
   }
 }
