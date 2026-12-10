@@ -90,6 +90,7 @@ label{font-size:14px;color:var(--suave);display:block;margin:0 0 6px}
 .huella.on{fill:#f2b400}
 .chip.cant{background:#e3f4e1;color:#1c5a24}
 .chip.leg{background:#efe7ff;color:#4a2e9a}
+.chip.rev{background:#ffe3f6;color:#8a1667}
 .attrs{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:10px 0}
 .at{display:grid;grid-template-columns:34px 1fr 26px;align-items:center;gap:6px;font-size:12px}
 .at b{font-weight:600;color:var(--suave)}
@@ -793,6 +794,7 @@ html.oscuro .chip{background:#25302f}
 html.oscuro .chip.shiny{background:#3a3214;color:#f3d36a}
 html.oscuro .chip.cant,html.oscuro .chip.ok{background:#1c3322;color:#9ee0a6}
 html.oscuro .chip.leg{background:#2b2448;color:#c9b6ff}
+html.oscuro .chip.rev{background:#43183a;color:#ffaee6}
 html.oscuro .chip.eevee{background:#33224a;color:#e2b6ff}
 html.oscuro .pies{background:#2a3438}
 html.oscuro .huella{fill:#56625c}html.oscuro .huella.on{fill:#f2b400}

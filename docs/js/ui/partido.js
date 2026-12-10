@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612101745";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612101745";
-import * as COL from "../coleccion.js?v=202612101745";
-import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612101745";
-import { filtrar } from "../partido.js?v=202612101745";
-import * as MUS from "../musica.js?v=202612101745";
-import { procedencia } from "../equipos.js?v=202612101745";
-import { emocionNota, retrato } from "../retratos.js?v=202612101745";
-import { inicio } from "../paginas/inicio.js?v=202612101745";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612101745";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612101745";
-import { ir, pantalla } from "../rutas.js?v=202612101745";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612101745";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612101745";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612101745";
-import { guia } from "./guia.js?v=202612101745";
-import { nomJ } from "./sesion.js?v=202612101745";
-import { soloEntrenador } from "./social.js?v=202612101745";
+import { cargando } from "../balls.js?v=202612102025";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612102025";
+import * as COL from "../coleccion.js?v=202612102025";
+import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612102025";
+import { filtrar } from "../partido.js?v=202612102025";
+import * as MUS from "../musica.js?v=202612102025";
+import { procedencia } from "../equipos.js?v=202612102025";
+import { emocionNota, retrato } from "../retratos.js?v=202612102025";
+import { inicio } from "../paginas/inicio.js?v=202612102025";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612102025";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612102025";
+import { ir, pantalla } from "../rutas.js?v=202612102025";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612102025";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612102025";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612102025";
+import { guia } from "./guia.js?v=202612102025";
+import { nomJ } from "./sesion.js?v=202612102025";
+import { soloEntrenador } from "./social.js?v=202612102025";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)

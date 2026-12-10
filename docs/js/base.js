@@ -231,3 +231,8 @@ export function autoAsignar(eq, disponibles) {
 // Familia Eevee (easter egg): se potencian entre ellas y se atraen en el draft
 export const EEVEE = new Set([133, 134, 135, 136, 196, 197, 470, 471, 700]);
 export const esEevee = (p) => EEVEE.has(p.id);
+
+// Revulsivo (guiño a la historia del juego). Pecharunt era suplente en las primeras partidas por chat
+// y entraba a hacer goles todos los partidos. Desde la banca entra con todo y el DT lo mete antes.
+export const REVULSIVO = { 1025: { bono: 8, gol: 3 } };
+export const revulsivo = (p) => REVULSIVO[p?.id] || null;

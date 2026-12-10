@@ -1,8 +1,8 @@
 // Fichas de Pokémon, ficha flotante, siglas de puestos, insignias y motes.
-import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, TIPOS_ES } from "../base.js?v=202612101745";
-import * as COL from "../coleccion.js?v=202612101745";
-import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612101745";
-import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612101745";
+import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, TIPOS_ES } from "../base.js?v=202612102025";
+import * as COL from "../coleccion.js?v=202612102025";
+import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612102025";
+import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612102025";
 
 export const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -44,6 +44,8 @@ export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq =
   if (p.shiny) chips.push(`<span class="chip shiny">✦ Shiny</span>`);
   if (p.leg) chips.push(`<span class="chip leg">Legendario</span>`);
   if (!esFinal(p)) chips.push(`<span class="chip cant">Canterano · evoluciona a ${(p.evo || []).map((i) => esc(POR_ID.get(i)?.n || "?")).join(" o ")}</span>`);
+  const rev = revulsivo(p);
+  if (rev) chips.push(`<span class="chip rev">⚡ Revulsivo</span>`);
   if (p.entrenado) chips.push(`<span class="chip">Entrenado ${"+".repeat(p.entrenado)}</span>`);
   const attrs = ATRIBUTOS.map((k) => `<div class="at" title="${ATRIB_ES[k]}"><b>${k}</b><div class="barra"><i style="width:${p.a[k]}%;background:${colorAt(p.a[k])}"></i></div><span>${p.a[k]}</span></div>`).join("");
   let forma = "";
@@ -64,6 +66,7 @@ export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq =
       <div class="attrs">${attrs}</div>
       ${p.hab ? `<p class="nota">Habilidad <strong>${esc(p.hab[0])}</strong> (${Object.entries(p.hab[1]).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ")})</p>` : ""}
       <p class="nota">Emblema <strong>${esc(p.em[0])}</strong> · ${TIPOS_ES[p.em[1]] || p.em[1]} · potencia ${p.em[2]}</p>
+      ${rev ? `<p class="nota">${esc(`Sale desde la banca con +${rev.bono} a todo y va por el gol.`)}</p>` : ""}
       ${forma}${nota}
       ${botones ? `<div class="fila" style="margin-top:10px">${botones}</div>` : ""}
     </div></div>`;

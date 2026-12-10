@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Pecharunt es el revulsivo del juego. Era el suplente que entraba y hacía goles en las primeras partidas de Poké FC. Ahora desde la banca entra con +8 a todo, va por el gol y el DT lo mete apenas puede."],
     ],
   },
   {

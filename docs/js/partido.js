@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612101745";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612101745";
-import { R, formato } from "./relato.js?v=202612101745";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612102025";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612102025";
+import { R, formato } from "./relato.js?v=202612102025";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -107,7 +107,9 @@ export class Partido {
   subir(n) { this._nivel = Math.max(this._nivel, n); }
   elegir(js, pesos, excluir = null) {
     const c = js.filter((j) => j !== excluir && (pesos[j.rol] || 0) > 0);
-    return this.rng.choices(c, c.map((j) => pesos[j.rol]));
+    // el revulsivo que entró desde la banca busca el gol (solo al rematar)
+    const peso = (j) => (pesos === PESO_FINALIZA && j.revulsivo ? Math.max(pesos[j.rol], PESO_FINALIZA.DC) * j.revulsivo.gol : pesos[j.rol]);
+    return this.rng.choices(c, c.map(peso));
   }
   // Compañero para descargar cuando el rival es inmune al tipo del que tiene la pelota. Null si nadie le hace nada.
   companeroUtil(at, a, rival) {
@@ -288,7 +290,7 @@ export class Partido {
         this.decir(m, R.GOL_CRITICO, { a: a.n, m: emN }, { ...L, tipo: "gol", extra: { r: [a.p, "Joyous"] } });
       } else this.decir(m, R.GOL, { a: a.n, g: g.n }, { ...L, tipo: "gol", extra: { r: [a.p, "Joyous"] } });
       if (a.p.shiny) { this.stats.golesShiny++; this.decir(m, R.GOL_SHINY, { a: a.p.n }, L); }
-      if (!a.titular) { this.stats.golesSuplentes++; this.decir(m, R.ENTRA_HEROE, { a: a.n }, L); }
+      if (!a.titular) { this.stats.golesSuplentes++; this.decir(m, a.revulsivo ? R.GOL_REVULSIVO : R.ENTRA_HEROE, { a: a.n }, L); }
       this.decir(m, `${this.A.nombre} ${this.A.goles} - ${this.B.goles} ${this.B.nombre}`, {}, { tipo: "marcador" });
       de.peorDiferencia = Math.min(de.peorDiferencia, de.goles - at.goles);
     } else {
@@ -311,21 +313,29 @@ export class Partido {
         if (urg > 0) cands.push([urg, j.aguante < AGUANTE_CAMBIO ? "cansancio" : "rendimiento", j]);
       }
     }
+    // Con el revulsivo en la banca el DT no espera. Desde el 58' saca al que peor juega para meterlo.
+    if (!cands.length && min >= 58 && min <= CAMBIOS_HASTA && eq.banca.some((x) => revulsivo(x.p))) {
+      const libres = eq.cancha.filter((j) => j.rol !== "POR" && !(j.minEntrada > 0));
+      if (libres.length) cands.push([12, "revulsivo", libres.reduce((b, x) => (x.nota < b.nota ? x : b))]);
+    }
     if (!cands.length) return false;
     const [urg, motivo, sale] = cands.reduce((b, x) => (x[0] > b[0] ? x : b));
     if (motivo !== "lesion" && !entretiempo && this.rng.random() > Math.min(.6, urg / 40)) return false;
     // El DT elige al que mejor rinde en ese puesto. Con preferencia, los canteranos (o los ya evolucionados) suman 8.
-    const valor = (x) => ratingEn(x.p, sale.c, x.perfil) + (eq.pref === "cantera" ? (x.p.evo ? 8 : 0) : eq.pref === "experiencia" ? (x.p.evo ? 0 : 8) : 0);
+    const valor = (x) => ratingEn(x.p, sale.c, x.perfil) + (eq.pref === "cantera" ? (x.p.evo ? 8 : 0) : eq.pref === "experiencia" ? (x.p.evo ? 0 : 8) : 0) + (revulsivo(x.p) ? 20 : 0);
     const entra = eq.banca.reduce((b, x) => (valor(x) > valor(b) ? x : b));
     eq.banca.splice(eq.banca.indexOf(entra), 1);
     entra.c = sale.c; entra.minEntrada = min;
     if (entra.regla === "desde_banca" || entra.regla === "banco_sano") entra.forma = true;
+    const rev = revulsivo(entra.p);
+    if (rev) { entra.revulsivo = rev; entra.bono += rev.bono; }
     eq.cancha[eq.cancha.indexOf(sale)] = entra;
     eq.salieron.push(sale); eq.cambios++; this.stats.cambios++;
     const o = { nivel: 1, tipo: "cambio", lado: eq.lado };
     if (motivo === "lesion") this.decir(et, R.LESION, { d: sale.n }, o);
     this.decir(et, R.CAMBIO, { eq: eq.nombre, sale: sale.n, entra: entra.n }, { ...o, extra: { sale: sale.p, entra: entra.p } });
     this.decir(et, R.MOTIVO[motivo], { sale: sale.n }, o);
+    if (rev) this.decir(et, R.REVULSIVO, { a: entra.n }, o);
     if (entra.forma) this.decir(et, R.FORMA_ENTRA[entra.regla], { a: entra.n, f: entra.nombreForma }, o);
     return true;
   }
