@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Liga Bebé. Cuando juegas de visita ya puedes hacer cambios, elegir capitán y cambiar el nombre del equipo."],
+      ["general", "El arquero ya no puede ser capitán en ningún modo."],
     ],
   },
   {

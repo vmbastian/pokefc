@@ -1,24 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612072343";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612072343";
-import * as GUARDADO from "./guardado.js?v=202612072343";
-import { esGrosero } from "./filtro.js?v=202612072343";
-import { NOVEDADES } from "./novedades.js?v=202612072343";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612072343";
-import { Azar, derivar } from "./azar.js?v=202612072343";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100306";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100306";
+import * as GUARDADO from "./guardado.js?v=202612100306";
+import { esGrosero } from "./filtro.js?v=202612100306";
+import { NOVEDADES } from "./novedades.js?v=202612100306";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100306";
+import { Azar, derivar } from "./azar.js?v=202612100306";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612072343";
-import * as COL from "./coleccion.js?v=202612072343";
-import * as EST from "./estadisticas.js?v=202612072343";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612100306";
+import * as COL from "./coleccion.js?v=202612100306";
+import * as EST from "./estadisticas.js?v=202612100306";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612072343";
-import { OC, filtrar, simular } from "./partido.js?v=202612072343";
-import * as NUBE from "./nube.js?v=202612072343";
-import { compartir } from "./compartir.js?v=202612072343";
-import { AVATARES } from "./avatares.js?v=202612072343";
-import * as MUS from "./musica.js?v=202612072343";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612072343";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612072343";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100306";
+import { OC, filtrar, simular } from "./partido.js?v=202612100306";
+import * as NUBE from "./nube.js?v=202612100306";
+import { compartir } from "./compartir.js?v=202612100306";
+import { AVATARES } from "./avatares.js?v=202612100306";
+import * as MUS from "./musica.js?v=202612100306";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100306";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100306";
 
 const app = document.getElementById("app");
 
@@ -420,7 +420,7 @@ const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt"
 
 // Ventana con la formación para elegir capitán o hacer cambios (banca ↔ titulares).
 // modo "capitan" toca a un jugador y listo. modo "cambios" toca a uno de la banca y después su puesto, o al revés.
-function editarEquipo(eq, modo = "cambios") {
+function editarEquipo(eq, modo = "cambios", color = "var(--a)") {
   return new Promise((ok) => {
     const fondo = document.createElement("div");
     fondo.className = "modal-fondo";
@@ -439,7 +439,7 @@ function editarEquipo(eq, modo = "cambios") {
           ? (() => { const r2 = ratingEn(otro.p, c, otro.perfil); return `<span class="num ${r2 >= 80 ? "alto" : ""}">${r2} ${dif(r2, r)}</span>`; })()
           : `<span class="num ${r >= 80 ? "alto" : ""}">${c.etq} ${r}</span>`;
         return `<button class="slot ed ${sel?.slot === i ? "sel" : ""} ${eq.capitan === i && modo === "capitan" ? "sel" : ""}" style="left:${c.x}%;bottom:${(8 + c.y * 0.84).toFixed(1)}%" data-slot="${i}" ${puede ? "" : "disabled"}>
-          ${img(j.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}<div class="base" style="background:var(--a)"></div>
+          ${img(j.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}<div class="base" style="background:${color}"></div>
           <span class="etq">${esc(nombreCorto(j.p))}</span>${num}</button>`;
       }).join("");
       const banca = modo === "cambios" ? `<div class="banca ed-banca">${eq.banca.map((b, i) => {
@@ -460,7 +460,7 @@ function editarEquipo(eq, modo = "cambios") {
       fondo.querySelectorAll("[data-pref]").forEach((b) => (b.onclick = () => { eq.prefCambios = b.dataset.pref || null; render(); }));
       fondo.querySelectorAll("[data-slot]").forEach((b) => (b.onclick = () => {
         const i = +b.dataset.slot;
-        if (modo === "capitan") { eq.capitan = i; return cerrar(); }
+        if (modo === "capitan") { if (eq.casillas[i].rol !== "POR") eq.capitan = i; return cerrar(); }
         if (sel?.banca != null) {
           const k = sel.banca, c = eq.casillas[i];
           [c.jug, eq.banca[k]] = [eq.banca[k], c.jug];
@@ -803,7 +803,7 @@ function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
 function capitanPorDefecto(eq) {
-  if (eq.capitan != null && eq.casillas[eq.capitan]?.jug) return;
+  if (eq.capitan != null && eq.casillas[eq.capitan]?.jug && eq.casillas[eq.capitan].rol !== "POR") return;
   let mejor = -1, r = -1;
   eq.casillas.forEach((c, i) => { if (c.jug && c.rol !== "POR") { const v = ratingEn(c.jug.p, c, c.jug.perfil); if (v > r) { r = v; mejor = i; } } });
   eq.capitan = mejor;
@@ -812,34 +812,42 @@ const sinergiaEevee = (eq) => { const n = eq.casillas.filter((c) => c.jug && esE
 
 function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null, fijo = false, cambios = false } = {}) {
   capitanPorDefecto(A); capitanPorDefecto(B);
-  MUS.tocar([MUS.pistaPueblo(B.ciudad), "previa"]);
+  MUS.tocar([MUS.pistaPueblo(B.ciudad || A.ciudad), "previa"]);
   return new Promise((res) => {
-    const vA = valoracion(A), vB = valoracion(B);
-    const mio = !A.ciudad && !fijo;
-    const cap = A.casillas[A.capitan]?.jug;
-    const selCap = mio ? `<div class="fila pre-botones"><button class="btn sec" id="cap">${cap ? img(cap.p) : ""}<span>Capitán <b>${cap ? esc(nombreCorto(cap.p)) : "—"}</b> <small>+3 a todo</small></span></button>
-      ${cambios && A.banca.length ? `<button class="btn sec" id="hacer-c">🔁 Cambios</button>` : ""}</div>` : "";
+    // Tu equipo es el que no es un club de la CPU. Puede jugar de local (A) o de visita (B, en la Liga Bebé).
+    const yo = fijo ? null : !A.ciudad ? A : !B.ciudad ? B : null;
+    const otraVez = () => res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios }));
+    const lado = (E, esA) => {
+      const mio = E === yo, v = valoracion(E);
+      const cap = E.casillas[E.capitan]?.jug;
+      const botones = mio ? `<div class="fila pre-botones"><button class="btn sec" id="cap">${cap ? img(cap.p) : ""}<span>Capitán <b>${cap ? esc(nombreCorto(cap.p)) : "—"}</b> <small>+3 a todo</small></span></button>
+        ${cambios && E.banca.length ? `<button class="btn sec" id="hacer-c">🔁 Cambios</button>` : ""}</div>` : "";
+      const sub = E.ciudad ? procedencia(E) : fijo ? (esA ? "Local" : "Visita") : mio ? (esA ? "Tu club" : "Tu club · de visita") : "Rival";
+      const nombre = mio ? `<span id="nom-eq">${esc(E.nombre)}</span><button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : esc(E.nombre);
+      return `<div><h3 class="marca-a"${esA ? "" : ` style="border-color:var(--b)"`}>${nombre} · ${E.formacion} · rating ${v.TOTAL}${(yo ? mio : esA) ? ` ${botonAyuda()}` : ""}</h3>
+        <p class="sub pre-sub">${sub}${E.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(E.lider.n)}, tipo ${TIPOS_ES[E.lider.t]}</span>` : ""} ${sinergiaEevee(E)}</p>
+        ${canchaHTML(E, esA ? {} : { colorBase: "var(--b)" })}${bancaHTML(E)}${botones}</div>`;
+    };
     pantalla(`<h2>${titulo}</h2>${extra}
-      <div class="vs"><div><h3 class="marca-a"><span id="nom-eq">${esc(A.nombre)}</span>${mio ? `<button class="lapiz" id="ren-eq" title="Cambiar el nombre del equipo" aria-label="Cambiar el nombre del equipo">✏️</button>` : ""} · ${A.formacion} · rating ${vA.TOTAL} ${botonAyuda()}</h3><p class="sub pre-sub">${A.ciudad ? procedencia(A) : fijo ? "Local" : "Tu club"} ${sinergiaEevee(A)}</p>${canchaHTML(A)}${bancaHTML(A)}${selCap}</div>
-      <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)} · ${B.formacion} · rating ${vB.TOTAL}</h3><p class="sub pre-sub">${B.ciudad ? procedencia(B) : fijo ? "Visita" : "Rival"}${B.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(B.lider.n)}, tipo ${TIPOS_ES[B.lider.t]}</span>` : ""} ${sinergiaEevee(B)}</p>${canchaHTML(B, { colorBase: "var(--b)" })}${bancaHTML(B)}</div></div>
+      <div class="vs">${lado(A, true)}${lado(B, false)}</div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     coloresPartido(A, B);
     $("#ok").onclick = () => res();
-    if (mio) $("#ren-eq").onclick = () => {
+    if (yo) $("#ren-eq").onclick = () => {
       const h = $("#nom-eq");
-      h.innerHTML = `<input id="in-eq" maxlength="30" value="${esc(A.nombre)}" aria-label="Nombre del equipo">`;
+      h.innerHTML = `<input id="in-eq" maxlength="30" value="${esc(yo.nombre)}" aria-label="Nombre del equipo">`;
       $("#ren-eq").style.display = "none";
       const inp = $("#in-eq"); inp.focus(); inp.select();
       let hecho = false;
-      const fin = () => { if (hecho) return; hecho = true; const v = inp.value.trim().slice(0, 30); if (v) A.nombre = v; res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios })); };
-      inp.onkeydown = (e) => { if (e.key === "Enter") fin(); if (e.key === "Escape") { inp.value = A.nombre; fin(); } };
+      const fin = () => { if (hecho) return; hecho = true; const v = inp.value.trim().slice(0, 30); if (v) yo.nombre = v; otraVez(); };
+      inp.onkeydown = (e) => { if (e.key === "Enter") fin(); if (e.key === "Escape") { inp.value = yo.nombre; fin(); } };
       inp.onblur = fin;
     };
-    const otraVez = () => res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios }));
-    if (mio) $("#cap").onclick = async () => { await editarEquipo(A, "capitan"); otraVez(); };
-    if ($("#hacer-c")) $("#hacer-c").onclick = async () => { await editarEquipo(A, "cambios"); otraVez(); };
+    const color = yo === B ? "var(--b)" : "var(--a)";
+    if (yo) $("#cap").onclick = async () => { await editarEquipo(yo, "capitan", color); otraVez(); };
+    if ($("#hacer-c")) $("#hacer-c").onclick = async () => { await editarEquipo(yo, "cambios", color); otraVez(); };
     if (onObjetos) $("#obj").onclick = async () => { await onObjetos(); otraVez(); };
-    if (mio && GUIA) {
+    if (yo && GUIA) {
       if (!GUIA.vistos.has("capitan")) guia("#cap", "Elige a tu capitán. Juega con +3 en todo.", { clave: "capitan", boton: "Siguiente", alBoton: () => guia("#ok", "Todo listo. ¡A jugar!", { clave: "jugar" }) });
       else guia("#ok", "Todo listo. ¡A jugar!", { clave: "jugar" });
     }
@@ -4564,7 +4572,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612072343").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100306").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));
