@@ -85,7 +85,123 @@ export const TROFEOS = {
   },
 };
 
-const CLAVES = Object.keys(TROFEOS);
+// Trofeos de las copas con sede (Sudamérica y Europa). Inspirados en los clásicos, con diseño y nombre propios.
+const PLATA = { c: "#c9d1d8", c2: "#a3adb6", luz: "#f4f7fa", sombra: "#7d8790" };
+const DORADO = { c: ORO, c2: ORO2, luz: LUZ, sombra: SOMBRA };
+const pieM = (m, y = 196, alto = 18) => `
+  <rect x="70" y="${y}" width="20" height="10" rx="3" fill="${m.c2}"/>
+  <ellipse cx="80" cy="${y + 14}" rx="15" ry="6" fill="${m.c}"/>
+  <rect x="73" y="${y + 14}" width="14" height="14" fill="${m.c2}"/>
+  <path d="M48 ${y + 28} H112 L118 ${y + 44} H42 Z" fill="${m.c}"/>
+  <rect x="36" y="${y + 44}" width="88" height="${alto}" rx="4" fill="${MADERA}"/>
+  <rect x="62" y="${y + 48}" width="36" height="10" rx="2" fill="${LUZ}"/>`;
+const cuencoM = (m, y0 = 70, y1 = 190, x0 = 30, x1 = 130) => `
+  <path d="M${x0} ${y0} H${x1} C${x1} ${y0 + 80} ${x1 - 18} ${y1 - 8} 80 ${y1} C${x0 + 18} ${y1 - 8} ${x0} ${y0 + 80} ${x0} ${y0} Z" fill="${m.c}"/>
+  <path d="M${x0 + 8} ${y0 + 6} H${x0 + 24} C${x0 + 22} ${y0 + 60} ${x0 + 32} ${y1 - 30} 76 ${y1 - 4} C${x0 + 20} ${y1 - 14} ${x0 + 8} ${y0 + 66} ${x0 + 8} ${y0 + 6} Z" fill="${m.luz}" opacity=".8"/>
+  <rect x="${x0 - 3}" y="${y0 - 8}" width="${x1 - x0 + 6}" height="11" rx="4" fill="${m.c2}"/>`;
+const tapa = (m, y = 62) => `
+  <path d="M38 ${y} Q80 ${y - 34} 122 ${y} Z" fill="${m.c2}"/>
+  <path d="M50 ${y - 4} Q80 ${y - 26} 104 ${y - 8}" fill="none" stroke="${m.luz}" stroke-width="3" opacity=".8"/>
+  <rect x="74" y="${y - 40}" width="12" height="16" rx="3" fill="${m.c}"/>
+  <circle cx="80" cy="${y - 44}" r="9" fill="${m.c}"/><circle cx="77" cy="${y - 47}" r="3" fill="${m.luz}"/>`;
+const asasM = (m, ancho = 8) => `
+  <path d="M31 84 C4 84 2 132 38 140" fill="none" stroke="${m.c2}" stroke-width="${ancho}" stroke-linecap="round"/>
+  <path d="M129 84 C156 84 158 132 122 140" fill="none" stroke="${m.c2}" stroke-width="${ancho}" stroke-linecap="round"/>`;
+// Rama de laurel: hojas a lo largo de una curva
+const laurel = (lado) => Array.from({ length: 7 }, (_, i) => {
+  const t = i / 6, y = 178 - t * 120, x = 80 + lado * (52 + Math.sin(t * Math.PI) * 26);
+  return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="11" transform="rotate(${lado * (30 - t * 20)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#4aa43c" stroke="#25621c" stroke-width="1.5"/>`;
+}).join("");
+
+Object.assign(TROFEOS, {
+  // Copa de plata con tapa y asas chicas
+  pacifico: { n: "Copa del Pacífico", svg: `${asasM(PLATA, 6)}${cuencoM(PLATA)}${tapa(PLATA)}
+      <path d="M44 120 Q62 110 80 120 T116 120" fill="none" stroke="#4a86e0" stroke-width="4"/>
+      <path d="M48 132 Q64 124 80 132 T112 132" fill="none" stroke="#4a86e0" stroke-width="3" opacity=".7"/>${pieM(PLATA)}` },
+  // Copa alta y delgada rodeada de laurel
+  plata: { n: "Copa del Río de la Plata", svg: `${laurel(-1)}${laurel(1)}
+      <path d="M46 58 H114 C114 128 100 168 80 176 C60 168 46 128 46 58 Z" fill="${PLATA.c}"/>
+      <path d="M54 64 H64 C62 112 68 150 78 170 C62 160 54 120 54 64 Z" fill="${PLATA.luz}" opacity=".8"/>
+      <rect x="43" y="50" width="74" height="10" rx="4" fill="${PLATA.c2}"/>
+      <circle cx="80" cy="112" r="14" fill="#7fb4e6" stroke="${PLATA.sombra}" stroke-width="3"/>
+      <path d="M80 100 L83 109 L92 110 L85 116 L87 125 L80 120 L73 125 L75 116 L68 110 L77 109 Z" fill="#f2c200"/>${pieM(PLATA, 186)}` },
+  // Cuenco ancho sobre una columna con hojas de selva
+  amazonia: { n: "Copa Amazonia", svg: `
+      <path d="M14 78 H146 C146 118 116 136 80 136 C44 136 14 118 14 78 Z" fill="${ORO}"/>
+      <path d="M22 84 H40 C40 110 56 124 74 130 C46 128 22 112 22 84 Z" fill="${LUZ}" opacity=".85"/>
+      <rect x="10" y="70" width="140" height="11" rx="5" fill="${ORO2}"/>
+      <rect x="68" y="134" width="24" height="64" fill="${ORO2}"/>
+      <path d="M68 150 C44 148 36 132 40 122 C52 126 62 136 68 150 Z" fill="#3fae4a" stroke="#25621c" stroke-width="2"/>
+      <path d="M92 166 C116 164 124 148 120 138 C108 142 98 152 92 166 Z" fill="#3fae4a" stroke="#25621c" stroke-width="2"/>
+      <path d="M68 180 C50 182 40 172 42 164 C52 164 62 170 68 180 Z" fill="#2f8f3a" stroke="#25621c" stroke-width="2"/>
+      <circle cx="80" cy="102" r="8" fill="#e3350d"/><circle cx="62" cy="104" r="5" fill="#f2c200"/><circle cx="98" cy="104" r="5" fill="#4a86e0"/>${pieM(DORADO)}` },
+  // Tres cumbres nevadas de plata frente a un sol dorado
+  andes: { n: "Copa de los Andes", svg: `
+      <circle cx="80" cy="84" r="46" fill="${ORO}"/><circle cx="80" cy="84" r="36" fill="${LUZ}" opacity=".6"/>
+      <path d="M14 190 L52 96 L72 134 L92 70 L118 128 L130 108 L150 190 Z" fill="${PLATA.c}"/>
+      <path d="M14 190 L52 96 L60 112 L34 190 Z" fill="${PLATA.luz}" opacity=".7"/>
+      <path d="M44 116 L52 96 L60 112 L54 108 L50 116 Z M84 96 L92 70 L102 92 L96 88 L92 96 L88 92 Z M126 116 L130 108 L136 120 Z" fill="#fff"/>
+      <rect x="12" y="186" width="140" height="12" rx="4" fill="${PLATA.c2}"/>${pieM(PLATA, 196)}` },
+  // Copa de plata con un balón arriba y pedestal de madera con placas de campeones
+  continental: { n: "Copa Continental del Sur", svg: `
+      <circle cx="80" cy="28" r="18" fill="#f6f2ea" stroke="#2a2a2a" stroke-width="2"/>
+      <path d="M80 18 L89 24 L86 34 L74 34 L71 24 Z" fill="#2a2a2a"/>
+      <rect x="74" y="44" width="12" height="18" fill="${PLATA.c2}"/>
+      ${asasM(PLATA, 7)}${cuencoM(PLATA, 70, 168)}
+      <rect x="70" y="166" width="20" height="14" fill="${PLATA.c2}"/>
+      <path d="M38 180 H122 V250 H38 Z" fill="${MADERA}"/>
+      ${[0, 1, 2, 3, 4].map((f) => [0, 1, 2].map((c) => `<rect x="${44 + c * 26}" y="${186 + f * 12}" width="20" height="7" rx="1.5" fill="${PLATA.c}"/>`).join("")).join("")}
+      <rect x="34" y="248" width="92" height="10" rx="3" fill="#3f2a0a"/>` },
+  // Copa dorada con tapa en punta y asas de anillo
+  iberica: { n: "Copa Ibérica", svg: `
+      <circle cx="26" cy="110" r="14" fill="none" stroke="${ORO2}" stroke-width="7"/>
+      <circle cx="134" cy="110" r="14" fill="none" stroke="${ORO2}" stroke-width="7"/>
+      ${cuencoM(DORADO, 76, 186, 36, 124)}
+      <path d="M40 68 Q80 30 120 68 Z" fill="${ORO2}"/>
+      <path d="M80 6 L88 40 L80 48 L72 40 Z" fill="${ORO}"/>
+      <path d="M50 120 H110 M50 132 H110" stroke="#c0392b" stroke-width="5"/>
+      ${pieM(DORADO)}` },
+  // Copa de plata con tapa, asas grandes y cintas
+  canal: { n: "Copa del Canal", svg: `
+      <path d="M32 80 C-2 76 -4 140 40 146" fill="none" stroke="${PLATA.c2}" stroke-width="9" stroke-linecap="round"/>
+      <path d="M128 80 C162 76 164 140 120 146" fill="none" stroke="${PLATA.c2}" stroke-width="9" stroke-linecap="round"/>
+      <path d="M6 112 L-2 176 L8 168 L14 178 Z" fill="#d64545"/><path d="M154 112 L162 176 L152 168 L146 178 Z" fill="#2c6fd6"/>
+      ${cuencoM(PLATA)}${tapa(PLATA)}${pieM(PLATA)}` },
+  // Gran plato de plata con anillos de placas
+  alpina: { n: "Plato Alpino", svg: `
+      <circle cx="80" cy="118" r="78" fill="${PLATA.c2}"/>
+      <circle cx="80" cy="118" r="70" fill="${PLATA.c}"/>
+      ${Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return `<rect x="${(80 + Math.cos(a) * 56 - 6).toFixed(1)}" y="${(118 + Math.sin(a) * 56 - 3).toFixed(1)}" width="12" height="6" rx="1" fill="${PLATA.luz}" transform="rotate(${(a * 180 / Math.PI + 90).toFixed(0)} ${(80 + Math.cos(a) * 56).toFixed(1)} ${(118 + Math.sin(a) * 56).toFixed(1)})"/>`; }).join("")}
+      <circle cx="80" cy="118" r="40" fill="${PLATA.c2}"/>
+      <circle cx="80" cy="118" r="32" fill="${PLATA.luz}"/>
+      <path d="M58 132 L72 108 L80 120 L90 102 L104 132 Z" fill="${PLATA.c2}"/>
+      <path d="M86 110 L90 102 L95 112 Z" fill="#fff"/>
+      <path d="M34 72 A60 60 0 0 1 80 52" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+      <path d="M60 204 H100 L110 222 H50 Z" fill="${PLATA.c2}"/><rect x="40" y="220" width="80" height="16" rx="4" fill="${MADERA}"/>` },
+  // Ánfora dorada con olas azules
+  mediterraneo: { n: "Copa del Mediterráneo", svg: `
+      <path d="M58 40 H102 V60 C130 74 136 120 122 150 C112 172 96 184 80 186 C64 184 48 172 38 150 C24 120 30 74 58 60 Z" fill="${ORO}"/>
+      <path d="M44 84 C40 110 44 140 60 166 C46 150 38 120 44 84 Z" fill="${LUZ}" opacity=".85"/>
+      <rect x="54" y="32" width="52" height="10" rx="4" fill="${ORO2}"/>
+      <path d="M58 48 C30 46 24 84 40 96" fill="none" stroke="${ORO2}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M102 48 C130 46 136 84 120 96" fill="none" stroke="${ORO2}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="32" y="112" width="96" height="26" fill="#2c6fd6"/>
+      <path d="M34 128 q8 -10 16 0 t16 0 t16 0 t16 0 t16 0 t12 0" fill="none" stroke="#cfe2ff" stroke-width="3"/>
+      ${pieM(DORADO, 184)}` },
+  // La más grande. Copa de plata con orejas enormes de arriba abajo.
+  campeones: { n: "Gran Copa de Campeones", svg: `
+      <path d="M34 66 C-14 50 -12 170 62 176" fill="none" stroke="${PLATA.c2}" stroke-width="11" stroke-linecap="round"/>
+      <path d="M126 66 C174 50 172 170 98 176" fill="none" stroke="${PLATA.c2}" stroke-width="11" stroke-linecap="round"/>
+      <path d="M34 66 C-6 56 -6 160 60 172" fill="none" stroke="${PLATA.luz}" stroke-width="3" opacity=".7"/>
+      ${cuencoM(PLATA, 60, 186, 34, 126)}
+      <path d="M40 92 H120" stroke="${PLATA.sombra}" stroke-width="3"/>
+      <circle cx="80" cy="126" r="16" fill="none" stroke="${PLATA.sombra}" stroke-width="3"/>
+      <path d="M80 112 L84 122 L94 122 L86 128 L89 138 L80 132 L71 138 L74 128 L66 122 L76 122 Z" fill="${PLATA.sombra}"/>
+      ${pieM(PLATA)}` },
+});
+
+// El sorteo de trofeos de siempre (Copa del día y Torneo LIVE) usa solo los cuatro primeros
+const CLAVES = ["esfera", "iniciales", "arcoiris", "medallas"];
 
 // Elige un trofeo a partir de un texto (la semilla de la copa), así cada copa tiene siempre el mismo
 export function trofeoDe(semilla = "") {
