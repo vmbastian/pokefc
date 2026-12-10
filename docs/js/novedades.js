@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "En la animación del partido nadie chuta de lejos. El que remata lleva la pelota hasta el último cuarto de la cancha rival y recién ahí patea."],
       ["pokemon", "Pecharunt es el revulsivo del juego. Era el suplente que entraba y hacía goles en las primeras partidas de Poké FC. Ahora desde la banca entra con +8 a todo, va por el gol y el DT lo mete apenas puede."],
       ["copas", "Antes del partido los clubes de la CPU muestran su ciudad junto a la región."],
       ["copas", "Al terminar una copa ya no vuelves al inicio. Con \"Jugar otra copa\" sigues en Copas y con \"Volver al menú\" sales."],
