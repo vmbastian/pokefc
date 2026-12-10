@@ -13,6 +13,9 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Liga Bebé con divisiones. Partes en Tercera y los 2 primeros suben, los 2 últimos bajan. En Primera los rivales eligen mejor y vienen más entrenados. Tu división queda guardada de una temporada a otra."],
+      ["copas", "La Liga Bebé ahora da Medallas de Copa para el Centro de entrenamiento. Más si ganas partidos, sales campeón o subes, y valen más en las divisiones altas."],
+      ["copas", "En la Liga Bebé los bebés ya no evolucionan solo por sumar partidos. Ahora tienen que ganárselo con nota 7 o siendo la figura del partido."],
       ["copas", "Llegan las Megas a las Copas. Desde la segunda sede, cada copa que ganas por primera vez te regala 2 Megapiedras, y también se compran con medallas. Antes de cada copa eliges tu Mega. Te sale primero en el draft (o entre los arqueros si es arquero) y megaevoluciona en el partido. Hay 35 y una por equipo."],
       ["copas", "La Copa roguelike ahora se llama Copas. Hay 10 copas con sede, 5 en Sudamérica y 5 en Europa. Cada una tiene su propio trofeo y se abre al ser campeón de la anterior. Las más lejanas traen rivales más fuertes."],
       ["copas", "Cada copa te da Medallas de Copa. Gástalas en el Centro de entrenamiento en mejoras que duran para siempre. Más cambios en el draft, pretemporada, mochila con objeto, más recompensas y partir cada copa con el Mineral Evolutivo."],

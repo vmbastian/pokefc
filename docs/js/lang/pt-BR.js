@@ -4,6 +4,17 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Jugar la temporada": "Jogar a temporada",
+  "Siguiente temporada": "Próxima temporada",
+  "Estás aquí": "Você está aqui",
+  "Rivales más fuertes": "Rivais mais fortes",
+  "Los 2 primeros suben de división y los 2 últimos bajan.": "Os 2 primeiros sobem de divisão e os 2 últimos caem.",
+  "Tus bebés evolucionan en plena temporada solo si sacan nota 7 o son la figura del partido.": "Seus bebês evoluem no meio da temporada só se tirarem nota 7 ou forem o craque da partida.",
+  "Cada temporada da Medallas de Copa para el Centro de entrenamiento. Más en las divisiones altas.": "Cada temporada dá Medalhas de Copa para o Centro de treinamento. Mais nas divisões altas.",
+  "Suben 2": "Sobem 2",
+  "Bajan 2": "Caem 2",
+  "El primero es campeón de la Liga Bebé": "O primeiro é campeão da Liga Bebê",
+  "👑 ¡Campeón de la Primera División! Eres el mejor de la Liga Bebé.": "👑 Campeão da Primeira Divisão! Você é o melhor da Liga Bebê.",
   "Semifinalista": "Semifinalista", "Finalista": "Finalista", "🏆 Campeón": "🏆 Campeão",
   // Nombre de color (Discord)
   "💬 Nombre de color": "💬 Nome colorido", "Recompensa por estar en el Discord de Poké FC. Tu nombre sale de este color en el Torneo LIVE y en los rankings.": "Recompensa por estar no Discord do Poké FC. Seu nome aparece nesta cor no Torneio LIVE e nos rankings.", "Revisando…": "Verificando…", "✓ Listo. Así te ven los demás.": "✓ Pronto. É assim que os outros te veem.", "Volviste al color normal.": "Voltou à cor normal.", "Primero entra al Discord de Poké FC.": "Primeiro entre no Discord do Poké FC.", "Entra al Discord desde aquí para que reconozcamos tu cuenta.": "Entre no Discord por aqui para reconhecermos sua conta.", "Entrar al Discord": "Entrar no Discord", ". Después vuelve y elige tu color.": ". Depois volte e escolha sua cor.", "No se pudo guardar el color. Inténtalo de nuevo.": "Não foi possível salvar a cor. Tente de novo.", "Miembro del Discord": "Membro do Discord", "Sin color": "Sem cor", "Creador de Poké FC": "Criador do Poké FC", "Árbitro de Poké FC": "Árbitro do Poké FC",
@@ -492,6 +503,18 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^Temporada (\d+)\. Arma un equipo de bebés y pelea el ascenso\.$/, "Temporada $1. Monte um time de bebês e brigue pelo acesso."],
+  [/^(.+) División de (.+) · fecha (\d+) de (\d+)$/, "$1 División de $2 · rodada $3 de $4"],
+  [/^Rivales más fuertes y \+(\d+) en todo$/, "Rivais mais fortes e +$1 em tudo"],
+  [/^Medallas ×(.+)$/, "Medalhas ×$1"],
+  [/^Liga Bebé · (.+)$/, "Liga Bebê · $1"],
+  [/^Liga Bebé, (.+)\. Solo salen Pokémon en su primera etapa\. Evolucionan durante la liga si sacan nota 7 o son la figura del partido\. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga\.$/, "Liga Bebê, $1. Só aparecem Pokémon no primeiro estágio. Eles evoluem durante a liga se tirarem nota 7 ou forem o craque da partida. Você tem 1 Pedra Eterna para impedir uma evolução que não quiser."],
+  [/^¡Campeón de la (.+)!$/, "Campeão da $1!"],
+  [/^Campeón de la (.+)\. Terminaste en el puesto (\d+)\.$/, "Campeão da $1. Você terminou em $2º."],
+  [/^⬆️ ¡Ascenso! La próxima temporada juegas en (.+)\.$/, "⬆️ Acesso! Na próxima temporada você joga na $1."],
+  [/^⬇️ Descenso\. La próxima temporada juegas en (.+)\.$/, "⬇️ Rebaixado. Na próxima temporada você joga na $1."],
+  [/^Te mantienes en (.+)\.$/, "Você continua na $1."],
+  [/^🏅 Ganaste (\d+) Medallas? de Copa\. Gástalas en el Centro de entrenamiento de las Copas\.$/, "🏅 Você ganhou $1 Medalha(s) de Copa. Use no Centro de treinamento das Copas."],
   [/^(\d+) puntos para (.+)$/, "$1 pontos para $2"],
   [/^¡Subiste a (.+)!$/, "Você subiu para $1!"],
   [/^Bajaste a (.+)\.$/, "Você caiu para $1."],
@@ -556,6 +579,9 @@ export const PATRONES = [
 ];
 
 export const NOMBRES = {
+  "Primera División": "Primeira Divisão",
+  "Segunda División": "Segunda Divisão",
+  "Tercera División": "Terceira Divisão",
   "Golpe Cuerpo": "Body Slam",
   "Lanzallamas": "Flamethrower",
   "Chispazo": "Discharge",

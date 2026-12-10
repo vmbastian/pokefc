@@ -1,6 +1,6 @@
 // Megaevoluciones del modo Copas. Se compran como Megapiedras con Medallas de Copa.
 // Cada Mega sale de su Pokémon base y lo mejora según su estilo (no hay Megas en los demás modos).
-import { ajuste, PESOS } from "./base.js?v=202612100442";
+import { ajuste, PESOS } from "./base.js?v=202612100512";
 
 // [id del Pokémon base, id de la Mega en PokéAPI (para el sprite), nombre, tipos (null = los mismos), estilo, precio]
 // Desde la segunda sede, cada copa ganada por primera vez regala 2 Megapiedras.

@@ -75,6 +75,8 @@ export function fusionar(a, b) {
   c.copasSede = { ...(b.copasSede || {}) };
   for (const [k, v] of Object.entries(a.copasSede || {})) c.copasSede[k] = Math.max(v, c.copasSede[k] || 0);
   c.copasDia = { ...(b.copasDia || {}), ...(a.copasDia || {}) };
+  // División de la Liga Bebé. Puede bajar, así que gana la temporada más reciente (no el máximo).
+  if (a.liga || b.liga) c.liga = (b.liga?.t || 0) > (a.liga?.t || 0) ? b.liga : a.liga;
   c.motes = { ...(b.motes || {}), ...(a.motes || {}) };
   return c;
 }

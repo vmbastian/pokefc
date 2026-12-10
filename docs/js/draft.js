@@ -193,7 +193,8 @@ export function evolucionar(porId, p, rng, bono = 0) {
 
 // Después de un partido, los canteranos que jugaron bien (o que ya suman partidos) evolucionan
 // diferir: el equipo del jugador no cambia todavía. Se aplica después del partido, cuando elige (elegirEvoluciones).
-export function revisarEvoluciones(porId, eq, res, rng, diferir = false) {
+// soloExcelente (Liga Bebé): no cuentan los partidos jugados. Solo evoluciona el que saca nota 7 o es la figura.
+export function revisarEvoluciones(porId, eq, res, rng, diferir = false, { soloExcelente = false } = {}) {
   const jugaron = new Map(res.jugadores.map(([, j]) => [j.p, j]));
   const msgs = [];
   for (const jug of [...eq.casillas.filter((c) => c.jug).map((c) => c.jug), ...eq.banca]) {
@@ -202,7 +203,8 @@ export function revisarEvoluciones(porId, eq, res, rng, diferir = false) {
     // Los de la banca que no entraron también crecen, pero a la mitad (entrenan aunque no jueguen)
     jug.pj = (jug.pj || 0) + (jugaron.has(p) ? 1 : 0.5);
     const nota = jugaron.has(p) ? jugaron.get(p).nota : 0;
-    if (nota >= NOTA_EVOLUCION || jug.pj >= PARTIDOS_EVOLUCION) {
+    const figura = jugaron.has(p) && res.figura?.[1] === jugaron.get(p);
+    if (nota >= NOTA_EVOLUCION || figura || (!soloExcelente && jug.pj >= PARTIDOS_EVOLUCION)) {
       const bono = eq.canteranos ? BONO_CANTERA : 0;
       const nuevo = evolucionar(porId, p, rng, bono);
       if (nuevo !== p) {
