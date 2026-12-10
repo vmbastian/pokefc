@@ -1,24 +1,24 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612071838";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612071838";
-import * as GUARDADO from "./guardado.js?v=202612071838";
-import { esGrosero } from "./filtro.js?v=202612071838";
-import { NOVEDADES } from "./novedades.js?v=202612071838";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612071838";
-import { Azar, derivar } from "./azar.js?v=202612071838";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100439";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100439";
+import * as GUARDADO from "./guardado.js?v=202612100439";
+import { esGrosero } from "./filtro.js?v=202612100439";
+import { NOVEDADES } from "./novedades.js?v=202612100439";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100439";
+import { Azar, derivar } from "./azar.js?v=202612100439";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612071838";
-import * as COL from "./coleccion.js?v=202612071838";
-import * as EST from "./estadisticas.js?v=202612071838";
+  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612100439";
+import * as COL from "./coleccion.js?v=202612100439";
+import * as EST from "./estadisticas.js?v=202612100439";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612071838";
-import { OC, filtrar, simular } from "./partido.js?v=202612071838";
-import * as NUBE from "./nube.js?v=202612071838";
-import { compartir } from "./compartir.js?v=202612071838";
-import { AVATARES } from "./avatares.js?v=202612071838";
-import * as MUS from "./musica.js?v=202612071838";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612071838";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612071838";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100439";
+import { OC, filtrar, simular } from "./partido.js?v=202612100439";
+import * as NUBE from "./nube.js?v=202612100439";
+import { compartir } from "./compartir.js?v=202612100439";
+import { AVATARES } from "./avatares.js?v=202612100439";
+import * as MUS from "./musica.js?v=202612100439";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100439";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100439";
 
 const app = document.getElementById("app");
 
@@ -1303,7 +1303,7 @@ async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extr
       if (!g.isConnected) return;
       g.hidden = !hinchas.length;
       g.innerHTML = `<span class="grada-tit">${hinchas.length === 1 ? "1 hincha mirando" : `${hinchas.length} hinchas mirando`}</span><div class="grada-gente">${hinchas.map((h) =>
-        `<span class="hincha" title="${esc(h.nombre || "")}">${h.dt ? `<img src="${esc(h.dt)}" alt="">` : h.foto ? `<img class="foto" src="${esc(h.foto)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((h.nombre || "?")[0])}</i>`}<small>${nomJ(h.nombre || "", h.uid)}</small></span>`).join("")}</div>`;
+        `<span class="hincha" title="${esc(h.nombre || "")}">${h.dt ? `<img src="${esc(h.dt)}" alt="">` : h.foto ? `<img class="foto" src="${esc(soloEntrenador(h.foto))}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((h.nombre || "?")[0])}</i>`}<small>${nomJ(h.nombre || "", h.uid)}</small></span>`).join("")}</div>`;
     });
   }
   if (sync) {
@@ -1721,7 +1721,7 @@ async function ranked() {
   }
   NUBE.tablaRanked(10).then((filas) => {
     $("#rk-tabla").innerHTML = filas.length ? `<table class="ranking rk-tabla">${filas.map((r, i) =>
-      `<tr class="${r.uid === yoUid ? "mio" : ""}"><td>${i + 1}</td><td>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : ""}</td>
+      `<tr class="${r.uid === yoUid ? "mio" : ""}"><td>${i + 1}</td><td>${r.foto ? `<img src="${esc(soloEntrenador(r.foto))}" alt="" referrerpolicy="no-referrer">` : ""}</td>
         <td>${nomJ(r.nombre, r.uid)}</td><td class="rk-rec">${r.pg} G · ${r.pe} E · ${r.pp} P</td><td>${divisionHTML(r.elo)}</td><td class="nota-n">${r.elo}</td></tr>`).join("")}</table>`
       : `<p class="sub">Todavía nadie juega Ranked. ¡Sé el primero!</p>`;
   }).catch(() => { $("#rk-tabla").innerHTML = `<p class="sub">No se pudo cargar la tabla.</p>`; });
@@ -2016,6 +2016,7 @@ async function copa(delDia = false, rean = null) {
   const modo = delDia ? "dia" : "copa";
   const col = COL.cargar();
   let eq, inventario, usados, rivales, huboPenales = false, rondaFinal = 0, difTotal = 0, resultadosLlave = [], n0 = 1, etapa = "previa", est = {};
+  let cierreDia = null;   // registro de la Copa del día (puntaje, oficial y el aviso del ranking)
   const enDraft = rean?.etapa === "draft";   // se recargó a mitad del draft
   if (rean && !enDraft) {
     ({ eq, inventario, rivales, huboPenales, rondaFinal, difTotal, resultadosLlave, est = {} } = rean);
@@ -2051,7 +2052,7 @@ async function copa(delDia = false, rean = null) {
       const top = () => NUBE.rankingCopaDia(fecha, 5).catch(() => new Promise((r) => setTimeout(r, 1500)).then(() => NUBE.rankingCopaDia(fecha, 5)));
       if (NUBE.nubeActiva()) top().then((f) => {
         const el = $("#top-hoy"); if (!el) return;
-        el.innerHTML = f.length ? f.map((r, i) => `<div class="top-f"><span>${["🥇", "🥈", "🥉"][i] || i + 1}</span>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : "<i></i>"}<div><b>${nomJ(r.nombre, r.uid)}</b><small>${esc(r.equipo)}</small></div><b class="v">${r.puntaje}</b></div>`).join("") : `<p class="sub">Todavía nadie juega la copa de hoy.</p>`;
+        el.innerHTML = f.length ? f.map((r, i) => `<div class="top-f"><span>${["🥇", "🥈", "🥉"][i] || i + 1}</span>${r.foto ? `<img src="${esc(soloEntrenador(r.foto))}" alt="" referrerpolicy="no-referrer">` : "<i></i>"}<div><b>${nomJ(r.nombre, r.uid)}</b><small>${esc(r.equipo)}</small></div><b class="v">${r.puntaje}</b></div>`).join("") : `<p class="sub">Todavía nadie juega la copa de hoy.</p>`;
       }).catch(() => { const el = $("#top-hoy"); if (el) el.innerHTML = `<p class="sub">No se pudo cargar el ranking.</p>`; });
       else $("#top-hoy").innerHTML = `<p class="sub">El ranking estará disponible cuando conectemos las cuentas.</p>`;
       return;
@@ -2123,6 +2124,9 @@ async function copa(delDia = false, rean = null) {
         `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave)) + (n > 1 ? estadisticasHTML(est, { conEquipo: false }) : "");
     COL.guardar(col);
     punto(n, "partido", previo);
+    // La Copa del día queda registrada apenas se sabe el resultado, antes de ver el partido.
+    // Así no se pierde si alguien sale o recarga a mitad de la animación de la final.
+    if (delDia && (!gane || n === RONDAS.length)) cierreDia = registrarCopaDia(col, fecha, eq, rondaFinal, difTotal, resultadosLlave);
     await verPartido(res, eq, rival, { titulo: ronda, extraFinal: extra });
     await elegirEvoluciones(evos, eq);
     if (!gane || n === RONDAS.length) break;
@@ -2141,35 +2145,43 @@ async function copa(delDia = false, rean = null) {
   enJuego = false;
   COL.guardar(col);
   if (delDia) {
-    col.copasDia = col.copasDia || {};
-    const oficial = !col.copasDia[fecha] || col.copasDia[fecha].enCurso;
-    // Puntaje: rondas superadas, más la diferencia de gol, más los goles a favor
-    const gf = resultadosLlave.reduce((s, x) => s + x.gf, 0);
-    const puntaje = Math.max(0, rondaFinal * 100 + 50 + difTotal + gf);
-    let aviso = "", rachaAviso = "";
-    if (oficial) {
-      col.copasDia[fecha] = { puntaje, equipo: eq.nombre, alin: alineacionCorta(eq), ronda: rondaFinal,
-        r: resultadosLlave.map((x) => (x.gano ? (x.pen ? "P" : "G") : "L")).join("") };
-      // Racha de días seguidos. A los 7 y a los 30 hay insignia.
-      const { n: dias } = COL.racha(col, fecha), nvR = [];
-      if (dias >= 7) COL.dar(col, "racha_7", nvR);
-      if (dias >= 30) COL.dar(col, "racha_30", nvR);
-      COL.guardar(col);
-      rachaAviso = (dias > 1 ? ` 🔥 Llevas ${dias} días seguidos.` : "") + insigniasHTML(nvR);
-      if (NUBE.usuario()) {
-        try {
-          const ok = await NUBE.enviarCopaDia(fecha, { equipo: eq.nombre, puntaje, ronda: Math.min(6, rondaFinal),
-            dif: Math.max(-60, Math.min(60, difTotal)), gf: Math.min(60, gf), campeon: rondaFinal > RONDAS.length, foto: urlEntrenador(CONFIG.entrenador || "red"),
-            alineacion: alineacionCorta(eq) });
-          aviso = ok ? "Tu resultado quedó en el ranking de hoy." : "Ya tenías un resultado registrado hoy en tu cuenta.";
-        } catch (e) { aviso = "No se pudo enviar el resultado al ranking."; }
-      } else if (NUBE.nubeActiva()) aviso = "Entra con Google para que tus copas del día cuenten en el ranking.";
-    } else aviso = "Este intento fue de práctica. El oficial de hoy ya estaba registrado.";
+    const { puntaje, oficial, aviso, rachaAviso } = await (cierreDia || registrarCopaDia(col, fecha, eq, rondaFinal, difTotal, resultadosLlave));
     await rankingDia(`<div class="aviso">Puntaje ${puntaje}. ${aviso}${rachaAviso}</div>
       ${oficial ? `<div class="fila res-dia">${botonResultadoDia(fecha)}${botonReto(eq, "⚔️ Retar a un amigo con este equipo")}</div>` : ""}`);
     return;
   }
   inicio();
+}
+
+// Guarda el resultado oficial de la Copa del día (en el navegador y en el ranking). Se llama apenas termina la llave.
+// Si se recargó y se repite la final, reconoce el mismo resultado como oficial y reintenta el envío si había fallado.
+async function registrarCopaDia(col, fecha, eq, rondaFinal, difTotal, resultadosLlave) {
+  col.copasDia = col.copasDia || {};
+  // Puntaje: rondas superadas, más la diferencia de gol, más los goles a favor
+  const gf = resultadosLlave.reduce((s, x) => s + x.gf, 0);
+  const puntaje = Math.max(0, rondaFinal * 100 + 50 + difTotal + gf);
+  const previo = col.copasDia[fecha];
+  const mismo = previo && !previo.enCurso && previo.puntaje === puntaje && previo.equipo === eq.nombre;
+  const oficial = !previo || previo.enCurso || mismo;
+  if (!oficial) return { puntaje, oficial, aviso: "Este intento fue de práctica. El oficial de hoy ya estaba registrado.", rachaAviso: "" };
+  let aviso = "", rachaAviso = "";
+  col.copasDia[fecha] = { puntaje, equipo: eq.nombre, alin: alineacionCorta(eq), ronda: rondaFinal,
+    r: resultadosLlave.map((x) => (x.gano ? (x.pen ? "P" : "G") : "L")).join("") };
+  // Racha de días seguidos. A los 7 y a los 30 hay insignia.
+  const { n: dias } = COL.racha(col, fecha), nvR = [];
+  if (dias >= 7) COL.dar(col, "racha_7", nvR);
+  if (dias >= 30) COL.dar(col, "racha_30", nvR);
+  COL.guardar(col);
+  rachaAviso = (dias > 1 ? ` 🔥 Llevas ${dias} días seguidos.` : "") + insigniasHTML(nvR);
+  if (NUBE.usuario()) {
+    try {
+      const ok = await NUBE.enviarCopaDia(fecha, { equipo: eq.nombre, puntaje, ronda: Math.min(6, rondaFinal),
+        dif: Math.max(-60, Math.min(60, difTotal)), gf: Math.min(60, gf), campeon: rondaFinal > RONDAS.length, foto: urlEntrenador(CONFIG.entrenador || "red"),
+        alineacion: alineacionCorta(eq) });
+      aviso = ok || mismo ? "Tu resultado quedó en el ranking de hoy." : "Ya tenías un resultado registrado hoy en tu cuenta.";
+    } catch (e) { aviso = "No se pudo enviar el resultado al ranking."; }
+  } else if (NUBE.nubeActiva()) aviso = "Entra con Google para que tus copas del día cuenten en el ranking.";
+  return { puntaje, oficial, aviso, rachaAviso };
 }
 
 // Alineación en texto corto para el ranking: "formación|id,id,...|banca" (los shiny van en negativo)
@@ -2198,9 +2210,9 @@ async function rankingDia(extra = "") {
     const filas = await NUBE.rankingCopaDia(fecha);
     const yo = NUBE.usuario()?.uid;
     $("#rk").innerHTML = filas.length ? `<table class="ranking" style="width:100%;border-collapse:collapse">${filas.map((r, i) =>
-      `<tr class="${r.alineacion ? "con-alin" : ""} ${r.uid === yo ? "mio" : ""}" data-alin="${i}"><td>${i + 1}</td><td>${r.foto ? `<img src="${esc(r.foto)}" alt="" referrerpolicy="no-referrer">` : ""}</td>
+      `<tr class="${r.alineacion ? "con-alin" : ""} ${r.uid === yo ? "mio" : ""}" data-alin="${i}"><td>${i + 1}</td><td>${r.foto ? `<img src="${esc(soloEntrenador(r.foto))}" alt="" referrerpolicy="no-referrer">` : ""}</td>
        <td>${nomJ(r.nombre, r.uid)}<br><small style="color:var(--suave)">${esc(r.equipo)}</small></td>
-       <td>${r.campeon ? "🏆" : `Ronda ${r.ronda}`}</td><td>${r.dif > 0 ? "+" : ""}${r.dif}${r.gf != null ? ` <small style="color:var(--suave)">· ${r.gf} GF</small>` : ""}</td><td class="nota-n">${r.puntaje}</td></tr>`).join("")}</table>
+       <td>${r.campeon ? ETAPA_COPA[6] : ETAPA_COPA[r.ronda] || `Ronda ${r.ronda}`}</td><td>${r.dif > 0 ? "+" : ""}${r.dif}${r.gf != null ? ` <small style="color:var(--suave)">· ${r.gf} GF</small>` : ""}</td><td class="nota-n">${r.puntaje}</td></tr>`).join("")}</table>
       <p class="sub" style="margin-top:8px">Toca a un jugador para ver su alineación.</p>`
       : `<p class="sub">Todavía nadie juega la copa de hoy. ¡Sé el primero!</p>`;
     // Ver la alineación de cada uno debajo de su fila
@@ -2938,13 +2950,17 @@ function torneoLive() {
 // Nombre de una persona. El del creador del juego sale de otro color.
 // Nombre de un jugador. El creador lleva su degradado y quien está en el Discord puede llevar un color plano.
 // Los devs pueden elegir otro degradado o un color plano. Sin elección llevan el degradado aurora.
+// El equipo del Discord (🛠️ Dev y 🟨 Árbitro) también lleva el degradado, según sus roles.
 const nomJ = (nombre, uid) => {
-  const c = NUBE.colorDe(uid);
-  if (NUBE.uidDev(uid)) return NUBE.COLORES_NOMBRE.includes(c) ? `<span class="nombre-color nc-${c}" title="Creador de Poké FC">${esc(nombre)}</span>`
-    : `<span class="nombre-dev ${c ? `nd-${c}` : ""}" title="Creador de Poké FC">${esc(nombre)}</span>`;
+  const c = NUBE.colorDe(uid), rol = NUBE.rolEquipo(uid);
+  if (rol) {
+    const t = rol === "dev" ? "Creador de Poké FC" : "Árbitro de Poké FC";
+    return NUBE.COLORES_NOMBRE.includes(c) ? `<span class="nombre-color nc-${c}" title="${t}">${esc(nombre)}</span>`
+      : `<span class="nombre-dev ${c ? `nd-${c}` : ""}" title="${t}">${esc(nombre)}</span>`;
+  }
   return NUBE.COLORES_NOMBRE.includes(c) ? `<span class="nombre-color nc-${c}" title="Miembro del Discord">${esc(nombre)}</span>` : esc(nombre);
 };
-const fotoJugador = (j) => j.foto ? `<img src="${esc(j.foto)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
+const fotoJugador = (j) => j.foto ? `<img src="${esc(soloEntrenador(j.foto))}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" referrerpolicy="no-referrer" class="tl-foto">`
   : j.dt ? `<img src="${esc(j.dt)}" alt="${esc(j.nombre)}" title="${esc(j.nombre)}" class="tl-foto dt">` : `<span class="tl-ini" title="${esc(j.nombre)}">${esc((j.nombre || "?")[0])}</span>`;
 
 // Pide sesión. Crear una sala pide cuenta; para entrar basta un nombre de invitado.
@@ -3912,6 +3928,8 @@ function inicio() {
       if (m.startsWith("g-")) $$(".sec.tres .sub-modos").forEach((s) => { s.hidden = true; }), $$(".sec.tres .modo").forEach((x) => x.classList.remove("abierto"));
       sub.hidden = !abrir; b.classList.toggle("abierto", abrir); return;
     }
+    // La Copa del día es una sola por día. Si hay una guardada, su botón la continúa (no se puede empezar otra).
+    if (guardada?.modo === "dia" && m === "dia" && guardada.datos?.fecha === fechaCopaDia()) return ir("daycup");
     if (guardada && ["copa", "dia", "liga"].includes(m)
       && !(await confirmar(`Tienes una ${GUARDADO.NOMBRE_MODO[guardada.modo]} guardada. Si empiezas otra, se pierde. ¿Seguir?`))) return;
     if (guardada && ["copa", "dia", "liga"].includes(m)) GUARDADO.borrar();
@@ -4234,7 +4252,7 @@ async function pintarColores(u) {
   const caja = $("#color-elige"), msg = $("#color-msg");
   if (!caja) return;
   await Promise.all([NUBE.cargarColores(), NUBE.revisarDevs([u.uid])]);
-  const dev = NUBE.uidDev(u.uid);
+  const dev = !!NUBE.rolEquipo(u.uid);   // dev o árbitro, puede elegir degradados
   const punto = (c, actual) => `<button class="color-punto ${!c ? "sin" : NUBE.DEGRADADOS_DEV.includes(c) ? `dg nd-${c}` : `nc-${c}`} ${c === actual ? "on" : ""}" data-color="${c}" title="${c ? c[0].toUpperCase() + c.slice(1) : "Sin color"}" aria-label="${c || "Sin color"}"></button>`;
   const pintar = () => {
     const actual = NUBE.colorDe(u.uid);
@@ -4291,6 +4309,10 @@ function textoCopaDia(fecha, h) {
   return [`Poké FC ⚽ Copa del día ${fecha}`, [hasta, `${h.puntaje} pts`].filter(Boolean).join(" · "), cuadros, n > 1 ? `🔥 ${n} días seguidos` : "", "pokefc.com/daycup"]
     .filter(Boolean).join("\n");
 }
+// Los demás siempre se ven con su entrenador. Resultados antiguos con foto de Google o Discord salen con el entrenador por defecto.
+const soloEntrenador = (u) => (!u || String(u).includes("/sprites/trainers/") ? u : urlEntrenador("red"));
+// Hasta dónde llegó en la llave (ronda 6 = ganó la final)
+const ETAPA_COPA = ["", "Primera ronda", "Octavos de final", "Cuartos de final", "Semifinalista", "Finalista", "🏆 Campeón"];
 const botonResultadoDia = (fecha) => `<button class="btn acento" data-res-dia="${fecha}">📋 Copiar resultado</button>`;
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-res-dia]");
@@ -4542,7 +4564,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612071838").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100439").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

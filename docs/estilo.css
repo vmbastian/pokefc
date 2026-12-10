@@ -231,6 +231,7 @@ table.notas img{width:34px;height:34px;object-fit:contain;image-rendering:pixela
 .pildora.amigos:hover{background:rgba(255,236,150,.95)}
 /* Botones sociales al final de partidos y copas */
 .res-dia,.reto-fin{justify-content:center;gap:10px;margin-top:10px}
+.res-dia{margin-bottom:14px}
 .reto .reto-cancha{width:min(320px,42vh)}
 .btn.latido{animation:latido-racha 1.4s ease-in-out infinite}
 .tl-copiado{margin:6px 0 0;font-weight:600}
