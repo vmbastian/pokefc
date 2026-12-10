@@ -35,7 +35,7 @@ export async function cargar() {
   return p;
 }
 
-export const NOMBRE_MODO = { copa: "Copa roguelike", dia: "Copa del día", liga: "Liga Bebé" };
+export const NOMBRE_MODO = { copa: "Copas", dia: "Copa del día", liga: "Liga Bebé" };
 export function hace(ts) {
   const min = Math.round((Date.now() - ts) / 60000);
   if (min < 1) return "recién";

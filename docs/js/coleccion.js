@@ -66,7 +66,14 @@ export function fusionar(a, b) {
   c.shinies = [...(a.shinies || []), ...(b.shinies || []).filter((s) => !uids.has(s.uid))];
   c.insignias = { ...(b.insignias || {}) };
   for (const [k, v] of Object.entries(a.insignias || {})) if (!c.insignias[k] || v < c.insignias[k]) c.insignias[k] = v;
-  for (const k of ["partidos", "victorias", "goles", "copas", "mejorCopa"]) c[k] = Math.max(a[k] || 0, b[k] || 0);
+  for (const k of ["partidos", "victorias", "goles", "copas", "mejorCopa", "medallasCopa", "nivelCopa"]) c[k] = Math.max(a[k] || 0, b[k] || 0);
+  // Mejoras de la Copa roguelike. Se queda el nivel más alto de cada una.
+  c.mejorasCopa = { ...(b.mejorasCopa || {}) };
+  for (const [k, v] of Object.entries(a.mejorasCopa || {})) c.mejorasCopa[k] = Math.max(v, c.mejorasCopa[k] || 0);
+  c.megas = { ...(b.megas || {}), ...(a.megas || {}) };
+  c.megasSede = { ...(b.megasSede || {}), ...(a.megasSede || {}) };
+  c.copasSede = { ...(b.copasSede || {}) };
+  for (const [k, v] of Object.entries(a.copasSede || {})) c.copasSede[k] = Math.max(v, c.copasSede[k] || 0);
   c.copasDia = { ...(b.copasDia || {}), ...(a.copasDia || {}) };
   c.motes = { ...(b.motes || {}), ...(a.motes || {}) };
   return c;
