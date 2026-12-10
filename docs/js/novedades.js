@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Antes del partido los clubes de la CPU muestran su ciudad junto a la región."],
       ["copas", "Al terminar una copa ya no vuelves al inicio. Con \"Jugar otra copa\" sigues en Copas y con \"Volver al menú\" sales."],
       ["general", "El capitán ya muestra su +3 en la cancha, en su ficha y en la media del equipo."],
       ["copas", "Las fichas de los canteranos muestran su bono de cantera (+4 en todo al evolucionar). En \"Ver evoluciones\" los números ya lo incluyen."],
