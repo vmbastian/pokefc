@@ -1389,3 +1389,8 @@ main:has(> .centro-copa){display:flex;flex-direction:column;justify-content:cent
 .mega-c.tengo{box-shadow:0 0 0 2px #2f9e4f;cursor:default}
 .mega-c.tengo span{color:#2f9e4f}
 .aviso.mega-aviso{background:linear-gradient(90deg,#f3e6ff,#e6f0ff);color:#3a1f5c}
+.mega-c.elegida{box-shadow:0 0 0 3px var(--acento);background:color-mix(in srgb,var(--acento) 14%,var(--carta))}
+.mega-c.tengo:not(.elegida){cursor:pointer}
+.boton-mega{display:inline-flex;align-items:center;gap:8px}
+.boton-mega img{width:40px;height:40px;object-fit:contain;margin:-8px 0}
+.boton-mega small{color:var(--suave)}

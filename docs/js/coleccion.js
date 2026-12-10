@@ -1,5 +1,5 @@
 // Colección. Lo único que se acumula entre partidas; se guarda en este navegador y no da ventaja en la cancha.
-import { esGrosero } from "./filtro.js?v=202612100421";
+import { esGrosero } from "./filtro.js?v=202612100442";
 const CLAVE = "p11_coleccion";
 
 // Cada insignia es un guiño a un objeto de los juegos (el tercer valor es su sprite de PokéAPI)
@@ -71,6 +71,7 @@ export function fusionar(a, b) {
   c.mejorasCopa = { ...(b.mejorasCopa || {}) };
   for (const [k, v] of Object.entries(a.mejorasCopa || {})) c.mejorasCopa[k] = Math.max(v, c.mejorasCopa[k] || 0);
   c.megas = { ...(b.megas || {}), ...(a.megas || {}) };
+  c.megasSede = { ...(b.megasSede || {}), ...(a.megasSede || {}) };
   c.copasSede = { ...(b.copasSede || {}) };
   for (const [k, v] of Object.entries(a.copasSede || {})) c.copasSede[k] = Math.max(v, c.copasSede[k] || 0);
   c.copasDia = { ...(b.copasDia || {}), ...(a.copasDia || {}) };

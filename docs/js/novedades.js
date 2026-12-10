@@ -13,7 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
-      ["copas", "Llegan las Megas a las Copas. Compra Megapiedras con tus medallas en el Centro de entrenamiento. Con la piedra, ese Pokémon siempre te sale en el draft y megaevoluciona en el partido. Hay 35 Megas y una por equipo."],
+      ["copas", "Llegan las Megas a las Copas. Desde la segunda sede, cada copa que ganas por primera vez te regala 2 Megapiedras, y también se compran con medallas. Antes de cada copa eliges tu Mega. Te sale primero en el draft (o entre los arqueros si es arquero) y megaevoluciona en el partido. Hay 35 y una por equipo."],
       ["copas", "La Copa roguelike ahora se llama Copas. Hay 10 copas con sede, 5 en Sudamérica y 5 en Europa. Cada una tiene su propio trofeo y se abre al ser campeón de la anterior. Las más lejanas traen rivales más fuertes."],
       ["copas", "Cada copa te da Medallas de Copa. Gástalas en el Centro de entrenamiento en mejoras que duran para siempre. Más cambios en el draft, pretemporada, mochila con objeto, más recompensas y partir cada copa con el Mineral Evolutivo."],
       ["copas", "Liga Bebé. Cuando juegas de visita ya puedes hacer cambios, elegir capitán y cambiar el nombre del equipo."],
