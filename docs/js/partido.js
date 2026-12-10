@@ -1,7 +1,7 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612101745";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612101745";
-import { R, formato } from "./relato.js?v=202612101745";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612102011";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612102011";
+import { R, formato } from "./relato.js?v=202612102011";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -426,7 +426,7 @@ export class Partido {
       remontada: { A: this.A.peorDiferencia <= -1, B: this.B.peorDiferencia <= -1 },
       figura: fig, jugadores: todos, stats: this.stats,
       lineas: this.lineas, eventos: this.eventos,
-      plantel: this.plantel.map(([eq, j]) => ({ lado: eq.lado, p: j.p, etq: j.titular ? j.c.etq : "", titular: j.titular, c: j.titular ? j.c : null, perfil: j.perfil })),
+      plantel: this.plantel.map(([eq, j]) => ({ lado: eq.lado, p: j.p, etq: j.titular ? j.c.etq : "", titular: j.titular, c: j.titular ? j.c : null, perfil: j.perfil, capitan: Boolean(j.capitan) })),
     };
   }
 }

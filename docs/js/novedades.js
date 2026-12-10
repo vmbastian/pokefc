@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "El capitán ya muestra su +3 en la cancha, en su ficha y en la media del equipo."],
+      ["copas", "Las fichas de los canteranos muestran su bono de cantera (+4 en todo al evolucionar). En \"Ver evoluciones\" los números ya lo incluyen."],
     ],
   },
   {

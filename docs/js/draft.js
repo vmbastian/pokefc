@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612101745";
+import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612102011";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -29,6 +29,16 @@ export function nuevoEquipo(nombre, formacion) {
 export const libres = (eq) => eq.casillas.map((c, i) => (c.jug ? -1 : i)).filter((i) => i >= 0);
 export const casillaArquero = (eq) => eq.casillas.findIndex((c) => c.rol === "POR");
 export const draftCompleto = (eq) => libres(eq).length === 0 && eq.banca.length >= TAM_BANCA;
+
+// El capitán suma +3 a todo en el partido (el atributo de arquero solo si juega al arco, igual que en partido.js).
+// conCapitan da el Pokémon con ese bono, para mostrarlo en la cancha, la ficha y la media.
+export const BONO_CAPITAN = 3;
+export function conCapitan(p, casilla) {
+  const attrs = Object.keys(p.a).filter((k) => k !== "POR" || casilla?.rol === "POR");
+  return { ...mejorar(p, BONO_CAPITAN, attrs), entrenado: p.entrenado || 0 };
+}
+// El Pokémon de la casilla i tal como juega (con la jineta si es el capitán)
+export const pEnCasilla = (eq, i) => (eq.capitan === i ? conCapitan(eq.casillas[i].jug.p, eq.casillas[i]) : eq.casillas[i].jug.p);
 
 export function ratingEn(p, casilla, perfil) {
   let r = p.aj[casilla.rol];
@@ -168,7 +178,7 @@ export function autoDraft(pool, nombre, formacion, rng, usados, calidad = 1, { s
 
 export function valoracion(eq) {
   const lineas = { POR: [], DEF: [], MED: [], ATA: [] };
-  for (const c of eq.casillas) if (c.jug) lineas[c.linea].push(ratingEn(c.jug.p, c, c.jug.perfil));
+  eq.casillas.forEach((c, i) => { if (c.jug) lineas[c.linea].push(ratingEn(pEnCasilla(eq, i), c, c.jug.perfil)); });
   const prom = (v) => (v.length ? Math.round((v.reduce((s, x) => s + x, 0) / v.length) * 10) / 10 : 0);
   const out = Object.fromEntries(Object.entries(lineas).map(([k, v]) => [k, prom(v)]));
   out.TOTAL = prom(Object.values(lineas).flat());

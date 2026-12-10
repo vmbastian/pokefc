@@ -1,8 +1,8 @@
 // Fichas de Pokémon, ficha flotante, siglas de puestos, insignias y motes.
-import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, TIPOS_ES } from "../base.js?v=202612101745";
-import * as COL from "../coleccion.js?v=202612101745";
-import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612101745";
-import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612101745";
+import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, TIPOS_ES } from "../base.js?v=202612102011";
+import * as COL from "../coleccion.js?v=202612102011";
+import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612102011";
+import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612102011";
 
 export const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -20,7 +20,8 @@ function piesHTML(perfil) {
 }
 
 // Evoluciones de un canterano, etapa por etapa, con su posición natural y dónde rinde más
-function evolucionesHTML(p) {
+// bono: lo que suma en todo al evolucionar en este modo (BONO_CANTERA). Los números ya lo incluyen.
+function evolucionesHTML(p, bono = 0) {
   const etapas = [];
   let actual = [p];
   for (let i = 0; i < 3; i++) {
@@ -30,20 +31,28 @@ function evolucionesHTML(p) {
   }
   if (!etapas.length) return "";
   const fila = (e) => {
-    const mejores = Object.entries(e.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([r, v]) => `<span class="evo-aj">${r} ${v}</span>`).join("");
+    const con = bono ? mejorar(e, bono, Object.keys(e.a)) : e;
+    const mejores = Object.entries(con.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([r, v]) => {
+      const extra = v - (e.aj?.[r] ?? v);
+      return `<span class="evo-aj">${r} ${v}${extra > 0 ? `<em>+${extra}</em>` : ""}</span>`;
+    }).join("");
     return `<div class="evo-it">${img(e)}<div class="evo-txt"><b>${esc(e.n)}</b><div class="tipos">${e.t.map(tipoHTML).join("")}</div>
       <small>Rol natural <strong>${NOMBRE_ROL[e.r[0]]}</strong>${e.r[1] ? ` / ${NOMBRE_ROL[e.r[1]]}` : ""}</small></div><div class="evo-mejor">${mejores}</div></div>`;
   };
-  return `<details class="evos"><summary>Ver evoluciones</summary>${etapas.map((et, i) =>
+  const aviso = bono ? `<p class="evo-bono">Por ser canterano suma <b>+${bono}</b> en todos sus atributos cada vez que evoluciona. Los números ya lo incluyen.</p>` : "";
+  return `<details class="evos"><summary>Ver evoluciones</summary>${aviso}${etapas.map((et, i) =>
     `${etapas.length > 1 ? `<div class="evo-etapa">Etapa ${i + 2}</div>` : ""}${et.map(fila).join("")}`).join("")}</details>`;
 }
 
 // tinte: la ficha toma el color del tipo principal del Pokémon, para que se distinga del fondo
-export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", tinte = false } = {}) {
+// bono: en los modos con canteranos (Copas, LIVE), lo que suman en todo al evolucionar
+export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", tinte = false, bono = 0 } = {}) {
   const chips = [];
   if (p.shiny) chips.push(`<span class="chip shiny">✦ Shiny</span>`);
   if (p.leg) chips.push(`<span class="chip leg">Legendario</span>`);
   if (!esFinal(p)) chips.push(`<span class="chip cant">Canterano · evoluciona a ${(p.evo || []).map((i) => esc(POR_ID.get(i)?.n || "?")).join(" o ")}</span>`);
+  if (!esFinal(p) && bono) chips.push(`<span class="chip bono">Bono cantera +${bono} al evolucionar</span>`);
+  if (p.cantera) chips.push(`<span class="chip bono">Bono cantera incluido</span>`);
   if (p.entrenado) chips.push(`<span class="chip">Entrenado ${"+".repeat(p.entrenado)}</span>`);
   const attrs = ATRIBUTOS.map((k) => `<div class="at" title="${ATRIB_ES[k]}"><b>${k}</b><div class="barra"><i style="width:${p.a[k]}%;background:${colorAt(p.a[k])}"></i></div><span>${p.a[k]}</span></div>`).join("");
   let forma = "";
@@ -60,7 +69,7 @@ export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq =
     <div class="cuerpo">
       <div>${chips.join("")}</div>
       <p class="nota">Rol natural <strong>${NOMBRE_ROL[p.r[0]]}</strong>${p.r[1] ? ` / ${NOMBRE_ROL[p.r[1]]}` : ""}</p>
-      ${esFinal(p) ? "" : evolucionesHTML(p)}
+      ${esFinal(p) ? "" : evolucionesHTML(p, bono)}
       <div class="attrs">${attrs}</div>
       ${p.hab ? `<p class="nota">Habilidad <strong>${esc(p.hab[0])}</strong> (${Object.entries(p.hab[1]).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ")})</p>` : ""}
       <p class="nota">Emblema <strong>${esc(p.em[0])}</strong> · ${TIPOS_ES[p.em[1]] || p.em[1]} · potencia ${p.em[2]}</p>
@@ -81,9 +90,10 @@ function fichaFlotante({ jug, casilla }) {
   const mejores = Object.entries(p.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 3)
     .map(([r, v]) => `<span class="tf-p">${r} ${v}</span>`).join("");
   const aqui = casilla ? `<div class="tf-aqui">En ${casilla.etq}: <b>${ratingEn(p, casilla, jug.perfil)}</b></div>` : "";
+  const cap = jug.capitan ? `<div class="tf-cap">Capitán · +3 a todo, ya incluido</div>` : "";
   const obj = jug.obj ? `<div class="tf-obj">${iconoObjeto(jug.obj)} ${esc(OBJETOS[jug.obj].n)}</div>` : "";
   return `<div class="tf-cab">${img(p)}<div><b>${esc(p.n)}</b><small>${(p.t || []).map((t) => TIPOS_ES[t] || t).join(" · ")}</small></div></div>
-    ${aqui}${barras}<div class="tf-mej">Mejores puestos ${mejores}</div>${obj}`;
+    ${aqui}${cap}${barras}<div class="tf-mej">Mejores puestos ${mejores}</div>${obj}`;
 }
 {
   let tip = null;

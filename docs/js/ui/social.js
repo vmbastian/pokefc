@@ -1,13 +1,13 @@
 // Compartir, resultado de la Copa del día y links de reto.
-import { trofeoSVG } from "../trofeos.js?v=202612101745";
-import { FORMACIONES, volverShiny } from "../base.js?v=202612101745";
-import * as COL from "../coleccion.js?v=202612101745";
-import { aBanca, colocar, nuevoEquipo, ratingEn } from "../draft.js?v=202612101745";
-import * as NUBE from "../nube.js?v=202612101745";
-import { compartir } from "../compartir.js?v=202612101745";
-import { urlEntrenador } from "../equipos.js?v=202612101745";
-import { HASH_INICIAL, prof } from "../rutas.js?v=202612101745";
-import { colorValido, CONFIG, fechaCopaDia, nombreAvatar, POR_ID, RONDAS } from "./comun.js?v=202612101745";
+import { trofeoSVG } from "../trofeos.js?v=202612102011";
+import { FORMACIONES, volverShiny } from "../base.js?v=202612102011";
+import * as COL from "../coleccion.js?v=202612102011";
+import { aBanca, colocar, nuevoEquipo, ratingEn } from "../draft.js?v=202612102011";
+import * as NUBE from "../nube.js?v=202612102011";
+import { compartir } from "../compartir.js?v=202612102011";
+import { urlEntrenador } from "../equipos.js?v=202612102011";
+import { HASH_INICIAL, prof } from "../rutas.js?v=202612102011";
+import { colorValido, CONFIG, fechaCopaDia, nombreAvatar, POR_ID, RONDAS } from "./comun.js?v=202612102011";
 
 // Alineación en texto corto para el ranking: "formación|id,id,...|banca" (los shiny van en negativo)
 export const alineacionCorta = (eq) => `${eq.formacion}|${eq.casillas.map((c) => (c.jug ? (c.jug.p.shiny ? -c.jug.p.id : c.jug.p.id) : 0)).join(",")}|${eq.banca.map((b) => b.p.id).join(",")}`;
