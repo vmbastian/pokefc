@@ -4,7 +4,7 @@ import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=2026
 import * as GUARDADO from "./guardado.js?v=202612100439";
 import { esGrosero } from "./filtro.js?v=202612100439";
 import { NOVEDADES } from "./novedades.js?v=202612100439";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100439";
+import { ball, ballAlAzar, cargando, cargandoHTML, esperaHTML, favicon, logoHTML } from "./balls.js?v=202612100257";
 import { Azar, derivar } from "./azar.js?v=202612100439";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
   ajuste, autoAsignar, bonoObj, mejorar, puedeEvolucionar, volverShiny } from "./base.js?v=202612100417";
@@ -1500,9 +1500,9 @@ async function duelo(codigoInicial = null) {
   const link = `${location.origin}/room/${codigo}`;
   // Sala de espera hasta que entre el amigo
   if (!(sala && sala.invitado)) {
-    pantalla(`<h2>Sala ${codigo}</h2><div class="carta sala-espera"><p>Comparte este código o el link con tu amigo.</p>
-      <div class="codigo-sala">${codigo}</div><div class="fila" style="justify-content:center"><button class="btn sec" id="d-copiar">Copiar link</button></div>
-      <p class="sub">Esperando a que entre tu rival…</p></div><div class="fila"><button class="btn sec" id="d-salir">Salir</button></div>`);
+    pantalla(esperaHTML({ titulo: `Sala ${codigo}`, texto: "Esperando a que entre tu rival…",
+      cuerpo: `<p class="sub">Comparte este código o el link con tu amigo.</p><div class="codigo-sala">${codigo}</div><div class="fila"><button class="btn sec" id="d-copiar">Copiar link</button></div>`,
+      botones: `<button class="btn sec" id="d-salir">Salir</button>` }));
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
     $("#d-salir").onclick = () => { quitar(); inicio(); };
     await cuando((d) => !!d.invitado);
@@ -1528,8 +1528,8 @@ async function duelo(codigoInicial = null) {
       await NUBE.subirEquipoSala(codigo, JSON.stringify(eq));
       try { localStorage.removeItem(clave); } catch (e) { /* nada */ }
     }
-    pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>Tu equipo está listo.</p><p class="sub" id="d-esp">Esperando a que ${esc(rival().nombre)} termine su draft…</p></div>
-      <div class="fila"><button class="btn sec" id="d-salir2">Salir</button></div>`);
+    pantalla(esperaHTML({ titulo: `Duelo · sala ${codigo}`, texto: `<span id="d-esp">Esperando a que ${esc(rival().nombre)} termine su draft…</span>`,
+      sub: "Tu equipo está listo.", botones: `<button class="btn sec" id="d-salir2">Salir</button>` }));
     $("#d-salir2").onclick = () => { quitar(); dejarEsp(); inicio(); };
     // Si el rival dijo que no a la revancha, se avisa en vez de esperar para siempre
     const dejarEsp = NUBE.escucharSala(codigo, (x) => {
@@ -1545,7 +1545,7 @@ async function duelo(codigoInicial = null) {
     await prePartido(A, B, { titulo: `Duelo · ${d.anfitrion.nombre} vs ${d.invitado.nombre}`, boton: "Estoy listo", fijo: true });
     // El partido parte cuando los dos dicen listo
     await NUBE.marcarSala(codigo, `listos.${r}.${yoUid}`, true);
-    pantalla(`<h2>Duelo · sala ${codigo}</h2><div class="carta sala-espera"><p>¡Listo!</p><p class="sub">Esperando a que ${esc(rival().nombre)} diga listo…</p></div>`);
+    pantalla(esperaHTML({ titulo: `Duelo · sala ${codigo}`, texto: `Esperando a que ${esc(rival().nombre)} diga listo…`, sub: "¡Listo! El partido parte cuando los dos estén listos." }));
     await cuando((x) => x.listos?.[r]?.[x.anfitrion.uid] && x.listos?.[r]?.[x.invitado.uid]);
     const esRanked = d.modo === "ranked";
     // Ranked: en cada ocasión clara los dos eligen (ataque y arquero) y el partido se recalcula con esas elecciones
@@ -1663,10 +1663,8 @@ async function colaAleatoria({ ranked = false, elo = 1000 } = {}) {
   }
   const t0 = Date.now();
   temaRanked = ranked;
-  pantalla(`<h2>${ranked ? "Ranked" : "Rival al azar"}</h2><div class="carta sala-espera cola">${BALON_SVG.replace(`class="balon-esc"`, `class="balon-cola"`).replace(/(<\/ellipse>|<ellipse[^>]*\/>)/, "$1<g class=\"gira\">").replace("</svg>", "</g></svg>")}
-    <p><b>${ranked ? "Buscando rival de tu nivel…" : "Buscando rival…"}</b> <span id="cola-t">0:00</span></p>
-    <p class="sub">En cuanto aparezca alguien, empieza el draft. Cada elección tiene 25 segundos.</p>
-    <div class="fila" style="justify-content:center"><button class="btn sec" id="cola-salir">Salir de la cola</button></div></div>`);
+  pantalla(esperaHTML({ titulo: ranked ? "Ranked" : "Rival al azar", texto: `${ranked ? "Buscando rival de tu nivel…" : "Buscando rival…"} <span id="cola-t" class="espera-reloj">0:00</span>`,
+    sub: "En cuanto aparezca alguien, empieza el draft. Cada elección tiene 25 segundos.", botones: `<button class="btn sec" id="cola-salir">Salir de la cola</button>` }));
   const tic = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), el = $("#cola-t"); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; else clearInterval(tic); }, 1000);
   const b = NUBE.buscarRival(undefined, { ranked, elo });
   $("#cola-salir").onclick = () => { b.cancelar(); clearInterval(tic); inicio(); };
@@ -1694,12 +1692,13 @@ function progresoDiv(elo) {
 }
 async function ranked() {
   // Al entrar directo a /ranked, Firebase puede tardar un poco en estar listo
+  if (NUBE.nubeActiva() && !NUBE.nubeLista()) pantalla(esperaHTML({ titulo: "Ranked", texto: "Conectando…" }));
   for (let i = 0; i < 25 && NUBE.nubeActiva() && !NUBE.nubeLista(); i++) await new Promise((ok) => setTimeout(ok, 200));
   if (history.state?.r !== "ranked") return;   // se fue a otra pantalla mientras tanto
   const sesion = NUBE.nubeActiva() && NUBE.usuario();
   pantalla(`<h2 style="text-align:center">Ranked</h2><div class="vs ranked">
-      <div class="carta rk-yo" id="rk-yo"><p class="sub">Cargando...</p></div>
-      <div class="carta"><h3>Mejores 10</h3><div id="rk-tabla"><p class="sub">Cargando...</p></div></div></div>
+      <div class="carta rk-yo" id="rk-yo">${cargandoHTML()}</div>
+      <div class="carta"><h3>Mejores 10</h3><div id="rk-tabla">${cargandoHTML()}</div></div></div>
     <div class="fila" style="margin-top:14px;justify-content:center"><button class="btn sec" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio;
   if (!NUBE.nubeActiva()) { $("#rk-yo").innerHTML = $("#rk-tabla").innerHTML = `<p class="sub">El juego online no está disponible ahora.</p>`; return; }
@@ -1771,7 +1770,7 @@ function cartelOcasion(l, ataco) {
     esperando: () => {
       el.querySelectorAll(".oc-op").forEach((b) => (b.disabled = true));
       el.classList.add("listo");
-      el.querySelector(".oc-esp").textContent = el.querySelector(".oc-op.on") ? "Esperando a tu rival…" : "Se eligió solo. Esperando a tu rival…";
+      el.querySelector(".oc-esp").innerHTML = cargandoHTML(el.querySelector(".oc-op.on") ? "Esperando a tu rival…" : "Se eligió solo. Esperando a tu rival…");
     },
     cerrar: () => { el.classList.add("fuera"); setTimeout(() => el.remove(), 250); },
   };
@@ -2038,7 +2037,7 @@ async function copa(delDia = false, rean = null) {
           ${hecha.enCurso ? "" : `<div class="fila res-dia">${botonResultadoDia(fecha)}${eqHoy ? botonReto(eqHoy, "⚔️ Retar con mi equipo de hoy") : ""}</div>`}
           ${eqHoy ? `<h3 style="margin:14px 0 6px">Tu equipo de hoy · ${esc(hecha.equipo)}</h3><div class="alin-rk">${canchaHTML(eqHoy)}</div>` : ""}
           <div class="fila" style="margin-top:14px"><button class="btn acento" id="ver-rank">Ranking completo</button><button class="btn sec" id="volver">Volver</button></div></div>
-        <div class="carta"><h3 style="margin-top:0">🏆 Top de hoy</h3><div id="top-hoy"><p class="sub">Cargando...</p></div></div></div>
+        <div class="carta"><h3 style="margin-top:0">🏆 Top de hoy</h3><div id="top-hoy">${cargandoHTML()}</div></div></div>
         ${sugerenciasHTML()}`);
       $("#ver-rank").onclick = () => ir("ranking"); $("#volver").onclick = inicio;
       $$("[data-sug]").forEach((b) => (b.onclick = () => abrirRutaDesdeSug(b.dataset.sug)));
@@ -2202,7 +2201,7 @@ function equipoDesdeCorta(txt, nombre) {
 
 async function rankingDia(extra = "") {
   const fecha = fechaCopaDia();
-  pantalla(`<h2>Ranking de la Copa del día · ${fecha}</h2>${extra}<div class="carta" id="rk"><p class="sub">Cargando...</p></div>
+  pantalla(`<h2>Ranking de la Copa del día · ${fecha}</h2>${extra}<div class="carta" id="rk">${cargandoHTML()}</div>
     <div class="fila" style="margin-top:14px"><button class="btn acento" id="volver">Volver al inicio</button></div>`);
   $("#volver").onclick = inicio;
   if (!NUBE.nubeActiva()) { $("#rk").innerHTML = `<p class="sub">El ranking estará disponible cuando conectemos las cuentas.</p>`; return; }
@@ -2643,7 +2642,7 @@ async function estadisticas() {
       `<button data-r="${d}" class="${d === estRango ? "on" : ""}">${n}</button>`).join("")}</div>
       <div class="seg" id="est-vista">${Object.entries(EST_VISTAS).map(([k, v]) => `<button data-v="${k}" class="${k === estVista ? "on" : ""}">${v.n}</button>`).join("")}</div>
       <input id="est-buscar" class="est-buscar" placeholder="Buscar Pokémon" autocomplete="off"></div>
-    <div class="carta est-carta"><p class="sub est-resumen" id="est-resumen">Cargando...</p><div class="est-tabla" id="est-tabla"></div></div>
+    <div class="carta est-carta"><div class="sub est-resumen" id="est-resumen">${cargandoHTML()}</div><div class="est-tabla" id="est-tabla"></div></div>
     <div class="fila" style="margin-top:14px"><button class="btn sec" id="volver">Volver al inicio</button></div></div>`);
   $("#volver").onclick = inicio;
   if (!NUBE.nubeActiva()) { $("#est-resumen").textContent = "Las estadísticas necesitan la nube."; return; }
@@ -2674,7 +2673,7 @@ async function estadisticas() {
     }));
   };
   const cargar = async () => {
-    tot = null; $("#est-resumen").textContent = "Cargando..."; $("#est-tabla").innerHTML = "";
+    tot = null; $("#est-resumen").innerHTML = cargandoHTML(); $("#est-tabla").innerHTML = "";
     const hasta = dia(0), desde = estRango ? dia(estRango - 1) : EST_INICIO;
     for (let i = 0; i < 40 && !NUBE.nubeLista(); i++) await new Promise((ok) => setTimeout(ok, 200));   // al entrar directo a /stats
     try {
@@ -2893,7 +2892,7 @@ function torneoLive() {
   const nube = NUBE.nubeActiva();
   pantalla(`<div class="tl-lobby"><div class="tl-cab"><h2>Torneo LIVE</h2><p class="sub">De 3 a 8 jugadores, cada uno desde su dispositivo. Con vidas o en llave.</p></div>
     <div class="tl-cols">
-      <div class="carta tl-abiertas"><h3>Salas abiertas</h3><div id="tl-lista" class="tl-salas"><p class="sub">${nube ? "Buscando salas…" : "El juego online no está disponible ahora."}</p></div></div>
+      <div class="carta tl-abiertas"><h3>Salas abiertas</h3><div id="tl-lista" class="tl-salas">${nube ? cargandoHTML("Buscando salas…") : `<p class="sub">El juego online no está disponible ahora.</p>`}</div></div>
       <div class="tl-acciones">
         <div class="carta"><h3>Crear sala</h3>
           <input type="text" id="tl-nombre" maxlength="40" placeholder="Nombre de la sala (opcional)">
@@ -3315,7 +3314,7 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
         <p class="sub" style="margin:8px 0 0">${t.modo === "llave" ? "Eliminación directa. Cuartos y semis a ida y vuelta, la final a un partido." : `Todos parten con ${VIDAS} vidas. Perder quita vidas según la diferencia. Si quedan impares, uno juega contra la CPU.`}</p></div></div></div>
       ${soyAnf ? `<div class="fila tl-botones"><button class="btn acento" id="tl-empezar" ${puede ? "" : "disabled"}>Empezar el torneo</button>${n === 2 ? `<button class="btn acento" id="tl-duelo">Son dos. Jugar un duelo</button>` : ""}<button class="btn sec" id="tl-salir">Salir</button></div>
         <p class="sub">${n < 3 ? "Faltan jugadores. Se necesitan al menos 3." : t.modo === "llave" && !llaveOk ? "La llave necesita 4 u 8 jugadores." : "Cuando estén todos, empieza. Cada elección del draft tiene 30 segundos."}</p>`
-        : `<p class="sub">Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…</p><div class="fila tl-botones"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
+        : `${cargandoHTML(`Esperando a que ${esc(t.anfitrion.nombre)} empiece el torneo…`)}<div class="fila tl-botones"><button class="btn sec" id="tl-salir">Salir</button></div>`}</div>`);
     $("#d-copiar").onclick = () => { navigator.clipboard?.writeText(link); $("#d-copiar").textContent = "¡Copiado!"; };
     // Con dos personas no alcanza para un torneo: se pasan los dos a un duelo
     if ($("#tl-duelo")) $("#tl-duelo").onclick = async () => {
@@ -3528,7 +3527,7 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
       return calc.fin || calc.rondas.length > visto;
     }, () => {
       pantalla(`<div class="centrado tl-espera"><h2>${visto ? `Ronda ${visto + 1}` : "Draft"} · esperando</h2>
-        <p class="sub">${miDoc(visto + 1) ? "Tu equipo está listo." : "Esperando…"} ${visto ? "Cada uno elige su recompensa." : "Cada elección tiene 30 segundos."} Si alguien se va, sigue en automático.</p>
+        ${cargandoHTML(miDoc(visto + 1) ? "Tu equipo está listo. Esperando al resto…" : "Esperando…")}<p class="sub">${visto ? "Cada uno elige su recompensa." : "Cada elección tiene 30 segundos."} Si alguien se va, sigue en automático.</p>
         <div class="tl-paneles">${panelesEspera(calc)}</div>
         ${calc.jug.some((j) => j.eq) && visto ? (llave ? verLlave(calc.ll) : `<div class="carta" style="margin-top:14px">${tablaTorneo(calc.jug, llave, yoUid)}</div>`) : ""}
         <div class="fila" style="margin-top:14px">${botonSalir(calc)}</div></div>`);
@@ -3573,10 +3572,9 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
       await NUBE.marcarTorneo(codigo, { [`listos.${rk}.${yoUid}`]: true }).catch(() => {});
       await esperar(todosListos, () => {
         const faltan = jugando.filter((u) => !t.listos?.[rk]?.[u] && !autoAhora(t, u));
-        pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>¡Listo!</p>
-          <p class="sub">Los partidos parten todos juntos. Falta${faltan.length > 1 ? "n" : ""} ${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(", ")}.</p>
-          <p class="sub" style="font-size:13px">Quien no diga listo en 30 segundos entra igual.</p></div>
-          <div class="fila" style="margin-top:14px">${botonSalir(calc)}</div></div>`);
+        pantalla(esperaHTML({ titulo: ronda.nombre, texto: "¡Listo! Los partidos parten todos juntos.",
+          sub: [`Falta${faltan.length > 1 ? "n" : ""} ${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(", ")}.`, "Quien no diga listo en 30 segundos entra igual."],
+          botones: botonSalir(calc) }));
       });
     }
     // Los que miran un partido salen en la grada como hinchas neutrales, con su entrenador
@@ -3590,8 +3588,7 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
     } });
     if (!mio && mirar) {
       await esperar(todosListos, () => {
-        pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>Mirando ${esc(mirar.A.nombre)} vs ${esc(mirar.B.nombre)}</p>
-          <p class="sub">Los partidos parten cuando todos digan listo.</p></div></div>`);
+        pantalla(esperaHTML({ titulo: ronda.nombre, texto: `Mirando ${esc(mirar.A.nombre)} vs ${esc(mirar.B.nombre)}`, sub: "Los partidos parten cuando todos digan listo." }));
       });
       corte();
       const velAntes = CONFIG.velocidad;
@@ -3639,10 +3636,9 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
       inst.limpiar.push(() => clearTimeout(reloj));
       await esperar(() => tope || jugando.every((u) => t.listos?.[fk]?.[u] || autoAhora(t, u)), () => {
         const faltan = jugando.filter((u) => !t.listos?.[fk]?.[u] && !autoAhora(t, u));
-        pantalla(`<div class="centrado"><h2>${ronda.nombre}</h2><div class="carta sala-espera"><p>Esperando que terminen los partidos</p>
-          <p class="sub">Los resultados se ven cuando todos terminen de jugar.</p>
-          <p class="sub tl-faltan">Siguen jugando<br>${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(" · ")}</p></div>
-          <div class="fila" style="margin-top:14px"><button class="btn acento" id="tl-ver-ya">Ver resultados ya</button>${botonSalir(calc)}</div></div>`);
+        pantalla(esperaHTML({ titulo: ronda.nombre, texto: "Esperando que terminen los partidos",
+          sub: ["Los resultados se ven cuando todos terminen de jugar.", `<p class="sub tl-faltan">Siguen jugando<br>${faltan.map((u) => `<b>${esc(t.jugadores[u]?.nombre || "?")}</b>`).join(" · ")}</p>`],
+          botones: `<button class="btn acento" id="tl-ver-ya">Ver resultados ya</button>${botonSalir(calc)}` }));
         $("#tl-ver-ya").onclick = () => { tope = true; avisar?.(); };
       });
       clearTimeout(reloj);

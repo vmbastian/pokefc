@@ -68,6 +68,20 @@ export function cargando({ ms = 1800, texto = null, k = null } = {}) {
   return { fin, cerrar: () => { clearTimeout(t); cerrar(); } };
 }
 
+// Pantallas de espera, todas con el mismo estilo. La ball se elige una vez por visita para que no cambie al repintar.
+let ballEspera = null;
+const ballGira = (k) => `<span class="ball-gira">${ball(k || (ballEspera ||= ballAlAzar()), { lineas: false })}</span>`;
+// Línea chica para cuando se carga algo dentro de una carta o una lista
+export const cargandoHTML = (texto = "Cargando…", { id = "", k = null } = {}) =>
+  `<div class="cargando-mini"${id ? ` id="${id}"` : ""}>${ballGira(k)}<span>${texto}</span></div>`;
+// Pantalla completa de espera. titulo, texto y sub ya vienen escapados. cuerpo va arriba de la ball (ej. el código de la sala).
+export function esperaHTML({ titulo = "", texto = "", sub = "", cuerpo = "", botones = "", clase = "", k = null } = {}) {
+  const subs = (Array.isArray(sub) ? sub : [sub]).filter(Boolean).map((x) => (x.startsWith("<") ? x : `<p class="sub">${x}</p>`)).join("");
+  return `<div class="centrado espera ${clase}">${titulo ? `<h2>${titulo}</h2>` : ""}<div class="carta espera-c">${cuerpo}
+    <div class="espera-ball">${ballGira(k)}<i class="espera-sombra"></i></div>${texto ? `<p class="espera-t">${texto}</p>` : ""}${subs}</div>
+    ${botones ? `<div class="fila espera-botones">${botones}</div>` : ""}</div>`;
+}
+
 // Ícono de la pestaña, siempre la Poké Ball original
 export function favicon() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 14 112 112">${cuerpo("poke")}</svg>`;
