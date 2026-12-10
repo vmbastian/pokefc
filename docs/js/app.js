@@ -1,25 +1,25 @@
 // Interfaz de Poké FC. Pantallas, draft, partidos, copas, cuenta y música.
-import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100442";
-import { MEGAS, megaDe, precioMega } from "./megas.js?v=202612100442";
-import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100442";
-import * as GUARDADO from "./guardado.js?v=202612100442";
-import { esGrosero } from "./filtro.js?v=202612100442";
-import { NOVEDADES } from "./novedades.js?v=202612100442";
-import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100442";
-import { Azar, derivar } from "./azar.js?v=202612100442";
+import { TROFEOS, trofeoDe, trofeoSVG } from "./trofeos.js?v=202612100512";
+import { MEGAS, megaDe, precioMega } from "./megas.js?v=202612100512";
+import { cargarIdioma, t as T, vigilar as vigilarIdioma } from "./i18n.js?v=202612100512";
+import * as GUARDADO from "./guardado.js?v=202612100512";
+import { esGrosero } from "./filtro.js?v=202612100512";
+import { NOVEDADES } from "./novedades.js?v=202612100512";
+import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100512";
+import { Azar, derivar } from "./azar.js?v=202612100512";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, puedeEvolucionar, volverShiny } from "./base.js?v=202612100442";
-import * as COL from "./coleccion.js?v=202612100442";
-import * as EST from "./estadisticas.js?v=202612100442";
+  ajuste, autoAsignar, bonoObj, mejorar, puedeEvolucionar, volverShiny } from "./base.js?v=202612100512";
+import * as COL from "./coleccion.js?v=202612100512";
+import * as EST from "./estadisticas.js?v=202612100512";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, parientes, pie, pokesDe, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100442";
-import { OC, filtrar, simular } from "./partido.js?v=202612100442";
-import * as NUBE from "./nube.js?v=202612100442";
-import { compartir } from "./compartir.js?v=202612100442";
-import { AVATARES } from "./avatares.js?v=202612100442";
-import * as MUS from "./musica.js?v=202612100442";
-import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100442";
-import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100442";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, parientes, pie, pokesDe, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100512";
+import { OC, filtrar, simular } from "./partido.js?v=202612100512";
+import * as NUBE from "./nube.js?v=202612100512";
+import { compartir } from "./compartir.js?v=202612100512";
+import { AVATARES } from "./avatares.js?v=202612100512";
+import * as MUS from "./musica.js?v=202612100512";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES, REGIONES, artistaDe, encuadre, infoClub, procedencia, sortearClubes, urlEntrenador } from "./equipos.js?v=202612100512";
+import { activarRetratos, autorRetrato, cargarRetratos, emocionNota, emocionesDe, retrato } from "./retratos.js?v=202612100512";
 
 const app = document.getElementById("app");
 
@@ -2439,12 +2439,58 @@ function fixtureIdaVuelta(n) {
   return [...rondas, ...rondas.map((ps) => ps.map(([a, b]) => [b, a]))];
 }
 
-function tablaLigaHTML(equipos, tabla) {
-  const orden = equipos.map((e, i) => i).sort((x, y) => tabla[y].pts - tabla[x].pts
-    || (tabla[y].gf - tabla[y].gc) - (tabla[x].gf - tabla[x].gc) || tabla[y].gf - tabla[x].gf);
+// Divisiones de la Liga Bebé. La 3 es la más baja. Los 2 primeros suben y los 2 últimos bajan.
+// [nombre, ícono, calidad de los rivales (ofertas entre las que eligen), entrenamiento extra, multiplicador de medallas]
+const DIV_LIGA = { 1: ["Primera División", "🥇", 3, 1, 2], 2: ["Segunda División", "🥈", 2, 0, 1.5], 3: ["Tercera División", "🥉", 1, 0, 1] };
+const DIV_SUBEN = 2, DIV_BAJAN = 2;
+const divLiga = (col) => Math.min(3, Math.max(1, col.liga?.div || 3));
+const ordenLiga = (equipos, tabla) => equipos.map((e, i) => i).sort((x, y) => tabla[y].pts - tabla[x].pts
+  || (tabla[y].gf - tabla[y].gc) - (tabla[x].gf - tabla[x].gc) || tabla[y].gf - tabla[x].gf);
+function tablaLigaHTML(equipos, tabla, div = 0) {
+  const orden = ordenLiga(equipos, tabla), n = equipos.length;
+  const zona = (k) => (div > 1 && k < DIV_SUBEN ? "sube" : div && div < 3 && k >= n - DIV_BAJAN ? "baja" : div === 1 && k === 0 ? "corona" : "");
   return `<table class="notas tabla-liga"><tr><td>#</td><td>Equipo</td><td>PJ</td><td>G</td><td>E</td><td>P</td><td>DG</td><td><b>Pts</b></td></tr>
     ${orden.map((i, k) => { const t = tabla[i], dg = t.gf - t.gc;
-      return `<tr class="${i === 0 ? "mio" : ""}"><td>${k + 1}</td><td>${esc(equipos[i].nombre)}${equipos[i].ciudad ? `<br><small style="color:var(--suave)">${equipos[i].ciudad}</small>` : ""}</td><td>${t.pj}</td><td>${t.g}</td><td>${t.e}</td><td>${t.p}</td><td>${dg > 0 ? "+" : ""}${dg}</td><td class="nota-n">${t.pts}</td></tr>`; }).join("")}</table>`;
+      return `<tr class="${i === 0 ? "mio" : ""} ${zona(k)}"><td>${k + 1}</td><td>${esc(equipos[i].nombre)}${equipos[i].ciudad ? `<br><small style="color:var(--suave)">${equipos[i].ciudad}</small>` : ""}</td><td>${t.pj}</td><td>${t.g}</td><td>${t.e}</td><td>${t.p}</td><td>${dg > 0 ? "+" : ""}${dg}</td><td class="nota-n">${t.pts}</td></tr>`; }).join("")}</table>
+    ${div ? `<p class="ley-liga">${div > 1 ? `<span class="sube">Suben ${DIV_SUBEN}</span>` : `<span class="corona">El primero es campeón de la Liga Bebé</span>`}${div < 3 ? `<span class="baja">Bajan ${DIV_BAJAN}</span>` : ""}</p>` : ""}`;
+}
+
+// Antes de la temporada. Muestra en qué división estás, las reglas y tus medallas.
+function previaLiga(col) {
+  const div = divLiga(col), temp = (col.liga?.temp || 0) + 1, tit = col.liga?.titulos || {};
+  MUS.tocar(["liga-bebe", "menu"]);
+  return new Promise((ok) => {
+    pantalla(`<div class="centro-copa previa-liga"><div class="centro-cab"><h2>Liga Bebé</h2><div class="medallas-c"><span>🏅 <b>${medallasLibres(col)}</b> ${medallasLibres(col) === 1 ? "medalla" : "medallas"}</span></div></div>
+      <p class="sub">Temporada ${temp}. Arma un equipo de bebés y pelea el ascenso.</p>
+      <div class="divisiones">${[1, 2, 3].map((d) => { const [n, ico, , extra, mult] = DIV_LIGA[d];
+        return `<div class="div-liga ${d === div ? "on" : ""}">${d === div ? `<span class="aqui">Estás aquí</span>` : ""}<span class="div-ico">${ico}</span><b>${n}</b>
+          <small>${d === 3 ? "Rivales normales" : d === 2 ? "Rivales más fuertes" : `Rivales más fuertes y +${extra} en todo`}</small>
+          <small>Medallas ×${String(mult).replace(".", ",")}</small>${tit[d] ? `<span class="titulos">🏆 ×${tit[d]}</span>` : ""}</div>`; }).join("")}</div>
+      <div class="reglas-liga">
+        <div><span>⬆️</span>Los ${DIV_SUBEN} primeros suben de división y los ${DIV_BAJAN} últimos bajan.</div>
+        <div><span>🐣</span>Tus bebés evolucionan en plena temporada solo si sacan nota 7 o son la figura del partido.</div>
+        <div><span>🏅</span>Cada temporada da Medallas de Copa para el Centro de entrenamiento. Más en las divisiones altas.</div></div>
+      <div class="fila"><button class="btn acento" id="ok">Jugar la temporada</button><button class="btn sec" id="volver">Volver</button></div></div>`);
+    $("#ok").onclick = ok; $("#volver").onclick = inicio;
+  });
+}
+
+// Fin de temporada. Sube o baja de división y da medallas. Devuelve el aviso.
+function cierreTemporada(col, div, puesto, ganados) {
+  const sube = div > 1 && puesto <= DIV_SUBEN, baja = div < 3 && puesto > 6 - DIV_BAJAN;
+  const nueva = sube ? div - 1 : baja ? div + 1 : div;
+  const m = Math.round((1 + Math.ceil(ganados / 2) + (puesto === 1 ? 3 : 0) + (sube ? 2 : 0)) * DIV_LIGA[div][4]);
+  const tit = { ...(col.liga?.titulos || {}) };
+  if (puesto === 1) tit[div] = (tit[div] || 0) + 1;
+  col.liga = { div: nueva, t: Date.now(), temp: (col.liga?.temp || 0) + 1, titulos: tit };
+  col.medallasCopa = (col.medallasCopa || 0) + m;
+  const [nn, ico] = DIV_LIGA[nueva];
+  const txt = div === 1 && puesto === 1 ? `👑 ¡Campeón de la Primera División! Eres el mejor de la Liga Bebé.`
+    : sube ? `⬆️ ¡Ascenso! La próxima temporada juegas en ${ico} ${nn}.`
+    : baja ? `⬇️ Descenso. La próxima temporada juegas en ${ico} ${nn}.`
+    : `Te mantienes en ${ico} ${nn}.`;
+  return `<div class="aviso div-fin ${sube || (div === 1 && puesto === 1) ? "sube" : baja ? "baja" : ""}">${txt}</div>
+    <div class="aviso medallas-fin">🏅 Ganaste ${m} ${m === 1 ? "Medalla" : "Medallas"} de Copa. Gástalas en el Centro de entrenamiento de las Copas.</div>`;
 }
 
 async function ligaBebe(rean = null) {
@@ -2452,13 +2498,16 @@ async function ligaBebe(rean = null) {
   const col = COL.cargar();
   let equipos, tabla, region, f0 = 0, est = {};
   const enDraft = rean?.etapa === "draft";
+  const div = rean?.div || divLiga(col);
+  const [nomDiv, icoDiv, calDiv, extraDiv] = DIV_LIGA[div];
   if (rean && !enDraft) ({ equipos, tabla, region, f: f0, est = {} } = rean);
   else {
     const rng = new Azar();
     let eq0, usados;
     if (enDraft) { eq0 = rean.eq; usados = new Set(rean.usados); }
     else {
-      const { nombre, formacion } = await armarEquipo("Liga Bebé");
+      await previaLiga(col);
+      const { nombre, formacion } = await armarEquipo(`Liga Bebé · ${nomDiv}`);
       eq0 = miEntrenador(nuevoEquipo(nombre, formacion));
       eq0.soloBebes = true; eq0.piedras = 1;
       // Evento muy raro: 7 Eevees quieren jugar en tu equipo (con ?eevee en la dirección sale siempre)
@@ -2469,11 +2518,15 @@ async function ligaBebe(rean = null) {
       usados = new Set();
     }
     await draftCompletoUI(eq0, usados, () => rng,
-      `<div class="aviso">${eq0.lluviaEevee ? "🌧️ Lluvia de Eevees. " : ""}Liga Bebé. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o cuando suman 3 partidos. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.</div>`,
-      () => GUARDADO.guardar("liga", { semilla, eq: eq0, usados: [...usados], etapa: "draft", f: 0 }));
+      `<div class="aviso">${eq0.lluviaEevee ? "🌧️ Lluvia de Eevees. " : ""}Liga Bebé, ${nomDiv}. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o son la figura del partido. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.</div>`,
+      () => GUARDADO.guardar("liga", { semilla, div, eq: eq0, usados: [...usados], etapa: "draft", f: 0 }));
     region = rng.choice(REGIONES);
     eq0.ligaRegion = region;
-    equipos = [eq0, ...sortearClubes(rng, 5, region).map((c) => equipoClub(c, rng, usados, 1, { soloBebes: true }))];
+    equipos = [eq0, ...sortearClubes(rng, 5, region).map((c) => {
+      const r = equipoClub(c, rng, usados, calDiv, { soloBebes: true });
+      if (extraDiv) subirPlantel(r, extraDiv);   // en Primera vienen más entrenados
+      return r;
+    })];
     tabla = equipos.map(() => ({ pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, pts: 0 }));
     COL.registrarEquipo(col, equipos[0]); COL.guardar(col);
   }
@@ -2486,13 +2539,13 @@ async function ligaBebe(rean = null) {
   for (let f = f0; f < fechas.length; f++) {
     const partidos = fechas[f];
     // Guardado al inicio de cada fecha. Si ya se contó mi partido de esta fecha, no se vuelve a contar.
-    const inicioFecha = { semilla, region, f, equipos: GUARDADO.clonar(equipos), tabla: GUARDADO.clonar(tabla), est: GUARDADO.clonar(est) };
+    const inicioFecha = { semilla, div, region, f, equipos: GUARDADO.clonar(equipos), tabla: GUARDADO.clonar(tabla), est: GUARDADO.clonar(est) };
     const contado = rean && f === f0 && rean.contado === f;
     GUARDADO.guardar("liga", { ...inicioFecha, contado: contado ? f : null });
     const mio = partidos.find(([a, b]) => a === 0 || b === 0);
     await new Promise((ok) => {
-      pantalla(`<h2>Liga Bebé de ${region} · fecha ${f + 1} de ${fechas.length}</h2>
-        <div class="vs"><div class="carta">${tablaLigaHTML(equipos, tabla)}</div>
+      pantalla(`<h2>${icoDiv} ${nomDiv} de ${region} · fecha ${f + 1} de ${fechas.length}</h2>
+        <div class="vs"><div class="carta">${tablaLigaHTML(equipos, tabla, div)}</div>
         <div><h3>Partidos de la fecha</h3><div class="lista-j">${partidos.map(([a, b]) => `<div class="it" style="grid-template-columns:1fr auto 1fr">
           <b>${esc(equipos[a].nombre)}</b><span>vs</span><b style="text-align:right">${esc(equipos[b].nombre)}</b></div>`).join("")}</div>
           ${mio ? "" : `<div class="aviso">Te toca fecha libre. Tus jugadores descansan.</div>`}
@@ -2507,7 +2560,7 @@ async function ligaBebe(rean = null) {
       anotar(a, res.goles[0], res.goles[1]); anotar(b, res.goles[1], res.goles[0]);
       sumarEst(est, res, equipos[a], equipos[b]);   // goleadores, asistentes y notas de la liga
       // Evoluciones. Las de la CPU se aplican al tiro, las mías se eligen después del partido
-      const evos = [a, b].flatMap((i) => revisarEvoluciones(POR_ID, equipos[i], res, derivar(semilla, "evo", f, i), i === 0).map((e) => ({ ...e, eq: equipos[i] })));
+      const evos = [a, b].flatMap((i) => revisarEvoluciones(POR_ID, equipos[i], res, derivar(semilla, "evo", f, i), i === 0, { soloExcelente: true }).map((e) => ({ ...e, eq: equipos[i] })));
       resultados.push({ a, b, res, evos });
       if (esMio) {
         const lado = a === 0 ? "A" : "B";
@@ -2529,25 +2582,27 @@ async function ligaBebe(rean = null) {
         <div class="vs"><div><div class="lista-j">${resultados.map(({ a, b, res }) => `<div class="it" style="grid-template-columns:1fr auto 1fr">
           <b>${esc(equipos[a].nombre)}</b><span class="nota-n">${res.goles[0]} - ${res.goles[1]}</span><b style="text-align:right">${esc(equipos[b].nombre)}</b></div>`).join("")}</div>
           ${evosOtros.length ? `<h3 style="margin-top:14px">Evoluciones en otros equipos</h3>${evosOtros.map((e) => `<div class="nota">${img(e.despues, 'style="width:36px;height:36px;vertical-align:middle"')} ${esc(e.eq.nombre)}. ${esc(e.antes.n)} evolucionó a ${esc(e.despues.n)}.</div>`).join("")}` : ""}</div>
-        <div class="carta">${tablaLigaHTML(equipos, tabla)}</div></div>
+        <div class="carta">${tablaLigaHTML(equipos, tabla, div)}</div></div>
         <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">${f + 1 < fechas.length ? "Siguiente fecha" : "Ver la tabla final"}</button></div>`);
       $("#ok").onclick = ok;
     });
   }
-  const orden = equipos.map((e, i) => i).sort((x, y) => tabla[y].pts - tabla[x].pts
-    || (tabla[y].gf - tabla[y].gc) - (tabla[x].gf - tabla[x].gc) || tabla[y].gf - tabla[x].gf);
-  const campeon = equipos[orden[0]];
+  const orden = ordenLiga(equipos, tabla);
+  const campeon = equipos[orden[0]], puesto = orden.indexOf(0) + 1;
   const nuevas = [];
-  if (orden[0] === 0) COL.dar(col, "liga_bebe", nuevas);
+  if (puesto === 1) COL.dar(col, "liga_bebe", nuevas);
+  const aviso = cierreTemporada(col, div, puesto, tabla[0].g);
   COL.guardar(col);
   GUARDADO.borrar();
   enJuego = false;
-  pantalla(`<div class="hero"><div><h1>🏆 ${esc(campeon.nombre)}</h1><p>${orden[0] === 0 ? "¡Campeón de la Liga Bebé!" : `Campeón de la Liga Bebé. Terminaste en el puesto ${orden.indexOf(0) + 1}.`}</p></div></div>
-    ${insigniasHTML(nuevas)}
-    <div class="vs"><div><h3>Así terminó tu equipo</h3>${canchaHTML(eq)}${bancaHTML(eq)}</div><div class="carta">${tablaLigaHTML(equipos, tabla)}</div></div>
+  pantalla(`<div class="hero"><div><h1>🏆 ${esc(campeon.nombre)}</h1><p>${puesto === 1 ? `¡Campeón de la ${nomDiv}!` : `Campeón de la ${nomDiv}. Terminaste en el puesto ${puesto}.`}</p></div></div>
+    ${aviso}${insigniasHTML(nuevas)}
+    <div class="vs"><div><h3>Así terminó tu equipo</h3>${canchaHTML(eq)}${bancaHTML(eq)}</div><div class="carta">${tablaLigaHTML(equipos, tabla, div)}</div></div>
     ${estadisticasHTML(est)}
-    <div class="fila" style="margin-top:14px"><button class="btn acento" id="ok">Volver al inicio</button></div>`);
+    <div class="fila" style="margin-top:14px;justify-content:center"><button class="btn acento" id="otra">Siguiente temporada</button><button class="btn sec" id="centro">Centro de entrenamiento</button><button class="btn sec" id="ok">Volver al inicio</button></div>`);
   $("#ok").onclick = inicio;
+  $("#otra").onclick = () => ir("baby");
+  $("#centro").onclick = () => ir("cup");
 }
 
 // Estadísticas de torneos con más de un partido: goleadores, asistentes y mejores promedios (mínimo 2 partidos para el promedio)
@@ -4759,7 +4814,7 @@ document.getElementById("ir-inicio").onclick = async (e) => {
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100442").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612100512").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     ESTILOS = datos.estilos;
     POR_ID = new Map(datos.pokemon.map((p) => [p.id, p]));

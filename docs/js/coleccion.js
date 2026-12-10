@@ -1,5 +1,5 @@
 // Colección. Lo único que se acumula entre partidas; se guarda en este navegador y no da ventaja en la cancha.
-import { esGrosero } from "./filtro.js?v=202612100442";
+import { esGrosero } from "./filtro.js?v=202612100512";
 const CLAVE = "p11_coleccion";
 
 // Cada insignia es un guiño a un objeto de los juegos (el tercer valor es su sprite de PokéAPI)
@@ -75,6 +75,8 @@ export function fusionar(a, b) {
   c.copasSede = { ...(b.copasSede || {}) };
   for (const [k, v] of Object.entries(a.copasSede || {})) c.copasSede[k] = Math.max(v, c.copasSede[k] || 0);
   c.copasDia = { ...(b.copasDia || {}), ...(a.copasDia || {}) };
+  // División de la Liga Bebé. Puede bajar, así que gana la temporada más reciente (no el máximo).
+  if (a.liga || b.liga) c.liga = (b.liga?.t || 0) > (a.liga?.t || 0) ? b.liga : a.liga;
   c.motes = { ...(b.motes || {}), ...(a.motes || {}) };
   return c;
 }

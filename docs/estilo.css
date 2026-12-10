@@ -1394,3 +1394,28 @@ main:has(> .centro-copa){display:flex;flex-direction:column;justify-content:cent
 .boton-mega{display:inline-flex;align-items:center;gap:8px}
 .boton-mega img{width:40px;height:40px;object-fit:contain;margin:-8px 0}
 .boton-mega small{color:var(--suave)}
+
+/* Liga Bebé con divisiones */
+.previa-liga .divisiones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px auto 0;max-width:760px}
+.div-liga{position:relative;background:var(--carta);box-shadow:0 0 0 1px var(--linea);border-radius:var(--radio);padding:16px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.div-liga.on{box-shadow:0 0 0 2px var(--acento);background:color-mix(in srgb,var(--acento) 12%,var(--carta))}
+.div-liga .div-ico{font-size:34px;line-height:1.1}
+.div-liga b{font-family:var(--titulo);font-size:20px;line-height:1.1}
+.div-liga small{color:var(--suave);font-size:12px}
+.div-liga .titulos{font-size:13px;font-weight:600;margin-top:2px}
+.div-liga .aqui{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--acento);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.reglas-liga{display:grid;gap:6px;max-width:620px;margin:16px auto 0;text-align:left}
+.reglas-liga div{display:flex;gap:10px;align-items:center;background:var(--carta);box-shadow:0 0 0 1px var(--linea);border-radius:12px;padding:8px 12px;font-size:14px}
+.reglas-liga span{font-size:20px}
+@media (max-width:600px){.previa-liga .divisiones{grid-template-columns:1fr;max-width:340px}.div-liga{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:8px;padding:12px 10px}.div-liga .div-ico{font-size:26px}}
+.tabla-liga tr.sube td:first-child{box-shadow:inset 4px 0 #2f9e4f}
+.tabla-liga tr.baja td:first-child{box-shadow:inset 4px 0 #d64545}
+.tabla-liga tr.corona td:first-child{box-shadow:inset 4px 0 #f2b705}
+.ley-liga{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:8px 0 0;font-size:12px;color:var(--suave)}
+.ley-liga span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ley-liga .sube::before{background:#2f9e4f}.ley-liga .baja::before{background:#d64545}.ley-liga .corona::before{background:#f2b705}
+.aviso.div-fin{text-align:center;font-weight:600}
+.aviso.div-fin.sube{background:#e3f6e8;border-color:#2f9e4f;color:#1d5e30}
+.aviso.div-fin.baja{background:#fde8e8;border-color:#d64545;color:#7a2020}
+html.oscuro .aviso.div-fin.sube{background:#173322;color:#bfe9cb}
+html.oscuro .aviso.div-fin.baja{background:#3a1a1a;color:#f2c4c4}
