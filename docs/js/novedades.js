@@ -16,6 +16,19 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.6", fecha: "2026-12-10", hora: "20:46:42", titulo: "Ventanas de cambio y Pecharunt",
+    cambios: [
+      ["general", "Ventanas de cambio como en el fútbol real. Cada equipo para el juego hasta 3 veces (el entretiempo no cuenta) y en una misma parada pueden entrar dos o tres. Si un equipo cambia, el otro suele aprovechar ese mismo minuto. Un solo cartel muestra todos los cambios de esa parada."],
+      ["general", "En la animación del partido nadie chuta de lejos. El que remata lleva la pelota hasta el último cuarto de la cancha rival y recién ahí patea."],
+      ["pokemon", "Pecharunt es el revulsivo del juego. Era el suplente que entraba y hacía goles en las primeras partidas de Poké FC. Ahora desde la banca entra con +8 a todo, va por el gol y el DT lo mete apenas puede."],
+      ["copas", "Antes del partido los clubes de la CPU muestran su ciudad junto a la región."],
+      ["copas", "Al terminar una copa ya no vuelves al inicio. Con \"Jugar otra copa\" sigues en Copas y con \"Volver al menú\" sales."],
+      ["general", "El capitán ya muestra su +3 en la cancha, en su ficha y en la media del equipo."],
+      ["copas", "Las fichas de los canteranos muestran su bono de cantera (+4 en todo al evolucionar). En \"Ver evoluciones\" los números ya lo incluyen."],
+      ["pokemon", "El rol natural de cada Pokémon ahora son sus dos mejores puestos. Ya no pasa que Exeggutor diga volante y rinda más de central. Si dos puestos empatan, gana el que aprovecha su habilidad (Feraligatr ahora es delantero primero). Feraligatr queda solo de delantero y Rhyperior siempre en defensa. Cambió en 560 Pokémon, y también cambia qué Pokémon te ofrecen para cada puesto en el draft."],
+    ],
+  },
+  {
     version: "1.5.5", fecha: "2026-12-10", hora: "14:45:35", titulo: "Sitio más rápido",
     cambios: [
       ["general", "El sitio abre más rápido. Cada modo se carga recién cuando entras a él."],

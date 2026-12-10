@@ -4,6 +4,7 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Antes del partido los clubes de la CPU muestran su ciudad junto a la región.": "Antes da partida, os clubes da CPU mostram a cidade junto com a região.",
   // Carga por ruta
   "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "O site abre mais rápido. Cada modo carrega só quando você entra nele.",
   "No se pudo cargar esta parte del juego. Revisa tu conexión y recarga la página.": "Não foi possível carregar esta parte do jogo. Verifique sua conexão e recarregue a página.",
@@ -80,7 +81,7 @@ export const TEXTOS = {
   "Todo": "Tudo", "General": "Geral", "Lo más nuevo": "Mais recente",
   // Partido
   "Siguen jugando": "Ainda jogando",
-  "Cambio": "Substituição", "Entró": "Entrou", "Esperando que terminen los partidos": "Esperando os jogos terminarem", "Los resultados se ven cuando todos terminen de jugar.": "Os resultados aparecem quando todos terminarem de jogar.",
+  "Cambio": "Substituição", "Cambios": "Substituições", "Entró": "Entrou", "Esperando que terminen los partidos": "Esperando os jogos terminarem", "Los resultados se ven cuando todos terminen de jugar.": "Os resultados aparecem quando todos terminarem de jogar.",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Dê um apelido. Ele aparece na sua coleção e nas suas partidas.", "Ese mote no se puede. Prueba con otro.": "Esse apelido não pode. Tente outro.",
   "Ponle un mote. Se ve en tu colección.": "Dê um apelido. Ele aparece na sua coleção.", "Quitar mote": "Tirar apelido", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Toque um Pokémon da sua Pokédex para dar um apelido.", "Toca un Pokémon que tengas para ponerle mote.": "Toque um Pokémon que você tem para dar um apelido.",
@@ -115,7 +116,7 @@ export const TEXTOS = {
   "Más ajustes": "Mais configurações",
   "Continuar": "Continuar",
   "Abandonar": "Abandonar",
-  "Volver al inicio": "Voltar ao início",
+  "🏆 Jugar otra copa": "🏆 Jogar outra copa", "Volver al menú": "Voltar ao menu", "Volver al inicio": "Voltar ao início",
   "Siguiente": "Próximo",
   "Anterior": "Anterior",
   "Listo": "Pronto",
@@ -248,6 +249,7 @@ export const TEXTOS = {
   "C": "C",
   "(entró)": "(entrou)",
   "Tu club": "Seu clube",
+  "Capitán · +3 a todo, ya incluido": "Capitão · +3 em tudo, já incluído", "Bono cantera incluido": "Bônus da base incluído", "Por ser canterano suma": "Por ser da base ganha", "en todos sus atributos cada vez que evoluciona. Los números ya lo incluyen.": "em todos os atributos cada vez que evolui. Os números já incluem isso.",
   "Rol natural": "Posição natural",
   "Habilidad": "Habilidade",
   "Emblema": "Golpe assinatura",
@@ -256,7 +258,7 @@ export const TEXTOS = {
   "Ambidiestro": "Ambidestro",
   "Liviano": "Leve",
   "Pesado": "Pesado",
-  "Legendario": "Lendário",
+  "Legendario": "Lendário", "⚡ Revulsivo": "⚡ Talismã do banco", "Sale desde la banca con +8 a todo y va por el gol.": "Sai do banco com +8 em tudo e vai pro gol.",
   "✦ Shiny": "✦ Shiny",
   "Arquero": "Goleiro",
   "Defensa central": "Zagueiro",
@@ -523,6 +525,7 @@ export const PATRONES = [
   [/^Bajaste a (.+)\.$/, "Você caiu para $1."],
   [/^(\d+) partidas? · (\d+) G · (\d+) E · (\d+) P$/, (m, n, g, e, p) => `${n} ${n === "1" ? "partida" : "partidas"} · ${g} V · ${e} E · ${p} D`],
   [/^(\d+) G · (\d+) E · (\d+) P$/, "$1 V · $2 E · $3 D"],
+  [/^Bono cantera \+(\d+) al evolucionar$/, "Bônus da base +$1 ao evoluir"],
   [/^Canterano · evoluciona a (.+)$/, (m, x) => `Jogador da base · evolui para ${x.replace(/ o /g, " ou ")}`],
   [/^Sala ([A-Z0-9]{5})$/, "Sala $1"],
   [/^Duelo · sala ([A-Z0-9]{5})$/, "Duelo · sala $1"],
@@ -995,8 +998,12 @@ export const R = {
   CRITICO_DUELO: ["Golpe crítico na dividida! {d} fica no chão sentindo."],
   LESION: ["{d} não tem condições de seguir. Pedem substituição."],
   CAMBIO: ["Substituição no {eq}. Sai {sale}, entra {entra}.", "{eq} mexe no time. Sai {sale} e entra {entra}."],
+  CAMBIO_VARIOS: ["Substituição dupla no {eq}. Sai {sale}, entra {entra}.", "Substituição tripla no {eq}. Sai {sale}, entra {entra}."],
+  CAMBIO_OTRO: ["Sai também {sale} para a entrada de {entra}.", "E {entra} entra no lugar de {sale}."],
   MOTIVO: { lesion: ["{sale} sai lesionado."], cansancio: ["{sale} está sem gás."],
-    rendimiento: ["{sale} não estava numa noite boa."] },
+    rendimiento: ["{sale} não estava numa noite boa."], revulsivo: ["{sale} dá lugar. O técnico tem um trunfo no banco."] },
+  REVULSIVO: ["O banco se levanta! Entra {a} e todos sabem o que vem aí.", "Entra {a}, o talismã de sempre. Cuidado com ele."],
+  GOL_REVULSIVO: ["Fez de novo! {a} sai do banco e marca, como sempre!", "{a}! Entra e marca, a história de sempre!"],
   ENTRA_HEROE: ["E foi quem saiu do banco! {a} mudou o jogo!"],
   ENTRETIEMPO: ["Fim do primeiro tempo."],
   FINAL: ["Fim de jogo!"],

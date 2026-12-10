@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612101745";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612101745";
-import * as COL from "../coleccion.js?v=202612101745";
-import { nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612101745";
-import { filtrar } from "../partido.js?v=202612101745";
-import * as MUS from "../musica.js?v=202612101745";
-import { procedencia } from "../equipos.js?v=202612101745";
-import { emocionNota, retrato } from "../retratos.js?v=202612101745";
-import { inicio } from "../paginas/inicio.js?v=202612101745";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612101745";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612101745";
-import { ir, pantalla } from "../rutas.js?v=202612101745";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612101745";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612101745";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612101745";
-import { guia } from "./guia.js?v=202612101745";
-import { nomJ } from "./sesion.js?v=202612101745";
-import { soloEntrenador } from "./social.js?v=202612101745";
+import { cargando } from "../balls.js?v=202612102346";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612102346";
+import * as COL from "../coleccion.js?v=202612102346";
+import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612102346";
+import { filtrar } from "../partido.js?v=202612102346";
+import * as MUS from "../musica.js?v=202612102346";
+import { procedencia } from "../equipos.js?v=202612102346";
+import { emocionNota, retrato } from "../retratos.js?v=202612102346";
+import { inicio } from "../paginas/inicio.js?v=202612102346";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612102346";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612102346";
+import { ir, pantalla } from "../rutas.js?v=202612102346";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612102346";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612102346";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612102346";
+import { guia } from "./guia.js?v=202612102346";
+import { nomJ } from "./sesion.js?v=202612102346";
+import { soloEntrenador } from "./social.js?v=202612102346";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -223,6 +223,25 @@ function animador(res, A, B, lineas = res.lineas) {
     const x = dest(el)[0], mx = dir > 0 ? Math.max(x + 6, xMin) : Math.min(x - 6, 100 - xMin);
     meta(el, mx, y ?? dest(el)[1]);
   };
+  // Remate. Nadie chuta de lejos. El que remata conduce la pelota hasta el último cuarto de la cancha rival y recién ahí patea.
+  // Si el gol o la atajada llegan antes, cambian hacia dónde va el tiro y lo que pasa después.
+  let tiro = null, pateado = null;
+  const enZona = (el, lado) => (lado === "A" ? el._x >= aMini("A", 75) : el._x <= aMini("B", 75));
+  const patear = (el, lado, y, destino, luego) => {
+    const ev = evActual, t0 = performance.now();
+    el.classList.add("on", "corre");
+    meta(el, lado === "A" ? Math.max(dest(el)[0], aMini("A", 80)) : Math.min(dest(el)[0], aMini("B", 80)), y);
+    tiene = { el, lado };
+    tiro = { el, destino, luego };
+    const mirar = () => {
+      if (tiro?.el !== el || evActual !== ev || !mini.isConnected) { if (tiro?.el === el) tiro = null; return; }
+      if (!enZona(el, lado) && (performance.now() - t0) * vel() < 2600) return requestAnimationFrame(mirar);
+      const { destino: d, luego: f } = tiro;
+      tiro = null; pateado = ev; tiene = null;
+      anima(el, "remata"); pelota(...d); f?.();
+    };
+    requestAnimationFrame(mirar);
+  };
   const anima = (el, cls, ms = 700) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   const otro = (L) => (L === "A" ? "B" : "A");
 
@@ -230,38 +249,50 @@ function animador(res, A, B, lineas = res.lineas) {
   const claveCambio = (l) => `${l.lado}|${l.m}|${l.sale?.id}|${l.entra?.id}`;
   const hechos = new Set();
   const cambiar = (l, suave = true) => {
-    const k = claveCambio(l);
-    if (hechos.has(k)) return;
-    hechos.add(k);
-    const m = mapa[l.lado] || mapa.A, el = m.get(l.sale);
-    if (!el) return;
-    m.delete(l.sale); m.set(l.entra, el);
-    if (!suave) { el.querySelector("img").src = urlSprite(l.entra); return; }
-    // Juego detenido. Todos vuelven a su puesto, la pelota al medio y el que sale da paso al que entra.
+    // Una ventana de cambios es una sola parada. Entran todos los del mismo minuto (de los dos equipos) con un solo cartel.
+    const grupo = res.lineas.filter((x) => x.sale && x.entra && x.m === l.m && !hechos.has(claveCambio(x)));
+    if (!grupo.some((x) => claveCambio(x) === claveCambio(l))) return;
+    const hechosAhora = [];
+    for (const x of grupo) {
+      hechos.add(claveCambio(x));
+      const m = mapa[x.lado] || mapa.A, el = m.get(x.sale);
+      if (!el) continue;
+      m.delete(x.sale); m.set(x.entra, el);
+      if (!suave) el.querySelector("img").src = urlSprite(x.entra);
+      else hechosAhora.push([x, el]);
+    }
+    if (!hechosAhora.length) return;
+    // Juego detenido. Todos vuelven a su puesto, la pelota al medio y los que salen dan paso a los que entran.
     reset(); evActual = null; tiene = null; pelota(50, 50);
-    // Cartel del cuarto árbitro con quién entra y quién sale
+    // Cartel del cuarto árbitro con quién entra y quién sale, por equipo
     mini.querySelector(".cartel-c")?.remove();
     const c = document.createElement("div");
-    c.className = "cartel-c"; c.style.setProperty("--c", `var(--${(l.lado || "A").toLowerCase()})`);
-    c.innerHTML = `<div class="cc-top"><span><em>Cambio</em> · ${esc(l.lado === "B" ? B.nombre : A.nombre)}</span><b>${l.m ?? ""}'</b></div>
-      <div class="cc-f in"><i></i>${img(l.entra)}<span>${esc(nomPartido(l.entra))}</span></div>
-      <div class="cc-f out"><i></i>${img(l.sale)}<span>${esc(nomPartido(l.sale))}</span></div>`;
+    const lados = ["A", "B"].filter((L) => hechosAhora.some(([x]) => (x.lado || "A") === L));
+    c.className = `cartel-c${hechosAhora.length > 2 ? " chico" : ""}`; c.style.setProperty("--c", `var(--${lados[0].toLowerCase()})`);
+    c.innerHTML = lados.map((L, k) => {
+      const pares = hechosAhora.filter(([x]) => (x.lado || "A") === L);
+      return `<div class="cc-top${k ? " otro" : ""}" style="--c:var(--${L.toLowerCase()})"><span><em>${pares.length > 1 ? "Cambios" : "Cambio"}</em>${pares.length > 1 ? ` ×${pares.length}` : ""} · ${esc(L === "B" ? B.nombre : A.nombre)}</span>${k ? "" : `<b>${l.m ?? ""}'</b>`}</div>` +
+        pares.map(([x]) => `<div class="cc-par"><div class="cc-f in"><i></i>${img(x.entra)}<span>${esc(nomPartido(x.entra))}</span></div>
+      <div class="cc-f out"><i></i>${img(x.sale)}<span>${esc(nomPartido(x.sale))}</span></div></div>`).join("");
+    }).join("");
     mini.appendChild(c);
-    setTimeout(() => { c.classList.add("fuera"); setTimeout(() => c.remove(), 320); }, 2300 / vel());
-    el.classList.remove("cambio", "sale-c", "entra-c"); void el.offsetWidth; el.classList.add("sale-c");
-    setTimeout(() => {
-      el.querySelector("img").src = urlSprite(l.entra);
-      el.classList.remove("sale-c"); void el.offsetWidth; el.classList.add("entra-c");
-      setTimeout(() => el.classList.remove("entra-c"), 900);
-      el.querySelector(".marca-c")?.remove();
-      el.insertAdjacentHTML("beforeend", `<span class="marca-c" title="Entró"></span>`);
-      setTimeout(() => el.querySelector(".marca-c")?.remove(), 9000 / vel());
-    }, 420);
+    setTimeout(() => { c.classList.add("fuera"); setTimeout(() => c.remove(), 320); }, (2300 + 700 * (hechosAhora.length - 1)) / vel());
+    for (const [x, el] of hechosAhora) {
+      el.classList.remove("cambio", "sale-c", "entra-c"); void el.offsetWidth; el.classList.add("sale-c");
+      setTimeout(() => {
+        el.querySelector("img").src = urlSprite(x.entra);
+        el.classList.remove("sale-c"); void el.offsetWidth; el.classList.add("entra-c");
+        setTimeout(() => el.classList.remove("entra-c"), 900);
+        el.querySelector(".marca-c")?.remove();
+        el.insertAdjacentHTML("beforeend", `<span class="marca-c" title="Entró"></span>`);
+        setTimeout(() => el.querySelector(".marca-c")?.remove(), 9000 / vel());
+      }, 420);
+    }
   };
   // Cambios y jugadas que no salen en el relato. Se rearman si el partido cambia (Ranked, después de cada ocasión).
   let cambiosOcultos = [], ocultosPorMin = new Map();
   const preparar = (lineas) => {
-    const mostrados = new Set(lineas.filter((l) => l.sale && l.entra).map(claveCambio));
+    const mostrados = new Set(lineas.filter((l) => l.sale && l.entra).flatMap((l) => [l, ...(l.mas || []).map((x) => ({ ...l, ...x }))]).map(claveCambio));
     cambiosOcultos = res.lineas.filter((l) => l.sale && l.entra && !mostrados.has(claveCambio(l)))
       .map((l) => [l.m === "ET" ? 45 : minutoNum(l.m), l]);
     const evVistos = new Set(lineas.map((l) => l.ev).filter((x) => x !== null && x !== undefined));
@@ -365,24 +396,31 @@ function animador(res, A, B, lineas = res.lineas) {
     else if (l.f === "remate" && (ev.remata ? at.get(ev.remata) : fin)) {
       const fin = ev.remata ? at.get(ev.remata) : at.get(ev.finaliza);
       const y = (+fin.dataset.y + 50) / 2;
-      ir(fin, 74, dir, y);   // nadie remata desde su campo: primero llega al borde del área
-      tiene = null;
-      setTimeout(() => { anima(fin, "remata"); pelota(dir > 0 ? 90 : 10, (y + 50) / 2); }, 260);
       // Si se fue afuera, saque de arco del rival
-      setTimeout(() => { if (t === turno && arq) { reset(); dar(arq, otro(ev.equipo)); } }, 1500 / vel());
+      patear(fin, ev.equipo, y, [dir > 0 ? 90 : 10, (y + 50) / 2],
+        () => setTimeout(() => { if (t === turno && arq) { reset(); dar(arq, otro(ev.equipo)); } }, 1240 / vel()));
     }
     else if (l.f === "gol") {
-      tiene = null;
-      pelota(dir > 0 ? 99 : 1, 50);
-      if (l.tipo === "gol") {
+      const festejo = () => {
+        if (l.tipo !== "gol") return;
         const f = document.createElement("div"); f.className = "flash"; f.textContent = "¡GOL!"; mini.appendChild(f); setTimeout(() => f.remove(), 1700);
         mapa[ev.equipo].forEach((el) => anima(el, "festeja", 1600));
         setTimeout(() => { if (t === turno) { reset(); pelota(50, 50); } }, 1800);   // al medio para sacar
+      };
+      const red = [dir > 0 ? 99 : 1, 50];
+      if (tiro) { tiro.destino = red; tiro.luego = festejo; }   // todavía va llegando: el gol entra cuando patea
+      else if (pateado !== l.ev && (ev.remata ? at.get(ev.remata) : fin)) {
+        const rem = ev.remata ? at.get(ev.remata) : fin;
+        patear(rem, ev.equipo, (+rem.dataset.y + 50) / 2, red, festejo);
       }
+      else { tiene = null; pelota(...red); festejo(); }
     } else if (l.f === "atajada" && arq) {
-      arq.classList.add("on"); anima(arq, "ataja"); dar(arq, otro(ev.equipo));
-      // El arquero no se queda con la pelota. Saca a un compañero.
-      setTimeout(() => { if (t === turno) { arq.classList.remove("on"); reset(); pase(); } }, 1100 / vel());
+      const ataja = () => {
+        arq.classList.add("on"); anima(arq, "ataja"); dar(arq, otro(ev.equipo));
+        // El arquero no se queda con la pelota. Saca a un compañero.
+        setTimeout(() => { if (t === turno) { arq.classList.remove("on"); reset(); pase(); } }, 1100 / vel());
+      };
+      if (tiro) { tiro.destino = dest(arq); tiro.luego = ataja; } else ataja();
     }
   };
   // Cada minuto que avanza el reloj. animar=false cuando se saltó al final (solo se ponen los sprites al día).
@@ -408,7 +446,7 @@ function animador(res, A, B, lineas = res.lineas) {
 
 // Paneles laterales con las alineaciones y las notas cambiando en vivo (solo en pantallas anchas)
 // Media de cada Pokémon. Los titulares en su puesto y los de la banca en su puesto natural.
-const mediaPanel = (j) => (j.c ? ratingEn(j.p, j.c, j.perfil) : j.p.aj?.[j.p.r?.[0]] ?? "");
+const mediaPanel = (j) => (j.c ? ratingEn(j.capitan ? conCapitan(j.p, j.c) : j.p, j.c, j.perfil) : j.p.aj?.[j.p.r?.[0]] ?? "");
 function panelesEnVivo(res, A, B) {
   const pl = res.plantel || [];
   if (!pl.length) return () => {};
@@ -416,7 +454,7 @@ function panelesEnVivo(res, A, B) {
   for (const [L, eq] of [["A", A], ["B", B]]) {
     const el = document.getElementById(`panel-${L}`);
     if (!el) continue;
-    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.p, perfil: j.perfil }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nomPartido(j.p))}</span><span class="pj-g"></span></span><span class="pj-media" title="Media${j.c ? ` en ${j.etq}` : " en su puesto natural"}">${mediaPanel(j)}</span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
+    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.capitan && j.c ? conCapitan(j.p, j.c) : j.p, perfil: j.perfil, capitan: j.capitan }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nomPartido(j.p))}</span><span class="pj-g"></span></span><span class="pj-media" title="Media${j.c ? ` en ${j.etq}` : " en su puesto natural"}">${mediaPanel(j)}</span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
     el.innerHTML = `<h4 style="border-color:var(--${L.toLowerCase()})"><span class="pj-club">${esc(eq.nombre)}</span><span class="pj-prom" id="prom-${L}" title="Nota promedio del equipo">6.0</span></h4>
       <div class="pj-lista">${filas(L).filter(([j]) => j.titular).map(fila).join("")}</div>
       <div class="pj-sub">Banca</div><div class="pj-lista banca-v">${filas(L).filter(([j]) => !j.titular).map(fila).join("")}</div>`;
@@ -496,7 +534,7 @@ function conMotes(texto) {
 export const nomPartido = (p) => conMotes(nombreCorto(p));
 
 // ocasion (Ranked): se llama en cada ocasión clara. Devuelve el partido recalculado con las elecciones, o null.
-export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null, grada = null } = {}) {
+export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null, grada = null, textoSeguir = "Continuar", botonMenu = "" } = {}) {
   if (sync) CONFIG.velocidad = 1;   // en un duelo los dos parten en x1
   prepararMotes(A, B, mio);
   const esFinal = /^Final/.test(titulo);
@@ -585,7 +623,7 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
     const clase = l.tipo === "marcador" ? "marcador-l" : l.tipo;
     d.className = `lin ${l.lado || ""} ${clase}`;
     const deco = l.tipo === "atajada" ? "🧤✨ " : "";
-    const fichaC = l.sale && l.entra ? `<span class="lin-c"><span class="in"><i></i>${img(l.entra)}${esc(nomPartido(l.entra))}</span><span class="out"><i></i>${img(l.sale)}${esc(nomPartido(l.sale))}</span></span>` : "";
+    const fichaC = l.sale && l.entra ? [l, ...(l.mas || [])].map((x) => `<span class="lin-c"><span class="in"><i></i>${img(x.entra)}${esc(nomPartido(x.entra))}</span><span class="out"><i></i>${img(x.sale)}${esc(nomPartido(x.sale))}</span></span>`).join("") : "";
     const cara = l.r ? retrato(l.r[0], l.r[1], "ret-lin") : "";
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}${cara}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba
@@ -623,11 +661,12 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
       ${extraFinal}
       <div class="vs fin-tablas" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)}</h3>${tabla("B")}</div></div>
-      <div class="fila" style="margin-top:14px"><button class="btn acento" id="seguir">Continuar</button></div></div>`;
+      <div class="fila" style="margin-top:14px">${botonMenu ? `<button class="btn sec" id="menu-fin">${botonMenu}</button>` : ""}<button class="btn acento" id="seguir">${textoSeguir}</button></div></div>`;
     const filaFin = $("#seguir").parentElement;
     $$("#fin .compartir").forEach((b) => filaFin.prepend(b));   // Compartir y Continuar en la misma fila
     $("#fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    $("#seguir").onclick = () => ok();
+    $("#seguir").onclick = () => ok("seguir");
+    if (botonMenu) $("#menu-fin").onclick = () => ok("menu");
   });
 }
 

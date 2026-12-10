@@ -3,6 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Antes del partido los clubes de la CPU muestran su ciudad junto a la región.": "Before the match, CPU clubs show their city next to their region.",
   // Carga por ruta
   "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "The site opens faster. Each mode loads only when you enter it.",
   "No se pudo cargar esta parte del juego. Revisa tu conexión y recarga la página.": "Couldn't load this part of the game. Check your connection and reload the page.",
@@ -79,7 +80,7 @@ export const TEXTOS = {
   "Todo": "All", "General": "General", "Lo más nuevo": "Latest",
   // Partido
   "Siguen jugando": "Still playing",
-  "Cambio": "Substitution", "Entró": "Came on", "Esperando que terminen los partidos": "Waiting for the matches to finish", "Los resultados se ven cuando todos terminen de jugar.": "Results show up when everyone finishes playing.",
+  "Cambio": "Substitution", "Cambios": "Substitutions", "Entró": "Came on", "Esperando que terminen los partidos": "Waiting for the matches to finish", "Los resultados se ven cuando todos terminen de jugar.": "Results show up when everyone finishes playing.",
   // Motes
   "Ponle un mote. Se ve en tu colección y en tus partidos.": "Give it a nickname. It shows in your collection and your matches.", "Ese mote no se puede. Prueba con otro.": "That nickname isn't allowed. Try another one.",
   "Ponle un mote. Se ve en tu colección.": "Give it a nickname. It shows in your collection.", "Quitar mote": "Remove nickname", "Toca un Pokémon de tu Pokédex para ponerle mote.": "Tap a Pokémon in your Pokédex to give it a nickname.", "Toca un Pokémon que tengas para ponerle mote.": "Tap a Pokémon you have to give it a nickname.",
@@ -100,7 +101,7 @@ export const TEXTOS = {
   "Liga Bebé": "Baby League", "6 equipos, ida y vuelta. Tus bebés evolucionan partido a partido.": "6 teams, home and away. Your babies evolve match by match.",
   "Online": "Online", "Copa en vivo": "Live Cup", "De 2 a 8 jugadores con vidas. Por ahora en el mismo dispositivo.": "2 to 8 players with lives. Same device for now.",
   "Mi colección": "My collection", "Ajustes": "Settings", "Ranking de hoy": "Today's leaderboard", "Más ajustes": "More settings",
-  "Continuar": "Continue", "Abandonar": "Abandon", "Volver al inicio": "Back to home", "Siguiente": "Next", "Anterior": "Previous", "Listo": "Done",
+  "Continuar": "Continue", "Abandonar": "Abandon", "🏆 Jugar otra copa": "🏆 Play another cup", "Volver al menú": "Back to menu", "Volver al inicio": "Back to home", "Siguiente": "Next", "Anterior": "Previous", "Listo": "Done",
   "Cancelar": "Cancel", "Aceptar": "OK", "Cerrar": "Close", "Guardar": "Save", "Compartir": "Share", "📸 Compartir": "📸 Share", "Compartir imagen": "Share image",
   "Descargar imagen": "Download image", "Publicar en X": "Post on X", "Preparando la imagen...": "Preparing the image...", "Tarjeta de tu equipo": "Your team card",
   "En X, descarga primero la imagen y adjúntala al post.": "On X, download the image first and attach it to your post.",
@@ -148,8 +149,9 @@ export const TEXTOS = {
   "Toca una casilla de la cancha para ponerlo ahí. El número de cada casilla es lo que rendiría en ese puesto.": "Tap a spot on the field to place them. Each number is their rating in that position.",
   "Agregar a la banca": "Add to bench", "Al arco": "In goal", "Ahora la banca. Suplente 1 de 3.": "Now the bench. Sub 1 of 3.",
   "Banca": "Bench", "Capitán": "Captain", "(+3 a todo)": "(+3 to everything)", "C": "C", "(entró)": "(sub)", "Tu club": "Your club",
+  "Capitán · +3 a todo, ya incluido": "Captain · +3 to everything, already included", "Bono cantera incluido": "Academy bonus included", "Por ser canterano suma": "Academy players gain", "en todos sus atributos cada vez que evoluciona. Los números ya lo incluyen.": "on every stat each time they evolve. The numbers already include it.",
   "Rol natural": "Natural role", "Habilidad": "Ability", "Emblema": "Signature move", "Diestro": "Right-footed", "Zurdo": "Left-footed", "Ambidiestro": "Two-footed",
-  "Liviano": "Light", "Pesado": "Heavy", "Legendario": "Legendary", "✦ Shiny": "✦ Shiny",
+  "Liviano": "Light", "Pesado": "Heavy", "Legendario": "Legendary", "⚡ Revulsivo": "⚡ Super sub", "Sale desde la banca con +8 a todo y va por el gol.": "Comes off the bench with +8 to everything and goes for goal.", "✦ Shiny": "✦ Shiny",
   "Arquero": "Goalkeeper", "Defensa central": "Center back", "Lateral": "Fullback", "Volante de contención": "Defensive midfielder", "Volante mixto": "Central midfielder",
   "Enganche": "Attacking midfielder", "Volante por banda": "Wide midfielder", "Extremo": "Winger", "Delantero": "Striker",
   "/ Delantero": "/ Striker", "/ Volante de contención": "/ Defensive midfielder", "/ Volante mixto": "/ Central midfielder", "/ Volante por banda": "/ Wide midfielder",
@@ -336,6 +338,7 @@ export const PATRONES = [
   [/^Bajaste a (.+)\.$/, "You dropped to $1."],
   [/^(\d+) partidas? · (\d+) G · (\d+) E · (\d+) P$/, (m, n, g, e, p) => `${n} ${n === "1" ? "match" : "matches"} · ${g} W · ${e} D · ${p} L`],
   [/^(\d+) G · (\d+) E · (\d+) P$/, "$1 W · $2 D · $3 L"],
+  [/^Bono cantera \+(\d+) al evolucionar$/, "Academy bonus +$1 on evolving"],
   [/^Canterano · evoluciona a (.+)$/, (m, x) => `Academy player · evolves into ${x.replace(/ o /g, " or ")}`],
   [/^Sala ([A-Z0-9]{5})$/, "Room $1"],
   [/^Duelo · sala ([A-Z0-9]{5})$/, "Duel · room $1"],
@@ -809,8 +812,12 @@ export const R = {
   CRITICO_DUELO: ["Critical hit in the challenge! {d} is down and hurting."],
   LESION: ["{d} can't continue. They signal to the bench."],
   CAMBIO: ["Substitution for {eq}. {sale} off, {entra} on.", "{eq} make a change. {sale} goes off, {entra} comes on."],
+  CAMBIO_VARIOS: ["Double change for {eq}. {sale} off, {entra} on.", "Triple change for {eq}. {sale} off, {entra} on."],
+  CAMBIO_OTRO: ["{sale} also makes way for {entra}.", "And {entra} replaces {sale}."],
   MOTIVO: { lesion: ["{sale} goes off injured."], cansancio: ["{sale} is running on empty."],
-    rendimiento: ["{sale} just wasn't having a good night."] },
+    rendimiento: ["{sale} just wasn't having a good night."], revulsivo: ["{sale} makes way. The coach has an ace up the sleeve."] },
+  REVULSIVO: ["The bench stands up! On comes {a} and everyone knows what's next.", "On comes {a}, the super sub as always. Watch out."],
+  GOL_REVULSIVO: ["He did it again! {a} comes off the bench and scores, as always!", "{a}! Comes on and scores, the same old story!"],
   ENTRA_HEROE: ["And it's the one who came off the bench! {a} changed the game!"],
   ENTRETIEMPO: ["That's half time."],
   FINAL: ["Full time!"],
