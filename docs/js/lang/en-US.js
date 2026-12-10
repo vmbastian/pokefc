@@ -3,6 +3,9 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Carga por ruta
+  "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "The site opens faster. Each mode loads only when you enter it.",
+  "No se pudo cargar esta parte del juego. Revisa tu conexión y recarga la página.": "Couldn't load this part of the game. Check your connection and reload the page.",
   "Jugar la temporada": "Play the season",
   "Siguiente temporada": "Next season",
   "Estás aquí": "You are here",

@@ -4,6 +4,9 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Carga por ruta
+  "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "O site abre mais rápido. Cada modo carrega só quando você entra nele.",
+  "No se pudo cargar esta parte del juego. Revisa tu conexión y recarga la página.": "Não foi possível carregar esta parte do jogo. Verifique sua conexão e recarregue a página.",
   "Jugar la temporada": "Jogar a temporada",
   "Siguiente temporada": "Próxima temporada",
   "Estás aquí": "Você está aqui",

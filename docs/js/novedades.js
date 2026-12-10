@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.5", fecha: "2026-12-10", hora: "14:45:35", titulo: "Sitio más rápido",
+    cambios: [
+      ["general", "El sitio abre más rápido. Cada modo se carga recién cuando entras a él."],
+    ],
+  },
+  {
     version: "1.5.4", fecha: "2026-12-10", hora: "08:44:34", titulo: "Copas, Pokémon y más",
     cambios: [
       ["copas", "Liga Bebé con divisiones. Partes en Tercera y los 2 primeros suben, los 2 últimos bajan. En Primera los rivales eligen mejor y vienen más entrenados. Tu división queda guardada de una temporada a otra."],
