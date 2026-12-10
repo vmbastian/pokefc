@@ -1,8 +1,8 @@
 // Colección y Pokédex (/collection).
-import * as COL from "../coleccion.js?v=202612102020";
-import { pantalla } from "../rutas.js?v=202612102020";
-import { $, $$, esc, GENERACIONES, img, POOL, POR_ID } from "../ui/comun.js?v=202612102020";
-import { verMote } from "../ui/fichas.js?v=202612102020";
+import * as COL from "../coleccion.js?v=202612102346";
+import { pantalla } from "../rutas.js?v=202612102346";
+import { $, $$, esc, GENERACIONES, img, POOL, POR_ID } from "../ui/comun.js?v=202612102346";
+import { verMote } from "../ui/fichas.js?v=202612102346";
 
 // ---------- Colección ----------
 export function coleccion() {

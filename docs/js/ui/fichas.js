@@ -1,8 +1,8 @@
 // Fichas de Pokémon, ficha flotante, siglas de puestos, insignias y motes.
-import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, TIPOS_ES } from "../base.js";
-import * as COL from "../coleccion.js?v=202612102020";
-import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612102020";
-import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612102020";
+import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, TIPOS_ES } from "../base.js?v=202612102346";
+import * as COL from "../coleccion.js?v=202612102346";
+import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612102346";
+import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612102346";
 
 export const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",

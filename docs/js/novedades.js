@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.6", fecha: "2026-12-10", hora: "20:46:42", titulo: "Ventanas de cambio y Pecharunt",
+    cambios: [
       ["general", "Ventanas de cambio como en el fútbol real. Cada equipo para el juego hasta 3 veces (el entretiempo no cuenta) y en una misma parada pueden entrar dos o tres. Si un equipo cambia, el otro suele aprovechar ese mismo minuto. Un solo cartel muestra todos los cambios de esa parada."],
       ["general", "En la animación del partido nadie chuta de lejos. El que remata lleva la pelota hasta el último cuarto de la cancha rival y recién ahí patea."],
       ["pokemon", "Pecharunt es el revulsivo del juego. Era el suplente que entraba y hacía goles en las primeras partidas de Poké FC. Ahora desde la banca entra con +8 a todo, va por el gol y el DT lo mete apenas puede."],
