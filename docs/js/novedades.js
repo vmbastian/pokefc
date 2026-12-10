@@ -19,7 +19,7 @@ export const NOVEDADES = [
       ["pokemon", "Igglybuff, Jigglypuff, Wigglytuff, Happiny, Chansey y Blissey ahora son defensas centrales decentes (y siguen sirviendo de arquero)."],
       ["general", "En el draft ya no te ofrecen la preevolución ni la evolución de un Pokémon que ya tienes. Si tienes a Machamp, no sale Machoke."],
       ["pokemon", "Drampa estaba muy bajo para lo que es. Sube en pase, regate, defensa y ritmo y ya rinde como un 83 de volante."],
-      ["copas", "Nuevo objeto en la Copa, el Mineral Evolutivo. Da +8 defensa, +6 físico y +4 arquero, pero solo a Pokémon que todavía pueden evolucionar. Ideal para Chansey."],
+      ["copas", "Nuevo objeto en la Copa, el Mineral Evolutivo. Sube +8, +6 y +4 los tres atributos que más le sirven en su puesto (un arquero mejora el arco, un delantero el tiro), pero solo a Pokémon que todavía pueden evolucionar. Ideal para Chansey."],
     ],
   },
   {

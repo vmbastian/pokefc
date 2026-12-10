@@ -220,7 +220,7 @@ export const TEXTOS = {
   "+8 ritmo y +3 regate.": "+8 pace and +3 dribbling.",
   "+4 tiro y +3 regate, pero se cansa un 30% más rápido.": "+4 shooting and +3 dribbling, but tires 30% faster.",
   "+8 defensa, -3 pase.": "+8 defending, -3 passing.",
-  "+8 defensa, +6 físico y +4 arquero, solo si el Pokémon todavía puede evolucionar.": "+8 defense, +6 physical and +4 goalkeeping, only if the Pokémon can still evolve.",
+  "+8, +6 y +4 a los tres atributos que más pesan en su puesto, solo si el Pokémon todavía puede evolucionar.": "+8, +6 and +4 to the three stats that matter most in its position, only if the Pokémon can still evolve.",
   "La primera vez que recibe un crítico no queda tocado.": "The first time it takes a critical hit, it isn't hurt.",
   "Aumenta un 50% la probabilidad de crítico con su emblema.": "Raises the critical chance of its signature move by 50%.",
   "Más evasión. Al defender a veces gana el duelo solo, y de arquero duplica las atajadas imposibles.": "More evasion. When defending it sometimes wins the duel outright, and in goal it doubles impossible saves.",
