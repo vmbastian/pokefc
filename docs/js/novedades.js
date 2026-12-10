@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Al terminar una copa ya no vuelves al inicio. Con \"Jugar otra copa\" sigues en Copas y con \"Volver al menú\" sales."],
       ["general", "El capitán ya muestra su +3 en la cancha, en su ficha y en la media del equipo."],
       ["copas", "Las fichas de los canteranos muestran su bono de cantera (+4 en todo al evolucionar). En \"Ver evoluciones\" los números ya lo incluyen."],
       ["pokemon", "El rol natural de cada Pokémon ahora son sus dos mejores puestos. Ya no pasa que Exeggutor diga volante y rinda más de central. Si dos puestos empatan, gana el que aprovecha su habilidad (Feraligatr ahora es delantero primero). Feraligatr queda solo de delantero y Rhyperior siempre en defensa. Cambió en 560 Pokémon, y también cambia qué Pokémon te ofrecen para cada puesto en el draft."],

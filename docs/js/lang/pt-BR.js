@@ -115,7 +115,7 @@ export const TEXTOS = {
   "Más ajustes": "Mais configurações",
   "Continuar": "Continuar",
   "Abandonar": "Abandonar",
-  "Volver al inicio": "Voltar ao início",
+  "🏆 Jugar otra copa": "🏆 Jogar outra copa", "Volver al menú": "Voltar ao menu", "Volver al inicio": "Voltar ao início",
   "Siguiente": "Próximo",
   "Anterior": "Anterior",
   "Listo": "Pronto",

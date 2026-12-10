@@ -12,7 +12,7 @@ import * as MUS from "../musica.js?v=202612102020";
 import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612102020";
 import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612102020";
 import { inicio } from "../paginas/inicio.js?v=202612102020";
-import { ir, pantalla } from "../rutas.js?v=202612102020";
+import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612102012";
 import { sumarEst } from "../torneo.js?v=202612102020";
 import { canchaHTML } from "../ui/cancha.js?v=202612102020";
 import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612102020";
@@ -220,7 +220,7 @@ export async function copa(delDia = false, rean = null) {
   const modo = delDia ? "dia" : "copa";
   const col = COL.cargar();
   let eq, inventario, usados, rivales, huboPenales = false, rondaFinal = 0, difTotal = 0, resultadosLlave = [], n0 = 1, etapa = "previa", est = {};
-  let cierreDia = null;   // registro de la Copa del día (puntaje, oficial y el aviso del ranking)
+  let cierreDia = null, alMenu = false;   // registro de la Copa del día (puntaje, oficial y el aviso del ranking)
   const enDraft = rean?.etapa === "draft";   // se recargó a mitad del draft
   if (rean && !enDraft) {
     ({ eq, inventario, rivales, huboPenales, rondaFinal, difTotal, resultadosLlave, est = {} } = rean);
@@ -353,9 +353,12 @@ export async function copa(delDia = false, rean = null) {
     // La Copa del día queda registrada apenas se sabe el resultado, antes de ver el partido.
     // Así no se pierde si alguien sale o recarga a mitad de la animación de la final.
     if (delDia && (!gane || n === RONDAS.length)) cierreDia = registrarCopaDia(col, fecha, eq, rondaFinal, difTotal, resultadosLlave);
-    await verPartido(res, eqP, rival, { titulo: ronda, extraFinal: extra });
+    // Al terminar una copa (no la del día) se puede jugar otra al tiro o volver al menú
+    const ultimo = !gane || n === RONDAS.length;
+    const salida = await verPartido(res, eqP, rival, { titulo: ronda, extraFinal: extra,
+      ...(!delDia && ultimo ? { textoSeguir: "🏆 Jugar otra copa", botonMenu: "Volver al menú" } : {}) });
     await elegirEvoluciones(evos, eq);
-    if (!gane || n === RONDAS.length) break;
+    if (ultimo) { alMenu = salida === "menu"; break; }
     const r2 = derivar(semilla, "recompensa", n);
     const ops = opcionesRecompensa(r2, inventario, !delDia && eq.mejoras?.opciones ? 4 : 3);
     const elegida = await new Promise((ok) => {
@@ -376,7 +379,8 @@ export async function copa(delDia = false, rean = null) {
       ${oficial ? `<div class="fila res-dia">${botonResultadoDia(fecha)}${botonReto(eq, "⚔️ Retar a un amigo con este equipo")}</div>` : ""}`);
     return;
   }
-  inicio();
+  if (alMenu) inicio();
+  else abrirRuta("cup", true);   // vuelve a Copas (sedes y Centro de entrenamiento) para la siguiente
 }
 
 // Guarda el resultado oficial de la Copa del día (en el navegador y en el ranking). Se llama apenas termina la llave.

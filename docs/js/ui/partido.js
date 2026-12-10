@@ -496,7 +496,7 @@ function conMotes(texto) {
 export const nomPartido = (p) => conMotes(nombreCorto(p));
 
 // ocasion (Ranked): se llama en cada ocasión clara. Devuelve el partido recalculado con las elecciones, o null.
-export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null, grada = null } = {}) {
+export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lado, extraFinal = "", etiquetas = null, sync = null, alTerminar = null, ocasion = null, grada = null, textoSeguir = "Continuar", botonMenu = "" } = {}) {
   if (sync) CONFIG.velocidad = 1;   // en un duelo los dos parten en x1
   prepararMotes(A, B, mio);
   const esFinal = /^Final/.test(titulo);
@@ -623,11 +623,12 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
       ${extraFinal}
       <div class="vs fin-tablas" style="margin-top:12px"><div><h3 class="marca-a">${esc(A.nombre)}</h3>${tabla("A")}</div>
       <div><h3 class="marca-a" style="border-color:var(--b)">${esc(B.nombre)}</h3>${tabla("B")}</div></div>
-      <div class="fila" style="margin-top:14px"><button class="btn acento" id="seguir">Continuar</button></div></div>`;
+      <div class="fila" style="margin-top:14px">${botonMenu ? `<button class="btn sec" id="menu-fin">${botonMenu}</button>` : ""}<button class="btn acento" id="seguir">${textoSeguir}</button></div></div>`;
     const filaFin = $("#seguir").parentElement;
     $$("#fin .compartir").forEach((b) => filaFin.prepend(b));   // Compartir y Continuar en la misma fila
     $("#fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    $("#seguir").onclick = () => ok();
+    $("#seguir").onclick = () => ok("seguir");
+    if (botonMenu) $("#menu-fin").onclick = () => ok("menu");
   });
 }
 
