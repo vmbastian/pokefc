@@ -1,19 +1,19 @@
 // Armar equipo, draft, objetos y evoluciones. Lo comparten todos los modos.
 import {
   ajuste, ATRIB_ES, ATRIBUTOS, autoAsignar, baseFormacion, bonoObj, DESC_VARIANTE, FORMACIONES, OBJETOS, puedeEvolucionar, VARIANTES
-} from "../base.js?v=202612101745";
-import * as COL from "../coleccion.js?v=202612101745";
-import * as EST from "../estadisticas.js?v=202612101745";
+} from "../base.js?v=202612102008";
+import * as COL from "../coleccion.js?v=202612102008";
+import * as EST from "../estadisticas.js?v=202612102008";
 import {
   aBanca, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, pie, ratingEn,
   TAM_BANCA
-} from "../draft.js?v=202612101745";
-import * as MUS from "../musica.js?v=202612101745";
-import { pantalla } from "../rutas.js?v=202612101745";
-import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612101745";
-import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612101745";
-import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612101745";
-import { guia } from "./guia.js?v=202612101745";
+} from "../draft.js?v=202612102008";
+import * as MUS from "../musica.js?v=202612102008";
+import { pantalla } from "../rutas.js?v=202612102008";
+import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612102008";
+import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612102008";
+import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612102008";
+import { guia } from "./guia.js?v=202612102008";
 
 // ---------- Armar equipo ----------
 // Encabezado de "arma tu equipo": la Copa del día lleva un calendario con la fecha

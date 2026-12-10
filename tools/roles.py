@@ -1,0 +1,21 @@
+"""Rol natural = los dos puestos donde mejor rinde cada Pokémon (su aj más alto).
+
+Si dos puestos empatan, queda el que ya era rol natural. Correrlo después de tocar
+atributos o PESOS, así la ficha nunca dice un rol y rinde más en otro.
+"""
+import json, pathlib
+
+RUTA = pathlib.Path(__file__).resolve().parent.parent / "docs" / "data" / "pokemon.json"
+datos = json.loads(RUTA.read_text(encoding="utf-8"))
+cambios = 0
+for p in datos["pokemon"]:
+    if not p.get("aj") or not p.get("r"):
+        continue
+    antes = p["r"]
+    orden = sorted(p["aj"], key=lambda k: (-p["aj"][k], antes.index(k) if k in antes else 9))
+    nuevo = orden[:2]
+    if nuevo != antes:
+        p["r"] = nuevo
+        cambios += 1
+RUTA.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+print(f"{cambios} Pokémon cambiaron de rol natural")
