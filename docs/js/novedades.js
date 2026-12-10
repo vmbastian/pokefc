@@ -13,6 +13,13 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Hatenna, Hattrem y Hatterene quedan como Enganche y suben en pase, regate y tiro. Hatterene ya rinde como un 87 en su puesto."],
+      ["pokemon", "Torterra es más defensa central y menos delantero. Sube en defensa y baja en tiro."],
+      ["pokemon", "Yveltal juega de volante hacia arriba. Rinde bastante menos atrás y un poco más en ataque."],
+      ["pokemon", "Igglybuff, Jigglypuff, Wigglytuff, Happiny, Chansey y Blissey ahora son defensas centrales decentes (y siguen sirviendo de arquero)."],
+      ["general", "En el draft ya no te ofrecen la preevolución ni la evolución de un Pokémon que ya tienes. Si tienes a Machamp, no sale Machoke."],
+      ["pokemon", "Drampa estaba muy bajo para lo que es. Sube en pase, regate, defensa y ritmo y ya rinde como un 83 de volante."],
+      ["copas", "Nuevo objeto en la Copa, el Mineral Evolutivo. Sube +8, +6 y +4 los tres atributos que más le sirven en su puesto (un arquero mejora el arco, un delantero el tiro), pero solo a Pokémon que todavía pueden evolucionar. Ideal para Chansey."],
       ["dia", "El texto para compartir tu Copa del día ya no muestra la fecha de mañana."],
       ["general", "El pie de página deja claro que Poké FC es un juego no oficial que no pide contraseñas ni pagos."],
     ],

@@ -37,8 +37,27 @@ export function ratingEn(p, casilla, perfil) {
   return Math.min(99, r);
 }
 
+// Preevoluciones y evoluciones de los Pokémon dados (Machamp en el equipo saca a Machop y Machoke de las ofertas).
+// Solo la línea directa. La familia Eevee queda fuera (su easter egg es justamente juntarlas).
+const LINEAS = new WeakMap();
+export function parientes(pool, ps) {
+  let l = LINEAS.get(pool);
+  if (!l) {
+    const pre = new Map();
+    for (const x of pool) for (const e of x.evo || []) (pre.get(e) || pre.set(e, []).get(e)).push(x.id);
+    const evo = new Map(pool.map((x) => [x.id, x.evo || []]));
+    l = { pre, evo }; LINEAS.set(pool, l);
+  }
+  const out = new Set();
+  const subir = (id) => { for (const a of l.pre.get(id) || []) if (!out.has(a)) { out.add(a); subir(a); } };
+  const bajar = (id) => { for (const d of l.evo.get(id) || []) if (!out.has(d)) { out.add(d); bajar(d); } };
+  for (const p of ps) { if (esEevee(p)) continue; const id = p.base || p.id; subir(id); bajar(id); }
+  return [...out];
+}
+export const pokesDe = (eq) => [...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p), ...eq.banca.map((b) => b.p)];
+
 export function ofrecer(pool, eq, usados, rng, { rol = null, excluir = [], canteranoOk = true } = {}) {
-  const fuera = new Set([...usados, ...excluir]);
+  const fuera = new Set([...usados, ...excluir, ...parientes(pool, pokesDe(eq))]);
   const abiertas = libres(eq).filter((i) => eq.casillas[i].rol !== "POR");
   if (!rol && abiertas.length) rol = eq.casillas[rng.choice(abiertas)].rol;
   let base, cand;

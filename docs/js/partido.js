@@ -37,7 +37,7 @@ class Jug {
   get nombreForma() { return this.p.alt ? this.p.alt.n : ""; }
   at(k) {
     const base = this.forma && this.p.alt ? this.p.alt.a : this.p.a;
-    const v = (base[k] + bonoObj(this.obj, k) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
+    const v = (base[k] + bonoObj(this.obj, k, this.p, this.c?.rol) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
     return this.tocado ? v * 0.88 : v;
   }
   gastar() {

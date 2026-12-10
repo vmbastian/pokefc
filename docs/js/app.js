@@ -7,11 +7,11 @@ import { NOVEDADES } from "./novedades.js?v=202612100439";
 import { ball, ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612100439";
 import { Azar, derivar } from "./azar.js?v=202612100439";
 import { ATRIBUTOS, ATRIB_ES, DESC_VARIANTE, esEevee, FORMACIONES, VARIANTES, baseFormacion, FORMAS_ES, NOMBRE_ROL, OBJETOS, PESOS, REGLAS_FORMA, TIPOS_ES,
-  ajuste, autoAsignar, bonoObj, mejorar, volverShiny } from "./base.js?v=202612100439";
+  ajuste, autoAsignar, bonoObj, mejorar, puedeEvolucionar, volverShiny } from "./base.js?v=202612100417";
 import * as COL from "./coleccion.js?v=202612100439";
 import * as EST from "./estadisticas.js?v=202612100439";
 import { PIES, TAM_BANCA, aBanca, autoDraft, casillaArquero, colocar, draftCompleto, esFinal, libres, nombreCorto,
-  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, pie, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100439";
+  evolucionarA, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer, parientes, pie, pokesDe, ratingEn, revisarEvoluciones, valoracion } from "./draft.js?v=202612100417";
 import { OC, filtrar, simular } from "./partido.js?v=202612100439";
 import * as NUBE from "./nube.js?v=202612100439";
 import { compartir } from "./compartir.js?v=202612100439";
@@ -733,12 +733,12 @@ function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
       if (de >= 0 && de !== i) eq.casillas[de].jug.obj = antes || null;   // si venía de otro jugador, intercambian
       c.jug.obj = o; selJug = i; selObj = null;
     };
-    const conBono = (p, o) => Object.fromEntries(ATRIBUTOS.map((k) => [k, Math.min(99, p.a[k] + bonoObj(o, k))]));
-    const rindeCon = (c, o) => Math.min(99, ratingEn(c.jug.p, c, c.jug.perfil) + (o ? ajuste(conBono(c.jug.p, o), c.rol) - ajuste(c.jug.p.a, c.rol) : 0));
+    const conBono = (p, o, rol) => Object.fromEntries(ATRIBUTOS.map((k) => [k, Math.min(99, p.a[k] + bonoObj(o, k, p, rol))]));
+    const rindeCon = (c, o) => Math.min(99, ratingEn(c.jug.p, c, c.jug.perfil) + (o ? ajuste(conBono(c.jug.p, o, c.rol), c.rol) - ajuste(c.jug.p.a, c.rol) : 0));
     const fichaJug = () => {
       const i = vista ? vista[0] : selJug, c = eq.casillas[i];
       if (!c?.jug) return `<p class="sub">Toca a un jugador para ver sus stats.</p>`;
-      const o = vista ? vista[1] : c.jug.obj, p = c.jug.p, a2 = conBono(p, o);
+      const o = vista ? vista[1] : c.jug.obj, p = c.jug.p, a2 = conBono(p, o, c.rol);
       const r0 = ratingEn(p, c, c.jug.perfil), r1 = rindeCon(c, o);
       const filas = ATRIBUTOS.map((k) => {
         const d = a2[k] - p.a[k];
@@ -753,7 +753,7 @@ function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
     const render = () => {
       const slots = eq.casillas.map((c, i) => {
         const j = c.jug, o = j.obj, r = rindeCon(c, o);
-        const ideal = selObj && OBJETOS[selObj].ideal.includes(c.rol);
+        const ideal = selObj && OBJETOS[selObj].ideal.includes(c.rol) && (!OBJETOS[selObj].soloEvo || puedeEvolucionar(c.jug?.p));
         return `<button class="slot ed obj-slot ${selJug === i ? "sel" : ""} ${ideal ? "ideal" : ""}" style="left:${c.x}%;bottom:${(8 + c.y * 0.84).toFixed(1)}%" data-slot="${i}">
           ${img(j.p)}${o ? `<span class="obj-en" draggable="true" data-arr="${o}" title="${esc(OBJETOS[o].n)}">${iconoObjeto(o)}</span>` : ""}<div class="base" style="background:var(--a)"></div>
           <span class="etq">${esc(nombreCorto(j.p))}</span><span class="num ${r >= 80 ? "alto" : ""}">${c.etq} ${r}</span></button>`;
@@ -1873,12 +1873,12 @@ const ENTRENO = 3;
 // Recompensas con rareza: común 50, rara 30, épica 10 (en peso)
 const RAREZA = { comun: ["Común", "#8a948c"], raro: ["Rara", "#2f7de1"], epico: ["Épica", "#9b4dde"] };
 const RAREZA_OBJ = { restos: "comun", chaleco_asalto: "comun", cinta_fuerte: "comun", baya_zidra: "comun", panuelo_eleccion: "comun", gafas_eleccion: "comun",
-  cinta_eleccion: "raro", vidasfera: "raro", lupa: "raro", garra_rapida: "raro", casco_dentado: "raro",
+  cinta_eleccion: "raro", vidasfera: "raro", lupa: "raro", garra_rapida: "raro", casco_dentado: "raro", mineral_evolutivo: "raro",
   banda_focus: "epico", polvo_brillo: "epico", cinturon_experto: "epico" };
 // Íconos de objetos (sprites de PokéAPI)
 const ITEM_SPRITE = { restos: "leftovers", cinta_eleccion: "choice-band", gafas_eleccion: "choice-specs", panuelo_eleccion: "choice-scarf",
   vidasfera: "life-orb", chaleco_asalto: "assault-vest", banda_focus: "focus-sash", lupa: "wide-lens", polvo_brillo: "bright-powder",
-  casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band" };
+  casco_dentado: "rocky-helmet", garra_rapida: "quick-claw", cinturon_experto: "expert-belt", baya_zidra: "sitrus-berry", cinta_fuerte: "muscle-band", mineral_evolutivo: "eviolite" };
 const iconoObjeto = (o, clase = "") => `<img class="item-ico${clase ? " " + clase : ""}" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${ITEM_SPRITE[o]}.png" alt="">`;
 const ICONO = {
   entreno: `<span class="rec-ico">🏋️</span>`,
@@ -1958,7 +1958,7 @@ async function aplicarRecompensa(rec, eq, inventario, usados, rng) {
     for (const b of eq.banca) b.p = sube(b.p);
   } else {
     // Mejor de N ofertas según la rareza
-    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng));
+    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rng, { excluir: parientes(POOL, pokesDe(eq)) }));
     const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
     const sel = await elegirJugador(eq, "Fichaje", { banca: true, cancelar: "No fichar", nuevo: p,
       extra: `<p class="sub">Llega este Pokémon al club. Elige a quién reemplaza.</p><div style="max-width:520px;margin-bottom:12px">${fichaHTML(p)}</div>` });
@@ -3040,7 +3040,7 @@ function avanzarAutomatico(t, uid, r, eq0, res, lado) {
     for (const b of eq.banca) b.p = sube(b.p);
   } else {
     const usados = idsEquipo(eq);
-    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rr));
+    const cands = Array.from({ length: FICHAJE_RZ[rz][0] }, () => ofrecer(POOL, { casillas: [], banca: [] }, usados, rr, { excluir: parientes(POOL, pokesDe(eq)) }));
     const p = cands.reduce((m, x) => (Math.max(...Object.values(x.aj)) > Math.max(...Object.values(m.aj)) ? x : m));
     // Reemplaza a quien más mejora con el fichaje. Si no mejora a nadie, no ficha.
     let mejor = null, gana = 0;
