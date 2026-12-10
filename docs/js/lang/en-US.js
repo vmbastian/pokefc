@@ -192,6 +192,7 @@ export const TEXTOS = {
   "Íconos de objetos de PokéAPI.": "Item icons from PokéAPI.",
   "Pokémon y sus nombres, imágenes, sprites y música pertenecen a Nintendo, Game Freak y The Pokémon Company. Este proyecto no está afiliado a ellos.": "Pokémon and its names, images, sprites and music belong to Nintendo, Game Freak and The Pokémon Company. This project is not affiliated with them.",
   "y sus artistas.": "and its artists.", "Hecho con ayuda de Claude (IA).": "Made with help from Claude (AI).",
+  "Juego no oficial, sin relación con Nintendo, Game Freak ni The Pokémon Company. No pide contraseñas ni pagos.": "Unofficial game, not affiliated with Nintendo, Game Freak or The Pokémon Company. It never asks for passwords or payments.",
   "Fan game gratuito y sin fines de lucro, hecho por diversión. Pokémon y sus nombres, imágenes y sprites": "Free, non-profit fan game made for fun. Pokémon and its names, images and sprites",
   "pertenecen a Nintendo, Game Freak y The Pokémon Company. Datos y sprites de Pokémon de": "belong to Nintendo, Game Freak and The Pokémon Company. Pokémon data and sprites from",
   "Datos y sprites de Pokémon de": "Pokémon data and sprites from",

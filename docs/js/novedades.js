@@ -38,6 +38,8 @@ export const NOVEDADES = [
     cambios: [
       ["dia", "La Copa del día guarda tu resultado y lo sube al ranking apenas termina la llave, aunque salgas o recargues durante la final."],
       ["dia", "Si tienes una Copa del día a medias, su botón la continúa en vez de ofrecer borrarla."],
+      ["dia", "El texto para compartir tu Copa del día ya no muestra la fecha de mañana."],
+      ["general", "El pie de página deja claro que Poké FC es un juego no oficial que no pide contraseñas ni pagos."],
     ],
   },
   {
