@@ -4,6 +4,10 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Objetos en la banca
+  "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva.": "Agora os itens também podem ir para alguém do banco. Serve sobretudo para o Mineral Evolutivo. O item conta quando o reserva entra em campo, e o banco mostra o ícone do item de cada um.",
+  "Arrastra un objeto a un jugador (también de la banca), o tócalo y después toca al jugador. Si lo sueltas en la lista, se lo sacas.": "Arraste um item até um jogador (do banco também), ou toque nele e depois no jogador. Solte na lista para tirar.",
+  "En la banca. El objeto cuenta solo si entra al partido.": "No banco. O item só conta se ele entrar em campo.",
   "Antes del partido los clubes de la CPU muestran su ciudad junto a la región.": "Antes da partida, os clubes da CPU mostram a cidade junto com a região.",
   // Carga por ruta
   "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "O site abre mais rápido. Cada modo carrega só quando você entra nele.",

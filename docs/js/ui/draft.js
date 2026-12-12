@@ -1,19 +1,19 @@
 // Armar equipo, draft, objetos y evoluciones. Lo comparten todos los modos.
 import {
-  ajuste, ATRIB_ES, ATRIBUTOS, autoAsignar, baseFormacion, bonoObj, DESC_VARIANTE, FORMACIONES, OBJETOS, puedeEvolucionar, VARIANTES
-} from "../base.js?v=202612102346";
-import * as COL from "../coleccion.js?v=202612102346";
-import * as EST from "../estadisticas.js?v=202612102346";
+  ajuste, ATRIB_ES, ATRIBUTOS, autoAsignar, baseFormacion, bonoObj, DESC_VARIANTE, FORMACIONES, NOMBRE_ROL, OBJETOS, puedeEvolucionar, VARIANTES
+} from "../base.js?v=202612121745";
+import * as COL from "../coleccion.js?v=202612121745";
+import * as EST from "../estadisticas.js?v=202612121745";
 import {
   aBanca, BONO_CANTERA, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, pie, ratingEn,
   TAM_BANCA
-} from "../draft.js?v=202612102346";
-import * as MUS from "../musica.js?v=202612102346";
-import { pantalla } from "../rutas.js?v=202612102346";
-import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612102346";
-import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612102346";
-import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612102346";
-import { guia } from "./guia.js?v=202612102346";
+} from "../draft.js?v=202612121745";
+import * as MUS from "../musica.js?v=202612121745";
+import { pantalla } from "../rutas.js?v=202612121745";
+import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612121745";
+import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612121745";
+import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612121745";
+import { guia } from "./guia.js?v=202612121745";
 
 // ---------- Armar equipo ----------
 // Encabezado de "arma tu equipo": la Copa del día lleva un calendario con la fecha
@@ -161,48 +161,64 @@ export async function draftCompletoUI(eq, usados, rngDe, encabezado, guardar = n
 // Un objeto por jugador y cada objeto una sola vez. Arrastrar de un jugador a otro lo mueve. Soltarlo en la lista lo saca.
 export function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
   return new Promise((res) => {
-    let selObj = null, vista = null, arrastrando = null;   // vista = [casilla, objeto] para la vista previa
-    let selJug = eq.casillas.findIndex((c) => c.jug?.obj);
-    if (selJug < 0) selJug = eq.casillas.findIndex((c) => c.rol !== "POR");
-    const dueno = (o) => eq.casillas.findIndex((c) => c.jug?.obj === o);
+    let selObj = null, vista = null, arrastrando = null;   // vista = [índice, objeto] para la vista previa
+    // Titulares primero (0..n-1) y después la banca. En la banca se mira su mejor puesto.
+    const nT = eq.casillas.length;
+    const casDe = (i) => {
+      if (i < nT) return eq.casillas[i];
+      const p = eq.banca[i - nT]?.p;
+      const rol = p ? Object.entries(p.aj).reduce((m, x) => (x[1] > m[1] ? x : m), [p.r?.[0] ?? "MC", p.aj[p.r?.[0]] ?? 0])[0] : "MC";
+      return { rol, etq: "SUP", lado: null };
+    };
+    const jugDe = (i) => (i < nT ? eq.casillas[i].jug : eq.banca[i - nT]);
+    const todos = () => [...eq.casillas.keys(), ...eq.banca.map((_, k) => nT + k)];
+    let selJug = todos().find((i) => jugDe(i)?.obj) ?? eq.casillas.findIndex((c) => c.rol !== "POR");
+    const dueno = (o) => todos().find((i) => jugDe(i)?.obj === o) ?? -1;
     const poner = (i, o) => {
-      const c = eq.casillas[i], antes = c.jug.obj, de = dueno(o);
-      if (de >= 0 && de !== i) eq.casillas[de].jug.obj = antes || null;   // si venía de otro jugador, intercambian
-      c.jug.obj = o; selJug = i; selObj = null;
+      const j = jugDe(i), antes = j.obj, de = dueno(o);
+      if (de >= 0 && de !== i) jugDe(de).obj = antes || null;   // si venía de otro jugador, intercambian
+      j.obj = o; selJug = i; selObj = null;
     };
     const conBono = (p, o, rol) => Object.fromEntries(ATRIBUTOS.map((k) => [k, Math.min(99, p.a[k] + bonoObj(o, k, p, rol))]));
-    const rindeCon = (c, o) => Math.min(99, ratingEn(c.jug.p, c, c.jug.perfil) + (o ? ajuste(conBono(c.jug.p, o, c.rol), c.rol) - ajuste(c.jug.p.a, c.rol) : 0));
+    const rindeCon = (i, o) => { const c = casDe(i), j = jugDe(i); return Math.min(99, ratingEn(j.p, c, j.perfil) + (o ? ajuste(conBono(j.p, o, c.rol), c.rol) - ajuste(j.p.a, c.rol) : 0)); };
+    const esIdeal = (i) => { const c = casDe(i), j = jugDe(i); return selObj && OBJETOS[selObj].ideal.includes(c.rol) && (!OBJETOS[selObj].soloEvo || puedeEvolucionar(j?.p)); };
     const fichaJug = () => {
-      const i = vista ? vista[0] : selJug, c = eq.casillas[i];
-      if (!c?.jug) return `<p class="sub">Toca a un jugador para ver sus stats.</p>`;
-      const o = vista ? vista[1] : c.jug.obj, p = c.jug.p, a2 = conBono(p, o, c.rol);
-      const r0 = ratingEn(p, c, c.jug.perfil), r1 = rindeCon(c, o);
+      const i = vista ? vista[0] : selJug, j = jugDe(i), c = casDe(i);
+      if (!j) return `<p class="sub">Toca a un jugador para ver sus stats.</p>`;
+      const o = vista ? vista[1] : j.obj, p = j.p, a2 = conBono(p, o, c.rol);
+      const r0 = ratingEn(p, c, j.perfil), r1 = rindeCon(i, o);
+      const donde = i < nT ? `en ${c.etq}` : `de ${NOMBRE_ROL[c.rol]}`;
       const filas = ATRIBUTOS.map((k) => {
         const d = a2[k] - p.a[k];
         return `<div class="at" title="${ATRIB_ES[k]}"><b>${k}</b><div class="barra"><i style="width:${p.a[k]}%;background:${colorAt(p.a[k])}"></i>${d ? `<i class="extra" style="left:${p.a[k]}%;width:${d}%"></i>` : ""}</div><span>${a2[k]}${d ? ` <small class="mejora">+${d}</small>` : ""}</span></div>`;
       }).join("");
       return `<div class="obj-ficha-cab">${img(p)}<div><b>${c.etq} · ${esc(nombreCorto(p))}</b>
-        <div class="obj-rinde">Rinde <b>${r0}</b>${r1 !== r0 ? ` → <b class="${r1 > r0 ? "mejora" : "empeora"}">${r1}</b>` : ""} en ${c.etq}</div>
-        <div class="nota">${o ? `${iconoObjeto(o)} ${esc(OBJETOS[o].n)} · ${esc(OBJETOS[o].efecto)}` : "Sin objeto"}</div></div></div>
+        <div class="obj-rinde">Rinde <b>${r0}</b>${r1 !== r0 ? ` → <b class="${r1 > r0 ? "mejora" : "empeora"}">${r1}</b>` : ""} ${donde}</div>
+        <div class="nota">${o ? `${iconoObjeto(o)} ${esc(OBJETOS[o].n)} · ${esc(OBJETOS[o].efecto)}` : "Sin objeto"}</div>
+        ${i >= nT && o ? `<div class="nota">En la banca. El objeto cuenta solo si entra al partido.</div>` : ""}</div></div>
         <div class="attrs">${filas}</div>`;
     };
     const verFicha = () => { const f = $("#obj-ficha"); if (f) f.innerHTML = fichaJug(); };
     const render = () => {
       const slots = eq.casillas.map((c, i) => {
-        const j = c.jug, o = j.obj, r = rindeCon(c, o);
-        const ideal = selObj && OBJETOS[selObj].ideal.includes(c.rol) && (!OBJETOS[selObj].soloEvo || puedeEvolucionar(c.jug?.p));
-        return `<button class="slot ed obj-slot ${selJug === i ? "sel" : ""} ${ideal ? "ideal" : ""}" style="left:${c.x}%;bottom:${(8 + c.y * 0.84).toFixed(1)}%" data-slot="${i}">
+        const j = c.jug, o = j.obj, r = rindeCon(i, o);
+        return `<button class="slot ed obj-slot ${selJug === i ? "sel" : ""} ${esIdeal(i) ? "ideal" : ""}" style="left:${c.x}%;bottom:${(8 + c.y * 0.84).toFixed(1)}%" data-slot="${i}">
           ${img(j.p)}${o ? `<span class="obj-en" draggable="true" data-arr="${o}" title="${esc(OBJETOS[o].n)}">${iconoObjeto(o)}</span>` : ""}<div class="base" style="background:var(--a)"></div>
           <span class="etq">${esc(nombreCorto(j.p))}</span><span class="num ${r >= 80 ? "alto" : ""}">${c.etq} ${r}</span></button>`;
       }).join("");
+      const banca = eq.banca.length ? `<div class="obj-banca"><b>Banca</b>${eq.banca.map((b, k) => {
+        const i = nT + k, o = b.obj;
+        return `<button class="obj-sup ${selJug === i ? "sel" : ""} ${esIdeal(i) ? "ideal" : ""}" data-slot="${i}" title="${esc(b.p.n)}">${img(b.p)}
+          ${o ? `<span class="obj-en" draggable="true" data-arr="${o}" title="${esc(OBJETOS[o].n)}">${iconoObjeto(o)}</span>` : ""}<small>${rindeCon(i, o)}</small></button>`;
+      }).join("")}</div>` : "";
       const lista = inventario.map((o) => {
         const d = dueno(o);
         return `<button class="obj-chip ${selObj === o ? "sel" : ""} ${d >= 0 ? "usado" : ""}" draggable="true" data-arr="${o}" data-obj="${o}">
           ${iconoObjeto(o)}<span><b>${esc(OBJETOS[o].n)}</b><small>${esc(OBJETOS[o].efecto)}</small></span>
-          <em>${d >= 0 ? `en ${esc(nombreCorto(eq.casillas[d].jug.p))}` : "Libre"}</em></button>`;
+          <em>${d >= 0 ? `en ${esc(nombreCorto(jugDe(d).p))}` : "Libre"}</em></button>`;
       }).join("");
-      pantalla(`<h2 class="obj-titulo">${titulo}</h2><p class="sub obj-sub">Arrastra un objeto a un jugador, o tócalo y después toca al jugador. Si lo sueltas en la lista, se lo sacas.</p>
-        <div class="obj-editor"><div class="cancha obj-cancha">${LINEAS_CANCHA}${slots}</div>
+      pantalla(`<h2 class="obj-titulo">${titulo}</h2><p class="sub obj-sub">Arrastra un objeto a un jugador (también de la banca), o tócalo y después toca al jugador. Si lo sueltas en la lista, se lo sacas.</p>
+        <div class="obj-editor"><div class="obj-izq"><div class="cancha obj-cancha">${LINEAS_CANCHA}${slots}</div>${banca}</div>
         <div class="obj-lado"><div class="carta obj-lista" id="obj-lista"><h3>Objetos</h3>${lista}</div>
         <div class="carta obj-ficha" id="obj-ficha">${fichaJug()}</div>
         <div class="fila"><button class="btn sec" id="obj-auto">Repartir solo</button><button class="btn acento" id="ok">Listo</button></div></div></div>`);
@@ -227,10 +243,10 @@ export function asignarObjetos(eq, inventario, titulo = "Reparte tus objetos") {
       zona.ondrop = (e) => {
         e.preventDefault();
         const d = dueno(e.dataTransfer.getData("text/plain") || arrastrando);
-        if (d >= 0) { eq.casillas[d].jug.obj = null; selJug = d; }
+        if (d >= 0) { jugDe(d).obj = null; selJug = d; }
         vista = null; arrastrando = null; render();
       };
-      $("#obj-auto").onclick = () => { autoAsignar(eq, inventario); selObj = null; render(); };
+      $("#obj-auto").onclick = () => { autoAsignar(eq, inventario, { banca: true }); selObj = null; render(); };
       $("#ok").onclick = () => res();
     };
     render();

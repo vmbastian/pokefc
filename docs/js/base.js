@@ -214,16 +214,23 @@ export function bonoObj(oid, k, p, rol) {
   return o.bono[k] || 0;
 }
 
-export function autoAsignar(eq, disponibles) {
+// Con banca (solo el jugador), lo que no le sirve a ningún titular va a un suplente al que sí le sirva.
+// Los rivales de la CPU no la usan, así sus equipos no cambian.
+export function autoAsignar(eq, disponibles, { banca = false } = {}) {
   const disp = [...(disponibles || Object.keys(OBJETOS))];
   const jugadores = eq.casillas.filter((c) => c.jug);
   jugadores.forEach((c) => { c.jug.obj = null; });
+  for (const b of eq.banca || []) b.obj = null;
   disp.sort((a, b) => OBJETOS[a].ideal.length - OBJETOS[b].ideal.length);
+  const sirve = (oid, p) => !OBJETOS[oid].soloEvo || puedeEvolucionar(p);
   for (const oid of disp) {
-    const libres = jugadores.filter((c) => !c.jug.obj && OBJETOS[oid].ideal.includes(c.rol) && (!OBJETOS[oid].soloEvo || puedeEvolucionar(c.jug.p)));
+    const libres = jugadores.filter((c) => !c.jug.obj && OBJETOS[oid].ideal.includes(c.rol) && sirve(oid, c.jug.p));
     if (libres.length) {
       libres.sort((a, b) => b.jug.p.aj[b.rol] - a.jug.p.aj[a.rol]);
       libres[0].jug.obj = oid;
+    } else if (banca) {
+      const sup = (eq.banca || []).filter((b) => !b.obj && sirve(oid, b.p)).sort((a, b) => Math.max(...Object.values(b.p.aj)) - Math.max(...Object.values(a.p.aj)))[0];
+      if (sup) sup.obj = oid;
     }
   }
 }

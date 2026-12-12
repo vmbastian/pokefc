@@ -16,6 +16,13 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.7", fecha: "2026-12-12", hora: "14:45:47", titulo: "Objetos en la banca y estadísticas de copa",
+    cambios: [
+      ["copas", "Las estadísticas al final de una copa ahora son de todos los equipos que jugaron, no solo del tuyo. Cada jugador muestra su club. Se quitó la tarjeta de mejores arqueros para que las cuatro queden en una fila."],
+      ["copas", "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva."],
+    ],
+  },
+  {
     version: "1.5.6", fecha: "2026-12-10", hora: "20:46:42", titulo: "Ventanas de cambio y Pecharunt",
     cambios: [
       ["general", "Ventanas de cambio como en el fútbol real. Cada equipo para el juego hasta 3 veces (el entretiempo no cuenta) y en una misma parada pueden entrar dos o tres. Si un equipo cambia, el otro suele aprovechar ese mismo minuto. Un solo cartel muestra todos los cambios de esa parada."],
