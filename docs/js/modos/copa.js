@@ -324,7 +324,7 @@ export async function copa(delDia = false, rean = null) {
     if (res.penales) huboPenales = true;
     rondaFinal = n + (res.ganador === "A" && n === RONDAS.length ? 1 : 0);
     difTotal += res.goles[0] - res.goles[1];
-    sumarEst(est, res, eqP, rival, eqP);
+    sumarEst(est, res, eqP, rival);   // cuentan los dos equipos, así la tabla es de toda la copa
     const evos = revisarEvoluciones(POR_ID, eq, res, derivar(semilla, "evo", n), true);
     const nuevas2 = yaJugado ? [] : registrarPartido(col, res, "A");
     if (evos.length && !yaJugado) COL.dar(col, "evolucion", nuevas2);
@@ -343,10 +343,10 @@ export async function copa(delDia = false, rean = null) {
       }
       extra += `<div class="aviso campeon">${trofeoSVG(eq.trofeo, { alto: 96 })}<div><small>${TROFEOS[eq.trofeo || "esfera"].n}</small>¡${esc(eq.nombre)} es campeón de la ${delDia ? "Copa" : nombreSede(eq.nivel)}!</div></div>` + insigniasHTML(nv)
         + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? "Copa del día" : nombreSede(eq.nivel)} en Poké FC! ⚽`, eq,
-          `🏆 Campeón de la ${delDia ? "Copa del día" : nombreSede(eq.nivel)}`, resumenCopa(resultadosLlave)) + estadisticasHTML(est, { conEquipo: false });
+          `🏆 Campeón de la ${delDia ? "Copa del día" : nombreSede(eq.nivel)}`, resumenCopa(resultadosLlave)) + estadisticasHTML(est);
     } else if (!gane) extra += `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`
       + enlaceX(`${eq.nombre} llegó hasta ${ronda.toLowerCase()} en la ${delDia ? "Copa del día" : nombreSede(eq.nivel)} de Poké FC ⚽`, eq,
-        `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave)) + (n > 1 ? estadisticasHTML(est, { conEquipo: false }) : "");
+        `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave)) + (n > 1 ? estadisticasHTML(est) : "");
     if (!delDia && (!gane || n === RONDAS.length)) extra += medallasAlTerminar(col, eq, resultadosLlave, gane, yaJugado);
     COL.guardar(col);
     punto(n, "partido", previo);

@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Las estadísticas al final de una copa ahora son de todos los equipos que jugaron, no solo del tuyo. Cada jugador muestra su club. Se quitó la tarjeta de mejores arqueros para que las cuatro queden en una fila."],
       ["copas", "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva."],
     ],
   },
