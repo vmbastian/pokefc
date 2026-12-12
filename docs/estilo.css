@@ -675,7 +675,7 @@ html.oscuro .tf-cap{background:#3a2c12;color:#f3c66a}
 .dex-p.sh{background:linear-gradient(135deg,#fff8d6,#fff);box-shadow:0 0 0 2px #e0b400}
 .dex-p i{position:absolute;top:2px;right:5px;font-style:normal;color:#d39b00;font-size:13px}
 /* Las dos canchas de la previa siempre a la misma altura */
-.pre-sub{min-height:30px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.pre-sub{min-height:30px;display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;white-space:nowrap}
 .pre-sub .chip{flex:none}
 .vs > div > h3.marca-a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fin .fila .compartir{margin-top:0}

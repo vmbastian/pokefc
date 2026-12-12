@@ -16,6 +16,13 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.8", fecha: "2026-12-12", hora: "20:45:39", titulo: "Arreglo de Megas en Copas",
+    cambios: [
+      ["copas", "Arreglado. Con una Mega en tu equipo, el botón Jugar el partido no hacía nada en el último partido de la copa (al perder o en la final)."],
+      ["copas", "La sinergia Eevee ahora dice qué eeveelución la activa cuando hay una sola (por ejemplo Vaporeon +2), y ya no se corta en la previa."],
+    ],
+  },
+  {
     version: "1.5.7", fecha: "2026-12-12", hora: "14:45:47", titulo: "Objetos en la banca y estadísticas de copa",
     cambios: [
       ["copas", "Las estadísticas al final de una copa ahora son de todos los equipos que jugaron, no solo del tuyo. Cada jugador muestra su club. Se quitó la tarjeta de mejores arqueros para que las cuatro queden en una fila."],

@@ -1,10 +1,10 @@
 // Reglas de los torneos con varios equipos, sin pantallas. Cruces, vidas, llave, rival CPU y estadísticas.
 // Lo usan el Torneo LIVE online (todos los dispositivos calculan lo mismo) y el de un dispositivo.
 // Para un modo nuevo con rondas basta armar la lista de jugadores y llamar a crucesRonda y jugarCruce en cada ronda.
-import { autoAsignar, OBJETOS } from "./base.js?v=202612121745";
-import { simular } from "./partido.js?v=202612121745";
-import { sortearClubes } from "./equipos.js?v=202612121745";
-import { equipoClub } from "./ui/comun.js?v=202612121745";
+import { autoAsignar, OBJETOS } from "./base.js?v=202612122345";
+import { simular } from "./partido.js?v=202612122345";
+import { sortearClubes } from "./equipos.js?v=202612122345";
+import { equipoClub } from "./ui/comun.js?v=202612122345";
 
 // Estadísticas de torneos con más de un partido: goleadores, asistentes y mejores promedios (mínimo 2 partidos para el promedio)
 export function sumarEst(est, res, A, B, solo = null) {
@@ -13,7 +13,7 @@ export function sumarEst(est, res, A, B, solo = null) {
     if (solo && eq !== solo) continue;
     const k = `${eq.nombre}:${j.p.uid || j.p.id}`;
     const s = est[k] || (est[k] = { eqn: eq.nombre, n: j.p.n, id: j.p.id, g: 0, as: 0, nt: 0, pj: 0, mvp: 0 });
-    s.n = j.p.n; s.id = j.p.id; s.g += j.goles; s.as += j.asist; s.nt += j.nota; s.pj++;
+    s.n = j.p.n; s.id = j.p.id; if (j.p.mega) s.sp = j.p.sp; s.g += j.goles; s.as += j.asist; s.nt += j.nota; s.pj++;
     if (res.figura?.[1] === j) s.mvp = (s.mvp || 0) + 1;
     if (j.rol === "POR") s.por = true;
   }
