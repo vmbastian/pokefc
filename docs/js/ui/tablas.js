@@ -1,6 +1,6 @@
 // Tablas de torneo y estadísticas de goleadores.
-import { esc, img, POR_ID } from "./comun.js?v=202612102346";
-import { nomJ } from "./sesion.js?v=202612102346";
+import { esc, img, POR_ID } from "./comun.js?v=202612121543";
+import { nomJ } from "./sesion.js?v=202612121543";
 
 export function estadisticasHTML(est, { conEquipo = true } = {}) {
   const L = Object.values(est || {});
@@ -11,8 +11,7 @@ export function estadisticasHTML(est, { conEquipo = true } = {}) {
     <div class="carta"><h3>🏅 MVP de los partidos</h3>${top([...L].sort((x, y) => (y.mvp || 0) - (x.mvp || 0) || y.nt / y.pj - x.nt / x.pj), (s) => s.mvp > 0, (s) => `${s.mvp}×`)}</div>
     <div class="carta"><h3>⚽ Goleadores</h3>${top([...L].sort((x, y) => y.g - x.g || y.as - x.as), (s) => s.g > 0, (s) => s.g)}</div>
     <div class="carta"><h3>🅰️ Asistencias</h3>${top([...L].sort((x, y) => y.as - x.as || y.g - x.g), (s) => s.as > 0, (s) => s.as)}</div>
-    <div class="carta"><h3>⭐ Mejores notas</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.pj >= 2 && !s.por, (s) => (s.nt / s.pj).toFixed(1))}</div>
-    <div class="carta"><h3>🧤 Mejores arqueros</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.por, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
+    <div class="carta"><h3>⭐ Mejores notas</h3>${top([...L].sort((x, y) => y.nt / y.pj - x.nt / x.pj), (s) => s.pj >= 2 && !s.por, (s) => (s.nt / s.pj).toFixed(1))}</div></div>`;
 }
 const COLS_TABLA = [["pj", "PJ", "Partidos jugados"], ["pg", "PG", "Partidos ganados"], ["pe", "PE", "Empates (se definen a penales)"], ["pp", "PP", "Partidos perdidos"],
   ["png", "PnG", "Penales ganados"], ["pnp", "PnP", "Penales perdidos"], ["gf", "GF", "Goles a favor"], ["gc", "GC", "Goles en contra"]];
