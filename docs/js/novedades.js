@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.8", fecha: "2026-12-12", hora: "20:45:39", titulo: "Arreglo de Megas en Copas",
+    cambios: [
       ["copas", "Arreglado. Con una Mega en tu equipo, el botón Jugar el partido no hacía nada en el último partido de la copa (al perder o en la final)."],
       ["copas", "La sinergia Eevee ahora dice qué eeveelución la activa cuando hay una sola (por ejemplo Vaporeon +2), y ya no se corta en la previa."],
     ],

@@ -1,19 +1,19 @@
 // Duelo online con sala (/duel, /room/CODIGO) y rival al azar (/random).
-import { esperaHTML } from "../balls.js?v=202612122304";
-import { derivar } from "../azar.js?v=202612122304";
-import * as COL from "../coleccion.js?v=202612122304";
-import { libres, nuevoEquipo } from "../draft.js?v=202612122304";
-import { simular } from "../partido.js?v=202612122304";
-import * as NUBE from "../nube.js?v=202612122304";
-import { inicio } from "../paginas/inicio.js?v=202612122304";
-import { fijarRuta, ir, pantalla } from "../rutas.js?v=202612122304";
-import { $, $$, CONFIG, esc, ESTADO, guardarConfig, miEntrenador } from "../ui/comun.js?v=202612122304";
-import { armarEquipo, draftCompletoUI, registrarPartido } from "../ui/draft.js?v=202612122304";
-import { prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612122304";
-import { menuEntrar } from "../ui/sesion.js?v=202612122304";
-import { enlaceX } from "../ui/social.js?v=202612122304";
-import { aplicarTema } from "../ui/tema.js?v=202612122304";
-import { cartelOcasion, eleccionesDe, finRanked, guardarPendienteRanked, huella, SEG_OCASION } from "./ranked.js?v=202612122304";
+import { esperaHTML } from "../balls.js?v=202612122345";
+import { derivar } from "../azar.js?v=202612122345";
+import * as COL from "../coleccion.js?v=202612122345";
+import { libres, nuevoEquipo } from "../draft.js?v=202612122345";
+import { simular } from "../partido.js?v=202612122345";
+import * as NUBE from "../nube.js?v=202612122345";
+import { inicio } from "../paginas/inicio.js?v=202612122345";
+import { fijarRuta, ir, pantalla } from "../rutas.js?v=202612122345";
+import { $, $$, CONFIG, esc, ESTADO, guardarConfig, miEntrenador } from "../ui/comun.js?v=202612122345";
+import { armarEquipo, draftCompletoUI, registrarPartido } from "../ui/draft.js?v=202612122345";
+import { prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612122345";
+import { menuEntrar } from "../ui/sesion.js?v=202612122345";
+import { enlaceX } from "../ui/social.js?v=202612122345";
+import { aplicarTema } from "../ui/tema.js?v=202612122345";
+import { cartelOcasion, eleccionesDe, finRanked, guardarPendienteRanked, huella, SEG_OCASION } from "./ranked.js?v=202612122345";
 
 // ---------- Duelo online ----------
 export async function duelo(codigoInicial = null) {
