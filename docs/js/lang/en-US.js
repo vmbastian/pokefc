@@ -396,6 +396,7 @@ export const PATRONES = [
   [/^Entrenado (.+)$/, "Trained $1"],
   [/^Tienes una (.+) guardada\. Si empiezas otra, se pierde\. ¿Seguir\?$/, "You have a saved $1. Starting another one will erase it. Continue?"],
   [/^Entrando al gimnasio de (.+)…$/, "Entering the $1 gym…"],
+  [/^✨ Sinergia Eevee · (.+) \+2$/, "✨ Eevee synergy · $1 +2"],
   [/^✨ Sinergia Eevee ×(\d+) · \+(\d+) a cada una$/, "✨ Eevee synergy ×$1 · +$2 each"],
   [/^· (.+) · potencia (\d+)$/, "· $1 · power $2"],
   [/^(.+?) · ([\d.]+) m · ([\d.]+) kg$/, (m, f, h, w) => `${{ bola: "ball", serpentino: "serpentine", pez: "fish", "con brazos": "armed", amorfo: "blob", erguido: "upright", "con patas": "legged", cuadrúpedo: "quadruped", alado: "winged", tentáculos: "tentacles", "varias cabezas": "multi-headed", humanoide: "humanoid", "insecto alado": "winged insect", acorazado: "armored" }[f] || f} · ${(+h * 3.281).toFixed(1)} ft · ${(+w * 2.205).toFixed(1)} lb`],

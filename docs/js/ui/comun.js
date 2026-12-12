@@ -1,8 +1,8 @@
 // Lo que usa todo el juego. Configuración, datos de Pokémon, estado de la partida, sprites y utilidades.
-import { VARIANTES } from "../base.js?v=202612121745";
-import * as COL from "../coleccion.js?v=202612121745";
-import { autoDraft } from "../draft.js?v=202612121745";
-import { artistaDe, ENTRENADORES, infoClub, urlEntrenador } from "../equipos.js?v=202612121745";
+import { VARIANTES } from "../base.js?v=202612122304";
+import * as COL from "../coleccion.js?v=202612122304";
+import { autoDraft } from "../draft.js?v=202612122304";
+import { artistaDe, ENTRENADORES, infoClub, urlEntrenador } from "../equipos.js?v=202612122304";
 
 export const app = document.getElementById("app");
 
@@ -117,7 +117,7 @@ export const RUTAS = {
   dream_world: ["other/dream-world", "svg", false, "Dream World"],
 };
 export function urlSprite(p, estilo = CONFIG.estilo) {
-  const tiene = (e) => p.sp.includes(ESTILOS.indexOf(e));
+  const tiene = (e) => (p.sp || []).includes(ESTILOS.indexOf(e));   // sin sp (ej. una Mega guardada solo con id) usa el arte oficial
   let e = estilo;
   if (!tiene(e)) e = ["showdown", "home", "arte"].find(tiene) || "arte";
   const [dir, ext, shiny] = RUTAS[e];

@@ -582,6 +582,7 @@ export const PATRONES = [
   [/^Entrenado (.+)$/, "Treinado $1"],
   [/^Tienes una (.+) guardada\. Si empiezas otra, se pierde\. ¿Seguir\?$/, "Você tem uma $1 salva. Se começar outra, ela se perde. Continuar?"],
   [/^Entrando al gimnasio de (.+)…$/, "Entrando no ginásio de $1…"],
+  [/^✨ Sinergia Eevee · (.+) \+2$/, "✨ Sinergia Eevee · $1 +2"],
   [/^✨ Sinergia Eevee ×(\d+) · \+(\d+) a cada una$/, "✨ Sinergia Eevee ×$1 · +$2 em cada uma"],
   [/^· (.+) · potencia (\d+)$/, "· $1 · poder $2"],
   [/^(.+?) · ([\d.]+) m · ([\d.]+) kg$/, (m, f, h, w) => `${{ bola: "bola", serpentino: "serpentino", pez: "peixe", "con brazos": "com braços", amorfo: "amorfo", erguido: "ereto", "con patas": "com patas", cuadrúpedo: "quadrúpede", alado: "alado", tentáculos: "tentáculos", "varias cabezas": "várias cabeças", humanoide: "humanoide", "insecto alado": "inseto alado", acorazado: "blindado" }[f] || f} · ${h} m · ${w} kg`],

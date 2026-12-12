@@ -1,11 +1,11 @@
 // Tablas de torneo y estadísticas de goleadores.
-import { esc, img, POR_ID } from "./comun.js?v=202612121745";
-import { nomJ } from "./sesion.js?v=202612121745";
+import { esc, img, POR_ID } from "./comun.js?v=202612122304";
+import { nomJ } from "./sesion.js?v=202612122304";
 
 export function estadisticasHTML(est, { conEquipo = true } = {}) {
   const L = Object.values(est || {});
   if (!L.length) return "";
-  const fila = (s, v) => `<div class="it-est">${img(POR_ID.get(s.id) || { id: s.id, n: s.n })}<span><b>${esc(s.n)}</b>${conEquipo ? `<small>${esc(s.eqn || "")}</small>` : ""}</span><b class="v">${v}</b></div>`;
+  const fila = (s, v) => `<div class="it-est">${img(POR_ID.get(s.id) || { id: s.id, n: s.n, sp: s.sp })}<span><b>${esc(s.n)}</b>${conEquipo ? `<small>${esc(s.eqn || "")}</small>` : ""}</span><b class="v">${v}</b></div>`;
   const top = (arr, f, v) => arr.filter(f).slice(0, 5).map((s) => fila(s, v(s))).join("") || `<p class="sub">Nadie todavía.</p>`;
   return `<div class="est-liga">
     <div class="carta"><h3>🏅 MVP de los partidos</h3>${top([...L].sort((x, y) => (y.mvp || 0) - (x.mvp || 0) || y.nt / y.pj - x.nt / x.pj), (s) => s.mvp > 0, (s) => `${s.mvp}×`)}</div>

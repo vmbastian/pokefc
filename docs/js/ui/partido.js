@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612121745";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612121745";
-import * as COL from "../coleccion.js?v=202612121745";
-import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612121745";
-import { filtrar } from "../partido.js?v=202612121745";
-import * as MUS from "../musica.js?v=202612121745";
-import { procedencia } from "../equipos.js?v=202612121745";
-import { emocionNota, retrato } from "../retratos.js?v=202612121745";
-import { inicio } from "../paginas/inicio.js?v=202612121745";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612121745";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612121745";
-import { ir, pantalla } from "../rutas.js?v=202612121745";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612121745";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612121745";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612121745";
-import { guia } from "./guia.js?v=202612121745";
-import { nomJ } from "./sesion.js?v=202612121745";
-import { soloEntrenador } from "./social.js?v=202612121745";
+import { cargando } from "../balls.js?v=202612122304";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612122304";
+import * as COL from "../coleccion.js?v=202612122304";
+import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612122304";
+import { filtrar } from "../partido.js?v=202612122304";
+import * as MUS from "../musica.js?v=202612122304";
+import { procedencia } from "../equipos.js?v=202612122304";
+import { emocionNota, retrato } from "../retratos.js?v=202612122304";
+import { inicio } from "../paginas/inicio.js?v=202612122304";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612122304";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612122304";
+import { ir, pantalla } from "../rutas.js?v=202612122304";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612122304";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612122304";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612122304";
+import { guia } from "./guia.js?v=202612122304";
+import { nomJ } from "./sesion.js?v=202612122304";
+import { soloEntrenador } from "./social.js?v=202612122304";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -26,7 +26,13 @@ function capitanPorDefecto(eq) {
   eq.casillas.forEach((c, i) => { if (c.jug && c.rol !== "POR") { const v = ratingEn(c.jug.p, c, c.jug.perfil); if (v > r) { r = v; mejor = i; } } });
   eq.capitan = mejor;
 }
-const sinergiaEevee = (eq) => { const n = eq.casillas.filter((c) => c.jug && esEevee(c.jug.p)).length; return n ? `<span class="chip eevee">✨ Sinergia Eevee ×${n} · +${Math.min(8, 2 * n)} a cada una</span>` : ""; };
+// Sinergia Eevee. Cuenta las eeveeluciones titulares (Vaporeon, Jolteon, Sylveon...). Con una sola se nombra, así se entiende de dónde sale.
+const sinergiaEevee = (eq) => {
+  const ev = eq.casillas.filter((c) => c.jug && esEevee(c.jug.p)).map((c) => nombreCorto(c.jug.p)), n = ev.length;
+  if (!n) return "";
+  const txt = n === 1 ? `✨ Sinergia Eevee · ${ev[0]} +2` : `✨ Sinergia Eevee ×${n} · +${Math.min(8, 2 * n)} a cada una`;
+  return `<span class="chip eevee" title="${esc(ev.join(", "))}">${esc(txt)}</span>`;
+};
 
 export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null, fijo = false, cambios = false } = {}) {
   capitanPorDefecto(A); capitanPorDefecto(B);
@@ -50,6 +56,9 @@ export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar
       <div class="vs">${lado(A, true)}${lado(B, false)}</div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     coloresPartido(A, B);
+    // Si la línea de un equipo baja a dos filas (gimnasio + sinergia), la otra queda igual de alta y las canchas siguen alineadas
+    const subs = $$(".vs .pre-sub"), alto = Math.max(...subs.map((x) => x.offsetHeight));
+    subs.forEach((x) => (x.style.minHeight = `${alto}px`));
     $("#ok").onclick = () => res();
     if (yo) $("#ren-eq").onclick = () => {
       const h = $("#nom-eq");

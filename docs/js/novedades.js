@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Arreglado. Con una Mega en tu equipo, el botón Jugar el partido no hacía nada en el último partido de la copa (al perder o en la final)."],
+      ["copas", "La sinergia Eevee ahora dice qué eeveelución la activa cuando hay una sola (por ejemplo Vaporeon +2), y ya no se corta en la previa."],
     ],
   },
   {
