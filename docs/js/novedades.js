@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva."],
     ],
   },
   {

@@ -1,10 +1,10 @@
 // La cancha con el equipo, la banca y la pantalla de cambios.
-import { OBJETOS } from "../base.js?v=202612102346";
-import { nombreCorto, pEnCasilla, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612102346";
-import { artistaDe } from "../equipos.js?v=202612102346";
-import { pantalla } from "../rutas.js?v=202612102346";
-import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612102346";
-import { iconoObjeto, ITEM_SPRITE, regFicha, SIGLAS } from "./fichas.js?v=202612102346";
+import { OBJETOS } from "../base.js?v=202612121543";
+import { nombreCorto, pEnCasilla, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612121543";
+import { artistaDe } from "../equipos.js?v=202612121543";
+import { pantalla } from "../rutas.js?v=202612121543";
+import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612121543";
+import { iconoObjeto, ITEM_SPRITE, regFicha, SIGLAS } from "./fichas.js?v=202612121543";
 
 export const LINEAS_CANCHA = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
     <div class="l" style="left:calc(50% - 15%);width:30%;aspect-ratio:1;top:50%;transform:translateY(-50%);border-radius:50%"></div>
@@ -31,7 +31,7 @@ export function canchaHTML(eq, { oferta = null, clic = false, colorBase = colorV
 export const bancaHTML = (eq) => `<div class="banca">${eq.entrenador ? `<div class="dt" title="${esc(eq.dt || "")}">${imgEntrenador(eq.entrenador)}<span>DT ${esc(eq.dt || "")}</span>${artistaDe(eq.entrenador) ? `<small class="by">by ${esc(artistaDe(eq.entrenador))}</small>` : ""}</div>` : ""}
   <b style="font-size:14px">Banca</b>${Array.from({ length: TAM_BANCA }, (_, i) => {
   const b = eq.banca[i];
-  return `<div class="s" ${b ? `data-ficha="${regFicha(b, null)}"` : `title="Libre"`}>${b ? img(b.p) : ""}</div>`;
+  return `<div class="s" ${b ? `data-ficha="${regFicha(b, null)}"` : `title="Libre"`}>${b ? img(b.p) : ""}${b?.obj && ITEM_SPRITE[b.obj] ? iconoObjeto(b.obj, "item-sup") : ""}</div>`;
 }).join("")}</div>`;
 
 // Ventana con la formación para elegir capitán o hacer cambios (banca ↔ titulares).
@@ -61,7 +61,7 @@ export function editarEquipo(eq, modo = "cambios", color = "var(--a)") {
       const banca = modo === "cambios" ? `<div class="banca ed-banca">${eq.banca.map((b, i) => {
         const c = sel?.slot != null ? eq.casillas[sel.slot] : null;
         const extra = c ? (() => { const r2 = ratingEn(b.p, c, b.perfil); return `<span class="num-b">${r2} ${dif(r2, ratingEn(otro.p, c, otro.perfil))}</span>`; })() : "";
-        return `<button class="s ${sel?.banca === i ? "sel" : ""}" data-banca="${i}" title="${esc(b.p.n)}">${img(b.p)}${extra}</button>`;
+        return `<button class="s ${sel?.banca === i ? "sel" : ""}" data-banca="${i}" title="${esc(b.p.n)}">${img(b.p)}${b.obj && ITEM_SPRITE[b.obj] ? iconoObjeto(b.obj, "item-sup") : ""}${extra}</button>`;
       }).join("")}</div>` : "";
       const ayuda = modo === "capitan" ? "Toca al jugador que llevará la jineta. Suma +3 a todo."
         : sel?.banca != null ? `Ahora toca el puesto donde entra ${esc(nombreCorto(otro.p))}.`

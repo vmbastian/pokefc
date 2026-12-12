@@ -1,6 +1,6 @@
 // Tablas de torneo y estadísticas de goleadores.
-import { esc, img, POR_ID } from "./comun.js?v=202612102346";
-import { nomJ } from "./sesion.js?v=202612102346";
+import { esc, img, POR_ID } from "./comun.js?v=202612121543";
+import { nomJ } from "./sesion.js?v=202612121543";
 
 export function estadisticasHTML(est, { conEquipo = true } = {}) {
   const L = Object.values(est || {});

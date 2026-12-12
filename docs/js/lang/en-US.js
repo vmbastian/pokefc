@@ -3,6 +3,10 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Objetos en la banca
+  "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva.": "Items can now go to a bench player too. Great for the Eviolite. The item counts when the sub comes on, and the bench shows the item each player carries.",
+  "Arrastra un objeto a un jugador (también de la banca), o tócalo y después toca al jugador. Si lo sueltas en la lista, se lo sacas.": "Drag an item onto a player (bench included), or tap it and then tap the player. Drop it on the list to take it off.",
+  "En la banca. El objeto cuenta solo si entra al partido.": "On the bench. The item only counts if they come on.",
   "Antes del partido los clubes de la CPU muestran su ciudad junto a la región.": "Before the match, CPU clubs show their city next to their region.",
   // Carga por ruta
   "El sitio abre más rápido. Cada modo se carga recién cuando entras a él.": "The site opens faster. Each mode loads only when you enter it.",
