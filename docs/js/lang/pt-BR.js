@@ -97,6 +97,7 @@ export const TEXTOS = {
   "Más juegos": "Mais jogos", "Juegos que nos gustan": "Jogos que a gente curte", "No son parte de Poké FC, pero si te gusta esto, te van a gustar.": "Não fazem parte do Poké FC, mas se você curte isto, vai curtir.",
   "Únete a la comunidad": "Entre na comunidade", "Pokédle": "Pokédle", "Pokémon del día": "Pokémon do dia", "Online": "Online", "Rival al azar o duelo con un amigo.": "Rival aleatório ou duelo com um amigo.", "Roguelike, Liga Bebé y Copa en vivo.": "Roguelike, Liga Bebê e Copa ao Vivo.", "Partidas con puntaje y divisiones. Pronto.": "Partidas com pontuação e divisões. Em breve.", "Rival al azar": "Rival aleatório", "Entra a la cola y juega contra cualquier persona conectada.": "Entre na fila e jogue contra qualquer pessoa online.", "Novedades": "Novidades", "Probar": "Chutar", "Escribe un Pokémon": "Digite um Pokémon", "Copiar resultado": "Copiar resultado", "Jugar Pokédle": "Jogar Pokédle",
   "Local": "Mandante", "Visita": "Visitante", "Rival": "Rival",
+  "Cada Pokémon que sale campeón contigo gana su galardón, aunque no haya evolucionado.": "Cada Pokémon que é campeão com você ganha seu galardão, mesmo sem evoluir.", "Todavía no hay campeones. Gana una Copa, la Copa del día, la Liga Bebé o un Torneo LIVE y tu equipo queda aquí.": "Ainda não há campeões. Vença uma Copa, a Copa do dia, a Liga Bebê ou um Torneio LIVE e seu time fica aqui.", "Volver a mi colección": "Voltar à minha coleção",
   "Ver Pokédex": "Ver Pokédex", "Generación": "Geração", "Tienes": "Você tem", "Variocolor obtenido": "Brilhante obtido",
   "Poké FC · Fútbol Pokémon": "Poké FC · Futebol Pokémon",
   "Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.": "Monte seu time Pokémon posição por posição e acompanhe a partida narrada minuto a minuto.",
@@ -512,6 +513,7 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^Campeón (\d+) (?:vez|veces)\.?(.*)$/, "Campeão $1×.$2"],
   [/^Temporada (\d+)\. Arma un equipo de bebés y pelea el ascenso\.$/, "Temporada $1. Monte um time de bebês e brigue pelo acesso."],
   [/^(.+) División de (.+) · fecha (\d+) de (\d+)$/, "$1 División de $2 · rodada $3 de $4"],
   [/^Rivales más fuertes y \+(\d+) en todo$/, "Rivais mais fortes e +$1 em tudo"],
@@ -590,6 +592,7 @@ export const PATRONES = [
 ];
 
 export const NOMBRES = {
+  "Salón de la fama": "Hall da fama", "Galardones": "Galardões", "Equipos campeones": "Times campeões", "Galardón de Bronce": "Galardão de Bronze", "Galardón de Plata": "Galardão de Prata", "Galardón de Oro": "Galardão de Ouro", "Galardón Leyenda": "Galardão Lenda",
   "Primera División": "Primeira Divisão",
   "Segunda División": "Segunda Divisão",
   "Tercera División": "Terceira Divisão",

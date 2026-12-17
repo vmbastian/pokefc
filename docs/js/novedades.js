@@ -13,6 +13,8 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["coleccion", "Salón de la fama en tu colección. Guarda tus equipos campeones (Copas, Copa del día, Liga Bebé y Torneo LIVE) con su once, banca y capitán."],
+      ["coleccion", "Cada Pokémon tiene su galardón. Suma un título cada vez que sale campeón contigo, aunque no evolucione. Bronce, Plata (3), Oro (5) y Leyenda (10). Se ve en la Pokédex y al tocarlo."],
     ],
   },
   {
