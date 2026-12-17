@@ -1,17 +1,17 @@
 // Amistoso contra la CPU (/friendly).
-import { Azar } from "../azar.js?v=202612122345";
-import * as COL from "../coleccion.js?v=202612122345";
-import { nuevoEquipo } from "../draft.js?v=202612122345";
-import { simular } from "../partido.js?v=202612122345";
-import { sortearClubes } from "../equipos.js?v=202612122345";
-import { inicio } from "../paginas/inicio.js?v=202612122345";
-import { pantalla } from "../rutas.js?v=202612122345";
-import { $$, equipoClub, ESTADO, img, miEntrenador, POR_ID } from "../ui/comun.js?v=202612122345";
-import { armarEquipo, draftCompletoUI, registrarPartido } from "../ui/draft.js?v=202612122345";
-import { finGuia } from "../ui/guia.js?v=202612122345";
-import { abrirRutaDesdeSug, insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612122345";
-import { botonReto, enlaceX } from "../ui/social.js?v=202612122345";
-import { duelo } from "./duelo.js?v=202612122345";
+import { Azar } from "../azar.js?v=202612171537";
+import * as COL from "../coleccion.js?v=202612171537";
+import { nuevoEquipo } from "../draft.js?v=202612171537";
+import { simular } from "../partido.js?v=202612171537";
+import { sortearClubes } from "../equipos.js?v=202612171537";
+import { inicio } from "../paginas/inicio.js?v=202612171537";
+import { pantalla } from "../rutas.js?v=202612171537";
+import { $$, equipoClub, ESTADO, img, miEntrenador, POR_ID } from "../ui/comun.js?v=202612171537";
+import { armarEquipo, draftCompletoUI, registrarPartido } from "../ui/draft.js?v=202612171537";
+import { finGuia } from "../ui/guia.js?v=202612171537";
+import { abrirRutaDesdeSug, insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612171537";
+import { botonReto, enlaceX } from "../ui/social.js?v=202612171537";
+import { duelo } from "./duelo.js?v=202612171537";
 
 // ---------- Amistoso ----------
 // Amistoso: contra la CPU o un duelo online con un amigo

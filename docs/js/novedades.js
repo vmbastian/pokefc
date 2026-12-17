@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Arreglado. Con una Mega en tu equipo nadie evolucionaba en la copa. Ahora tus canteranos vuelven a evolucionar al jugar bien o al sumar tres partidos."],
     ],
   },
   {
