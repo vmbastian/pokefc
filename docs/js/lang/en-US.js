@@ -102,6 +102,7 @@ export const TEXTOS = {
   "Más juegos": "More games", "Juegos que nos gustan": "Games we like", "No son parte de Poké FC, pero si te gusta esto, te van a gustar.": "They're not part of Poké FC, but if you like this, you'll like them.",
   "Únete a la comunidad": "Join the community", "Pokédle": "Pokédle", "Pokémon del día": "Pokémon of the day", "Online": "Online", "Rival al azar o duelo con un amigo.": "Random opponent or duel a friend.", "Roguelike, Liga Bebé y Copa en vivo.": "Roguelike, Baby League and Live Cup.", "Partidas con puntaje y divisiones. Pronto.": "Scored matches and divisions. Soon.", "Rival al azar": "Random opponent", "Entra a la cola y juega contra cualquier persona conectada.": "Join the queue and play anyone online.", "Novedades": "What's new", "Probar": "Guess", "Escribe un Pokémon": "Type a Pokémon", "Copiar resultado": "Copy result", "Jugar Pokédle": "Play Pokédle",
   "Local": "Home", "Visita": "Away", "Rival": "Opponent",
+  "Cada Pokémon que sale campeón contigo gana su galardón, aunque no haya evolucionado.": "Every Pokémon that wins a title with you earns its award, even if it never evolved.", "Todavía no hay campeones. Gana una Copa, la Copa del día, la Liga Bebé o un Torneo LIVE y tu equipo queda aquí.": "No champions yet. Win a Cup, the Daily Cup, the Baby League or a LIVE Tournament and your team will show up here.", "Volver a mi colección": "Back to my collection",
   "Ver Pokédex": "View Pokédex", "Generación": "Generation", "Tienes": "You have", "Variocolor obtenido": "Shiny caught",
   "Poké FC · Fútbol Pokémon": "Poké FC · Pokémon Soccer",
   "Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.": "Build your Pokémon eleven spot by spot and watch the match called minute by minute.",
@@ -331,6 +332,7 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Campeón (\d+) (?:vez|veces)\.?(.*)$/, "Champion $1×.$2"],
   [/^Temporada (\d+)\. Arma un equipo de bebés y pelea el ascenso\.$/, "Season $1. Draft a team of babies and fight for promotion."],
   [/^(.+) División de (.+) · fecha (\d+) de (\d+)$/, "$1 División, $2 · matchday $3 of $4"],
   [/^Rivales más fuertes y \+(\d+) en todo$/, "Stronger rivals and +$1 in everything"],
@@ -411,6 +413,7 @@ export const PATRONES = [
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Salón de la fama": "Hall of fame", "Galardones": "Awards", "Equipos campeones": "Champion teams", "Galardón de Bronce": "Bronze award", "Galardón de Plata": "Silver award", "Galardón de Oro": "Gold award", "Galardón Leyenda": "Legend award",
   "Primera División": "First Division",
   "Segunda División": "Second Division",
   "Tercera División": "Third Division",

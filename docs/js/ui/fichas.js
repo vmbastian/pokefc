@@ -148,12 +148,18 @@ function verInsignia(k) {
   m.onclick = (e) => { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); };
 }
 // Ponerle mote a un Pokémon con el que ya jugaste. Se abre desde la Pokédex, los shinies o la lista de motes.
+// Galardón de la especie (cuántas veces salió campeona contigo y dónde)
+function galardonCaja(c, id) {
+  const gal = COL.galardonDe(c, id); if (!gal) return "";
+  const donde = [...new Set((c.campeones || []).filter((e) => (e.x || []).includes(id) || (e.b || []).includes(id)).map((e) => e.t))].slice(0, 4);
+  return `<div class="gal-caja ${gal.clase}"><b>🏆 ${gal.nombre}</b><span>Campeón ${gal.n === 1 ? "1 vez" : `${gal.n} veces`}${donde.length ? `. ${donde.map(esc).join(", ")}` : ""}.</span></div>`;
+}
 export function verMote(id, alCerrar) {
   const p = POR_ID.get(id); if (!p) return;
   const c = COL.cargar(), sh = c.shinies.some((s) => s.id === id), mote = COL.moteDe(c, id);
   const m = document.createElement("div"); m.className = "modal-fondo";
   m.innerHTML = `<div class="caja-confirmar mote-caja">${img(sh ? { ...p, shiny: true } : p)}
-    <h3>${esc(mote || p.n)}</h3>${mote ? `<p class="sub">${esc(p.n)}</p>` : ""}
+    <h3>${esc(mote || p.n)}</h3>${mote ? `<p class="sub">${esc(p.n)}</p>` : ""}${galardonCaja(c, id)}
     <p class="sub">Ponle un mote. Se ve en tu colección y en tus partidos.</p>
     <input type="text" id="mote-txt" maxlength="${COL.LARGO_MOTE}" value="${esc(mote)}" placeholder="${esc(p.n)}" autocomplete="off">
     <p class="mote-error" id="mote-error" hidden>Ese mote no se puede. Prueba con otro.</p>

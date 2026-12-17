@@ -752,7 +752,7 @@ async function torneoOnline0(codigo = null, { clave = "", rapida = false } = {})
   cerrar(); clearInterval(vigia); clearInterval(tictac);
   const campeon = [...calc.jug].sort(ordenTorneo)[0];
   const gane = campeon.uid === yoUid;
-  if (gane) { col.copas = (col.copas || 0) + 1; COL.dar(col, "rey_live", []); COL.guardar(col); }
+  if (gane) { col.copas = (col.copas || 0) + 1; COL.dar(col, "rey_live", []); COL.registrarCampeon(col, campeon.eq || campeon.ultimo, "Torneo LIVE"); COL.guardar(col); }
   const trofeo = trofeoT;
   const eqC = campeon.eq || campeon.ultimo;
   // Gran bloque horizontal: el trofeo arriba, y al lado el once campeón, la tabla y las estadísticas

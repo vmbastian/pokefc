@@ -186,7 +186,7 @@ export async function ligaBebe(rean = null) {
   const orden = ordenLiga(equipos, tabla);
   const campeon = equipos[orden[0]], puesto = orden.indexOf(0) + 1;
   const nuevas = [];
-  if (puesto === 1) COL.dar(col, "liga_bebe", nuevas);
+  if (puesto === 1) { COL.dar(col, "liga_bebe", nuevas); COL.registrarCampeon(col, eq, `Liga Bebé · ${nomDiv}`); }
   const aviso = cierreTemporada(col, div, puesto, tabla[0].g);
   COL.guardar(col);
   GUARDADO.borrar();

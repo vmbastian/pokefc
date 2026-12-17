@@ -371,6 +371,7 @@ export async function copa(delDia = false, rean = null) {
       if (!yaJugado) {
         col.copas++;
         COL.dar(col, "campeon", nv);
+        COL.registrarCampeon(col, eq, delDia ? "Copa del día" : nombreSede(eq.nivel));
         if (!huboPenales) COL.dar(col, "copa_perfecta", nv);
         if (resultadosLlave.every((x) => x.gc === 0)) COL.dar(col, "muralla", nv);
         if (delDia) COL.dar(col, "sol_del_dia", nv);
