@@ -1332,6 +1332,28 @@ body.rk-tema .rk-elo{color:#ffd95a}
 @keyframes latido-linea{0%{box-shadow:0 0 0 0 rgba(47,224,107,.7)}80%,100%{box-shadow:0 0 0 8px rgba(47,224,107,0)}}
 @media (prefers-reduced-motion:reduce){.en-linea i{animation:none}}
 @media (max-width:700px){.en-linea{top:-30px;left:62px;font-size:12px;padding:4px 11px 4px 9px}}
+/* Alguien busca partido ahora. Píldora en la cancha (al otro lado del contador) que lleva a la cola, y aviso en los botones */
+.busca-partido{position:absolute;top:-22px;right:4px;z-index:3;display:flex;align-items:center;gap:8px;max-width:min(360px,calc(100% - 8px));
+  border:0;cursor:pointer;padding:4px 5px 4px 10px;border-radius:999px;background:#14191d;color:#e9f5ec;font:inherit;font-size:13px;
+  box-shadow:0 0 0 2px #ff8a3d,0 4px 14px rgba(255,120,40,.35);animation:busca-entra .35s ease-out,busca-brilla 2.2s ease-in-out .35s infinite}
+.busca-partido[hidden]{display:none}
+.busca-partido:hover{background:#1f262c}
+.busca-partido>img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#2a3238;image-rendering:pixelated}
+.busca-partido>i{width:9px;height:9px;border-radius:50%;background:#ff8a3d;flex:none;animation:latido-busca 1.4s ease-out infinite}
+.bp-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-nom{color:#ffcb05;font-weight:700}
+.bp-mas{color:#ffb347;font-weight:700}
+.vidrio .modo .busca-chip span{color:inherit}
+.bp-ir{flex:none;padding:3px 11px;border-radius:999px;background:#ff8a3d;color:#1d1205;font-weight:800;font-size:12px;letter-spacing:.02em}
+@keyframes busca-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes busca-brilla{50%{box-shadow:0 0 0 2px #ffb347,0 4px 20px rgba(255,140,50,.6)}}
+@keyframes latido-busca{0%{box-shadow:0 0 0 0 rgba(255,138,61,.75)}80%,100%{box-shadow:0 0 0 8px rgba(255,138,61,0)}}
+.vidrio .modo:has(>.busca-chip){position:relative}
+.busca-chip{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;font-size:12px;padding:2px 9px;border-radius:999px;
+  background:#ffe8d6;color:#9a3a00;box-shadow:0 0 0 1.5px #ff8a3d;animation:latido-racha 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.busca-partido,.busca-partido>i,.busca-chip{animation:none}}
+@media (max-width:700px){.busca-partido{top:-62px;right:auto;left:62px;font-size:12px;max-width:calc(100% - 70px)}
+  .busca-chip{top:6px;right:6px;font-size:11px;padding:1px 7px}}
 @media (max-width:820px){.vidrio .sec.tres>.modo{flex-direction:row;align-items:center;text-align:left;padding:10px 14px;gap:12px}}
 
 /* Guía de la primera partida: burbuja con flecha y brillo en lo que hay que tocar */

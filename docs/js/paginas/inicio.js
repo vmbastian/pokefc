@@ -7,7 +7,7 @@ import * as MUS from "../musica.js?v=202612171656";
 import { ir, pantalla, rebobinar } from "../rutas.js?v=202612171656";
 import { DISCORD, TRADUCIDO_CON_IA } from "../ui/cabecera.js?v=202612171656";
 import { $, $$, BASE, CONFIG, confirmar, detenerTorneo, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, RONDAS } from "../ui/comun.js?v=202612171656";
-import { rachaDia } from "../ui/social.js?v=202612171656";
+import { rachaDia, soloEntrenador } from "../ui/social.js?v=202612171543";
 import { claveNov } from "./novedades.js?v=202612171656";
 import { bannerPokemonDia } from "./pokemon.js?v=202612171656";
 
@@ -59,6 +59,40 @@ export async function pintarConectados() {
   relojConectados = setTimeout(pintarConectados, 60e3);
 }
 
+// Quién busca partido ahora. Se destaca con una píldora en la cancha que lleva directo a la cola, y con un aviso en los
+// botones de Rival al azar y Ranked. Se revisa cada 20 s mientras el inicio sigue a la vista.
+let relojBuscando = null;
+export async function pintarBuscando() {
+  clearTimeout(relojBuscando);
+  const caja = document.getElementById("buscando");
+  if (!caja || !NUBE.nubeActiva()) return;
+  if (document.visibilityState === "visible" && NUBE.nubeLista()) {
+    const r = await NUBE.buscandoAhora().catch(() => null);
+    if (!document.body.contains(caja)) return;
+    if (r) {
+      const n = r.azar.length + r.ranked.length;
+      // La píldora muestra a quien lleva más rato esperando. Primero Rival al azar, que no pide cuenta.
+      const p = r.azar[0] || r.ranked[0], esRanked = !r.azar.length;
+      if (p) {
+        const foto = p.foto ? `<img src="${esc(soloEntrenador(p.foto))}" alt="" referrerpolicy="no-referrer">` : "<i></i>";
+        caja.innerHTML = `${foto}<span class="bp-txt"><b class="bp-nom">${esc(p.nombre)}</b>${n > 1 ? ` <span class="bp-mas">+${n - 1}</span>` : ""}
+          <span>${esRanked ? "busca Ranked" : "busca partido"}</span></span><span class="bp-ir">Jugar</span>`;
+        caja.dataset.ruta = esRanked ? "ranked" : "random";
+        caja.title = esRanked ? "Entra a Ranked y busca partido para jugar contra quien espera" : "Entra a Rival al azar y juega contra quien espera";
+      }
+      caja.hidden = !p;
+      const marcar = (sel, k) => $$(sel).forEach((b) => {
+        b.querySelector(".busca-chip")?.remove();
+        if (k) b.insertAdjacentHTML("beforeend", `<em class="busca-chip" title="Personas buscando partido ahora">${k} <span>esperando</span></em>`);
+      });
+      marcar('[data-m="azar"]', r.azar.length);
+      marcar('[data-m="ranked"]', r.ranked.length);
+      marcar('[data-m="g-amistoso"]', r.azar.length);
+    }
+  }
+  relojBuscando = setTimeout(pintarBuscando, 20e3);
+}
+
 const canchaMini = (eq) => `<div class="continuar-sp">${eq.casillas.filter((c) => c.jug).slice(-5).map((c) => img(c.jug.p)).join("")}</div>`;
 // La Copa del día destaca en el inicio mientras no se juegue. Se marca con un brillo dorado.
 function copaDiaBoton(html) {
@@ -95,6 +129,7 @@ export function inicio() {
         <div class="pk centro" style="left:50%">${arte(pika)}</div>
         <div style="position:absolute;left:calc(50% + 48px);bottom:0">${BALON_SVG}</div>
         <div class="en-linea" id="en-linea" hidden><i></i><b></b><span></span></div>
+        <button class="busca-partido" id="buscando" hidden></button>
       </div>
       <div class="vidrio"><div id="continuar"></div>
         <div class="sec">${modo("vivo", "Torneo LIVE", "De 3 a 8 jugadores")}
@@ -146,6 +181,9 @@ export function inicio() {
   });
   bannerPokemonDia();
   pintarConectados();
+  pintarBuscando();
+  const busca = document.getElementById("buscando");
+  if (busca) busca.onclick = () => ir(busca.dataset.ruta || "random", { nuevo: true });
   const tradNo = document.getElementById("trad-no");
   if (tradNo) tradNo.onclick = () => { CONFIG.avisoTrad = 1; guardarConfig(); tradNo.closest(".aviso-trad").remove(); };
   // Partida guardada: continuar o abandonar
