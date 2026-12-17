@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Estadísticas. La Mega que eliges antes de una copa ya no cuenta como pick en el draft. Inflaba el % elegido (Mewtwo salía con 2430%). Los días anteriores se muestran sin los Pokémon con Mega en esa tabla."],
     ],
   },
   {

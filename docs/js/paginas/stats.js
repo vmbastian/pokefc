@@ -1,15 +1,24 @@
 // Estadísticas de balance (/stats).
-import { cargandoHTML } from "../balls.js?v=202612122345";
-import * as EST from "../estadisticas.js?v=202612122345";
-import * as NUBE from "../nube.js?v=202612122345";
-import { pantalla } from "../rutas.js?v=202612122345";
-import { $, $$, esc, img, POR_ID } from "../ui/comun.js?v=202612122345";
-import { inicio } from "./inicio.js?v=202612122345";
+import { cargandoHTML } from "../balls.js?v=202612171539";
+import * as EST from "../estadisticas.js?v=202612171539";
+import * as NUBE from "../nube.js?v=202612171539";
+import { pantalla } from "../rutas.js?v=202612171539";
+import { $, $$, esc, img, POR_ID } from "../ui/comun.js?v=202612171539";
+import { MEGA_DE } from "../megas.js?v=202612171539";
+import { inicio } from "./inicio.js?v=202612171539";
 
 // ---------- Estadísticas de balance (/stats) ----------
 // Lo que suben los navegadores (js/estadisticas.js). Picks, goles y arqueros por Pokémon, en el rango de días que elijas.
 // Las tasas solo se calculan con muestra suficiente. Si no, salen con guion y quedan al final al ordenar.
 const EST_INICIO = "2026-12-06";
+// Hasta el 2026-12-17 la Mega elegida en Copas se contaba como pick sin contarse como oferta (Mewtwo salía con 2430%).
+// En esos días se ignoran ofertas y picks de los Pokémon con Mega. Lo demás (goles, arqueros) sí sirve.
+const EST_MEGA_LIMPIO = "2026-12-18";
+const sinMegasViejas = (docs) => docs.map((d) => {
+  if ((d.id || "") >= EST_MEGA_LIMPIO) return d;
+  const quitar = (m) => Object.fromEntries(Object.entries(m || {}).filter(([id]) => !MEGA_DE.has(+id)));
+  return { ...d, o: quitar(d.o), e: quitar(d.e) };
+});
 const EST_TOTALES = ["o", "e", "p", "g", "q", "a", "r"];
 const EST_VISTAS = {
   draft: { n: "Draft", orden: "pe", min: ["o", 10], cols: [["o", "Ofrecido"], ["e", "Elegido"], ["pe", "% elegido", "Veces elegido sobre veces ofrecido en el draft"]] },
@@ -60,7 +69,7 @@ export async function estadisticas() {
     const hasta = dia(0), desde = estRango ? dia(estRango - 1) : EST_INICIO;
     for (let i = 0; i < 40 && !NUBE.nubeLista(); i++) await new Promise((ok) => setTimeout(ok, 200));   // al entrar directo a /stats
     try {
-      tot = EST.juntar(await NUBE.bajarEstadisticas(desde, hasta));
+      tot = EST.juntar(sinMegasViejas(await NUBE.bajarEstadisticas(desde, hasta)));
       $("#est-resumen").textContent = `${tot.n} ${tot.n === 1 ? "partido" : "partidos"} · ${desde === hasta ? hasta : `${desde} a ${hasta}`}. Las tasas piden un mínimo de ${EST_VISTAS.draft.min[1]} ofertas, ${EST_VISTAS.goles.min[1]} partidos o ${EST_VISTAS.arco.min[1]} en el arco.`;
       tabla();
     } catch (e) { $("#est-resumen").textContent = "No se pudieron cargar las estadísticas."; }

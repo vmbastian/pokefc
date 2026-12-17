@@ -1,19 +1,19 @@
 // Armar equipo, draft, objetos y evoluciones. Lo comparten todos los modos.
 import {
   ajuste, ATRIB_ES, ATRIBUTOS, autoAsignar, baseFormacion, bonoObj, DESC_VARIANTE, FORMACIONES, NOMBRE_ROL, OBJETOS, puedeEvolucionar, VARIANTES
-} from "../base.js?v=202612122345";
-import * as COL from "../coleccion.js?v=202612122345";
-import * as EST from "../estadisticas.js?v=202612122345";
+} from "../base.js?v=202612171539";
+import * as COL from "../coleccion.js?v=202612171539";
+import * as EST from "../estadisticas.js?v=202612171539";
 import {
   aBanca, BONO_CANTERA, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, pie, ratingEn,
   TAM_BANCA
-} from "../draft.js?v=202612122345";
-import * as MUS from "../musica.js?v=202612122345";
-import { pantalla } from "../rutas.js?v=202612122345";
-import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612122345";
-import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612122345";
-import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612122345";
-import { guia } from "./guia.js?v=202612122345";
+} from "../draft.js?v=202612171539";
+import * as MUS from "../musica.js?v=202612171539";
+import { pantalla } from "../rutas.js?v=202612171539";
+import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612171539";
+import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612171539";
+import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612171539";
+import { guia } from "./guia.js?v=202612171539";
 
 // ---------- Armar equipo ----------
 // Encabezado de "arma tu equipo": la Copa del día lleva un calendario con la fecha
@@ -90,10 +90,11 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
     };
     const iArq = casillaArquero(eq);
     if (iArq >= 0 && !eq.casillas[iArq].jug && !eq.megaPrimero) {
-      const nuevos = !eq.pendArq;
+      // La Mega elegida antes de la copa (Copas) no cuenta como oferta ni como pick, porque no salió al azar
+      const nuevos = !eq.pendArq || eq.arqSinContar;
       const cands = eq.pendArq || ofertasArquero(POOL, eq, usados, rngDe);
-      eq.pendArq = cands; guardar?.();
-      if (nuevos) EST.ofrecidos(cands);
+      if (nuevos) EST.ofrecidos(cands.filter((p) => p.id !== eq.megaBase));
+      delete eq.arqSinContar; eq.pendArq = cands; guardar?.();
       let solo = false;
       const crono = cronometro(() => { solo = true; $$("[data-k]")[0]?.click(); });
       pantalla(`${encabezado}${crono}<h2>Elige tu arquero</h2><p class="sub">Tres candidatos. El número es lo que rinde en el arco.</p>
@@ -101,7 +102,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
           rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR", bono: eq.canteranos ? BONO_CANTERA : 0,
           botones: `<button class="btn acento" data-k="${k}">Al arco</button>` })).join("")}</div>`);
       $$("[data-k]").forEach((b) => (b.onclick = () => {
-        const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo) EST.elegido(p); resolver();
+        const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo && p.id !== eq.megaBase) EST.elegido(p); resolver();
       }));
       if (ESTADO.guia) {
         const rArq = (p) => ratingEn(p, eq.casillas[iArq], pie(p));
@@ -113,7 +114,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
     if (!eq.pend) EST.ofrecidos([eq.pend = nuevaOferta(POOL, eq, usados, rngDe)]);
     let oferta = eq.pend;
     guardar?.();
-    const listo = (solo = false) => { if (!solo) EST.elegido(oferta); delete eq.pend; delete eq.megaPrimero; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
+    const listo = (solo = false) => { if (!solo && oferta.id !== eq.megaBase) EST.elegido(oferta); delete eq.pend; delete eq.megaPrimero; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
     const render = () => {
       const titular = libres(eq).length > 0;
       const botones = titular
