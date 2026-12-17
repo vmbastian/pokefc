@@ -54,22 +54,34 @@ document.addEventListener("pointerdown", () => {
 // Al salir del navegador (o cambiar de pestaña o app) la música se detiene, y vuelve al regresar
 const oculto = () => document.visibilityState === "hidden";
 function alOcultar() {
-  if (oculto()) {
-    if (audio) audio.pause();
-    if (sinte) sinte.ctx.suspend().catch(() => {});
-  } else if (!mudo) {
-    if (audio) audio.play().catch(() => {});
+  if (oculto()) soltar();
+  else if (!mudo) {
+    if (audio) retomar(audio);
     if (sinte) sinte.ctx.resume().catch(() => {});
   }
 }
+// En Android, un audio en pausa deja el reproductor en las notificaciones. Por eso se suelta el archivo y se recuerda dónde iba.
+function soltar() {
+  if (audio && audio.getAttribute("src")) {
+    audio.pos = audio.currentTime; audio.pause();
+    audio.removeAttribute("src"); audio.load();
+  }
+  if (sinte) sinte.ctx.suspend().catch(() => {});
+}
+function retomar(a) {
+  if (a.getAttribute("src")) { a.play().catch(() => {}); return; }
+  a.src = a.url;
+  a.addEventListener("loadedmetadata", () => { a.currentTime = a.pos || 0; }, { once: true });
+  a.play().catch(() => {});
+}
 document.addEventListener("visibilitychange", alOcultar);
-window.addEventListener("pagehide", () => { if (audio) audio.pause(); if (sinte) sinte.ctx.suspend().catch(() => {}); });
+window.addEventListener("pagehide", soltar);
 
 const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const pistaPueblo = (ciudad) => (ciudad ? slug(ciudad) : null);
 
 function parar() {
-  if (audio) { audio.pause(); audio = null; }
+  if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); audio = null; }
   if (sinte) { sinte.parar(); sinte = null; }
 }
 
@@ -86,6 +98,7 @@ export async function tocar(nombres, { loop = true, forzar = false } = {}) {
   for (const n of lista) {
     if (existe.get(n) === false) continue;
     const a = new Audio(`${CARPETA}${n}.mp3`);
+    a.url = a.src;
     const repetir = manual ? bucle : loop, t0 = INICIO[n] || 0;
     a.rep = repetir; a.loop = repetir && !t0; a.volume = volDe(n);
     if (t0) a.currentTime = t0;
@@ -98,7 +111,7 @@ export async function tocar(nombres, { loop = true, forzar = false } = {}) {
     if (!ok) continue;
     if (actual !== clave) return;   // cambió mientras cargaba
     audio = a; sonando = n; alCambiar();
-    if (!oculto()) a.play().catch(() => {});
+    if (oculto()) { a.pos = a.currentTime; a.removeAttribute("src"); a.load(); } else a.play().catch(() => {});
     return;
   }
   if (actual !== clave) return;

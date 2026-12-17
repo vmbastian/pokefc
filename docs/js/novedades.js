@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.8.2", fecha: "2026-12-17", hora: "13:56:41", titulo: "Sin reproductor en el celular",
+    cambios: [
+      ["general", "Al salir del navegador ya no queda el reproductor de Poké FC en las notificaciones del celular."],
+    ],
+  },
+  {
     version: "1.5.8.1", fecha: "2026-12-17", hora: "13:20:47", titulo: "Música en segundo plano",
     cambios: [
       ["general", "En el celular la música se detiene al salir del navegador o cambiar de app, y vuelve sola al regresar."],
