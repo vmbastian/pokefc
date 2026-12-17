@@ -1,28 +1,28 @@
 // Copa roguelike (/cup), Copa del día (/daycup) y su ranking (/ranking).
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612122345";
-import * as GUARDADO from "../guardado.js?v=202612122345";
-import { cargandoHTML } from "../balls.js?v=202612122345";
-import { Azar, derivar } from "../azar.js?v=202612122345";
-import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612122345";
-import * as COL from "../coleccion.js?v=202612122345";
-import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612122345";
-import { simular } from "../partido.js?v=202612122345";
-import * as NUBE from "../nube.js?v=202612122345";
-import * as MUS from "../musica.js?v=202612122345";
-import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612122345";
-import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612122345";
-import { inicio } from "../paginas/inicio.js?v=202612122345";
-import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612122345";
-import { sumarEst } from "../torneo.js?v=202612122345";
-import { canchaHTML } from "../ui/cancha.js?v=202612122345";
-import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612122345";
-import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612122345";
-import { iconoObjeto } from "../ui/fichas.js?v=202612122345";
-import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612122345";
-import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612122345";
-import { nomJ } from "../ui/sesion.js?v=202612122345";
-import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612122345";
-import { estadisticasHTML } from "../ui/tablas.js?v=202612122345";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612171619";
+import * as GUARDADO from "../guardado.js?v=202612171619";
+import { cargandoHTML } from "../balls.js?v=202612171619";
+import { Azar, derivar } from "../azar.js?v=202612171619";
+import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612171619";
+import * as COL from "../coleccion.js?v=202612171619";
+import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612171619";
+import { simular } from "../partido.js?v=202612171619";
+import * as NUBE from "../nube.js?v=202612171619";
+import * as MUS from "../musica.js?v=202612171619";
+import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612171619";
+import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612171619";
+import { inicio } from "../paginas/inicio.js?v=202612171619";
+import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612171619";
+import { sumarEst } from "../torneo.js?v=202612171619";
+import { canchaHTML } from "../ui/cancha.js?v=202612171619";
+import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612171619";
+import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612171619";
+import { iconoObjeto } from "../ui/fichas.js?v=202612171619";
+import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612171619";
+import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612171619";
+import { nomJ } from "../ui/sesion.js?v=202612171619";
+import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612171619";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612171619";
 
 // Momento exacto en que termina la copa de esta fecha y sale la siguiente (mediodía de Chile de ese día)
 function finCopaDia(fecha) {

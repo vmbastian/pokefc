@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "En el celular la música se detiene al salir del navegador o cambiar de app, y vuelve sola al regresar."],
     ],
   },
   {
