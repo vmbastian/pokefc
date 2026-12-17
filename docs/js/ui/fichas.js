@@ -1,8 +1,8 @@
 // Fichas de Pokémon, ficha flotante, siglas de puestos, insignias y motes.
-import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, TIPOS_ES } from "../base.js?v=202612171557";
-import * as COL from "../coleccion.js?v=202612171557";
-import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612171557";
-import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612171557";
+import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, TIPOS_ES } from "../base.js?v=202612171559";
+import * as COL from "../coleccion.js?v=202612171559";
+import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612171559";
+import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612171559";
 
 export const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -47,7 +47,7 @@ function evolucionesHTML(p, bono = 0) {
 // tinte: la ficha toma el color del tipo principal del Pokémon, para que se distinga del fondo
 // bono: en los modos con canteranos (Copas, LIVE), lo que suman en todo al evolucionar
 // Cómo queda un Pokémon al megaevolucionar. Atributos de la Mega con lo que sube y sus dos mejores puestos.
-export function megaHTML(p, m, sub = "Megaevoluciona al 10' y al 55', unos 30 minutos según la inspiración del equipo") {
+export function megaHTML(p, m, sub = "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más") {
   const ats = ATRIBUTOS.map((k) => { const d = m.a[k] - p.a[k];
     return `<span class="mg-at" title="${ATRIB_ES[k]}"><b>${k}</b> <i style="color:${colorAt(m.a[k])}">${m.a[k]}</i>${d > 0 ? `<em>+${d}</em>` : ""}</span>`; }).join("");
   const mejores = Object.entries(m.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([r, v]) => {

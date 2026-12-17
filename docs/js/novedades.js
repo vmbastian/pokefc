@@ -13,7 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
-      ["copas", "La Mega ya no dura todo el partido. Megaevoluciona al 10' y al 55', con destello en la cancha, y dura unos 30 minutos cada vez. Si el equipo viene inspirado (buena nota media o ganando) dura hasta 40, y si viene apagado, 20."],
+      ["copas", "La Mega ya no dura todo el partido. Megaevoluciona al 10' y al 55', con destello en la cancha, Dura según la ronda, 20 minutos en la primera y 40 en la final. En los partidos grandes se cansa más mientras está Mega."],
       ["copas", "Arreglado. Con una Mega en tu equipo nadie evolucionaba en la copa. Ahora tus canteranos vuelven a evolucionar al jugar bien o al sumar tres partidos."],
       ["copas", "Las estadísticas de tu Mega ya se ven antes del partido. En la tienda de Megapiedras (toca una para ver cómo queda antes de comprarla), en el draft y en la previa, donde sale megaevolucionada en la cancha."],
     ],

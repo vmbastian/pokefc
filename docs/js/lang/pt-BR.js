@@ -5,7 +5,7 @@ export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
   // Estadísticas de la Mega
-  "Megaevoluciona al 10' y al 55', unos 30 minutos según la inspiración del equipo": "Megaevolui aos 10' e aos 55', uns 30 minutos conforme a inspiração do time",
+  "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más": "Megaevolui aos 10' e aos 55'. Dura mais quanto mais perto da final, mas cansa mais",
   "Toca una Mega para ver cómo queda.": "Toque numa Mega para ver como ela fica.",
   "Elegir para la próxima copa": "Escolher para a próxima copa",
   "⭐ Es la Mega de tu próxima copa": "⭐ É a Mega da sua próxima copa",
@@ -1039,8 +1039,8 @@ export const R = {
     banco_sano: ["O cardume se desfaz! {a} fica sozinho e sem gás."],
   },
   MEGA_ON: ["{a} brilha e megaevolui em {f}!", "A Megapedra reage! {a} agora é {f}!"],
-  MEGA_ON_INSPIRADO: ["O time está inspirado e a Megapedra brilha como nunca! {a} megaevolui em {f}!"],
-  MEGA_ON_APAGADO: ["O time está sofrendo, mas {a} megaevolui em {f} mesmo assim. Desta vez vai durar pouco."],
+  MEGA_ON_INSPIRADO: ["Jogo grande e {a} dá tudo! Megaevolui em {f}! Cuidado com o cansaço."],
+  MEGA_ON_APAGADO: ["Jogo tranquilo. {a} megaevolui em {f}, sem pressa. Desta vez vai durar pouco."],
   MEGA_OFF: ["{f} perde o brilho. {a} volta ao normal."],
   FORMA_ENTRA: {
     banco_sano: ["{a} chama os amigos e forma {f}!"],

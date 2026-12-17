@@ -4,7 +4,7 @@ export const HTML_LANG = "en-US";
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
   // Estadísticas de la Mega
-  "Megaevoluciona al 10' y al 55', unos 30 minutos según la inspiración del equipo": "Mega Evolves at 10' and 55', about 30 minutes depending on the team's inspiration",
+  "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más": "Mega Evolves at 10' and 55'. Lasts longer the closer to the final, but tires more",
   "Toca una Mega para ver cómo queda.": "Tap a Mega to see how it turns out.",
   "Elegir para la próxima copa": "Pick for the next cup",
   "⭐ Es la Mega de tu próxima copa": "⭐ It's the Mega for your next cup",
@@ -853,8 +853,8 @@ export const R = {
     banco_sano: ["The school breaks up! {a} is left all alone, out of gas."],
   },
   MEGA_ON: ["{a} glows and Mega Evolves into {f}!", "The Mega Stone reacts! {a} is now {f}!"],
-  MEGA_ON_INSPIRADO: ["The team is inspired and the Mega Stone shines like never before! {a} Mega Evolves into {f}!"],
-  MEGA_ON_APAGADO: ["The team is struggling, but {a} still Mega Evolves into {f}. It won't last long this time."],
+  MEGA_ON_INSPIRADO: ["Big game and {a} gives it everything! Mega Evolves into {f}! Watch the stamina."],
+  MEGA_ON_APAGADO: ["Quiet game. {a} Mega Evolves into {f}, no rush. It won't last long this time."],
   MEGA_OFF: ["{f} stops glowing. {a} is back to normal."],
   FORMA_ENTRA: {
     banco_sano: ["{a} calls its friends and forms {f}!"],

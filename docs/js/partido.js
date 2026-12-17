@@ -1,8 +1,8 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612171557";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612171557";
-import { R, formato } from "./relato.js?v=202612171557";
-import { megaDe } from "./megas.js?v=202612171557";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612171559";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612171559";
+import { R, formato } from "./relato.js?v=202612171559";
+import { megaDe } from "./megas.js?v=202612171559";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -47,6 +47,7 @@ class Jug {
   gastar() {
     let tasa = DESGASTE * GASTO_ROL[this.rol] * (1.2 - this.p.a.FIS / 200);
     if (this.p.shiny) tasa *= 0.9;
+    if (this.megaOn) tasa *= this.cansa;
     if (this.obj === "restos") tasa *= 0.75; else if (this.obj === "vidasfera") tasa *= 1.3;
     this.aguante = Math.max(0, this.aguante - tasa);
   }
@@ -64,6 +65,7 @@ class Equipo {
     // Mega. El jugador trae la marca (c.jug.mega) y se transforma solo un rato en cada tiempo (revisarMega). Una por equipo.
     const iMega = eq.casillas.findIndex((c) => c.jug.mega && megaDe(c.jug.p));
     if (iMega >= 0) this.cancha[iMega].mp = megaDe(eq.casillas[iMega].jug.p);
+    this.iMega = iMega;
     this.banca = eq.banca.map((b) => new Jug(b.p, null, b.perfil, false, b.obj || null));
     this.salieron = []; this.cambios = 0; this.ventanas = 0; this.goles = 0; this.peorDiferencia = 0; this.penales = null;
     this.pref = eq.prefCambios || null;   // "cantera" o "experiencia": a quién prefiere el DT al hacer cambios
@@ -87,16 +89,20 @@ class Equipo {
   }
 }
 
-// La Mega. Minutos en que megaevoluciona y su duración [mínima, normal, máxima]. Ver revisarMega.
+// La Mega. Minutos en que megaevoluciona y cuánto dura según la inspiración del partido (0 a 1).
+// Primera ronda 20 minutos, final 40. Mientras está Mega se cansa más, y más en los partidos grandes.
 export const MEGA_INICIOS = [10, 55];
-export const MEGA_DURA = [20, 30, 40];
+export const duracionMega = (insp = 0.5) => Math.round(20 + 20 * insp);
+export const cansancioMega = (insp = 0.5) => 1.15 + 0.35 * insp;
 
 export class Partido {
   // ida = goles del partido de ida [A, B] cuando este es la vuelta. Se define por el global.
   // ocasiones = Ranked con elecciones. elecciones[n] = [ataque "P"|"C"|null, arquero "A"|"E"|null], null = la elige el motor.
-  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null, ocasiones = false, elecciones = [] } = {}) {
+  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null, ocasiones = false, elecciones = [], inspiracion = 0.5 } = {}) {
+    this.inspiracion = inspiracion;   // 0 a 1, cuánto pesa el partido (en las Copas, la ronda). Alarga la Mega y la cansa más.
     this.ocasiones = ocasiones; this.elecciones = elecciones || []; this.nOc = 0;
     this.A = new Equipo(eqA, "A"); this.B = new Equipo(eqB, "B");
+    for (const e of [this.A, this.B]) if (e.iMega >= 0) e.cancha[e.iMega].cansa = cansancioMega(inspiracion);
     // Plantel completo en orden fijo, para mostrar las notas en vivo durante el relato
     this.plantel = [this.A, this.B].flatMap((eq) => [...eq.cancha, ...eq.banca].map((j) => [eq, j]));
     this.rng = rng; this.eliminatoria = eliminatoria; this.ida = ida;
@@ -371,15 +377,13 @@ export class Partido {
     return n;
   }
 
-  // Megaevoluciona al 10' y al 55'. Dura unos 30 minutos, más o menos según la inspiración del equipo
-  // (nota media en cancha y marcador en ese minuto). Con 6.0 y empate dura 30. Cada décima suma o resta 3 y cada gol de diferencia 3, entre 20 y 40.
+  // Megaevoluciona al 10' y al 55'. Dura más en los partidos grandes (inspiración), pero se cansa más mientras está Mega.
   revisarMega(m, et, eq, j) {
     const pi = this.plantel.findIndex(([, x]) => x === j), ci = eq.casillas0.indexOf(j.c);
     if (!j.megaOn && MEGA_INICIOS.includes(m)) {
-      const prom = eq.cancha.reduce((s, x) => s + x.nota, 0) / eq.cancha.length, rival = eq === this.A ? this.B : this.A, dif = eq.goles - rival.goles;
-      const dur = Math.max(MEGA_DURA[0], Math.min(MEGA_DURA[2], Math.round(MEGA_DURA[1] + (prom - 6) * 30 + 3 * dif)));
+      const dur = duracionMega(this.inspiracion);
       j.megaOn = true; j.megaHasta = m + dur;
-      const plant = dur >= MEGA_DURA[1] + 5 ? R.MEGA_ON_INSPIRADO : dur <= MEGA_DURA[1] - 5 ? R.MEGA_ON_APAGADO : R.MEGA_ON;
+      const plant = this.inspiracion >= 0.75 ? R.MEGA_ON_INSPIRADO : this.inspiracion <= 0.25 ? R.MEGA_ON_APAGADO : R.MEGA_ON;
       this.decir(et, plant, { a: j.n, f: nombreCorto(j.mp), d: dur }, { lado: eq.lado, tipo: "mega", extra: { mega: { on: true, pi, ci, p: j.mp } } });
     } else if (j.megaOn && m === j.megaHasta) {
       j.megaOn = false;

@@ -1,28 +1,28 @@
 // Copa roguelike (/cup), Copa del día (/daycup) y su ranking (/ranking).
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612171557";
-import * as GUARDADO from "../guardado.js?v=202612171557";
-import { cargandoHTML } from "../balls.js?v=202612171557";
-import { Azar, derivar } from "../azar.js?v=202612171557";
-import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612171557";
-import * as COL from "../coleccion.js?v=202612171557";
-import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612171557";
-import { simular } from "../partido.js?v=202612171557";
-import * as NUBE from "../nube.js?v=202612171557";
-import * as MUS from "../musica.js?v=202612171557";
-import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612171557";
-import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612171557";
-import { inicio } from "../paginas/inicio.js?v=202612171557";
-import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612171557";
-import { sumarEst } from "../torneo.js?v=202612171557";
-import { canchaHTML } from "../ui/cancha.js?v=202612171557";
-import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612171557";
-import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612171557";
-import { iconoObjeto, megaHTML } from "../ui/fichas.js?v=202612171557";
-import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612171557";
-import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612171557";
-import { nomJ } from "../ui/sesion.js?v=202612171557";
-import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612171557";
-import { estadisticasHTML } from "../ui/tablas.js?v=202612171557";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612171559";
+import * as GUARDADO from "../guardado.js?v=202612171559";
+import { cargandoHTML } from "../balls.js?v=202612171559";
+import { Azar, derivar } from "../azar.js?v=202612171559";
+import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612171559";
+import * as COL from "../coleccion.js?v=202612171559";
+import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612171559";
+import { duracionMega, simular } from "../partido.js?v=202612171559";
+import * as NUBE from "../nube.js?v=202612171559";
+import * as MUS from "../musica.js?v=202612171559";
+import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612171559";
+import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612171559";
+import { inicio } from "../paginas/inicio.js?v=202612171559";
+import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612171559";
+import { sumarEst } from "../torneo.js?v=202612171559";
+import { canchaHTML } from "../ui/cancha.js?v=202612171559";
+import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612171559";
+import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612171559";
+import { iconoObjeto, megaHTML } from "../ui/fichas.js?v=202612171559";
+import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612171559";
+import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612171559";
+import { nomJ } from "../ui/sesion.js?v=202612171559";
+import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612171559";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612171559";
 
 // Momento exacto en que termina la copa de esta fecha y sale la siguiente (mediodía de Chile de ese día)
 function finCopaDia(fecha) {
@@ -336,6 +336,7 @@ export async function copa(delDia = false, rean = null) {
     // Si se recargó con el partido ya jugado, se repite igual (misma semilla) y no se vuelve a contar
     const yaJugado = rean && n === n0 && etapa === "partido";
     const [ronda, calidad, nObj] = RONDAS[n - 1];
+    const insp = (n - 1) / (RONDAS.length - 1);   // inspiración. Más alta mientras más cerca de la final.
     const nuevas = yaJugado ? [] : COL.registrarEquipo(col, eq);
     const rr = derivar(semilla, "rival", n);
     const rival = equipoClub(rivales[n - 1], rr, delDia ? new Set() : new Set(usados), calidad);
@@ -346,14 +347,14 @@ export async function copa(delDia = false, rean = null) {
     const megaAviso = () => {
       const antes = marcarMega(eq, delDia ? null : col); if (!antes) return "";
       const m = megaDe(antes), sube = ATRIBUTOS.map((k) => [k, m.a[k] - antes.a[k]]).filter(([, d]) => d > 0).sort((x, y) => y[1] - x[1]).slice(0, 4);
-      return `<div class="aviso mega-aviso">💎 ${esc(nombreCorto(antes))} megaevoluciona al 10' y al 55'. Unos 30 minutos cada vez, más si el equipo viene inspirado y menos si no. <b>${esc(m.n)}</b> ${sube.map(([k, d]) => `${k} +${d}`).join(" · ")}</div>`;
+      return `<div class="aviso mega-aviso">💎 ${esc(nombreCorto(antes))} megaevoluciona al 10' y al 55' por ${duracionMega(insp)} minutos cada vez.${insp >= 0.75 ? " Partido grande, dura más pero se cansa más." : ""} <b>${esc(m.n)}</b> ${sube.map(([k, d]) => `${k} +${d}`).join(" · ")}</div>`;
     };
     if (!yaJugado) await prePartido(eq, rival, { titulo: `${ronda} · Copa${delDia ? " del día" : ""}`, extra: () => megaAviso() + insigniasHTML(nuevas),
       vista: delDia ? null : (E) => conMega(E, col),
       onObjetos: inventario.length ? () => asignarObjetos(eq, inventario) : null, cambios: true });
     const previo = { eq: GUARDADO.clonar(eq), huboPenales, rondaFinal, difTotal, resultadosLlave: GUARDADO.clonar(resultadosLlave) };
     marcarMega(eq, delDia ? null : col);   // por si cambió la alineación en la previa
-    const res = simular(eq, rival, derivar(semilla, "partido", n), { eliminatoria: true });
+    const res = simular(eq, rival, derivar(semilla, "partido", n), { eliminatoria: true, inspiracion: insp });
     if (res.penales) huboPenales = true;
     rondaFinal = n + (res.ganador === "A" && n === RONDAS.length ? 1 : 0);
     difTotal += res.goles[0] - res.goles[1];
