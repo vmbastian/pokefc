@@ -4,6 +4,12 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Estadísticas de la Mega
+  "Megaevoluciona en cada partido de la copa": "Megaevolui em cada partida da copa",
+  "Toca una Mega para ver cómo queda.": "Toque numa Mega para ver como ela fica.",
+  "Elegir para la próxima copa": "Escolher para a próxima copa",
+  "⭐ Es la Mega de tu próxima copa": "⭐ É a Mega da sua próxima copa",
+  "Las estadísticas de tu Mega ya se ven antes del partido. En la tienda de Megapiedras (toca una para ver cómo queda antes de comprarla), en el draft y en la previa, donde sale megaevolucionada en la cancha.": "As estatísticas da sua Mega agora aparecem antes da partida. Na loja de Megapedras (toque numa para ver como fica antes de comprar), no draft e na prévia, onde ela já aparece megaevoluída no campo.",
   // Objetos en la banca
   "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva.": "Agora os itens também podem ir para alguém do banco. Serve sobretudo para o Mineral Evolutivo. O item conta quando o reserva entra em campo, e o banco mostra o ícone do item de cada um.",
   "Arrastra un objeto a un jugador (también de la banca), o tócalo y después toca al jugador. Si lo sueltas en la lista, se lo sacas.": "Arraste um item até um jogador (do banco também), ou toque nele e depois no jogador. Solte na lista para tirar.",

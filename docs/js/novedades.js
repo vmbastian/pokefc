@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Las estadísticas de tu Mega ya se ven antes del partido. En la tienda de Megapiedras (toca una para ver cómo queda antes de comprarla), en el draft y en la previa, donde sale megaevolucionada en la cancha."],
     ],
   },
   {

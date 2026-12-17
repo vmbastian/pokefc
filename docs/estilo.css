@@ -1440,6 +1440,29 @@ main:has(> .centro-copa){display:flex;flex-direction:column;justify-content:cent
 .aviso.mega-aviso{background:linear-gradient(90deg,#f3e6ff,#e6f0ff);color:#3a1f5c}
 .mega-c.elegida{box-shadow:0 0 0 3px var(--acento);background:color-mix(in srgb,var(--acento) 14%,var(--carta))}
 .mega-c.tengo:not(.elegida){cursor:pointer}
+.mega-c.lejos:not(.viendo){opacity:.55}
+.mega-c{cursor:pointer}
+.mega-c.viendo:not(.elegida){box-shadow:0 0 0 2px var(--acento)}
+/* Estadísticas de una Mega (draft y tienda) */
+.mega-ficha{margin:8px 0;padding:8px 10px;border-radius:12px;background:linear-gradient(90deg,#f3e6ff,#e6f0ff);color:#3a1f5c;text-align:left}
+.mega-cab{display:flex;align-items:center;gap:8px}
+.mega-cab img{width:56px;height:56px;object-fit:contain;flex:none}
+.mega-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mega-txt b{font-family:var(--titulo);font-size:16px;line-height:1.1}
+.mega-txt small{opacity:.8}
+.mega-ficha .evo-aj{background:#fff;color:#3a1f5c}
+.mg-ats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px;margin-top:6px;font-size:13px}
+.mg-at{white-space:nowrap}
+.mg-at i{font-style:normal;font-weight:800;filter:brightness(.8)}
+.mg-at em{font-style:normal;color:#1f8a3a;font-weight:700;margin-left:3px;font-size:12px}
+html.oscuro .mega-ficha{background:linear-gradient(90deg,#3a2552,#22304d);color:#efe4ff}
+html.oscuro .mega-ficha .evo-aj{background:#1d1630;color:#efe4ff}
+html.oscuro .mg-at i{filter:none}
+html.oscuro .mg-at em{color:#7fd88f}
+.mg-detalle{max-width:520px;width:100%;align-self:center;margin-top:6px}
+.mg-detalle .mega-ficha{margin:4px 0}
+.caja-megas .mg-accion{justify-content:center;margin:4px 0 2px}
+.mg-estado{font-weight:700;color:var(--suave)}
 .boton-mega{display:inline-flex;align-items:center;gap:8px}
 .boton-mega img{width:40px;height:40px;object-fit:contain;margin:-8px 0}
 .boton-mega small{color:var(--suave)}

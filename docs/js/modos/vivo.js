@@ -1,20 +1,20 @@
 // Torneo LIVE en un dispositivo.
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612122345";
-import { Azar } from "../azar.js?v=202612122345";
-import { FORMACIONES } from "../base.js?v=202612122345";
-import * as COL from "../coleccion.js?v=202612122345";
-import { draftCompleto, nuevoEquipo, revisarEvoluciones, TAM_BANCA } from "../draft.js?v=202612122345";
-import { ENTRENADORES } from "../equipos.js?v=202612122345";
-import { inicio } from "../paginas/inicio.js?v=202612122345";
-import { pantalla } from "../rutas.js?v=202612122345";
-import { crucesRonda, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202612122345";
-import { canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202612122345";
-import { $, $$, colorValido, CONFIG, esc, ESTADO, guardarConfig, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612122345";
-import { draftCompletoUI, elegirEvoluciones, registrarPartido, turnoDraft } from "../ui/draft.js?v=202612122345";
-import { avisoLlave, llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202612122345";
-import { verPartido } from "../ui/partido.js?v=202612122345";
-import { aplicarRecompensa, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202612122345";
-import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202612122345";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612171548";
+import { Azar } from "../azar.js?v=202612171548";
+import { FORMACIONES } from "../base.js?v=202612171548";
+import * as COL from "../coleccion.js?v=202612171548";
+import { draftCompleto, nuevoEquipo, revisarEvoluciones, TAM_BANCA } from "../draft.js?v=202612171548";
+import { ENTRENADORES } from "../equipos.js?v=202612171548";
+import { inicio } from "../paginas/inicio.js?v=202612171548";
+import { pantalla } from "../rutas.js?v=202612171548";
+import { crucesRonda, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202612171548";
+import { canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202612171548";
+import { $, $$, colorValido, CONFIG, esc, ESTADO, guardarConfig, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612171548";
+import { draftCompletoUI, elegirEvoluciones, registrarPartido, turnoDraft } from "../ui/draft.js?v=202612171548";
+import { avisoLlave, llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202612171548";
+import { verPartido } from "../ui/partido.js?v=202612171548";
+import { aplicarRecompensa, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202612171548";
+import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202612171548";
 
 export async function copaVivo() {
   const rng = new Azar();
