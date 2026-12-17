@@ -1,8 +1,8 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612171555";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612171555";
-import { R, formato } from "./relato.js?v=202612171555";
-import { megaDe } from "./megas.js?v=202612171555";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612171557";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612171557";
+import { R, formato } from "./relato.js?v=202612171557";
+import { megaDe } from "./megas.js?v=202612171557";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -61,7 +61,7 @@ class Equipo {
   constructor(eq, lado) {
     this.nombre = eq.nombre; this.lado = lado; this.casillas0 = eq.casillas;
     this.cancha = eq.casillas.map((c) => new Jug(c.jug.p, c, c.jug.perfil, true, c.jug.obj || null));
-    // Mega. El jugador trae la marca (c.jug.mega) y se transforma solo en los ratos de MEGA_RATOS. Una por equipo.
+    // Mega. El jugador trae la marca (c.jug.mega) y se transforma solo un rato en cada tiempo (revisarMega). Una por equipo.
     const iMega = eq.casillas.findIndex((c) => c.jug.mega && megaDe(c.jug.p));
     if (iMega >= 0) this.cancha[iMega].mp = megaDe(eq.casillas[iMega].jug.p);
     this.banca = eq.banca.map((b) => new Jug(b.p, null, b.perfil, false, b.obj || null));
@@ -87,8 +87,9 @@ class Equipo {
   }
 }
 
-// Minutos en que el Pokémon con su Megapiedra está megaevolucionado. Del 10 al 40 y del 55 al 85.
-export const MEGA_RATOS = [[10, 40], [55, 85]];
+// La Mega. Minutos en que megaevoluciona y su duración [mínima, normal, máxima]. Ver revisarMega.
+export const MEGA_INICIOS = [10, 55];
+export const MEGA_DURA = [20, 30, 40];
 
 export class Partido {
   // ida = goles del partido de ida [A, B] cuando este es la vuelta. Se define por el global.
@@ -370,14 +371,20 @@ export class Partido {
     return n;
   }
 
-  // Megaevoluciona al empezar cada rato de MEGA_RATOS y vuelve a su forma al terminar
+  // Megaevoluciona al 10' y al 55'. Dura unos 30 minutos, más o menos según la inspiración del equipo
+  // (nota media en cancha y marcador en ese minuto). Con 6.0 y empate dura 30. Cada décima suma o resta 3 y cada gol de diferencia 3, entre 20 y 40.
   revisarMega(m, et, eq, j) {
-    const on = MEGA_RATOS.some(([a, b]) => m >= a && m < b);
-    if (on === j.megaOn || !MEGA_RATOS.some(([a, b]) => m === a || m === b)) return;
-    j.megaOn = on;
-    const pi = this.plantel.findIndex(([, x]) => x === j);
-    this.decir(et, on ? R.MEGA_ON : R.MEGA_OFF, { a: j.n, f: nombreCorto(j.mp) },
-      { lado: eq.lado, tipo: "mega", extra: { mega: { on, pi, ci: eq.casillas0.indexOf(j.c), p: on ? j.mp : j.p } } });
+    const pi = this.plantel.findIndex(([, x]) => x === j), ci = eq.casillas0.indexOf(j.c);
+    if (!j.megaOn && MEGA_INICIOS.includes(m)) {
+      const prom = eq.cancha.reduce((s, x) => s + x.nota, 0) / eq.cancha.length, rival = eq === this.A ? this.B : this.A, dif = eq.goles - rival.goles;
+      const dur = Math.max(MEGA_DURA[0], Math.min(MEGA_DURA[2], Math.round(MEGA_DURA[1] + (prom - 6) * 30 + 3 * dif)));
+      j.megaOn = true; j.megaHasta = m + dur;
+      const plant = dur >= MEGA_DURA[1] + 5 ? R.MEGA_ON_INSPIRADO : dur <= MEGA_DURA[1] - 5 ? R.MEGA_ON_APAGADO : R.MEGA_ON;
+      this.decir(et, plant, { a: j.n, f: nombreCorto(j.mp), d: dur }, { lado: eq.lado, tipo: "mega", extra: { mega: { on: true, pi, ci, p: j.mp } } });
+    } else if (j.megaOn && m === j.megaHasta) {
+      j.megaOn = false;
+      this.decir(et, R.MEGA_OFF, { a: j.n, f: nombreCorto(j.mp) }, { lado: eq.lado, tipo: "mega", extra: { mega: { on: false, pi, ci, p: j.p } } });
+    }
   }
 
   objeto(m, plantilla, kw, opts = {}) { this.stats.objetos++; this.decir(m, plantilla, kw, opts); }

@@ -1,28 +1,28 @@
 // Copa roguelike (/cup), Copa del día (/daycup) y su ranking (/ranking).
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612171555";
-import * as GUARDADO from "../guardado.js?v=202612171555";
-import { cargandoHTML } from "../balls.js?v=202612171555";
-import { Azar, derivar } from "../azar.js?v=202612171555";
-import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612171555";
-import * as COL from "../coleccion.js?v=202612171555";
-import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612171555";
-import { simular } from "../partido.js?v=202612171555";
-import * as NUBE from "../nube.js?v=202612171555";
-import * as MUS from "../musica.js?v=202612171555";
-import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612171555";
-import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612171555";
-import { inicio } from "../paginas/inicio.js?v=202612171555";
-import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612171555";
-import { sumarEst } from "../torneo.js?v=202612171555";
-import { canchaHTML } from "../ui/cancha.js?v=202612171555";
-import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612171555";
-import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612171555";
-import { iconoObjeto } from "../ui/fichas.js?v=202612171555";
-import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612171555";
-import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612171555";
-import { nomJ } from "../ui/sesion.js?v=202612171555";
-import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612171555";
-import { estadisticasHTML } from "../ui/tablas.js?v=202612171555";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612171557";
+import * as GUARDADO from "../guardado.js?v=202612171557";
+import { cargandoHTML } from "../balls.js?v=202612171557";
+import { Azar, derivar } from "../azar.js?v=202612171557";
+import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612171557";
+import * as COL from "../coleccion.js?v=202612171557";
+import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612171557";
+import { simular } from "../partido.js?v=202612171557";
+import * as NUBE from "../nube.js?v=202612171557";
+import * as MUS from "../musica.js?v=202612171557";
+import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612171557";
+import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612171557";
+import { inicio } from "../paginas/inicio.js?v=202612171557";
+import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612171557";
+import { sumarEst } from "../torneo.js?v=202612171557";
+import { canchaHTML } from "../ui/cancha.js?v=202612171557";
+import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612171557";
+import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612171557";
+import { iconoObjeto, megaHTML } from "../ui/fichas.js?v=202612171557";
+import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612171557";
+import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612171557";
+import { nomJ } from "../ui/sesion.js?v=202612171557";
+import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612171557";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612171557";
 
 // Momento exacto en que termina la copa de esta fecha y sale la siguiente (mediodía de Chile de ese día)
 function finCopaDia(fecha) {
@@ -83,25 +83,46 @@ function tiendaMegas(col) {
     fondo.className = "modal-fondo";
     const cerrar = () => { fondo.remove(); document.removeEventListener("keydown", tecla); ok(); };
     const tecla = (e) => { if (e.key === "Escape") cerrar(); };
+    let ver = megaElegida(col);   // la Mega cuyas estadísticas se ven abajo
+    // Detalle de una Mega. Cómo queda y, si no la tienes, el botón para comprarla.
+    const detalle = (base) => {
+      const p = POR_ID.get(base); if (!p) return `<p class="sub">Toca una Mega para ver cómo queda.</p>`;
+      const tengo = !!(col.megas || {})[base], precio = precioMega(base), libres = medallasLibres(col);
+      const accion = tengo ? (megaElegida(col) === base ? `<span class="mg-estado">⭐ Es la Mega de tu próxima copa</span>` : `<button class="btn acento" data-elegir="${base}">Elegir para la próxima copa</button>`)
+        : libres >= precio ? `<button class="btn acento" data-comprar="${base}">Comprar por ${precio} 🏅</button>`
+        : `<span class="mg-estado">Te faltan ${precio - libres} ${precio - libres === 1 ? "medalla" : "medallas"}</span>`;
+      return `${megaHTML(p, megaDe(p), `Sale de ${p.n}`)}<div class="fila mg-accion">${accion}</div>`;
+    };
     const render = () => {
       const libres = medallasLibres(col), mias = col.megas || {};
       fondo.innerHTML = `<div class="caja-confirmar caja-megas" role="dialog" aria-modal="true">
-        <h3>💎 Megapiedras</h3><p class="sub">Elige la Mega de tu próxima copa. Ese Pokémon te sale primero en el draft y megaevoluciona en el partido. Desde la segunda sede, cada copa que ganas por primera vez te regala 2 piedras.</p>
+        <h3>💎 Megapiedras</h3><p class="sub">Elige la Mega de tu próxima copa. Ese Pokémon te sale primero en el draft y megaevoluciona un rato en cada tiempo del partido. Desde la segunda sede, cada copa que ganas por primera vez te regala 2 piedras.</p>
         <div class="medallas-c"><span>🏅 <b>${libres}</b> ${libres === 1 ? "medalla" : "medallas"}</span></div>
         <div class="megas-grid">${MEGAS.map(([base, , n]) => {
           const p = POR_ID.get(base); if (!p) return "";
           const mp = megaDe(p), tengo = !!mias[base], precio = precioMega(base), alcanza = !tengo && libres >= precio, elegida = tengo && megaElegida(col) === base;
-          return `<button class="mega-c ${tengo ? "tengo" : ""} ${elegida ? "elegida" : ""}" data-mega="${base}" ${alcanza || tengo ? "" : "disabled"} title="${esc(n)}">${img(mp)}<b>${esc(n.replace("Mega ", ""))}</b><span>${elegida ? "⭐ Elegida" : tengo ? "Elegir" : `${precio} 🏅`}</span></button>`;
+          return `<button class="mega-c ${tengo ? "tengo" : ""} ${elegida ? "elegida" : ""} ${alcanza || tengo ? "" : "lejos"} ${ver === base ? "viendo" : ""}" data-mega="${base}" title="${esc(n)}">${img(mp)}<b>${esc(n.replace("Mega ", ""))}</b><span>${elegida ? "⭐ Elegida" : tengo ? "Elegir" : `${precio} 🏅`}</span></button>`;
         }).join("")}</div>
+        <div class="mg-detalle" id="mg-det">${detalle(ver)}</div>
         <div class="fila"><button class="btn acento" id="mg-ok">Listo</button></div></div>`;
-      fondo.querySelectorAll("[data-mega]").forEach((b) => (b.onclick = () => {
+      const elegir = (base) => { col.megaElegida = base; ver = base; COL.guardar(col); render(); };
+      // Tocar una Mega muestra sus estadísticas. Si ya la tienes, además queda elegida.
+      fondo.querySelectorAll("[data-mega]").forEach((b) => {
         const base = +b.dataset.mega;
-        if (!(col.megas || {})[base]) {
+        b.onclick = () => { if ((col.megas || {})[base]) elegir(base); else { ver = base; render(); } };
+        b.onmouseenter = () => { fondo.querySelector("#mg-det").innerHTML = detalle(base); enlazar(); };
+      });
+      fondo.querySelector(".megas-grid").onmouseleave = () => { fondo.querySelector("#mg-det").innerHTML = detalle(ver); enlazar(); };
+      const enlazar = () => {
+        fondo.querySelectorAll("[data-elegir]").forEach((b) => (b.onclick = () => elegir(+b.dataset.elegir)));
+        fondo.querySelectorAll("[data-comprar]").forEach((b) => (b.onclick = () => {
+          const base = +b.dataset.comprar;
           if (medallasLibres(col) < precioMega(base)) return;
           col.megas = { ...(col.megas || {}), [base]: 1 };
-        }
-        col.megaElegida = base; COL.guardar(col); render();
-      }));
+          elegir(base);
+        }));
+      };
+      enlazar();
       fondo.querySelector("#mg-ok").onclick = cerrar;
     };
     render();
@@ -133,6 +154,11 @@ export function marcarMega(eq, col) {
   if (mejor < 0) return null;
   eq.casillas[mejor].jug.mega = true;
   return eq.casillas[mejor].jug.p;
+}
+// Solo para mostrar (la previa). Una copia del equipo con la Mega ya puesta. El partido usa la marca, no esta copia.
+export function conMega(eq, col) {
+  const antes = marcarMega(eq, col); if (!antes) return eq;
+  return { ...eq, casillas: eq.casillas.map((c) => (c.jug?.mega ? { ...c, jug: { ...c.jug, p: megaDe(antes) } } : c)) };
 }
 export const subirPlantel = (eq, k) => {
   const sube = (p) => ({ ...mejorar(p, k, ATRIBUTOS), entrenado: p.entrenado || 0 });
@@ -316,8 +342,14 @@ export async function copa(delDia = false, rean = null) {
     const nivel = delDia ? 1 : eq.nivel || 1;
     if (nivel > 1) subirPlantel(rival, nivel - 1);   // en niveles altos los rivales vienen más entrenados
     autoAsignar(rival, rr.sample(Object.keys(OBJETOS), Math.min(Object.keys(OBJETOS).length, nObj + nivel - 1)));
-    const megaAviso = () => { const antes = marcarMega(eq, delDia ? null : col); return antes ? `<div class="aviso mega-aviso">💎 ${esc(nombreCorto(antes))} megaevoluciona del 10' al 40' y del 55' al 85'.</div>` : ""; };
-    if (!yaJugado) await prePartido(eq, rival, { titulo: `${ronda} · Copa${delDia ? " del día" : ""}`, extra: megaAviso() + insigniasHTML(nuevas),
+    // Aviso de la Mega con lo que sube y cuándo megaevoluciona (en la cancha de la previa ya sale megaevolucionado)
+    const megaAviso = () => {
+      const antes = marcarMega(eq, delDia ? null : col); if (!antes) return "";
+      const m = megaDe(antes), sube = ATRIBUTOS.map((k) => [k, m.a[k] - antes.a[k]]).filter(([, d]) => d > 0).sort((x, y) => y[1] - x[1]).slice(0, 4);
+      return `<div class="aviso mega-aviso">💎 ${esc(nombreCorto(antes))} megaevoluciona al 10' y al 55'. Unos 30 minutos cada vez, más si el equipo viene inspirado y menos si no. <b>${esc(m.n)}</b> ${sube.map(([k, d]) => `${k} +${d}`).join(" · ")}</div>`;
+    };
+    if (!yaJugado) await prePartido(eq, rival, { titulo: `${ronda} · Copa${delDia ? " del día" : ""}`, extra: () => megaAviso() + insigniasHTML(nuevas),
+      vista: delDia ? null : (E) => conMega(E, col),
       onObjetos: inventario.length ? () => asignarObjetos(eq, inventario) : null, cambios: true });
     const previo = { eq: GUARDADO.clonar(eq), huboPenales, rondaFinal, difTotal, resultadosLlave: GUARDADO.clonar(resultadosLlave) };
     marcarMega(eq, delDia ? null : col);   // por si cambió la alineación en la previa

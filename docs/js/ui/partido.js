@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612171555";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612171555";
-import * as COL from "../coleccion.js?v=202612171555";
-import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612171555";
-import { filtrar } from "../partido.js?v=202612171555";
-import * as MUS from "../musica.js?v=202612171555";
-import { procedencia } from "../equipos.js?v=202612171555";
-import { emocionNota, retrato } from "../retratos.js?v=202612171555";
-import { inicio } from "../paginas/inicio.js?v=202612171555";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612171555";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612171555";
-import { ir, pantalla } from "../rutas.js?v=202612171555";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612171555";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612171555";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612171555";
-import { guia } from "./guia.js?v=202612171555";
-import { nomJ } from "./sesion.js?v=202612171555";
-import { soloEntrenador } from "./social.js?v=202612171555";
+import { cargando } from "../balls.js?v=202612171557";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612171557";
+import * as COL from "../coleccion.js?v=202612171557";
+import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612171557";
+import { filtrar } from "../partido.js?v=202612171557";
+import * as MUS from "../musica.js?v=202612171557";
+import { procedencia } from "../equipos.js?v=202612171557";
+import { emocionNota, retrato } from "../retratos.js?v=202612171557";
+import { inicio } from "../paginas/inicio.js?v=202612171557";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612171557";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612171557";
+import { ir, pantalla } from "../rutas.js?v=202612171557";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612171557";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612171557";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612171557";
+import { guia } from "./guia.js?v=202612171557";
+import { nomJ } from "./sesion.js?v=202612171557";
+import { soloEntrenador } from "./social.js?v=202612171557";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -34,15 +34,17 @@ const sinergiaEevee = (eq) => {
   return `<span class="chip eevee" title="${esc(ev.join(", "))}">${esc(txt)}</span>`;
 };
 
-export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null, fijo = false, cambios = false } = {}) {
+// vista: cómo sale tu equipo a la cancha (en las Copas, con su Mega). Solo cambia lo que se muestra.
+// extra puede ser una función, así se recalcula después de hacer cambios.
+export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null, fijo = false, cambios = false, vista = null } = {}) {
   capitanPorDefecto(A); capitanPorDefecto(B);
   MUS.tocar([MUS.pistaPueblo(B.ciudad || A.ciudad), "previa"]);
   return new Promise((res) => {
     // Tu equipo es el que no es un club de la CPU. Puede jugar de local (A) o de visita (B, en la Liga Bebé).
     const yo = fijo ? null : !A.ciudad ? A : !B.ciudad ? B : null;
-    const otraVez = () => res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios }));
-    const lado = (E, esA) => {
-      const mio = E === yo, v = valoracion(E);
+    const otraVez = () => res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios, vista }));
+    const lado = (E0, esA) => {
+      const mio = E0 === yo, E = mio && vista ? vista(E0) : E0, v = valoracion(E);
       const cap = E.casillas[E.capitan]?.jug;
       const botones = mio ? `<div class="fila pre-botones"><button class="btn sec" id="cap">${cap ? img(cap.p) : ""}<span>Capitán <b>${cap ? esc(nombreCorto(cap.p)) : "—"}</b> <small>+3 a todo</small></span></button>
         ${cambios && E.banca.length ? `<button class="btn sec" id="hacer-c">🔁 Cambios</button>` : ""}</div>` : "";
@@ -52,7 +54,7 @@ export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar
         <p class="sub pre-sub">${sub}${E.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(E.lider.n)}, tipo ${TIPOS_ES[E.lider.t]}</span>` : ""} ${sinergiaEevee(E)}</p>
         ${canchaHTML(E, esA ? {} : { colorBase: "var(--b)" })}${bancaHTML(E)}${botones}</div>`;
     };
-    pantalla(`<h2>${titulo}</h2>${extra}
+    pantalla(`<h2>${titulo}</h2>${typeof extra === "function" ? extra() : extra}
       <div class="vs">${lado(A, true)}${lado(B, false)}</div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     coloresPartido(A, B);
