@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["amistoso", "Cuando alguien está buscando partido online, el inicio lo muestra en la cancha con su nombre y un botón Jugar que te lleva directo a jugar contra esa persona. Los botones de Rival al azar y Ranked también dicen cuántos esperan."],
     ],
   },
   {
