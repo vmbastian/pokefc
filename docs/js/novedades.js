@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.8.1", fecha: "2026-12-17", hora: "13:20:47", titulo: "Música en segundo plano",
+    cambios: [
+      ["general", "En el celular la música se detiene al salir del navegador o cambiar de app, y vuelve sola al regresar."],
+    ],
+  },
+  {
     version: "1.5.8", fecha: "2026-12-12", hora: "20:45:39", titulo: "Arreglo de Megas en Copas",
     cambios: [
       ["copas", "Arreglado. Con una Mega en tu equipo, el botón Jugar el partido no hacía nada en el último partido de la copa (al perder o en la final)."],

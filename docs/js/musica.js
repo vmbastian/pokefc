@@ -51,6 +51,20 @@ document.addEventListener("pointerdown", () => {
   if (!mudo) { actual = null; if (manual) tocar(manual, { forzar: true }); else if (pendiente) tocar(pendiente); }
 }, { once: false });
 
+// Al salir del navegador (o cambiar de pestaña o app) la música se detiene, y vuelve al regresar
+const oculto = () => document.visibilityState === "hidden";
+function alOcultar() {
+  if (oculto()) {
+    if (audio) audio.pause();
+    if (sinte) sinte.ctx.suspend().catch(() => {});
+  } else if (!mudo) {
+    if (audio) audio.play().catch(() => {});
+    if (sinte) sinte.ctx.resume().catch(() => {});
+  }
+}
+document.addEventListener("visibilitychange", alOcultar);
+window.addEventListener("pagehide", () => { if (audio) audio.pause(); if (sinte) sinte.ctx.suspend().catch(() => {}); });
+
 const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const pistaPueblo = (ciudad) => (ciudad ? slug(ciudad) : null);
 
@@ -76,7 +90,7 @@ export async function tocar(nombres, { loop = true, forzar = false } = {}) {
     a.rep = repetir; a.loop = repetir && !t0; a.volume = volDe(n);
     if (t0) a.currentTime = t0;
     a.onended = () => {
-      if (a.rep) { a.currentTime = t0; a.play().catch(() => {}); }
+      if (a.rep) { a.currentTime = t0; if (!oculto()) a.play().catch(() => {}); }
       else if (manual) siguiente(1);
     };
     const ok = await new Promise((r) => { a.oncanplay = () => r(true); a.onerror = () => r(false); a.load(); });
@@ -84,7 +98,7 @@ export async function tocar(nombres, { loop = true, forzar = false } = {}) {
     if (!ok) continue;
     if (actual !== clave) return;   // cambió mientras cargaba
     audio = a; sonando = n; alCambiar();
-    a.play().catch(() => {});
+    if (!oculto()) a.play().catch(() => {});
     return;
   }
   if (actual !== clave) return;
@@ -136,5 +150,6 @@ function sintetizar(animo, loop) {
     if (vivo) setTimeout(programar, 200);
   };
   programar();
-  return { gain, parar() { vivo = false; gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => ctx.close(), 400); } };
+  if (oculto()) ctx.suspend().catch(() => {});
+  return { gain, ctx, parar() { vivo = false; gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => ctx.close(), 400); } };
 }
