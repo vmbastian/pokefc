@@ -1,19 +1,20 @@
 // Armar equipo, draft, objetos y evoluciones. Lo comparten todos los modos.
 import {
   ajuste, ATRIB_ES, ATRIBUTOS, autoAsignar, baseFormacion, bonoObj, DESC_VARIANTE, FORMACIONES, NOMBRE_ROL, OBJETOS, puedeEvolucionar, VARIANTES
-} from "../base.js?v=202612171656";
-import * as COL from "../coleccion.js?v=202612171656";
-import * as EST from "../estadisticas.js?v=202612171656";
+} from "../base.js?v=202612171746";
+import * as COL from "../coleccion.js?v=202612171746";
+import * as EST from "../estadisticas.js?v=202612171746";
 import {
   aBanca, BONO_CANTERA, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, pie, ratingEn,
   TAM_BANCA
-} from "../draft.js?v=202612171656";
-import * as MUS from "../musica.js?v=202612171656";
-import { pantalla } from "../rutas.js?v=202612171656";
-import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612171656";
-import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612171656";
-import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612171656";
-import { guia } from "./guia.js?v=202612171656";
+} from "../draft.js?v=202612171746";
+import { megaDe } from "../megas.js?v=202612171746";
+import * as MUS from "../musica.js?v=202612171746";
+import { pantalla } from "../rutas.js?v=202612171746";
+import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612171746";
+import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612171746";
+import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612171746";
+import { guia } from "./guia.js?v=202612171746";
 
 // ---------- Armar equipo ----------
 // Encabezado de "arma tu equipo": la Copa del día lleva un calendario con la fecha
@@ -88,20 +89,23 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
       }, 1000);
       return `<div class="crono" id="crono" data-tok="${tok}">⏱ ${t}</div>`;
     };
+    // La Mega elegida para la copa muestra desde el draft cómo queda al megaevolucionar
+    const megaVer = (p) => (eq.megaBase != null && (p.base || p.id) === eq.megaBase ? megaDe(p) : null);
     const iArq = casillaArquero(eq);
     if (iArq >= 0 && !eq.casillas[iArq].jug && !eq.megaPrimero) {
-      const nuevos = !eq.pendArq;
+      // La Mega elegida antes de la copa (Copas) no cuenta como oferta ni como pick, porque no salió al azar
+      const nuevos = !eq.pendArq || eq.arqSinContar;
       const cands = eq.pendArq || ofertasArquero(POOL, eq, usados, rngDe);
-      eq.pendArq = cands; guardar?.();
-      if (nuevos) EST.ofrecidos(cands);
+      if (nuevos) EST.ofrecidos(cands.filter((p) => p.id !== eq.megaBase));
+      delete eq.arqSinContar; eq.pendArq = cands; guardar?.();
       let solo = false;
       const crono = cronometro(() => { solo = true; $$("[data-k]")[0]?.click(); });
       pantalla(`${encabezado}${crono}<h2>Elige tu arquero</h2><p class="sub">Tres candidatos. El número es lo que rinde en el arco.</p>
         <div class="arqueros">${cands.map((p, k) => fichaHTML(p, {
-          rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR", bono: eq.canteranos ? BONO_CANTERA : 0,
+          rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR", bono: eq.canteranos ? BONO_CANTERA : 0, mega: megaVer(p),
           botones: `<button class="btn acento" data-k="${k}">Al arco</button>` })).join("")}</div>`);
       $$("[data-k]").forEach((b) => (b.onclick = () => {
-        const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo) EST.elegido(p); resolver();
+        const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo && p.id !== eq.megaBase) EST.elegido(p); resolver();
       }));
       if (ESTADO.guia) {
         const rArq = (p) => ratingEn(p, eq.casillas[iArq], pie(p));
@@ -113,7 +117,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
     if (!eq.pend) EST.ofrecidos([eq.pend = nuevaOferta(POOL, eq, usados, rngDe)]);
     let oferta = eq.pend;
     guardar?.();
-    const listo = (solo = false) => { if (!solo) EST.elegido(oferta); delete eq.pend; delete eq.megaPrimero; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
+    const listo = (solo = false) => { if (!solo && oferta.id !== eq.megaBase) EST.elegido(oferta); delete eq.pend; delete eq.megaPrimero; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
     const render = () => {
       const titular = libres(eq).length > 0;
       const botones = titular
@@ -131,7 +135,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
       const mejorCasilla = () => libres(eq).reduce((m, i) => (m < 0 || ratingEn(oferta, eq.casillas[i], pie(oferta)) > ratingEn(oferta, eq.casillas[m], pie(oferta)) ? i : m), -1);
       const crono = cronometro(() => { const i = mejorCasilla(); if (i >= 0) colocar(eq, i, oferta); else aBanca(eq, oferta); listo(true); });
       pantalla(`${encabezado}${crono}<div class="draft"><div>${canchaHTML(eq, { oferta, clic: titular })}${bancaHTML(eq)}</div>
-        <div><h2>${esc(eq.nombre)} ${botonAyuda()}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones, bono: eq.canteranos ? BONO_CANTERA : 0 })}</div></div>`);
+        <div><h2>${esc(eq.nombre)} ${botonAyuda()}</h2><p class="sub">${instr}</p>${elegirForma}${fichaHTML(oferta, { botones, bono: eq.canteranos ? BONO_CANTERA : 0, mega: megaVer(oferta) })}</div></div>`);
       $$("[data-forma]").forEach((b) => (b.onclick = () => {
         oferta = eq.pend = evolucionarA(oferta, POR_ID.get(+b.dataset.forma)); guardar?.(); render();
       }));

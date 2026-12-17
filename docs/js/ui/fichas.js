@@ -1,8 +1,8 @@
 // Fichas de Pokémon, ficha flotante, siglas de puestos, insignias y motes.
-import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, TIPOS_ES } from "../base.js?v=202612171656";
-import * as COL from "../coleccion.js?v=202612171656";
-import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612171656";
-import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612171656";
+import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, TIPOS_ES } from "../base.js?v=202612171746";
+import * as COL from "../coleccion.js?v=202612171746";
+import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612171746";
+import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612171746";
 
 export const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -46,7 +46,20 @@ function evolucionesHTML(p, bono = 0) {
 
 // tinte: la ficha toma el color del tipo principal del Pokémon, para que se distinga del fondo
 // bono: en los modos con canteranos (Copas, LIVE), lo que suman en todo al evolucionar
-export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", tinte = false, bono = 0 } = {}) {
+// Cómo queda un Pokémon al megaevolucionar. Atributos de la Mega con lo que sube y sus dos mejores puestos.
+export function megaHTML(p, m, sub = "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más") {
+  const ats = ATRIBUTOS.map((k) => { const d = m.a[k] - p.a[k];
+    return `<span class="mg-at" title="${ATRIB_ES[k]}"><b>${k}</b> <i style="color:${colorAt(m.a[k])}">${m.a[k]}</i>${d > 0 ? `<em>+${d}</em>` : ""}</span>`; }).join("");
+  const mejores = Object.entries(m.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([r, v]) => {
+    const d = v - (p.aj?.[r] ?? v);
+    return `<span class="evo-aj">${r} ${v}${d > 0 ? `<em>+${d}</em>` : ""}</span>`;
+  }).join("");
+  return `<div class="mega-ficha"><div class="mega-cab">${img(m)}<div class="mega-txt"><b>💎 ${esc(m.n)}</b><small>${esc(sub)}</small>
+    <div class="tipos">${m.t.map(tipoHTML).join("")}</div></div><div class="evo-mejor">${mejores}</div></div><div class="mg-ats">${ats}</div></div>`;
+}
+
+// mega: la forma Mega de este Pokémon, si megaevoluciona en el partido (Copas)
+export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", tinte = false, bono = 0, mega = null } = {}) {
   const chips = [];
   if (p.shiny) chips.push(`<span class="chip shiny">✦ Shiny</span>`);
   if (p.leg) chips.push(`<span class="chip leg">Legendario</span>`);
@@ -73,6 +86,7 @@ export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq =
       <p class="nota">Rol natural <strong>${NOMBRE_ROL[p.r[0]]}</strong>${p.r[1] ? ` / ${NOMBRE_ROL[p.r[1]]}` : ""}</p>
       ${esFinal(p) ? "" : evolucionesHTML(p, bono)}
       <div class="attrs">${attrs}</div>
+      ${mega ? megaHTML(p, mega) : ""}
       ${p.hab ? `<p class="nota">Habilidad <strong>${esc(p.hab[0])}</strong> (${Object.entries(p.hab[1]).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ")})</p>` : ""}
       <p class="nota">Emblema <strong>${esc(p.em[0])}</strong> · ${TIPOS_ES[p.em[1]] || p.em[1]} · potencia ${p.em[2]}</p>
       ${rev ? `<p class="nota">${esc(`Sale desde la banca con +${rev.bono} a todo y va por el gol.`)}</p>` : ""}
@@ -134,12 +148,18 @@ function verInsignia(k) {
   m.onclick = (e) => { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); };
 }
 // Ponerle mote a un Pokémon con el que ya jugaste. Se abre desde la Pokédex, los shinies o la lista de motes.
+// Galardón de la especie (cuántas veces salió campeona contigo y dónde)
+function galardonCaja(c, id) {
+  const gal = COL.galardonDe(c, id); if (!gal) return "";
+  const donde = [...new Set((c.campeones || []).filter((e) => (e.x || []).includes(id) || (e.b || []).includes(id)).map((e) => e.t))].slice(0, 4);
+  return `<div class="gal-caja ${gal.clase}"><b>🏆 ${gal.nombre}</b><span>Campeón ${gal.n === 1 ? "1 vez" : `${gal.n} veces`}${donde.length ? `. ${donde.map(esc).join(", ")}` : ""}.</span></div>`;
+}
 export function verMote(id, alCerrar) {
   const p = POR_ID.get(id); if (!p) return;
   const c = COL.cargar(), sh = c.shinies.some((s) => s.id === id), mote = COL.moteDe(c, id);
   const m = document.createElement("div"); m.className = "modal-fondo";
   m.innerHTML = `<div class="caja-confirmar mote-caja">${img(sh ? { ...p, shiny: true } : p)}
-    <h3>${esc(mote || p.n)}</h3>${mote ? `<p class="sub">${esc(p.n)}</p>` : ""}
+    <h3>${esc(mote || p.n)}</h3>${mote ? `<p class="sub">${esc(p.n)}</p>` : ""}${galardonCaja(c, id)}
     <p class="sub">Ponle un mote. Se ve en tu colección y en tus partidos.</p>
     <input type="text" id="mote-txt" maxlength="${COL.LARGO_MOTE}" value="${esc(mote)}" placeholder="${esc(p.n)}" autocomplete="off">
     <p class="mote-error" id="mote-error" hidden>Ese mote no se puede. Prueba con otro.</p>

@@ -3,6 +3,12 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Estadísticas de la Mega
+  "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más": "Mega Evolves at 10' and 55'. Lasts longer the closer to the final, but tires more",
+  "Toca una Mega para ver cómo queda.": "Tap a Mega to see how it turns out.",
+  "Elegir para la próxima copa": "Pick for the next cup",
+  "⭐ Es la Mega de tu próxima copa": "⭐ It's the Mega for your next cup",
+  "Las estadísticas de tu Mega ya se ven antes del partido. En la tienda de Megapiedras (toca una para ver cómo queda antes de comprarla), en el draft y en la previa, donde sale megaevolucionada en la cancha.": "Your Mega's stats now show before the match. In the Mega Stone shop (tap one to see how it turns out before buying it), in the draft and in the preview, where it already appears Mega Evolved on the pitch.",
   // Objetos en la banca
   "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva.": "Items can now go to a bench player too. Great for the Eviolite. The item counts when the sub comes on, and the bench shows the item each player carries.",
   "Arrastra un objeto a un jugador (también de la banca), o tócalo y después toca al jugador. Si lo sueltas en la lista, se lo sacas.": "Drag an item onto a player (bench included), or tap it and then tap the player. Drop it on the list to take it off.",
@@ -63,6 +69,10 @@ export const TEXTOS = {
   "Cinco rondas y premios": "Five rounds and rewards",
   "Tus bebés evolucionan": "Your babies evolve",
   "conectado ahora": "online now",
+  "busca partido": "is looking for a match", "busca Ranked": "is looking for Ranked", "esperando": "waiting",
+  "Personas buscando partido ahora": "People looking for a match now",
+  "Entra a Rival al azar y juega contra quien espera": "Join Random rival and play whoever is waiting",
+  "Entra a Ranked y busca partido para jugar contra quien espera": "Open Ranked and search to play whoever is waiting",
   "conectados ahora": "online now",
   "¡Bienvenido a Poké FC!": "Welcome to Poké FC!",
   "Arma un equipo de Pokémon y juega tu primer partido. Te mostramos cómo, paso a paso.": "Build a Pokémon team and play your first match. We'll show you how, step by step.",
@@ -96,6 +106,7 @@ export const TEXTOS = {
   "Más juegos": "More games", "Juegos que nos gustan": "Games we like", "No son parte de Poké FC, pero si te gusta esto, te van a gustar.": "They're not part of Poké FC, but if you like this, you'll like them.",
   "Únete a la comunidad": "Join the community", "Pokédle": "Pokédle", "Pokémon del día": "Pokémon of the day", "Online": "Online", "Rival al azar o duelo con un amigo.": "Random opponent or duel a friend.", "Roguelike, Liga Bebé y Copa en vivo.": "Roguelike, Baby League and Live Cup.", "Partidas con puntaje y divisiones. Pronto.": "Scored matches and divisions. Soon.", "Rival al azar": "Random opponent", "Entra a la cola y juega contra cualquier persona conectada.": "Join the queue and play anyone online.", "Novedades": "What's new", "Probar": "Guess", "Escribe un Pokémon": "Type a Pokémon", "Copiar resultado": "Copy result", "Jugar Pokédle": "Play Pokédle",
   "Local": "Home", "Visita": "Away", "Rival": "Opponent",
+  "Cada Pokémon que sale campeón contigo gana su galardón, aunque no haya evolucionado.": "Every Pokémon that wins a title with you earns its award, even if it never evolved.", "Todavía no hay campeones. Gana una Copa, la Copa del día, la Liga Bebé o un Torneo LIVE y tu equipo queda aquí.": "No champions yet. Win a Cup, the Daily Cup, the Baby League or a LIVE Tournament and your team will show up here.", "Volver a mi colección": "Back to my collection",
   "Ver Pokédex": "View Pokédex", "Generación": "Generation", "Tienes": "You have", "Variocolor obtenido": "Shiny caught",
   "Poké FC · Fútbol Pokémon": "Poké FC · Pokémon Soccer",
   "Arma tu once Pokémon casilla por casilla y mira el partido relatado minuto a minuto.": "Build your Pokémon eleven spot by spot and watch the match called minute by minute.",
@@ -325,6 +336,7 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Campeón (\d+) (?:vez|veces)\.?(.*)$/, "Champion $1×.$2"],
   [/^Temporada (\d+)\. Arma un equipo de bebés y pelea el ascenso\.$/, "Season $1. Draft a team of babies and fight for promotion."],
   [/^(.+) División de (.+) · fecha (\d+) de (\d+)$/, "$1 División, $2 · matchday $3 of $4"],
   [/^Rivales más fuertes y \+(\d+) en todo$/, "Stronger rivals and +$1 in everything"],
@@ -405,6 +417,7 @@ export const PATRONES = [
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Salón de la fama": "Hall of fame", "Galardones": "Awards", "Equipos campeones": "Champion teams", "Galardón de Bronce": "Bronze award", "Galardón de Plata": "Silver award", "Galardón de Oro": "Gold award", "Galardón Leyenda": "Legend award",
   "Primera División": "First Division",
   "Segunda División": "Second Division",
   "Tercera División": "Third Division",
@@ -846,6 +859,10 @@ export const R = {
     al_rematar: ["{a} goes back to normal form, waiting for the next one."],
     banco_sano: ["The school breaks up! {a} is left all alone, out of gas."],
   },
+  MEGA_ON: ["{a} glows and Mega Evolves into {f}!", "The Mega Stone reacts! {a} is now {f}!"],
+  MEGA_ON_INSPIRADO: ["Big game and {a} gives it everything! Mega Evolves into {f}! Watch the stamina."],
+  MEGA_ON_APAGADO: ["Quiet game. {a} Mega Evolves into {f}, no rush. It won't last long this time."],
+  MEGA_OFF: ["{f} stops glowing. {a} is back to normal."],
   FORMA_ENTRA: {
     banco_sano: ["{a} calls its friends and forms {f}!"],
     desde_banca: ["And {a} comes on as {f}! Coming off the bench as a hero!"],

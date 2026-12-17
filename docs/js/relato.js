@@ -61,6 +61,10 @@ const R_ES = {
     al_rematar: ["{a} vuelve a su forma normal, a esperar la próxima."],
     banco_sano: ["¡El banco se dispersa! {a} queda solito, ya sin fuerzas."],
   },
+  MEGA_ON: ["¡{a} brilla entero y megaevoluciona en {f}!", "¡La Megapiedra reacciona! ¡{a} ahora es {f}!"],
+  MEGA_ON_INSPIRADO: ["¡Partido grande y {a} lo da todo! ¡Megaevoluciona en {f}! Ojo con el cansancio."],
+  MEGA_ON_APAGADO: ["Partido tranquilo. {a} megaevoluciona en {f}, sin apurarse. Esta vez durará poco."],
+  MEGA_OFF: ["{f} pierde el brillo. {a} vuelve a su forma normal."],
   FORMA_ENTRA: {
     banco_sano: ["¡{a} llama a sus compañeros y se arma en {f}!"],
     desde_banca: ["¡Y entra {a} en {f}! ¡Viene desde la banca convertido en héroe!"],

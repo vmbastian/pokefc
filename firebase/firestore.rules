@@ -77,8 +77,9 @@ service cloud.firestore {
 
     // Cola para jugar contra alguien al azar (también invitados sin cuenta). Cada uno maneja su entrada.
     // Otro jugador solo puede marcar la sala en una entrada que sigue esperando.
+    // Se lee sin sesión para mostrar en el inicio quién está buscando partido
     match /cola/{uid} {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow create, delete: if request.auth != null && request.auth.uid == uid;
       allow update: if request.auth != null && (request.auth.uid == uid
         || (resource.data.sala == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sala'])));
@@ -86,7 +87,7 @@ service cloud.firestore {
 
     // Cola de Ranked. Igual que la de rival al azar, pero solo con cuenta.
     match /colaRanked/{uid} {
-      allow read: if cuenta();
+      allow read: if true;
       allow create, delete: if cuenta() && request.auth.uid == uid;
       allow update: if cuenta() && (request.auth.uid == uid
         || (resource.data.sala == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sala'])));

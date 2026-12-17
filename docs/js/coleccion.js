@@ -1,5 +1,5 @@
 // Colección. Lo único que se acumula entre partidas; se guarda en este navegador y no da ventaja en la cancha.
-import { esGrosero } from "./filtro.js?v=202612171656";
+import { esGrosero } from "./filtro.js?v=202612171746";
 const CLAVE = "p11_coleccion";
 
 // Cada insignia es un guiño a un objeto de los juegos (el tercer valor es su sprite de PokéAPI)
@@ -78,6 +78,12 @@ export function fusionar(a, b) {
   // División de la Liga Bebé. Puede bajar, así que gana la temporada más reciente (no el máximo).
   if (a.liga || b.liga) c.liga = (b.liga?.t || 0) > (a.liga?.t || 0) ? b.liga : a.liga;
   c.motes = { ...(b.motes || {}), ...(a.motes || {}) };
+  // Galardones por especie (se queda el mayor) y equipos campeones (se juntan sin repetir)
+  c.titulos = { ...(b.titulos || {}) };
+  for (const [k, v] of Object.entries(a.titulos || {})) c.titulos[k] = Math.max(v, c.titulos[k] || 0);
+  const vistos = new Set();
+  c.campeones = [...(a.campeones || []), ...(b.campeones || [])].filter((x) => { const k = x.f + "|" + x.n + "|" + x.t; if (vistos.has(k)) return false; vistos.add(k); return true; })
+    .sort((x, y) => y.f - x.f).slice(0, MAX_CAMPEONES);
   return c;
 }
 
@@ -100,6 +106,23 @@ export function ponerMote(c, id, texto) {
   c.motes = { ...(c.motes || {}) };
   c.motes[id] = t;   // vacío borra (se guarda vacío para que la nube no lo devuelva al fusionar)
   return t;
+}
+
+// Salón de la fama. Cada especie que sale campeona suma un título a su galardón, haya jugado o no, haya evolucionado o no.
+// c.titulos = {id: n}. c.campeones guarda los últimos equipos campeones (s son las posiciones shiny en once + banca) (sin arreglos anidados, Firestore no los acepta).
+export const MAX_CAMPEONES = 40;
+export const GALARDONES = [[10, "leyenda", "Galardón Leyenda"], [5, "oro", "Galardón de Oro"], [3, "plata", "Galardón de Plata"], [1, "bronce", "Galardón de Bronce"]];
+export const galardonDe = (c, id) => { const n = (c.titulos || {})[id] || 0; const g = GALARDONES.find(([m]) => n >= m); return g ? { n, clase: g[1], nombre: g[2] } : null; };
+export function registrarCampeon(c, eq, torneo) {
+  if (!eq) return;
+  const tit = eq.casillas.map((x) => x.jug?.p).filter(Boolean), banca = (eq.banca || []).map((b) => b.p).filter(Boolean);
+  const todos = [...tit, ...banca];
+  c.titulos = { ...(c.titulos || {}) };
+  for (const id of new Set(todos.map((p) => p.id))) c.titulos[id] = (c.titulos[id] || 0) + 1;
+  const cap = eq.capitan != null ? tit.indexOf(eq.casillas[eq.capitan]?.jug?.p) : -1;   // posición del capitán en el once
+  c.campeones = [{ f: Date.now(), t: String(torneo).slice(0, 60), n: String(eq.nombre || "Mi equipo").slice(0, 40),
+    x: tit.map((p) => p.id), b: banca.map((p) => p.id), s: todos.map((p, i) => (p.shiny ? i : -1)).filter((i) => i >= 0), ...(cap >= 0 ? { c: cap } : {}) },
+  ...(c.campeones || [])].slice(0, MAX_CAMPEONES);
 }
 
 export function dar(c, k, nuevas) { if (!c.insignias[k]) { c.insignias[k] = hoy(); nuevas.push(k); } }

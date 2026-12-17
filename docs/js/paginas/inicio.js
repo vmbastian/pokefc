@@ -1,15 +1,15 @@
 // Inicio (el estadio con los modos).
-import * as GUARDADO from "../guardado.js?v=202612171656";
-import { Azar } from "../azar.js?v=202612171656";
-import * as COL from "../coleccion.js?v=202612171656";
-import * as NUBE from "../nube.js?v=202612171656";
-import * as MUS from "../musica.js?v=202612171656";
-import { ir, pantalla, rebobinar } from "../rutas.js?v=202612171656";
-import { DISCORD, TRADUCIDO_CON_IA } from "../ui/cabecera.js?v=202612171656";
-import { $, $$, BASE, CONFIG, confirmar, detenerTorneo, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, RONDAS } from "../ui/comun.js?v=202612171656";
-import { rachaDia } from "../ui/social.js?v=202612171656";
-import { claveNov } from "./novedades.js?v=202612171656";
-import { bannerPokemonDia } from "./pokemon.js?v=202612171656";
+import * as GUARDADO from "../guardado.js?v=202612171746";
+import { Azar } from "../azar.js?v=202612171746";
+import * as COL from "../coleccion.js?v=202612171746";
+import * as NUBE from "../nube.js?v=202612171746";
+import * as MUS from "../musica.js?v=202612171746";
+import { ir, pantalla, rebobinar } from "../rutas.js?v=202612171746";
+import { DISCORD, TRADUCIDO_CON_IA } from "../ui/cabecera.js?v=202612171746";
+import { $, $$, BASE, CONFIG, confirmar, detenerTorneo, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, RONDAS } from "../ui/comun.js?v=202612171746";
+import { rachaDia, soloEntrenador } from "../ui/social.js?v=202612171746";
+import { claveNov } from "./novedades.js?v=202612171746";
+import { bannerPokemonDia } from "./pokemon.js?v=202612171746";
 
 // ---------- Inicio ----------
 const BALON_SVG = `<svg viewBox="0 0 100 100" class="balon-esc" aria-hidden="true"><ellipse cx="50" cy="90" rx="40" ry="7" fill="#0b3d16" opacity=".55"/><circle cx="50" cy="46" r="44" fill="#fff"/><polygon points="89.1,61.7 78.1,74.6 69.8,84.8 72.4,82.2 83.4,69.3 91.7,59.1" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="46.5,3.9 30.2,7.2 27.6,9.8 41.3,9.2 57.6,5.9 60.2,3.2" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="91.4,33.4 88.9,45.9 89.1,61.7 91.7,59.1 93.1,41.6" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="6.9,50.4 8.6,58.6 17.3,74.0 24.3,81.3 22.5,73.1 13.8,57.7" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="57.6,5.9 71.5,15.0 82.7,18.0 75.7,10.7 60.2,3.2" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="36.2,72.5 22.5,73.1 24.3,81.3 39.8,88.8 53.5,88.1 51.7,80.0" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="51.7,80.0 53.5,88.1 69.8,84.8 78.1,74.6 66.9,71.6" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="23.5,30.0 16.6,22.7 8.3,32.9 6.9,50.4 13.8,57.7 22.1,47.5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="91.4,33.4 82.7,18.0 71.5,15.0 69.0,27.4 77.7,42.9 88.9,45.9" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="38.8,21.6 41.3,9.2 27.6,9.8 16.6,22.7 23.5,30.0" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="88.9,45.9 77.7,42.9 66.7,55.7 66.9,71.6 78.1,74.6 89.1,61.7" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="57.6,5.9 41.3,9.2 38.8,21.6 52.6,30.8 69.0,27.4 71.5,15.0" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="22.5,73.1 36.2,72.5 36.0,56.6 22.1,47.5 13.8,57.7" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="36.0,56.6 36.2,72.5 51.7,80.0 66.9,71.6 66.7,55.7 51.2,48.3" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="52.6,30.8 38.8,21.6 23.5,30.0 22.1,47.5 36.0,56.6 51.2,48.3" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><polygon points="66.7,55.7 77.7,42.9 69.0,27.4 52.6,30.8 51.2,48.3" fill="#111" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="46" r="44" fill="none" stroke="#111" stroke-width="2.2"/></svg>`;
@@ -59,6 +59,40 @@ export async function pintarConectados() {
   relojConectados = setTimeout(pintarConectados, 60e3);
 }
 
+// Quién busca partido ahora. Se destaca con una píldora en la cancha que lleva directo a la cola, y con un aviso en los
+// botones de Rival al azar y Ranked. Se revisa cada 20 s mientras el inicio sigue a la vista.
+let relojBuscando = null;
+export async function pintarBuscando() {
+  clearTimeout(relojBuscando);
+  const caja = document.getElementById("buscando");
+  if (!caja || !NUBE.nubeActiva()) return;
+  if (document.visibilityState === "visible" && NUBE.nubeLista()) {
+    const r = await NUBE.buscandoAhora().catch(() => null);
+    if (!document.body.contains(caja)) return;
+    if (r) {
+      const n = r.azar.length + r.ranked.length;
+      // La píldora muestra a quien lleva más rato esperando. Primero Rival al azar, que no pide cuenta.
+      const p = r.azar[0] || r.ranked[0], esRanked = !r.azar.length;
+      if (p) {
+        const foto = p.foto ? `<img src="${esc(soloEntrenador(p.foto))}" alt="" referrerpolicy="no-referrer">` : "<i></i>";
+        caja.innerHTML = `${foto}<span class="bp-txt"><b class="bp-nom">${esc(p.nombre)}</b>${n > 1 ? ` <span class="bp-mas">+${n - 1}</span>` : ""}
+          <span>${esRanked ? "busca Ranked" : "busca partido"}</span></span><span class="bp-ir">Jugar</span>`;
+        caja.dataset.ruta = esRanked ? "ranked" : "random";
+        caja.title = esRanked ? "Entra a Ranked y busca partido para jugar contra quien espera" : "Entra a Rival al azar y juega contra quien espera";
+      }
+      caja.hidden = !p;
+      const marcar = (sel, k) => $$(sel).forEach((b) => {
+        b.querySelector(".busca-chip")?.remove();
+        if (k) b.insertAdjacentHTML("beforeend", `<em class="busca-chip" title="Personas buscando partido ahora">${k} <span>esperando</span></em>`);
+      });
+      marcar('[data-m="azar"]', r.azar.length);
+      marcar('[data-m="ranked"]', r.ranked.length);
+      marcar('[data-m="g-amistoso"]', r.azar.length);
+    }
+  }
+  relojBuscando = setTimeout(pintarBuscando, 20e3);
+}
+
 const canchaMini = (eq) => `<div class="continuar-sp">${eq.casillas.filter((c) => c.jug).slice(-5).map((c) => img(c.jug.p)).join("")}</div>`;
 // La Copa del día destaca en el inicio mientras no se juegue. Se marca con un brillo dorado.
 function copaDiaBoton(html) {
@@ -95,6 +129,7 @@ export function inicio() {
         <div class="pk centro" style="left:50%">${arte(pika)}</div>
         <div style="position:absolute;left:calc(50% + 48px);bottom:0">${BALON_SVG}</div>
         <div class="en-linea" id="en-linea" hidden><i></i><b></b><span></span></div>
+        <button class="busca-partido" id="buscando" hidden></button>
       </div>
       <div class="vidrio"><div id="continuar"></div>
         <div class="sec">${modo("vivo", "Torneo LIVE", "De 3 a 8 jugadores")}
@@ -146,6 +181,9 @@ export function inicio() {
   });
   bannerPokemonDia();
   pintarConectados();
+  pintarBuscando();
+  const busca = document.getElementById("buscando");
+  if (busca) busca.onclick = () => ir(busca.dataset.ruta || "random", { nuevo: true });
   const tradNo = document.getElementById("trad-no");
   if (tradNo) tradNo.onclick = () => { CONFIG.avisoTrad = 1; guardarConfig(); tradNo.closest(".aviso-trad").remove(); };
   // Partida guardada: continuar o abandonar
