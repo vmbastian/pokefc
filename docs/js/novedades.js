@@ -11,7 +11,12 @@
 // La versión, la fecha y la hora (HH:MM:SS de Chile) las pone tools/novedades.py al publicar (9:00, 15:00 y 21:00 de Chile).
 export const NOVEDADES = [
   {
-    version: "", fecha: "", titulo: "Sin reproductor en el celular",
+    version: "", fecha: "", titulo: "",
+    cambios: [
+    ],
+  },
+  {
+    version: "1.5.8.2", fecha: "2026-12-17", hora: "13:56:41", titulo: "Sin reproductor en el celular",
     cambios: [
       ["general", "Al salir del navegador ya no queda el reproductor de Poké FC en las notificaciones del celular."],
     ],
