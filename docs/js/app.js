@@ -1,22 +1,22 @@
 // Arranque de Poké FC. Carga los datos, abre la ruta pedida y conecta la cuenta.
 // El resto vive en js/ui (piezas comunes), js/modos (cada modo de juego) y js/paginas (lo que no es partido).
-import { cargarIdioma, vigilar as vigilarIdioma } from "./i18n.js?v=202612171543";
-import { ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612171543";
-import * as COL from "./coleccion.js?v=202612171543";
-import * as NUBE from "./nube.js?v=202612171543";
-import { urlEntrenador } from "./equipos.js?v=202612171543";
-import { activarRetratos, cargarRetratos } from "./retratos.js?v=202612171543";
-import { inicio, pintarBuscando, pintarConectados } from "./paginas/inicio.js?v=202612171543";
-import { abrirRuta, ir, modulo, pantalla } from "./rutas.js?v=202612171543";
-import { cargarDatos, CONFIG, ESTADO, guardarConfig, PRIMERA_VEZ } from "./ui/comun.js?v=202612171543";
-import { bienvenida } from "./ui/guia.js?v=202612171543";
-import { menuEntrar, pedirNick, pintarAvatar } from "./ui/sesion.js?v=202612171543";
+import { cargarIdioma, vigilar as vigilarIdioma } from "./i18n.js?v=202612171746";
+import { ballAlAzar, cargando, favicon, logoHTML } from "./balls.js?v=202612171746";
+import * as COL from "./coleccion.js?v=202612171746";
+import * as NUBE from "./nube.js?v=202612171746";
+import { urlEntrenador } from "./equipos.js?v=202612171746";
+import { activarRetratos, cargarRetratos } from "./retratos.js?v=202612171746";
+import { inicio, pintarBuscando, pintarConectados } from "./paginas/inicio.js?v=202612171746";
+import { abrirRuta, ir, modulo, pantalla } from "./rutas.js?v=202612171746";
+import { cargarDatos, CONFIG, ESTADO, guardarConfig, PRIMERA_VEZ } from "./ui/comun.js?v=202612171746";
+import { bienvenida } from "./ui/guia.js?v=202612171746";
+import { menuEntrar, pedirNick, pintarAvatar } from "./ui/sesion.js?v=202612171746";
 // Estos módulos se activan solos al cargar (tema, barra de arriba, fichas flotantes, insignias y botones de compartir)
-import "./ui/tema.js?v=202612171543";
-import "./ui/cabecera.js?v=202612171543";
-import "./ui/fichas.js?v=202612171543";
-import "./ui/partido.js?v=202612171543";
-import "./ui/social.js?v=202612171543";
+import "./ui/tema.js?v=202612171746";
+import "./ui/cabecera.js?v=202612171746";
+import "./ui/fichas.js?v=202612171746";
+import "./ui/partido.js?v=202612171746";
+import "./ui/social.js?v=202612171746";
 
 (async () => {
   try { await cargarIdioma(CONFIG.idioma); vigilarIdioma(); } catch (e) { console.log("idioma", e); }
@@ -27,7 +27,7 @@ import "./ui/social.js?v=202612171543";
   const minimo = new Promise((r) => setTimeout(r, 1500));
   try {
     activarRetratos(CONFIG.retratos);
-    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612171656").then((r) => r.json()), cargarRetratos()]);
+    const [datos] = await Promise.all([fetch("data/pokemon.json?v=202612171746").then((r) => r.json()), cargarRetratos()]);
     await minimo; pantallaCarga.cerrar();
     cargarDatos(datos);
     // El inicio queda siempre como primer paso del historial, aunque se entre directo a /daycup

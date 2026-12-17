@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.9", fecha: "2026-12-17", hora: "14:46:15", titulo: "Salón de la fama y Megas por ratos",
+    cambios: [
       ["amistoso", "Cuando alguien está buscando partido online, el inicio lo muestra en la cancha con su nombre y un botón Jugar que te lleva directo a jugar contra esa persona. Los botones de Rival al azar y Ranked también dicen cuántos esperan."],
       ["general", "Estadísticas. La Mega que eliges antes de una copa ya no cuenta como pick en el draft. Inflaba el % elegido (Mewtwo salía con 2430%). Los días anteriores se muestran sin los Pokémon con Mega en esa tabla."],
       ["coleccion", "Salón de la fama en tu colección. Guarda tus equipos campeones (Copas, Copa del día, Liga Bebé y Torneo LIVE) con su once, banca y capitán."],
