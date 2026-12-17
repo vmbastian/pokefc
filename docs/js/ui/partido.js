@@ -34,15 +34,17 @@ const sinergiaEevee = (eq) => {
   return `<span class="chip eevee" title="${esc(ev.join(", "))}">${esc(txt)}</span>`;
 };
 
-export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null, fijo = false, cambios = false } = {}) {
+// vista: cómo sale tu equipo a la cancha (en las Copas, con su Mega). Solo cambia lo que se muestra.
+// extra puede ser una función, así se recalcula después de hacer cambios.
+export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar el partido", extra = "", onObjetos = null, fijo = false, cambios = false, vista = null } = {}) {
   capitanPorDefecto(A); capitanPorDefecto(B);
   MUS.tocar([MUS.pistaPueblo(B.ciudad || A.ciudad), "previa"]);
   return new Promise((res) => {
     // Tu equipo es el que no es un club de la CPU. Puede jugar de local (A) o de visita (B, en la Liga Bebé).
     const yo = fijo ? null : !A.ciudad ? A : !B.ciudad ? B : null;
-    const otraVez = () => res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios }));
-    const lado = (E, esA) => {
-      const mio = E === yo, v = valoracion(E);
+    const otraVez = () => res(prePartido(A, B, { titulo, boton, extra, onObjetos, fijo, cambios, vista }));
+    const lado = (E0, esA) => {
+      const mio = E0 === yo, E = mio && vista ? vista(E0) : E0, v = valoracion(E);
       const cap = E.casillas[E.capitan]?.jug;
       const botones = mio ? `<div class="fila pre-botones"><button class="btn sec" id="cap">${cap ? img(cap.p) : ""}<span>Capitán <b>${cap ? esc(nombreCorto(cap.p)) : "—"}</b> <small>+3 a todo</small></span></button>
         ${cambios && E.banca.length ? `<button class="btn sec" id="hacer-c">🔁 Cambios</button>` : ""}</div>` : "";
@@ -52,7 +54,7 @@ export function prePartido(A, B, { titulo = "Previa del partido", boton = "Jugar
         <p class="sub pre-sub">${sub}${E.lider ? ` · <span class="chip leg">Club de gimnasio · DT ${esc(E.lider.n)}, tipo ${TIPOS_ES[E.lider.t]}</span>` : ""} ${sinergiaEevee(E)}</p>
         ${canchaHTML(E, esA ? {} : { colorBase: "var(--b)" })}${bancaHTML(E)}${botones}</div>`;
     };
-    pantalla(`<h2>${titulo}</h2>${extra}
+    pantalla(`<h2>${titulo}</h2>${typeof extra === "function" ? extra() : extra}
       <div class="vs">${lado(A, true)}${lado(B, false)}</div>
       <div class="fila" style="margin-top:16px">${onObjetos ? `<button class="btn sec" id="obj">Ordenar objetos</button>` : ""}<button class="btn acento" id="ok">${boton}</button></div>`);
     coloresPartido(A, B);
@@ -453,6 +455,18 @@ function animador(res, A, B, lineas = res.lineas) {
   return linea;
 }
 
+// Megaevolución en vivo. Cambia el sprite en la mini cancha y en el panel, con un destello.
+function megaCambio({ on, pi, ci, p }, lado, animar = true) {
+  const els = [document.querySelector(`#mini .mj[data-l="${lado}"][data-i="${ci}"]`), document.querySelector(`.pj[data-i="${pi}"]`)];
+  for (const el of els) {
+    const im = el?.querySelector("img");
+    if (!im) continue;
+    im.outerHTML = img(p);
+    el.classList.toggle("mega-on", on);
+    if (animar) { el.classList.remove("mega-flash"); void el.offsetWidth; el.classList.add("mega-flash"); }
+  }
+}
+
 // Paneles laterales con las alineaciones y las notas cambiando en vivo (solo en pantallas anchas)
 // Media de cada Pokémon. Los titulares en su puesto y los de la banca en su puesto natural.
 const mediaPanel = (j) => (j.c ? ratingEn(j.capitan ? conCapitan(j.p, j.c) : j.p, j.c, j.perfil) : j.p.aj?.[j.p.r?.[0]] ?? "");
@@ -637,6 +651,8 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}${cara}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba
     if (l.s) panel(l.s, l);
+    if (l.mega) megaCambio(l.mega, l.lado, !ctl.saltar);
+    if (l.megaFin) megaCambio({ ...l.megaFin, on: false, ci: -1 }, l.lado, false);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok, l.pj);
     if (!ctl.saltar) animar(l);
     if (l.tipo === "ocasion" && ocasion) {

@@ -3,6 +3,12 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Estadísticas de la Mega
+  "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más": "Mega Evolves at 10' and 55'. Lasts longer the closer to the final, but tires more",
+  "Toca una Mega para ver cómo queda.": "Tap a Mega to see how it turns out.",
+  "Elegir para la próxima copa": "Pick for the next cup",
+  "⭐ Es la Mega de tu próxima copa": "⭐ It's the Mega for your next cup",
+  "Las estadísticas de tu Mega ya se ven antes del partido. En la tienda de Megapiedras (toca una para ver cómo queda antes de comprarla), en el draft y en la previa, donde sale megaevolucionada en la cancha.": "Your Mega's stats now show before the match. In the Mega Stone shop (tap one to see how it turns out before buying it), in the draft and in the preview, where it already appears Mega Evolved on the pitch.",
   // Objetos en la banca
   "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva.": "Items can now go to a bench player too. Great for the Eviolite. The item counts when the sub comes on, and the bench shows the item each player carries.",
   "Arrastra un objeto a un jugador (también de la banca), o tócalo y después toca al jugador. Si lo sueltas en la lista, se lo sacas.": "Drag an item onto a player (bench included), or tap it and then tap the player. Drop it on the list to take it off.",
@@ -846,6 +852,10 @@ export const R = {
     al_rematar: ["{a} goes back to normal form, waiting for the next one."],
     banco_sano: ["The school breaks up! {a} is left all alone, out of gas."],
   },
+  MEGA_ON: ["{a} glows and Mega Evolves into {f}!", "The Mega Stone reacts! {a} is now {f}!"],
+  MEGA_ON_INSPIRADO: ["Big game and {a} gives it everything! Mega Evolves into {f}! Watch the stamina."],
+  MEGA_ON_APAGADO: ["Quiet game. {a} Mega Evolves into {f}, no rush. It won't last long this time."],
+  MEGA_OFF: ["{f} stops glowing. {a} is back to normal."],
   FORMA_ENTRA: {
     banco_sano: ["{a} calls its friends and forms {f}!"],
     desde_banca: ["And {a} comes on as {f}! Coming off the bench as a hero!"],

@@ -46,7 +46,20 @@ function evolucionesHTML(p, bono = 0) {
 
 // tinte: la ficha toma el color del tipo principal del Pokémon, para que se distinga del fondo
 // bono: en los modos con canteranos (Copas, LIVE), lo que suman en todo al evolucionar
-export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", tinte = false, bono = 0 } = {}) {
+// Cómo queda un Pokémon al megaevolucionar. Atributos de la Mega con lo que sube y sus dos mejores puestos.
+export function megaHTML(p, m, sub = "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más") {
+  const ats = ATRIBUTOS.map((k) => { const d = m.a[k] - p.a[k];
+    return `<span class="mg-at" title="${ATRIB_ES[k]}"><b>${k}</b> <i style="color:${colorAt(m.a[k])}">${m.a[k]}</i>${d > 0 ? `<em>+${d}</em>` : ""}</span>`; }).join("");
+  const mejores = Object.entries(m.aj || {}).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([r, v]) => {
+    const d = v - (p.aj?.[r] ?? v);
+    return `<span class="evo-aj">${r} ${v}${d > 0 ? `<em>+${d}</em>` : ""}</span>`;
+  }).join("");
+  return `<div class="mega-ficha"><div class="mega-cab">${img(m)}<div class="mega-txt"><b>💎 ${esc(m.n)}</b><small>${esc(sub)}</small>
+    <div class="tipos">${m.t.map(tipoHTML).join("")}</div></div><div class="evo-mejor">${mejores}</div></div><div class="mg-ats">${ats}</div></div>`;
+}
+
+// mega: la forma Mega de este Pokémon, si megaevoluciona en el partido (Copas)
+export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq = "", tinte = false, bono = 0, mega = null } = {}) {
   const chips = [];
   if (p.shiny) chips.push(`<span class="chip shiny">✦ Shiny</span>`);
   if (p.leg) chips.push(`<span class="chip leg">Legendario</span>`);
@@ -73,6 +86,7 @@ export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq =
       <p class="nota">Rol natural <strong>${NOMBRE_ROL[p.r[0]]}</strong>${p.r[1] ? ` / ${NOMBRE_ROL[p.r[1]]}` : ""}</p>
       ${esFinal(p) ? "" : evolucionesHTML(p, bono)}
       <div class="attrs">${attrs}</div>
+      ${mega ? megaHTML(p, mega) : ""}
       ${p.hab ? `<p class="nota">Habilidad <strong>${esc(p.hab[0])}</strong> (${Object.entries(p.hab[1]).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ")})</p>` : ""}
       <p class="nota">Emblema <strong>${esc(p.em[0])}</strong> · ${TIPOS_ES[p.em[1]] || p.em[1]} · potencia ${p.em[2]}</p>
       ${rev ? `<p class="nota">${esc(`Sale desde la banca con +${rev.bono} a todo y va por el gol.`)}</p>` : ""}

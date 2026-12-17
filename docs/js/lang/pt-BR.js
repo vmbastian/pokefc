@@ -4,6 +4,12 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Estadísticas de la Mega
+  "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más": "Megaevolui aos 10' e aos 55'. Dura mais quanto mais perto da final, mas cansa mais",
+  "Toca una Mega para ver cómo queda.": "Toque numa Mega para ver como ela fica.",
+  "Elegir para la próxima copa": "Escolher para a próxima copa",
+  "⭐ Es la Mega de tu próxima copa": "⭐ É a Mega da sua próxima copa",
+  "Las estadísticas de tu Mega ya se ven antes del partido. En la tienda de Megapiedras (toca una para ver cómo queda antes de comprarla), en el draft y en la previa, donde sale megaevolucionada en la cancha.": "As estatísticas da sua Mega agora aparecem antes da partida. Na loja de Megapedras (toque numa para ver como fica antes de comprar), no draft e na prévia, onde ela já aparece megaevoluída no campo.",
   // Objetos en la banca
   "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva.": "Agora os itens também podem ir para alguém do banco. Serve sobretudo para o Mineral Evolutivo. O item conta quando o reserva entra em campo, e o banco mostra o ícone do item de cada um.",
   "Arrastra un objeto a un jugador (también de la banca), o tócalo y después toca al jugador. Si lo sueltas en la lista, se lo sacas.": "Arraste um item até um jogador (do banco também), ou toque nele e depois no jogador. Solte na lista para tirar.",
@@ -1032,6 +1038,10 @@ export const R = {
     al_rematar: ["{a} volta à forma normal, esperando a próxima."],
     banco_sano: ["O cardume se desfaz! {a} fica sozinho e sem gás."],
   },
+  MEGA_ON: ["{a} brilha e megaevolui em {f}!", "A Megapedra reage! {a} agora é {f}!"],
+  MEGA_ON_INSPIRADO: ["Jogo grande e {a} dá tudo! Megaevolui em {f}! Cuidado com o cansaço."],
+  MEGA_ON_APAGADO: ["Jogo tranquilo. {a} megaevolui em {f}, sem pressa. Desta vez vai durar pouco."],
+  MEGA_OFF: ["{f} perde o brilho. {a} volta ao normal."],
   FORMA_ENTRA: {
     banco_sano: ["{a} chama os amigos e forma {f}!"],
     desde_banca: ["E {a} entra como {f}! Saindo do banco como herói!"],
