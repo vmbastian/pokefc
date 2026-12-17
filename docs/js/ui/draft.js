@@ -93,10 +93,11 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
     const megaVer = (p) => (eq.megaBase != null && (p.base || p.id) === eq.megaBase ? megaDe(p) : null);
     const iArq = casillaArquero(eq);
     if (iArq >= 0 && !eq.casillas[iArq].jug && !eq.megaPrimero) {
-      const nuevos = !eq.pendArq;
+      // La Mega elegida antes de la copa (Copas) no cuenta como oferta ni como pick, porque no salió al azar
+      const nuevos = !eq.pendArq || eq.arqSinContar;
       const cands = eq.pendArq || ofertasArquero(POOL, eq, usados, rngDe);
-      eq.pendArq = cands; guardar?.();
-      if (nuevos) EST.ofrecidos(cands);
+      if (nuevos) EST.ofrecidos(cands.filter((p) => p.id !== eq.megaBase));
+      delete eq.arqSinContar; eq.pendArq = cands; guardar?.();
       let solo = false;
       const crono = cronometro(() => { solo = true; $$("[data-k]")[0]?.click(); });
       pantalla(`${encabezado}${crono}<h2>Elige tu arquero</h2><p class="sub">Tres candidatos. El número es lo que rinde en el arco.</p>
@@ -104,7 +105,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
           rinde: ratingEn(p, eq.casillas[iArq], pie(p)), rindeEtq: "POR", bono: eq.canteranos ? BONO_CANTERA : 0, mega: megaVer(p),
           botones: `<button class="btn acento" data-k="${k}">Al arco</button>` })).join("")}</div>`);
       $$("[data-k]").forEach((b) => (b.onclick = () => {
-        const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo) EST.elegido(p); resolver();
+        const p = cands[+b.dataset.k]; delete eq.pendArq; colocar(eq, iArq, p); usados.add(p.id); if (!solo && p.id !== eq.megaBase) EST.elegido(p); resolver();
       }));
       if (ESTADO.guia) {
         const rArq = (p) => ratingEn(p, eq.casillas[iArq], pie(p));
@@ -116,7 +117,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
     if (!eq.pend) EST.ofrecidos([eq.pend = nuevaOferta(POOL, eq, usados, rngDe)]);
     let oferta = eq.pend;
     guardar?.();
-    const listo = (solo = false) => { if (!solo) EST.elegido(oferta); delete eq.pend; delete eq.megaPrimero; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
+    const listo = (solo = false) => { if (!solo && oferta.id !== eq.megaBase) EST.elegido(oferta); delete eq.pend; delete eq.megaPrimero; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
     const render = () => {
       const titular = libres(eq).length > 0;
       const botones = titular

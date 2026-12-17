@@ -313,7 +313,7 @@ export async function copa(delDia = false, rean = null) {
       if (!p || usados.has(p.id)) return;
       const iArq = casillaArquero(eq);
       if (p.r?.[0] === "POR" && iArq >= 0 && !eq.casillas[iArq].jug)
-        eq.pendArq = [p, ...ofertasArquero(POOL, eq, usados, rngDe).filter((x) => x.id !== p.id)].slice(0, 3);
+        eq.pendArq = [p, ...ofertasArquero(POOL, eq, usados, rngDe).filter((x) => x.id !== p.id)].slice(0, 3), eq.arqSinContar = true;
       else { eq.pend = p; eq.megaPrimero = true; }
     });
     inventario = delDia ? [] : await empezarConMejoras(eq, rng);

@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Estadísticas. La Mega que eliges antes de una copa ya no cuenta como pick en el draft. Inflaba el % elegido (Mewtwo salía con 2430%). Los días anteriores se muestran sin los Pokémon con Mega en esa tabla."],
       ["coleccion", "Salón de la fama en tu colección. Guarda tus equipos campeones (Copas, Copa del día, Liga Bebé y Torneo LIVE) con su once, banca y capitán."],
       ["coleccion", "Cada Pokémon tiene su galardón. Suma un título cada vez que sale campeón contigo, aunque no evolucione. Bronce, Plata (3), Oro (5) y Leyenda (10). Se ve en la Pokédex y al tocarlo."],
       ["copas", "La Mega ya no dura todo el partido. Megaevoluciona al 10' y al 55', con destello en la cancha, Dura según la ronda, 20 minutos en la primera y 40 en la final. En los partidos grandes se cansa más mientras está Mega."],
