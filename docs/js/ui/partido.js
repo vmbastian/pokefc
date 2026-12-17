@@ -1,22 +1,22 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612171537";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612171537";
-import * as COL from "../coleccion.js?v=202612171537";
-import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612171537";
-import { filtrar } from "../partido.js?v=202612171537";
-import * as MUS from "../musica.js?v=202612171537";
-import { procedencia } from "../equipos.js?v=202612171537";
-import { emocionNota, retrato } from "../retratos.js?v=202612171537";
-import { inicio } from "../paginas/inicio.js?v=202612171537";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612171537";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612171537";
-import { ir, pantalla } from "../rutas.js?v=202612171537";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612171537";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612171537";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612171537";
-import { guia } from "./guia.js?v=202612171537";
-import { nomJ } from "./sesion.js?v=202612171537";
-import { soloEntrenador } from "./social.js?v=202612171537";
+import { cargando } from "../balls.js?v=202612171555";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612171555";
+import * as COL from "../coleccion.js?v=202612171555";
+import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612171555";
+import { filtrar } from "../partido.js?v=202612171555";
+import * as MUS from "../musica.js?v=202612171555";
+import { procedencia } from "../equipos.js?v=202612171555";
+import { emocionNota, retrato } from "../retratos.js?v=202612171555";
+import { inicio } from "../paginas/inicio.js?v=202612171555";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612171555";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612171555";
+import { ir, pantalla } from "../rutas.js?v=202612171555";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612171555";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612171555";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612171555";
+import { guia } from "./guia.js?v=202612171555";
+import { nomJ } from "./sesion.js?v=202612171555";
+import { soloEntrenador } from "./social.js?v=202612171555";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -453,6 +453,18 @@ function animador(res, A, B, lineas = res.lineas) {
   return linea;
 }
 
+// Megaevolución en vivo. Cambia el sprite en la mini cancha y en el panel, con un destello.
+function megaCambio({ on, pi, ci, p }, lado, animar = true) {
+  const els = [document.querySelector(`#mini .mj[data-l="${lado}"][data-i="${ci}"]`), document.querySelector(`.pj[data-i="${pi}"]`)];
+  for (const el of els) {
+    const im = el?.querySelector("img");
+    if (!im) continue;
+    im.outerHTML = img(p);
+    el.classList.toggle("mega-on", on);
+    if (animar) { el.classList.remove("mega-flash"); void el.offsetWidth; el.classList.add("mega-flash"); }
+  }
+}
+
 // Paneles laterales con las alineaciones y las notas cambiando en vivo (solo en pantallas anchas)
 // Media de cada Pokémon. Los titulares en su puesto y los de la banca en su puesto natural.
 const mediaPanel = (j) => (j.c ? ratingEn(j.capitan ? conCapitan(j.p, j.c) : j.p, j.c, j.perfil) : j.p.aj?.[j.p.r?.[0]] ?? "");
@@ -637,6 +649,8 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
     d.innerHTML = `${l.m !== null && l.tipo !== "marcador" ? `<span class="m">${l.m}'</span>` : ""}${cara}<span>${deco}${esc(conMotes(l.t))}${fichaC}</span>`;
     cont.prepend(d);   // en cascada: lo último siempre arriba
     if (l.s) panel(l.s, l);
+    if (l.mega) megaCambio(l.mega, l.lado, !ctl.saltar);
+    if (l.megaFin) megaCambio({ ...l.megaFin, on: false, ci: -1 }, l.lado, false);
     if (l.tipo === "penal" && l.ok !== undefined) penal(l.lado, l.ok, l.pj);
     if (!ctl.saltar) animar(l);
     if (l.tipo === "ocasion" && ocasion) {

@@ -846,6 +846,8 @@ export const R = {
     al_rematar: ["{a} goes back to normal form, waiting for the next one."],
     banco_sano: ["The school breaks up! {a} is left all alone, out of gas."],
   },
+  MEGA_ON: ["{a} glows and Mega Evolves into {f}!", "The Mega Stone reacts! {a} is now {f}!"],
+  MEGA_OFF: ["{f} stops glowing. {a} is back to normal."],
   FORMA_ENTRA: {
     banco_sano: ["{a} calls its friends and forms {f}!"],
     desde_banca: ["And {a} comes on as {f}! Coming off the bench as a hero!"],

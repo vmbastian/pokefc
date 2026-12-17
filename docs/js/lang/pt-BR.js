@@ -1032,6 +1032,8 @@ export const R = {
     al_rematar: ["{a} volta à forma normal, esperando a próxima."],
     banco_sano: ["O cardume se desfaz! {a} fica sozinho e sem gás."],
   },
+  MEGA_ON: ["{a} brilha e megaevolui em {f}!", "A Megapedra reage! {a} agora é {f}!"],
+  MEGA_OFF: ["{f} perde o brilho. {a} volta ao normal."],
   FORMA_ENTRA: {
     banco_sano: ["{a} chama os amigos e forma {f}!"],
     desde_banca: ["E {a} entra como {f}! Saindo do banco como herói!"],

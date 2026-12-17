@@ -1,7 +1,8 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612171537";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612171537";
-import { R, formato } from "./relato.js?v=202612171537";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612171555";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612171555";
+import { R, formato } from "./relato.js?v=202612171555";
+import { megaDe } from "./megas.js?v=202612171555";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -32,13 +33,14 @@ class Jug {
     this.goles = 0; this.asist = 0; this.golesCriticos = 0; this.minEntrada = 0;
     this.atajadas = 0; this.recibidos = 0;   // solo para las estadísticas de balance (no tocan el azar)
     this.bono = 0;  // capitán y sinergia Eevee
+    this.mp = null; this.megaOn = false;   // forma Mega (si trae la marca mega) y si está megaevolucionado ahora
   }
   get n() { return nombreCorto(this.p); }
   get rol() { return this.c.rol; }
-  get tipos() { return this.forma && this.p.alt ? this.p.alt.t : this.p.t; }
+  get tipos() { return this.megaOn ? this.mp.t : this.forma && this.p.alt ? this.p.alt.t : this.p.t; }
   get nombreForma() { return this.p.alt ? this.p.alt.n : ""; }
   at(k) {
-    const base = this.forma && this.p.alt ? this.p.alt.a : this.p.a;
+    const base = this.megaOn ? this.mp.a : this.forma && this.p.alt ? this.p.alt.a : this.p.a;
     const v = (base[k] + bonoObj(this.obj, k, this.p, this.c?.rol) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
     return this.tocado ? v * 0.88 : v;
   }
@@ -57,8 +59,11 @@ class Jug {
 
 class Equipo {
   constructor(eq, lado) {
-    this.nombre = eq.nombre; this.lado = lado;
+    this.nombre = eq.nombre; this.lado = lado; this.casillas0 = eq.casillas;
     this.cancha = eq.casillas.map((c) => new Jug(c.jug.p, c, c.jug.perfil, true, c.jug.obj || null));
+    // Mega. El jugador trae la marca (c.jug.mega) y se transforma solo en los ratos de MEGA_RATOS. Una por equipo.
+    const iMega = eq.casillas.findIndex((c) => c.jug.mega && megaDe(c.jug.p));
+    if (iMega >= 0) this.cancha[iMega].mp = megaDe(eq.casillas[iMega].jug.p);
     this.banca = eq.banca.map((b) => new Jug(b.p, null, b.perfil, false, b.obj || null));
     this.salieron = []; this.cambios = 0; this.ventanas = 0; this.goles = 0; this.peorDiferencia = 0; this.penales = null;
     this.pref = eq.prefCambios || null;   // "cantera" o "experiencia": a quién prefiere el DT al hacer cambios
@@ -81,6 +86,9 @@ class Equipo {
     return prom(m) * 0.8 + prom(d) * 0.2;
   }
 }
+
+// Minutos en que el Pokémon con su Megapiedra está megaevolucionado. Del 10 al 40 y del 55 al 85.
+export const MEGA_RATOS = [[10, 40], [55, 85]];
 
 export class Partido {
   // ida = goles del partido de ida [A, B] cuando este es la vuelta. Se define por el global.
@@ -351,12 +359,25 @@ export class Partido {
       eq.salieron.push(sale); eq.cambios++; this.stats.cambios++;
       if (mot === "lesion") this.decir(et, R.LESION, { d: sale.n }, o);
       const plantilla = n === 1 ? R.CAMBIO : i === 0 ? R.CAMBIO_VARIOS[n === 2 ? 0 : 1] : R.CAMBIO_OTRO;
-      this.decir(et, plantilla, { eq: eq.nombre, sale: sale.n, entra: entra.n }, { ...o, extra: { sale: sale.p, entra: entra.p } });
+      // Si sale megaevolucionado, vuelve a su forma (en el panel también)
+      const megaFin = sale.megaOn ? { pi: this.plantel.findIndex(([, x]) => x === sale), p: sale.p } : null;
+      if (megaFin) sale.megaOn = false;
+      this.decir(et, plantilla, { eq: eq.nombre, sale: sale.n, entra: entra.n }, { ...o, extra: { sale: sale.p, entra: entra.p, ...(megaFin ? { megaFin } : {}) } });
       if (n === 1 || mot === "lesion") this.decir(et, R.MOTIVO[mot], { sale: sale.n }, o);   // en una ventana el motivo se cuenta solo si es lesión
       if (rev) this.decir(et, R.REVULSIVO, { a: entra.n }, o);
       if (entra.forma) this.decir(et, R.FORMA_ENTRA[entra.regla], { a: entra.n, f: entra.nombreForma }, o);
     });
     return n;
+  }
+
+  // Megaevoluciona al empezar cada rato de MEGA_RATOS y vuelve a su forma al terminar
+  revisarMega(m, et, eq, j) {
+    const on = MEGA_RATOS.some(([a, b]) => m >= a && m < b);
+    if (on === j.megaOn || !MEGA_RATOS.some(([a, b]) => m === a || m === b)) return;
+    j.megaOn = on;
+    const pi = this.plantel.findIndex(([, x]) => x === j);
+    this.decir(et, on ? R.MEGA_ON : R.MEGA_OFF, { a: j.n, f: nombreCorto(j.mp) },
+      { lado: eq.lado, tipo: "mega", extra: { mega: { on, pi, ci: eq.casillas0.indexOf(j.c), p: on ? j.mp : j.p } } });
   }
 
   objeto(m, plantilla, kw, opts = {}) { this.stats.objetos++; this.decir(m, plantilla, kw, opts); }
@@ -386,6 +407,7 @@ export class Partido {
       for (const eq of [this.A, this.B]) {
         for (const j of eq.cancha) {
           j.gastar();
+          if (j.mp) this.revisarMega(m, et, eq, j);
           if (j.regla === "bajo_50" && !j.forma && j.aguante < UMBRAL_FORMA_CANSANCIO) {
             j.forma = true; this.decir(et, R.FORMA_ON.bajo_50, { a: j.n, f: j.nombreForma }, { nivel: 1, lado: eq.lado });
           } else if (j.regla === "banco_sano" && j.forma && j.aguante < UMBRAL_BANCO) {
