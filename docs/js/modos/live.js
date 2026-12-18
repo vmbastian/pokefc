@@ -1,32 +1,32 @@
 // Torneo LIVE online con salas (/live, /live/CODIGO).
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612180008";
-import { cargandoHTML, esperaHTML } from "../balls.js?v=202612180008";
-import { derivar } from "../azar.js?v=202612180008";
-import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS, PESOS } from "../base.js?v=202612180008";
-import * as COL from "../coleccion.js?v=202612180008";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612181145";
+import { cargandoHTML, esperaHTML } from "../balls.js?v=202612181145";
+import { derivar } from "../azar.js?v=202612181145";
+import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS, PESOS } from "../base.js?v=202612181145";
+import * as COL from "../coleccion.js?v=202612181145";
 import {
   aBanca, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, ofrecer,
   parientes, pie, pokesDe, ratingEn, revisarEvoluciones, TAM_BANCA, valoracion
-} from "../draft.js?v=202612180008";
-import * as NUBE from "../nube.js?v=202612180008";
-import { AVATARES } from "../avatares.js?v=202612180008";
-import { urlEntrenador } from "../equipos.js?v=202612180008";
-import { inicio } from "../paginas/inicio.js?v=202612180008";
-import { fijarRuta, pantalla } from "../rutas.js?v=202612180008";
-import { copiaEq, crucesRonda, fotoLlave, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202612180008";
-import { bancaHTML, canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202612180008";
+} from "../draft.js?v=202612181145";
+import * as NUBE from "../nube.js?v=202612181145";
+import { AVATARES } from "../avatares.js?v=202612181145";
+import { urlEntrenador } from "../equipos.js?v=202612181145";
+import { inicio } from "../paginas/inicio.js?v=202612181145";
+import { fijarRuta, pantalla } from "../rutas.js?v=202612181145";
+import { copiaEq, crucesRonda, fotoLlave, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202612181145";
+import { bancaHTML, canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202612181145";
 import {
   $, $$, colorValido, CONFIG, confirmar, detenerTorneo, esc, ESTADO, guardarConfig, img, miEntrenador, POOL, POR_ID
-} from "../ui/comun.js?v=202612180008";
-import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612180008";
-import { llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202612180008";
-import { verPartido } from "../ui/partido.js?v=202612180008";
-import { aplicarRecompensa, ENTRENO_RZ, FICHAJE_RZ, GLOBAL_RZ, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202612180008";
-import { fotoJugador, menuEntrar, nomJ } from "../ui/sesion.js?v=202612180008";
-import { compartirTexto } from "../ui/social.js?v=202612180008";
-import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202612180008";
-import { duelo } from "./duelo.js?v=202612180008";
-import { copaVivo } from "./vivo.js?v=202612180008";
+} from "../ui/comun.js?v=202612181145";
+import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612181145";
+import { llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202612181145";
+import { verPartido } from "../ui/partido.js?v=202612181145";
+import { aplicarRecompensa, ENTRENO_RZ, FICHAJE_RZ, GLOBAL_RZ, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202612181145";
+import { fotoJugador, menuEntrar, nomJ } from "../ui/sesion.js?v=202612181145";
+import { compartirTexto } from "../ui/social.js?v=202612181145";
+import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202612181145";
+import { duelo } from "./duelo.js?v=202612181145";
+import { copaVivo } from "./vivo.js?v=202612181145";
 
 // ---------- Torneo LIVE ----------
 // Salas abiertas a la vista, crear una (pública o con clave), entrar con código, o jugar en un mismo dispositivo
