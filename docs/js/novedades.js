@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.11", fecha: "2026-12-18", hora: "14:45:36", titulo: "Copas en inglés y portugués",
+    cambios: [
       ["copas", "La pantalla de Copas, el Centro de entrenamiento y la tienda de Megapiedras ya están en inglés y portugués."],
     ],
   },
