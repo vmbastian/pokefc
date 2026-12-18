@@ -1,10 +1,10 @@
 // Mi cuenta (/account).
-import * as NUBE from "../nube.js?v=202612171746";
-import { urlEntrenador } from "../equipos.js?v=202612171746";
-import { pantalla } from "../rutas.js?v=202612171746";
-import { $, $$, CONFIG, esc, imgEntrenador } from "../ui/comun.js?v=202612171746";
-import { activarSelectorAvatar, menuEntrar, nickInvalido, pintarColores, selectorAvatarHTML } from "../ui/sesion.js?v=202612171746";
-import { inicio } from "./inicio.js?v=202612171746";
+import * as NUBE from "../nube.js?v=202612181145";
+import { urlEntrenador } from "../equipos.js?v=202612181145";
+import { pantalla } from "../rutas.js?v=202612181145";
+import { $, $$, CONFIG, esc, imgEntrenador } from "../ui/comun.js?v=202612181145";
+import { activarSelectorAvatar, menuEntrar, nickInvalido, pintarColores, selectorAvatarHTML } from "../ui/sesion.js?v=202612181145";
+import { inicio } from "./inicio.js?v=202612181145";
 
 export async function miCuenta() {
   const u = NUBE.usuario();

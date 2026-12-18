@@ -16,6 +16,13 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.10", fecha: "2026-12-18", hora: "08:45:34", titulo: "Megas más parejas",
+    cambios: [
+      ["copas", "La Mega elegida para la copa ya no se puede cambiar con el botón Cambiar del draft. Sale primero y queda en tu equipo."],
+      ["pokemon", "Megas más parejas. Todas rinden al menos 92 en su mejor puesto. Las de base floja suben más en su estilo, por ejemplo Mega Mawile pasa de 74 a 92 (TIR 99) y Mega Medicham de 80 a 92."],
+    ],
+  },
+  {
     version: "1.5.9", fecha: "2026-12-17", hora: "14:46:15", titulo: "Salón de la fama y Megas por ratos",
     cambios: [
       ["amistoso", "Cuando alguien está buscando partido online, el inicio lo muestra en la cancha con su nombre y un botón Jugar que te lleva directo a jugar contra esa persona. Los botones de Rival al azar y Ranked también dicen cuántos esperan."],

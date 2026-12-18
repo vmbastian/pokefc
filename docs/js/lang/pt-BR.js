@@ -4,6 +4,8 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "La Mega elegida para la copa ya no se puede cambiar con el botón Cambiar del draft. Sale primero y queda en tu equipo.": "A Mega escolhida para a copa não pode mais ser trocada com o botão Trocar do draft. Ela sai primeiro e fica no seu time.",
+  "Megas más parejas. Todas rinden al menos 92 en su mejor puesto. Las de base floja suben más en su estilo, por ejemplo Mega Mawile pasa de 74 a 92 (TIR 99) y Mega Medicham de 80 a 92.": "Megas mais equilibradas. Todas rendem pelo menos 92 na melhor posição. As de base fraca sobem mais no seu estilo, por exemplo Mega Mawile vai de 74 a 92 (CHU 99) e Mega Medicham de 80 a 92.",
   // Estadísticas de la Mega
   "Megaevoluciona al 10' y al 55'. Dura más mientras más cerca de la final, pero se cansa más": "Megaevolui aos 10' e aos 55'. Dura mais quanto mais perto da final, mas cansa mais",
   "Toca una Mega para ver cómo queda.": "Toque numa Mega para ver como ela fica.",
