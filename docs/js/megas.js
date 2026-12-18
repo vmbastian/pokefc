@@ -1,6 +1,6 @@
 // Megaevoluciones del modo Copas. Se compran como Megapiedras con Medallas de Copa.
 // Cada Mega sale de su Pokémon base y lo mejora según su estilo (no hay Megas en los demás modos).
-import { ajuste, PESOS } from "./base.js?v=202612171746";
+import { ajuste, PESOS } from "./base.js?v=202612180008";
 
 // [id del Pokémon base, id de la Mega en PokéAPI (para el sprite), nombre, tipos (null = los mismos), estilo, precio]
 // Desde la segunda sede, cada copa ganada por primera vez regala 2 Megapiedras.
@@ -36,12 +36,23 @@ const ESTILO = {
   vel: { RIT: 8, REG: 6, TIR: 4, PAS: 2 },
 };
 
+// Toda Mega rinde al menos PISO_MEGA en su mejor puesto. Las de base floja (Mawile, Medicham) suben más en su estilo,
+// así ninguna Megapiedra queda de adorno al lado de Mewtwo o Rayquaza.
+export const PISO_MEGA = 92;
+const megaA = (a, estilo, f) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, Math.min(99, v + 2 + Math.round((ESTILO[estilo][k] || 0) * f))]));
+const mejorRol = (a) => Math.max(...Object.keys(PESOS).map((r) => ajuste(a, r)));
+const CACHE = new Map();
+
 // La forma Mega de un Pokémon (o null si no tiene). Conserva pie, shiny y uid.
 export function megaDe(p) {
   const m = MEGA_DE.get(p.base || p.id);
   if (!m || p.mega) return null;
   const [base, id, n, tipos, estilo] = m;
-  const a = Object.fromEntries(Object.entries(p.a).map(([k, v]) => [k, Math.min(99, v + 2 + (ESTILO[estilo][k] || 0))]));
-  return { ...p, id, n, t: tipos || p.t, a, aj: Object.fromEntries(Object.keys(PESOS).map((r) => [r, ajuste(a, r)])),
+  let a = CACHE.get(p.id);
+  if (!a) {
+    for (let f = 1; f <= 8; f += 0.25) { a = megaA(p.a, estilo, f); if (mejorRol(a) >= PISO_MEGA) break; }
+    CACHE.set(p.id, a);
+  }
+  return { ...p, id, n, t: tipos || p.t, a: { ...a }, aj: Object.fromEntries(Object.keys(PESOS).map((r) => [r, ajuste(a, r)])),
     sp: [0, 1, 2], base, mega: true, evo: undefined, alt: undefined };
 }

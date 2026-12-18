@@ -1,20 +1,20 @@
 // Armar equipo, draft, objetos y evoluciones. Lo comparten todos los modos.
 import {
   ajuste, ATRIB_ES, ATRIBUTOS, autoAsignar, baseFormacion, bonoObj, DESC_VARIANTE, FORMACIONES, NOMBRE_ROL, OBJETOS, puedeEvolucionar, VARIANTES
-} from "../base.js?v=202612171746";
-import * as COL from "../coleccion.js?v=202612171746";
-import * as EST from "../estadisticas.js?v=202612171746";
+} from "../base.js?v=202612180008";
+import * as COL from "../coleccion.js?v=202612180008";
+import * as EST from "../estadisticas.js?v=202612180008";
 import {
   aBanca, BONO_CANTERA, casillaArquero, colocar, draftCompleto, evolucionarA, libres, nombreCorto, nuevaOferta, nuevoEquipo, ofertasArquero, pie, ratingEn,
   TAM_BANCA
-} from "../draft.js?v=202612171746";
-import { megaDe } from "../megas.js?v=202612171746";
-import * as MUS from "../musica.js?v=202612171746";
-import { pantalla } from "../rutas.js?v=202612171746";
-import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612171746";
-import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612171746";
-import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612171746";
-import { guia } from "./guia.js?v=202612171746";
+} from "../draft.js?v=202612180008";
+import { megaDe } from "../megas.js?v=202612180008";
+import * as MUS from "../musica.js?v=202612180008";
+import { pantalla } from "../rutas.js?v=202612180008";
+import { bancaHTML, canchaHTML, LINEAS_CANCHA } from "./cancha.js?v=202612180008";
+import { $, $$, COLORES_EQ, colorValido, CONFIG, esc, ESTADO, guardarConfig, img, POOL, POR_ID } from "./comun.js?v=202612180008";
+import { botonAyuda, colorAt, fichaHTML, iconoObjeto } from "./fichas.js?v=202612180008";
+import { guia } from "./guia.js?v=202612180008";
 
 // ---------- Armar equipo ----------
 // Encabezado de "arma tu equipo": la Copa del día lleva un calendario con la fecha
@@ -118,13 +118,16 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
     let oferta = eq.pend;
     guardar?.();
     const listo = (solo = false) => { if (!solo && oferta.id !== eq.megaBase) EST.elegido(oferta); delete eq.pend; delete eq.megaPrimero; usados.add(oferta.id); if (oferta.base) usados.add(oferta.base); resolver(); };
+    // La Mega elegida para la copa no se puede cambiar por otro Pokémon (ya la pagaste y la elegiste)
+    const fija = () => eq.megaPrimero && (oferta.base || oferta.id) === eq.megaBase;
     const render = () => {
       const titular = libres(eq).length > 0;
+      const cambiar = fija() ? "" : `<button class="btn sec" id="cambiar" ${eq.rerolls > 0 ? "" : "disabled"}>Cambiar (${eq.rerolls})</button>`;
       const botones = titular
         ? `${eq.banca.length < TAM_BANCA ? `<button class="btn sec" id="banca">A la banca (${eq.banca.length}/${TAM_BANCA})</button>` : ""}
-           <button class="btn sec" id="cambiar" ${eq.rerolls > 0 ? "" : "disabled"}>Cambiar (${eq.rerolls})</button>`
+           ${cambiar}`
         : `<button class="btn acento" id="banca">Agregar a la banca</button>
-           <button class="btn sec" id="cambiar" ${eq.rerolls > 0 ? "" : "disabled"}>Cambiar (${eq.rerolls})</button>`;
+           ${cambiar}`;
       const instr = titular ? "Toca una casilla de la cancha para ponerlo ahí. El número de cada casilla es lo que rendiría en ese puesto."
         : `Ahora la banca. Suplente ${eq.banca.length + 1} de ${TAM_BANCA}.`;
       // Pokémon con formas (Rotom): se elige la forma antes de ponerlo
@@ -143,7 +146,7 @@ export function turnoDraft(eq, usados, rngDe, encabezado = "", guardar = null, l
       const bb = $("#banca");
       if (bb) bb.onclick = () => { aBanca(eq, oferta); listo(); };
       const bc = $("#cambiar");
-      if (bc) bc.onclick = () => { if (eq.rerolls > 0) { eq.rerolls--; oferta = eq.pend = nuevaOferta(POOL, eq, usados, rngDe); EST.ofrecidos([oferta]); guardar?.(); render(); } };
+      if (bc) bc.onclick = () => { if (eq.rerolls > 0 && !fija()) { eq.rerolls--; oferta = eq.pend = nuevaOferta(POOL, eq, usados, rngDe); EST.ofrecidos([oferta]); guardar?.(); render(); } };
       if (ESTADO.guia) {
         const puestos = eq.casillas.filter((c) => c.jug).length;
         const mejor = mejorCasilla();
