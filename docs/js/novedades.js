@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "La pantalla de Copas, el Centro de entrenamiento y la tienda de Megapiedras ya están en inglés y portugués."],
     ],
   },
   {
