@@ -3,6 +3,22 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "La pantalla de Copas, el Centro de entrenamiento y la tienda de Megapiedras ya están en inglés y portugués.": "The Cups screen, the Training Center and the Mega Stone shop are now in English and Portuguese.",
+  // Copas (sedes, Centro de entrenamiento y Megapiedras)
+  "Elige a qué copa ir. Al ser campeón se abre la siguiente.": "Choose which cup to play. Win it to unlock the next one.",
+  "Centro de entrenamiento": "Training Center",
+  "Cada copa te da Medallas de Copa. Gástalas en mejoras que duran para siempre.": "Every cup gives you Cup Medals. Spend them on upgrades that last forever.",
+  "Ojo de ojeador": "Scout's Eye", "Pretemporada": "Preseason", "Mochila": "Backpack", "Más recompensas": "More rewards",
+  "Partes la copa con un objeto común.": "You start the cup with a common item.",
+  "Partes la copa con un objeto raro.": "You start the cup with a rare item.",
+  "Después de cada victoria eliges entre 4 recompensas, no 3.": "After each win you pick from 4 rewards, not 3.",
+  "Partes cada copa con este objeto. Sube lo que más le sirve en su puesto a quien todavía puede evolucionar.": "You start every cup with this item. It boosts what matters most in their position for anyone who can still evolve.",
+  "Completa": "Maxed", "Gana la copa anterior para abrirla": "Win the previous cup to unlock it",
+  "Chile": "Chile", "Argentina y Uruguay": "Argentina and Uruguay", "Brasil": "Brazil", "Perú, Bolivia y Ecuador": "Peru, Bolivia and Ecuador", "La gran final del sur": "The great final of the south",
+  "España y Portugal": "Spain and Portugal", "Inglaterra": "England", "Alemania, Suiza y Austria": "Germany, Switzerland and Austria", "Italia y Grecia": "Italy and Greece", "La copa más grande": "The biggest cup of all",
+  "💎 Megapiedras": "💎 Mega Stones", "Mega de esta copa": "Mega for this cup", "⭐ Elegida": "⭐ Chosen", "medalla": "medal", "medallas": "medals",
+  "Elige la Mega de tu próxima copa. Ese Pokémon te sale primero en el draft y megaevoluciona un rato en cada tiempo del partido. Desde la segunda sede, cada copa que ganas por primera vez te regala 2 piedras.": "Choose the Mega for your next cup. That Pokémon comes first in the draft and Mega Evolves for a while in each half of the match. From the second venue on, every cup you win for the first time gives you 2 stones.",
+  "💎 Te regalaron una Megapiedra.": "💎 You got a Mega Stone as a gift.",
   "La Mega elegida para la copa ya no se puede cambiar con el botón Cambiar del draft. Sale primero y queda en tu equipo.": "The Mega chosen for the cup can no longer be swapped with the draft's Change button. It comes first and stays on your team.",
   "Megas más parejas. Todas rinden al menos 92 en su mejor puesto. Las de base floja suben más en su estilo, por ejemplo Mega Mawile pasa de 74 a 92 (TIR 99) y Mega Medicham de 80 a 92.": "More even Megas. All of them rate at least 92 in their best position. Those with a weak base get a bigger boost in their style, for example Mega Mawile goes from 74 to 92 (SHO 99) and Mega Medicham from 80 to 92.",
   // Estadísticas de la Mega
@@ -338,6 +354,16 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Rivales normales\. Medallas ×(.+)\.$/, "Normal rivals. Medals ×$1."],
+  [/^Rivales con \+(\d+) en todo y más objetos\. Medallas ×(.+)\.$/, "Rivals with +$1 in everything and more items. Medals ×$2."],
+  [/^\+(\d+) Cambiar en el draft\.$/, (m, k) => `+${k} ${k === "1" ? "reroll" : "rerolls"} in the draft.`],
+  [/^\+(\d+) a todos los atributos del plantel al terminar el draft\.$/, "+$1 to every stat of the squad when the draft ends."],
+  [/^Ir a la (.+)$/, "Go to the $1"],
+  [/^Comprar por (\d+) 🏅$/, "Buy for $1 🏅"],
+  [/^Te faltan (\d+) medallas?$/, (m, n) => `You need ${n} more ${n === "1" ? "medal" : "medals"}`],
+  [/^Sale de ([^.]+)$/, "Evolves from $1"],
+  [/^💎 Te regalaron (\d+) Megapiedras\.$/, "💎 You got $1 Mega Stones as a gift."],
+  [/^🏅 (?:Ganaste (\d+) Medallas? de Copa\.)?(?: ?¡Se abrió la (.+)!)? Gástalas en el Centro de entrenamiento antes de la próxima copa\.$/, (m, n, c) => `🏅 ${n ? `You earned ${n} Cup ${n === "1" ? "Medal" : "Medals"}.` : ""}${c ? ` ${c} unlocked!` : ""} Spend them at the Training Center before your next cup.`],
   [/^Campeón (\d+) (?:vez|veces)\.?(.*)$/, "Champion $1×.$2"],
   [/^Temporada (\d+)\. Arma un equipo de bebés y pelea el ascenso\.$/, "Season $1. Draft a team of babies and fight for promotion."],
   [/^(.+) División de (.+) · fecha (\d+) de (\d+)$/, "$1 División, $2 · matchday $3 of $4"],
@@ -419,6 +445,9 @@ export const PATRONES = [
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Copa del Pacífico": "Pacific Cup", "Copa del Río de la Plata": "River Plate Cup", "Copa Amazonia": "Amazon Cup", "Copa de los Andes": "Andes Cup", "Copa Continental del Sur": "Southern Continental Cup",
+  "Copa Ibérica": "Iberian Cup", "Copa del Canal": "Channel Cup", "Plato Alpino": "Alpine Plate", "Copa del Mediterráneo": "Mediterranean Cup", "Gran Copa de Campeones": "Grand Champions Cup",
+  "Sudamérica": "South America", "Europa": "Europe",
   "Salón de la fama": "Hall of fame", "Galardones": "Awards", "Equipos campeones": "Champion teams", "Galardón de Bronce": "Bronze award", "Galardón de Plata": "Silver award", "Galardón de Oro": "Gold award", "Galardón Leyenda": "Legend award",
   "Primera División": "First Division",
   "Segunda División": "Second Division",

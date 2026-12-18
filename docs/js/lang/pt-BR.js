@@ -4,6 +4,22 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "La pantalla de Copas, el Centro de entrenamiento y la tienda de Megapiedras ya están en inglés y portugués.": "A tela de Copas, o Centro de treinamento e a loja de Megapedras agora estão em inglês e português.",
+  // Copas (sedes, Centro de entrenamiento e Megapedras)
+  "Elige a qué copa ir. Al ser campeón se abre la siguiente.": "Escolha qual copa jogar. Sendo campeão, a próxima é liberada.",
+  "Centro de entrenamiento": "Centro de treinamento",
+  "Cada copa te da Medallas de Copa. Gástalas en mejoras que duran para siempre.": "Cada copa dá Medalhas de Copa. Use em melhorias que duram para sempre.",
+  "Ojo de ojeador": "Olho de olheiro", "Pretemporada": "Pré-temporada", "Mochila": "Mochila", "Más recompensas": "Mais recompensas",
+  "Partes la copa con un objeto común.": "Você começa a copa com um item comum.",
+  "Partes la copa con un objeto raro.": "Você começa a copa com um item raro.",
+  "Después de cada victoria eliges entre 4 recompensas, no 3.": "Depois de cada vitória você escolhe entre 4 recompensas, não 3.",
+  "Partes cada copa con este objeto. Sube lo que más le sirve en su puesto a quien todavía puede evolucionar.": "Você começa cada copa com este item. Melhora o que mais importa na posição de quem ainda pode evoluir.",
+  "Completa": "Completa", "Gana la copa anterior para abrirla": "Vença a copa anterior para liberar",
+  "Chile": "Chile", "Argentina y Uruguay": "Argentina e Uruguai", "Brasil": "Brasil", "Perú, Bolivia y Ecuador": "Peru, Bolívia e Equador", "La gran final del sur": "A grande final do sul",
+  "España y Portugal": "Espanha e Portugal", "Inglaterra": "Inglaterra", "Alemania, Suiza y Austria": "Alemanha, Suíça e Áustria", "Italia y Grecia": "Itália e Grécia", "La copa más grande": "A maior copa de todas",
+  "💎 Megapiedras": "💎 Megapedras", "Mega de esta copa": "Mega desta copa", "⭐ Elegida": "⭐ Escolhida", "medalla": "medalha", "medallas": "medalhas",
+  "Elige la Mega de tu próxima copa. Ese Pokémon te sale primero en el draft y megaevoluciona un rato en cada tiempo del partido. Desde la segunda sede, cada copa que ganas por primera vez te regala 2 piedras.": "Escolha a Mega da sua próxima copa. Esse Pokémon aparece primeiro no draft e megaevolui um tempo em cada etapa da partida. A partir da segunda sede, cada copa que você vence pela primeira vez dá 2 pedras de presente.",
+  "💎 Te regalaron una Megapiedra.": "💎 Você ganhou uma Megapedra de presente.",
   "La Mega elegida para la copa ya no se puede cambiar con el botón Cambiar del draft. Sale primero y queda en tu equipo.": "A Mega escolhida para a copa não pode mais ser trocada com o botão Trocar do draft. Ela sai primeiro e fica no seu time.",
   "Megas más parejas. Todas rinden al menos 92 en su mejor puesto. Las de base floja suben más en su estilo, por ejemplo Mega Mawile pasa de 74 a 92 (TIR 99) y Mega Medicham de 80 a 92.": "Megas mais equilibradas. Todas rendem pelo menos 92 na melhor posição. As de base fraca sobem mais no seu estilo, por exemplo Mega Mawile vai de 74 a 92 (CHU 99) e Mega Medicham de 80 a 92.",
   // Estadísticas de la Mega
@@ -525,6 +541,16 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^Rivales normales\. Medallas ×(.+)\.$/, "Rivais normais. Medalhas ×$1."],
+  [/^Rivales con \+(\d+) en todo y más objetos\. Medallas ×(.+)\.$/, "Rivais com +$1 em tudo e mais itens. Medalhas ×$2."],
+  [/^\+(\d+) Cambiar en el draft\.$/, (m, k) => `+${k} ${k === "1" ? "troca" : "trocas"} no draft.`],
+  [/^\+(\d+) a todos los atributos del plantel al terminar el draft\.$/, "+$1 em todos os atributos do elenco ao terminar o draft."],
+  [/^Ir a la (.+)$/, "Jogar a $1"],
+  [/^Comprar por (\d+) 🏅$/, "Comprar por $1 🏅"],
+  [/^Te faltan (\d+) medallas?$/, (m, n) => `Faltam ${n} ${n === "1" ? "medalha" : "medalhas"}`],
+  [/^Sale de ([^.]+)$/, "Vem de $1"],
+  [/^💎 Te regalaron (\d+) Megapiedras\.$/, "💎 Você ganhou $1 Megapedras de presente."],
+  [/^🏅 (?:Ganaste (\d+) Medallas? de Copa\.)?(?: ?¡Se abrió la (.+)!)? Gástalas en el Centro de entrenamiento antes de la próxima copa\.$/, (m, n, c) => `🏅 ${n ? `Você ganhou ${n} ${n === "1" ? "Medalha" : "Medalhas"} de Copa.` : ""}${c ? ` A ${c} foi liberada!` : ""} Use no Centro de treinamento antes da próxima copa.`],
   [/^Campeón (\d+) (?:vez|veces)\.?(.*)$/, "Campeão $1×.$2"],
   [/^Temporada (\d+)\. Arma un equipo de bebés y pelea el ascenso\.$/, "Temporada $1. Monte um time de bebês e brigue pelo acesso."],
   [/^(.+) División de (.+) · fecha (\d+) de (\d+)$/, "$1 División de $2 · rodada $3 de $4"],
@@ -604,6 +630,9 @@ export const PATRONES = [
 ];
 
 export const NOMBRES = {
+  "Copa del Pacífico": "Copa do Pacífico", "Copa del Río de la Plata": "Copa do Rio da Prata", "Copa Amazonia": "Copa Amazônia", "Copa de los Andes": "Copa dos Andes", "Copa Continental del Sur": "Copa Continental do Sul",
+  "Copa Ibérica": "Copa Ibérica", "Copa del Canal": "Copa do Canal", "Plato Alpino": "Taça Alpina", "Copa del Mediterráneo": "Copa do Mediterrâneo", "Gran Copa de Campeones": "Grande Copa dos Campeões",
+  "Sudamérica": "América do Sul",
   "Salón de la fama": "Hall da fama", "Galardones": "Galardões", "Equipos campeones": "Times campeões", "Galardón de Bronce": "Galardão de Bronze", "Galardón de Plata": "Galardão de Prata", "Galardón de Oro": "Galardão de Ouro", "Galardón Leyenda": "Galardão Lenda",
   "Primera División": "Primeira Divisão",
   "Segunda División": "Segunda Divisão",

@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.11", fecha: "2026-12-18", hora: "14:45:36", titulo: "Copas en inglés y portugués",
+    cambios: [
+      ["copas", "La pantalla de Copas, el Centro de entrenamiento y la tienda de Megapiedras ya están en inglés y portugués."],
+    ],
+  },
+  {
     version: "1.5.10", fecha: "2026-12-18", hora: "08:45:34", titulo: "Megas más parejas",
     cambios: [
       ["copas", "La Mega elegida para la copa ya no se puede cambiar con el botón Cambiar del draft. Sale primero y queda en tu equipo."],
