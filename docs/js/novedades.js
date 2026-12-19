@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.13", fecha: "2026-12-19", hora: "20:46:00", titulo: "Buzón de ideas y Shedinja",
+    cambios: [
       ["pokemon", "Shedinja tiene Superguarda. Su ficha es de 9 y juega de DC o MC, pero solo le entra lo súper eficaz. Nadie le quita la pelota ni le gana un mano a mano, salvo con Fuego, Volador, Roca, Fantasma o Siniestro, que lo dejan KO y sale lesionado. Sale muy poco en el draft, salvo que ya tengas a Ninjask, su hermano. Juntos arman el Huracán Fantasma."],
       ["general", "Al entrar con Google la ventana ahora dice pokefc.com en vez de una dirección con números."],
       ["general", "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día."],
