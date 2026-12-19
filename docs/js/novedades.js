@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Al entrar con Google la ventana ahora dice pokefc.com en vez de una dirección con números."],
       ["general", "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día."],
       ["copas", "La sinergia Eevee ahora parte con 2 eeveeluciones en cancha. Una sola ya no suma nada."],
     ],
