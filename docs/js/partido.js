@@ -1,8 +1,8 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, HERMANO_SUPERGUARDA, revulsivo, segundoAtaque, superguarda } from "./base.js?v=202612192346";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612192346";
-import { R, formato } from "./relato.js?v=202612192346";
-import { megaDe } from "./megas.js?v=202612192346";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, HERMANO_SUPERGUARDA, revulsivo, segundoAtaque, superguarda } from "./base.js?v=202612192353";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612192353";
+import { R, formato } from "./relato.js?v=202612192353";
+import { megaDe } from "./megas.js?v=202612192353";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -502,19 +502,21 @@ export class Partido {
     this.decir(null, R.PENALES_INICIO, {}, { tipo: "penal" });
     const pat = { A: [...this.A.cancha].filter((j) => j.rol !== "POR").sort((x, y) => y.at("TIR") - x.at("TIR")),
       B: [...this.B.cancha].filter((j) => j.rol !== "POR").sort((x, y) => y.at("TIR") - x.at("TIR")) };
-    const marc = { A: 0, B: 0 };
+    const marc = { A: 0, B: 0 }, tiros = { A: 0, B: 0 };
+    // En los 5 primeros se corta apenas uno ya no puede alcanzar al otro con lo que le queda.
+    const decidida = () => marc.A > marc.B + Math.max(0, 5 - tiros.B) || marc.B > marc.A + Math.max(0, 5 - tiros.A);
     let ronda = 0;
-    for (;;) {
+    tanda: for (;;) {
       for (const [eq, riv] of [[this.A, this.B], [this.B, this.A]]) {
+        if (ronda < 5 && decidida()) break tanda;
+        tiros[eq.lado]++;
         const j = pat[eq.lado][ronda % pat[eq.lado].length], g = riv.portero();
         const p = Math.max(.55, Math.min(.92, .76 + (j.at("TIR") - g.at("POR")) / 150));
         if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 1, pj: j.p, r: [j.p, "Joyous"] } }); }
         else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 0, pj: j.p, r: [j.p, "Crying"] } });
       }
       ronda++;
-      const rest = Math.max(0, 5 - ronda);
-      if (ronda >= 5 && marc.A !== marc.B) break;
-      if (ronda < 5 && (marc.A > marc.B + rest || marc.B > marc.A + rest)) break;
+      if (ronda < 5 ? decidida() : marc.A !== marc.B) break;
     }
     this.A.penales = marc.A; this.B.penales = marc.B;
     const gan = marc.A > marc.B ? this.A.nombre : this.B.nombre;

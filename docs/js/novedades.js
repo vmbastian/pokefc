@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Las tandas de penales se cortan apenas quedan decididas. Si el rival ya no puede alcanzarte, no patea los que le faltan."],
     ],
   },
   {

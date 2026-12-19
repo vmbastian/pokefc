@@ -1,9 +1,9 @@
 // Buzón de ideas. Al terminar un partido sale un botón abajo a la derecha para dejar una idea para mejorar Poké FC.
 // Se guarda en Firestore (ideas/{día}_{uid}_{n}) sin nombre ni cuenta. Una revisión diaria las junta y elige qué mejorar.
 // Hasta 3 por día. Se va solo al cambiar de pantalla (pantalla() en rutas.js lo quita).
-import { NOVEDADES } from "../novedades.js?v=202612192346";
-import { idioma } from "../i18n.js?v=202612192346";
-import { esc, ESTADO } from "./comun.js?v=202612192346";
+import { NOVEDADES } from "../novedades.js?v=202612192353";
+import { idioma } from "../i18n.js?v=202612192353";
+import { esc, ESTADO } from "./comun.js?v=202612192353";
 
 const MAX_DIA = 3, CLAVE = "pfc_ideas";
 const hoy = () => Math.floor(Date.now() / 86400000);
@@ -17,7 +17,7 @@ export const quitarBuzon = () => document.getElementById("buzon")?.remove();
 
 export async function mostrarBuzon() {
   if (cerradoHoy || enviadas() >= MAX_DIA || document.getElementById("buzon")) return;
-  const NUBE = await import("../nube.js?v=202612192346");
+  const NUBE = await import("../nube.js?v=202612192353");
   if (!NUBE.nubeLista()) return;
   const el = document.createElement("div");
   el.id = "buzon"; el.className = "buzon";
