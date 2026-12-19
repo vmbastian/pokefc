@@ -3,6 +3,16 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Buzón de ideas
+  "¿Una idea para mejorar?": "Got an idea to improve?",
+  "¿Qué mejorarías de Poké FC?": "What would you improve in Poké FC?",
+  "Un modo, un Pokémon, algo que molesta…": "A mode, a Pokémon, something that bugs you…",
+  "Las leemos todas una vez al día. No pongas datos personales.": "We read them all once a day. Don't include personal data.",
+  "Enviar": "Send",
+  "¡Gracias! 💚": "Thanks! 💚",
+  "Tu idea entra en la revisión de mañana.": "Your idea goes into tomorrow's review.",
+  "No se pudo enviar. Prueba de nuevo en un rato.": "Couldn't send it. Try again in a bit.",
+  "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día.": "Idea box. After a match, a button at the bottom right lets you leave an idea to improve Poké FC. They're all read once a day.",
   "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués.": "LIVE Tournament rooms (list, create, join with code and waiting room) are now in English and Portuguese.",
   // Torneo LIVE (salas, entrar y sala de espera)
   "Torneo LIVE": "LIVE Tournament",

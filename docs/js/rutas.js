@@ -1,11 +1,11 @@
 // Rutas y pantalla. Cada menú tiene su dirección y cada modo se baja recién al entrar.
-import * as GUARDADO from "./guardado.js?v=202612191745";
-import { inicio } from "./paginas/inicio.js?v=202612191745";
-import { novedades } from "./paginas/novedades.js?v=202612191745";
-import { juegos, pokemonDia } from "./paginas/pokemon.js?v=202612191745";
-import { app, confirmar, detenerTorneo, ESTADO, sePierde } from "./ui/comun.js?v=202612191745";
-import { quitarGuia } from "./ui/guia.js?v=202612191745";
-import { aplicarTema } from "./ui/tema.js?v=202612191745";
+import * as GUARDADO from "./guardado.js?v=202612192125";
+import { inicio } from "./paginas/inicio.js?v=202612192125";
+import { novedades } from "./paginas/novedades.js?v=202612192125";
+import { juegos, pokemonDia } from "./paginas/pokemon.js?v=202612192125";
+import { app, confirmar, detenerTorneo, ESTADO, sePierde } from "./ui/comun.js?v=202612192125";
+import { quitarGuia } from "./ui/guia.js?v=202612192125";
+import { aplicarTema } from "./ui/tema.js?v=202612192125";
 
 // Los modos y las páginas se bajan recién al entrar a su ruta, así el inicio abre más rápido.
 // Llevan la misma versión (?v=) que este archivo, para que nadie quede con uno viejo en caché.
@@ -83,6 +83,7 @@ window.addEventListener("popstate", async (e) => {
 // Ranked tiene su propia cara. Oscuro con dorado en todas sus pantallas, aunque el resto del sitio esté en claro.
 export function pantalla(html) {
   quitarGuia();
+  document.getElementById("buzon")?.remove();   // el buzón de ideas (ui/ideas.js) es solo para el final del partido
   document.body.classList.toggle("rk-tema", ESTADO.temaRanked);
   if (document.documentElement.classList.contains("rk-forzado") !== ESTADO.temaRanked) aplicarTema();
   app.style.removeProperty("--a"); app.style.removeProperty("--b"); app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }

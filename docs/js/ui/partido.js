@@ -1,22 +1,23 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612191745";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612191745";
-import * as COL from "../coleccion.js?v=202612191745";
-import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612191745";
-import { filtrar } from "../partido.js?v=202612191745";
-import * as MUS from "../musica.js?v=202612191745";
-import { procedencia } from "../equipos.js?v=202612191745";
-import { emocionNota, retrato } from "../retratos.js?v=202612191745";
-import { inicio } from "../paginas/inicio.js?v=202612191745";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612191745";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612191745";
-import { ir, pantalla } from "../rutas.js?v=202612191745";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612191745";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612191745";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612191745";
-import { guia } from "./guia.js?v=202612191745";
-import { nomJ } from "./sesion.js?v=202612191745";
-import { soloEntrenador } from "./social.js?v=202612191745";
+import { cargando } from "../balls.js?v=202612192125";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612192125";
+import * as COL from "../coleccion.js?v=202612192125";
+import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612192125";
+import { filtrar } from "../partido.js?v=202612192125";
+import * as MUS from "../musica.js?v=202612192125";
+import { procedencia } from "../equipos.js?v=202612192125";
+import { emocionNota, retrato } from "../retratos.js?v=202612192125";
+import { inicio } from "../paginas/inicio.js?v=202612192125";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612192125";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612192125";
+import { ir, pantalla } from "../rutas.js?v=202612192125";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612192125";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612192125";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612192125";
+import { guia } from "./guia.js?v=202612192125";
+import { mostrarBuzon } from "./ideas.js?v=202612192125";
+import { nomJ } from "./sesion.js?v=202612192125";
+import { soloEntrenador } from "./social.js?v=202612192125";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -690,6 +691,7 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
     const filaFin = $("#seguir").parentElement;
     $$("#fin .compartir").forEach((b) => filaFin.prepend(b));   // Compartir y Continuar en la misma fila
     $("#fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    mostrarBuzon().catch(() => {});
     $("#seguir").onclick = () => ok("seguir");
     if (botonMenu) $("#menu-fin").onclick = () => ok("menu");
   });

@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612191745";
+import { firebaseConfig } from "./firebase-config.js?v=202612192125";
 
 const V = "13.4.0";
 let fb = null;
@@ -470,6 +470,14 @@ export async function bajarEstadisticas(desde, hasta) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "estadisticas"), F.where(F.documentId(), ">=", `${desde}_0`), F.where(F.documentId(), "<=", `${hasta}_9`));
   return (await F.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// ----- Buzón de ideas (js/ui/ideas.js) -----
+// Sin nombre ni cuenta. Si no hay sesión se entra como invitado anónimo (las reglas piden una sesión para limitar a 3 por día).
+export async function enviarIdea(texto, { n, modo, idioma, version }) {
+  const u = sesion() || (await fb.A.signInAnonymously(fb.auth)).user;
+  const dia = Math.floor(Date.now() / 86400000);
+  await fb.F.setDoc(fb.F.doc(fb.db, "ideas", `${dia}_${u.uid}_${n}`), { texto, modo, idioma, version, dia, ts: fb.F.serverTimestamp() });
 }
 
 // ----- Conectados ahora (contador del inicio) -----

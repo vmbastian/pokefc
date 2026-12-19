@@ -4,6 +4,16 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  // Buzón de ideas
+  "¿Una idea para mejorar?": "Uma ideia para melhorar?",
+  "¿Qué mejorarías de Poké FC?": "O que você melhoraria no Poké FC?",
+  "Un modo, un Pokémon, algo que molesta…": "Um modo, um Pokémon, algo que incomoda…",
+  "Las leemos todas una vez al día. No pongas datos personales.": "Lemos todas uma vez por dia. Não coloque dados pessoais.",
+  "Enviar": "Enviar",
+  "¡Gracias! 💚": "Obrigado! 💚",
+  "Tu idea entra en la revisión de mañana.": "Sua ideia entra na revisão de amanhã.",
+  "No se pudo enviar. Prueba de nuevo en un rato.": "Não deu para enviar. Tente de novo daqui a pouco.",
+  "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día.": "Caixa de ideias. Ao terminar uma partida aparece embaixo à direita um botão para deixar uma ideia para melhorar o Poké FC. Todas são lidas uma vez por dia.",
   "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués.": "As salas do Torneio LIVE (lista, criar, entrar com código e sala de espera) agora estão em inglês e português.",
   // Torneo LIVE (salas, entrar y sala de espera)
   "Torneo LIVE": "Torneio LIVE",
