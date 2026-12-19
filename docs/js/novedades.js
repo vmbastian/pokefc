@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Al entrar con Google la ventana ahora dice pokefc.com en vez de una dirección con números."],
     ],
   },
   {

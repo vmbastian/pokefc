@@ -2,7 +2,8 @@
 // Estos valores no son secretos: identifican el proyecto. La seguridad la dan las reglas de Firestore.
 export const firebaseConfig = {
   apiKey: "AIzaSyCyk64LefL04t33cWAI2_HuVqhhyLmFxqA",
-  authDomain: "pokefc-37e0d.firebaseapp.com",
+  // pokefc.com/__/auth lo sirve el Worker worker/login.js (antes pokefc-37e0d.firebaseapp.com).
+  authDomain: "pokefc.com",
   projectId: "pokefc-37e0d",
   storageBucket: "pokefc-37e0d.firebasestorage.app",
   messagingSenderId: "531359237861",
