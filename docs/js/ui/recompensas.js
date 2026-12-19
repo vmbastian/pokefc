@@ -1,10 +1,10 @@
 // Recompensas entre rondas (entrenamiento, objetos, fichajes). Copa roguelike y Torneo LIVE.
-import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612192346";
-import { BONO_CANTERA, nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612192346";
-import { pantalla } from "../rutas.js?v=202612192346";
-import { $, $$, esc, img, POOL } from "./comun.js?v=202612192346";
-import { asignarObjetos } from "./draft.js?v=202612192346";
-import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612192346";
+import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612192356";
+import { BONO_CANTERA, nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612192356";
+import { pantalla } from "../rutas.js?v=202612192356";
+import { $, $$, esc, img, POOL } from "./comun.js?v=202612192356";
+import { asignarObjetos } from "./draft.js?v=202612192356";
+import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612192356";
 
 const ENTRENO = 3;
 
@@ -41,8 +41,8 @@ export const ENTRENO_RZ = { comun: ENTRENO, raro: ENTRENO + 2, epico: ENTRENO + 
 export const GLOBAL_RZ = { raro: 1, epico: 2 };
 export const FICHAJE_RZ = { comun: [1, "Te ofrecen un Pokémon para reemplazar a alguien."], raro: [4, "Un buen fichaje. Elige a quién reemplaza."], epico: [10, "¡Fichaje estrella! Elige a quién reemplaza."] };
 const textoRec = ([t, o, rz = "comun"]) => t === "objeto" ? [OBJETOS[o].n, OBJETOS[o].efecto]
-  : t === "entreno" ? ["Entrenamiento", `+${ENTRENO_RZ[rz]} en los dos atributos clave del puesto de un jugador.`]
-    : t === "global" ? ["Entrenamiento global", `+${GLOBAL_RZ[rz]} a todos los atributos de todo el plantel.`]
+  : t === "entreno" ? ["Entrenamiento", `+${ENTRENO_RZ[rz]} en 2 atributos clave de un jugador.`]
+    : t === "global" ? ["Entrenamiento global", `+${GLOBAL_RZ[rz]} a todo el plantel.`]
       : ["Agente libre", FICHAJE_RZ[rz][1]];
 export const tarjetaRec = (rec, i) => {
   const [t, o, rz = "comun"] = rec, [titulo, desc] = textoRec(rec), [nRz, color] = RAREZA[rz];
@@ -82,7 +82,7 @@ export async function aplicarRecompensa(rec, eq, inventario, usados, rng) {
   const rz = rec[2] || "comun";
   if (t === "objeto") { inventario.push(o); await asignarObjetos(eq, inventario, `Ganaste ${OBJETOS[o].n}. Reparte tus objetos`); }
   else if (t === "entreno") {
-    const [c, j] = await elegirJugador(eq, "Entrenamiento", { extra: `<p class="sub">El jugador que elijas suma +${ENTRENO_RZ[rz]} en los dos atributos clave de su puesto.</p>` });
+    const [c, j] = await elegirJugador(eq, "Entrenamiento", { extra: `<p class="sub">+${ENTRENO_RZ[rz]} en sus 2 atributos clave.</p>` });
     const claves = Object.entries(PESOS[c.rol]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k]) => k);
     j.p = mejorar(j.p, ENTRENO_RZ[rz], claves);
   } else if (t === "global") {

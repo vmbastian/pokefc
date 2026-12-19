@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Textos de bonos más cortos en fichas, objetos y recompensas. Ahora dicen solo lo que suman, como \"Capitán · +3 a todo\"."],
     ],
   },
   {

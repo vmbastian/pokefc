@@ -1,9 +1,9 @@
 // Créditos, términos y privacidad (/credits, /terms, /privacy).
-import { ARTISTAS, CLUB_INFO, ENTRENADORES } from "../equipos.js?v=202612192346";
-import { autorRetrato, retrato } from "../retratos.js?v=202612192346";
-import { ir, pantalla } from "../rutas.js?v=202612192346";
-import { $, esc, ESTADO, imgEntrenador, POR_ID } from "../ui/comun.js?v=202612192346";
-import { inicio } from "./inicio.js?v=202612192346";
+import { ARTISTAS, CLUB_INFO, ENTRENADORES } from "../equipos.js?v=202612192356";
+import { autorRetrato, retrato } from "../retratos.js?v=202612192356";
+import { ir, pantalla } from "../rutas.js?v=202612192356";
+import { $, esc, ESTADO, imgEntrenador, POR_ID } from "../ui/comun.js?v=202612192356";
+import { inicio } from "./inicio.js?v=202612192356";
 
 // ---------- Créditos ----------
 // Artistas de los retratos de Mundo Misterioso, con una cara de muestra y cuántos hizo

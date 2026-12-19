@@ -181,20 +181,20 @@ export const DESC_VARIANTE = {
 // Objetos
 export const OBJETOS = {
   restos: { n: "Restos", bono: {}, efecto: "Se cansa un 25% más lento.", ideal: ["MC", "MB", "LAT", "MCD"] },
-  cinta_eleccion: { n: "Cinta Elección", bono: { TIR: 5 }, efecto: "+5 tiro, pero siempre remata con su ataque emblema.", ideal: ["DC"] },
+  cinta_eleccion: { n: "Cinta Elección", bono: { TIR: 5 }, efecto: "+5 tiro. Remata siempre con su emblema.", ideal: ["DC"] },
   gafas_eleccion: { n: "Gafas Elección", bono: { PAS: 8 }, efecto: "+8 pase.", ideal: ["MCO", "MC"] },
   panuelo_eleccion: { n: "Pañuelo Elección", bono: { RIT: 8, REG: 3 }, efecto: "+8 ritmo y +3 regate.", ideal: ["EXT", "LAT"] },
-  vidasfera: { n: "Vidasfera", bono: { TIR: 4, REG: 3 }, efecto: "+4 tiro y +3 regate, pero se cansa un 30% más rápido.", ideal: ["DC", "EXT", "MCO"] },
-  chaleco_asalto: { n: "Chaleco Asalto", bono: { DEF: 8, PAS: -3 }, efecto: "+8 defensa, -3 pase.", ideal: ["DFC", "MCD"] },
-  banda_focus: { n: "Banda Focus", bono: {}, efecto: "La primera vez que recibe un crítico no queda tocado.", ideal: ["DFC", "POR"] },
-  lupa: { n: "Lupa", bono: {}, efecto: "Aumenta un 50% la probabilidad de crítico con su emblema.", ideal: ["DC", "EXT", "MCO"] },
-  polvo_brillo: { n: "Polvo Brillo", bono: {}, efecto: "Más evasión. Al defender a veces gana el duelo solo, y de arquero duplica las atajadas imposibles.", ideal: ["POR", "DFC"] },
-  casco_dentado: { n: "Casco Dentado", bono: {}, efecto: "Quien lo encare pierde aguante, gane o pierda el duelo.", ideal: ["DFC", "LAT", "MCD"] },
-  garra_rapida: { n: "Garra Rápida", bono: {}, efecto: "A veces gana el duelo antes de que el rival reaccione.", ideal: ["EXT", "DC", "MB"] },
-  cinturon_experto: { n: "Cinturón Experto", bono: {}, efecto: "Duplica su ventaja cuando su tipo es súper eficaz.", ideal: ["DC", "EXT", "MCO", "MC"] },
-  baya_zidra: { n: "Baya Zidra", bono: {}, efecto: "Una vez por partido, cuando el aguante baja del 35%, recupera un 30%.", ideal: ["MC", "MB", "LAT", "EXT"] },
+  vidasfera: { n: "Vidasfera", bono: { TIR: 4, REG: 3 }, efecto: "+4 tiro y +3 regate. Se cansa 30% más rápido.", ideal: ["DC", "EXT", "MCO"] },
+  chaleco_asalto: { n: "Chaleco Asalto", bono: { DEF: 8, PAS: -3 }, efecto: "+8 defensa y -3 pase.", ideal: ["DFC", "MCD"] },
+  banda_focus: { n: "Banda Focus", bono: {}, efecto: "Aguanta su primer crítico.", ideal: ["DFC", "POR"] },
+  lupa: { n: "Lupa", bono: {}, efecto: "+50% de crítico con su emblema.", ideal: ["DC", "EXT", "MCO"] },
+  polvo_brillo: { n: "Polvo Brillo", bono: {}, efecto: "Más evasión. De arquero, el doble de atajadas imposibles.", ideal: ["POR", "DFC"] },
+  casco_dentado: { n: "Casco Dentado", bono: {}, efecto: "Quien lo encara pierde aguante.", ideal: ["DFC", "LAT", "MCD"] },
+  garra_rapida: { n: "Garra Rápida", bono: {}, efecto: "A veces gana el duelo al tiro.", ideal: ["EXT", "DC", "MB"] },
+  cinturon_experto: { n: "Cinturón Experto", bono: {}, efecto: "Ventaja doble si es súper eficaz.", ideal: ["DC", "EXT", "MCO", "MC"] },
+  baya_zidra: { n: "Baya Zidra", bono: {}, efecto: "Bajo 35% de aguante recupera 30%. Una vez.", ideal: ["MC", "MB", "LAT", "EXT"] },
   cinta_fuerte: { n: "Cinta Fuerte", bono: { TIR: 3, FIS: 3, AER: 3 }, efecto: "+3 tiro, físico y juego aéreo.", ideal: ["DC", "DFC"] },
-  mineral_evolutivo: { n: "Mineral Evolutivo", bono: {}, efecto: "+8, +6 y +4 a los tres atributos que más pesan en su puesto, solo si el Pokémon todavía puede evolucionar.", ideal: ["POR", "DFC", "LAT", "MCD", "MC", "MCO", "MB", "EXT", "DC"], soloEvo: true },
+  mineral_evolutivo: { n: "Mineral Evolutivo", bono: {}, efecto: "+8, +6 y +4 en lo clave de su puesto. Solo si puede evolucionar.", ideal: ["POR", "DFC", "LAT", "MCD", "MC", "MCO", "MB", "EXT", "DC"], soloEvo: true },
 };
 export const GARRA_PROB = 0.10, POLVO_PROB = 0.06, CASCO_DANO = 0.035;
 // Mineral Evolutivo solo cuenta si el Pokémon todavía puede evolucionar.
