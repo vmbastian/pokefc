@@ -83,6 +83,7 @@ window.addEventListener("popstate", async (e) => {
 // Ranked tiene su propia cara. Oscuro con dorado en todas sus pantallas, aunque el resto del sitio esté en claro.
 export function pantalla(html) {
   quitarGuia();
+  document.getElementById("buzon")?.remove();   // el buzón de ideas (ui/ideas.js) es solo para el final del partido
   document.body.classList.toggle("rk-tema", ESTADO.temaRanked);
   if (document.documentElement.classList.contains("rk-forzado") !== ESTADO.temaRanked) aplicarTema();
   app.style.removeProperty("--a"); app.style.removeProperty("--b"); app.innerHTML = html; app.classList.remove("partido-ancho"); app.classList.toggle("ancho", html.includes('class="estadio"')); document.body.classList.toggle("en-inicio", html.includes('class="estadio"')); window.scrollTo({ top: 0 }); }

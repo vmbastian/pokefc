@@ -472,6 +472,14 @@ export async function bajarEstadisticas(desde, hasta) {
   return (await F.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
+// ----- Buzón de ideas (js/ui/ideas.js) -----
+// Sin nombre ni cuenta. Si no hay sesión se entra como invitado anónimo (las reglas piden una sesión para limitar a 3 por día).
+export async function enviarIdea(texto, { n, modo, idioma, version }) {
+  const u = sesion() || (await fb.A.signInAnonymously(fb.auth)).user;
+  const dia = Math.floor(Date.now() / 86400000);
+  await fb.F.setDoc(fb.F.doc(fb.db, "ideas", `${dia}_${u.uid}_${n}`), { texto, modo, idioma, version, dia, ts: fb.F.serverTimestamp() });
+}
+
 // ----- Conectados ahora (contador del inicio) -----
 // Cada navegador deja una marca en conectados/{id} que vence en 4 minutos y la renueva cada 2,5 mientras la pestaña
 // esté a la vista. Contar usa una consulta de conteo, que cuesta 1 lectura por cada 1000 marcas, y queda en caché 45 s.

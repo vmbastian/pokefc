@@ -17,6 +17,7 @@ import { botonAyuda, regFicha } from "./fichas.js?v=202612192118";
 import { guia } from "./guia.js?v=202612192118";
 import { nomJ } from "./sesion.js?v=202612192118";
 import { soloEntrenador } from "./social.js?v=202612192118";
+import { mostrarBuzon } from "./ideas.js?v=202612192125";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -690,6 +691,7 @@ export async function verPartido(res, A, B, { titulo = "", lado = "A", mio = lad
     const filaFin = $("#seguir").parentElement;
     $$("#fin .compartir").forEach((b) => filaFin.prepend(b));   // Compartir y Continuar en la misma fila
     $("#fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    mostrarBuzon().catch(() => {});
     $("#seguir").onclick = () => ok("seguir");
     if (botonMenu) $("#menu-fin").onclick = () => ok("menu");
   });
