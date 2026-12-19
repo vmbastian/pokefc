@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["live", "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués."],
     ],
   },
   {
