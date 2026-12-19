@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.12", fecha: "2026-12-19", hora: "14:45:42", titulo: "Torneo LIVE en inglés y portugués",
+    cambios: [
+      ["live", "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués."],
+    ],
+  },
+  {
     version: "1.5.11", fecha: "2026-12-18", hora: "14:45:36", titulo: "Copas en inglés y portugués",
     cambios: [
       ["copas", "La pantalla de Copas, el Centro de entrenamiento y la tienda de Megapiedras ya están en inglés y portugués."],
