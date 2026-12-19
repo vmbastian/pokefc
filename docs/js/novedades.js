@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["pokemon", "Shedinja tiene Superguarda. Su ficha es de 9, pero en un mano a mano solo le entra lo súper eficaz. Si le pegan con Fuego, Volador, Roca, Fantasma o Siniestro queda KO y sale lesionado. Sale muy poco en el draft, salvo que ya tengas a Ninjask, su hermano."],
     ],
   },
   {

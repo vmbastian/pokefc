@@ -14,6 +14,7 @@ PESOS = {rol: {k: float(v) for k, v in re.findall(r"(\w+): (\.?\d+)", cuerpo)}
 FIJOS = {
     160: ["DC"],          # Feraligatr, delantero y nunca central
     464: ["DFC", "MCD"],  # Rhyperior, siempre defensa
+    292: ["DFC"],         # Shedinja, Superguarda (defiende duelos)
 }
 datos = json.loads(RUTA.read_text(encoding="utf-8"))
 cambios = 0
