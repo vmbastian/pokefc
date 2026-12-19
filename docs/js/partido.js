@@ -1,5 +1,5 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612192118";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, HERMANO_SUPERGUARDA, revulsivo, segundoAtaque, superguarda } from "./base.js?v=202612192245";
 import { nombreCorto, ratingEn } from "./draft.js?v=202612192118";
 import { R, formato } from "./relato.js?v=202612192118";
 import { megaDe } from "./megas.js?v=202612192118";
@@ -15,6 +15,7 @@ const UMBRAL_FORMA_CANSANCIO = 0.6, UMBRAL_BANCO = 0.4;
 // Cambios del 55' al 85'. Después del 85' solo por lesión. En el entretiempo solo sale quien juega muy mal.
 // Como en el fútbol real los cambios van en ventanas. Cada equipo tiene 3 paradas (el entretiempo no cuenta)
 // y en una misma parada pueden salir varios. Si un equipo para el juego, el otro aprovecha más seguido.
+const BONO_HERMANOS = 8;   // remate del Huracán Fantasma (Shedinja y Ninjask juntos)
 const CAMBIOS_DESDE = 55, CAMBIOS_HASTA = 85, AGUANTE_CAMBIO = 0.55, NOTA_CAMBIO = 5.8, NOTA_ENTRETIEMPO = 5.4;
 const VENTANAS_MAX = 3, AGUANTE_JUNTO = 0.62, NOTA_JUNTO = 5.95;   // en una parada también salen los que vienen justos
 
@@ -195,6 +196,32 @@ export class Partido {
         vAt = a.at("REG"); vDe = d.at("DEF");
       }
     }
+    // Superguarda con la pelota. Si el ataque del que lo marca no es súper eficaz, no se la pueden quitar.
+    // Se saca la marca y descarga (con Ninjask en cancha, siempre a su hermano). Si es súper eficaz, queda KO.
+    let sgAt = false;
+    if (superguarda(a.p) && !a.ko) {
+      const tD = d.p.em[1];
+      if (efectividad(tD, a.tipos) >= 2) {
+        Object.assign(this._ev, { tipo, finaliza: a.p, finalizaXY: xy(a, true) });
+        this._fase = "recupera"; this.subir(1);
+        a.ko = true; a.tocado = true; a.nota -= .5; d.nota += .2;
+        this.decir(m, R.SUPERGUARDA_KO, { a: d.n, d: a.n, t: TIPOS_ES[tD] || tD }, { ...L, extra: { r: [a.p, "Pain"] } });
+        return;
+      }
+      sgAt = true; this.stats.superguarda = (this.stats.superguarda || 0) + 1;
+      this.decir(m, R.SUPERGUARDA_ATAQUE, { a: a.n, d: d.n }, L);
+      const h = at.cancha.find((j) => j.p.id === HERMANO_SUPERGUARDA);
+      const b = h || this.companeroUtil(at, a, g);
+      if (b) {
+        if (!h) this.decir(m, R.SUPERGUARDA_PASE, { a: a.n, b: b.n }, L);
+        c = a; a = b; tipo = "jugada"; bonusTiro = h ? 0 : -4;   // con 14 de PAS el pase le llega incómodo (a su hermano no)
+      }
+    }
+    // Los hermanos de muda. Si Shedinja y Ninjask arman la jugada juntos, sale el Huracán Fantasma.
+    if (c !== a && [c, a].some((j) => superguarda(j.p)) && [c, a].some((j) => j.p.id === HERMANO_SUPERGUARDA)) {
+      bonusTiro += BONO_HERMANOS; this.subir(1);
+      this.decir(m, R.HURACAN_FANTASMA, { a: a.n, c: c.n }, L);
+    }
     Object.assign(this._ev, { tipo, finaliza: a.p, finalizaXY: xy(a, true) });
     this._fase = "duelo";
 
@@ -214,7 +241,18 @@ export class Partido {
       this._fase = "recupera";
       this.objeto(m, R.OBJ_POLVO, { a: a.n, d: d.n }, L); d.nota += .15; return;
     }
-    if (a.tiene("garra_rapida") && rng.random() < GARRA_PROB) {
+    // Superguarda. Lo que no es súper eficaz no le hace nada. Lo súper eficaz lo deja KO (sale lesionado).
+    const sg = !sgAt && superguarda(d.p) && !d.ko;
+    if (sg && ef < 2) {
+      this._fase = "recupera"; this.stats.superguarda = (this.stats.superguarda || 0) + 1;
+      this.decir(m, R.SUPERGUARDA, { a: a.n, d: d.n, t: tEs }, L);
+      d.nota += .3; a.nota -= .05; return;
+    }
+    if (sgAt) gana = true;
+    else if (sg) {
+      d.ko = true; d.tocado = true; d.nota -= .5; gana = true; this.subir(1);
+      this.decir(m, R.SUPERGUARDA_KO, { a: a.n, d: d.n, t: tEs }, { ...L, extra: { r: [d.p, "Pain"] } });
+    } else if (a.tiene("garra_rapida") && rng.random() < GARRA_PROB) {
       this.objeto(m, R.OBJ_GARRA, { a: a.n, d: d.n }, L); gana = true;
     } else if (rng.random() < PROB_EVASION) {
       this.stats.evasiones++; this.decir(m, R.EVASION, { a: a.n, d: d.n }, L); gana = true;
@@ -365,13 +403,13 @@ export class Partido {
       if (rev) { entra.revulsivo = rev; entra.bono += rev.bono; }
       eq.cancha[eq.cancha.indexOf(sale)] = entra;
       eq.salieron.push(sale); eq.cambios++; this.stats.cambios++;
-      if (mot === "lesion") this.decir(et, R.LESION, { d: sale.n }, o);
+      if (mot === "lesion") this.decir(et, sale.ko ? R.LESION_SUPERGUARDA : R.LESION, { d: sale.n }, o);
       const plantilla = n === 1 ? R.CAMBIO : i === 0 ? R.CAMBIO_VARIOS[n === 2 ? 0 : 1] : R.CAMBIO_OTRO;
       // Si sale megaevolucionado, vuelve a su forma (en el panel también)
       const megaFin = sale.megaOn ? { pi: this.plantel.findIndex(([, x]) => x === sale), p: sale.p } : null;
       if (megaFin) sale.megaOn = false;
       this.decir(et, plantilla, { eq: eq.nombre, sale: sale.n, entra: entra.n }, { ...o, extra: { sale: sale.p, entra: entra.p, ...(megaFin ? { megaFin } : {}) } });
-      if (n === 1 || mot === "lesion") this.decir(et, R.MOTIVO[mot], { sale: sale.n }, o);   // en una ventana el motivo se cuenta solo si es lesión
+      if ((n === 1 || mot === "lesion") && !sale.ko) this.decir(et, R.MOTIVO[mot], { sale: sale.n }, o);   // en una ventana el motivo se cuenta solo si es lesión
       if (rev) this.decir(et, R.REVULSIVO, { a: entra.n }, o);
       if (entra.forma) this.decir(et, R.FORMA_ENTRA[entra.regla], { a: entra.n, f: entra.nombreForma }, o);
     });
@@ -397,6 +435,13 @@ export class Partido {
   jugar() {
     const rng = this.rng;
     this.decir("0", R.INICIO, { eq: this.A.nombre, rival: this.B.nombre }, { tipo: "inicio" });
+    // Shedinja en cancha se anuncia. Si juega con Ninjask, los hermanos de muda.
+    for (const eq of [this.A, this.B]) {
+      const s = eq.cancha.find((j) => superguarda(j.p));
+      if (!s) continue;
+      const h = eq.cancha.find((j) => j.p.id === HERMANO_SUPERGUARDA);
+      this.decir("0", h ? R.SUPERGUARDA_HERMANOS : R.SUPERGUARDA_INICIO, { a: s.n, b: h ? h.n : "" }, { nivel: 1, lado: eq.lado });
+    }
     for (const j of [...this.A.cancha, ...this.B.cancha]) {
       if (j.regla === "banco_sano") {
         j.forma = true;

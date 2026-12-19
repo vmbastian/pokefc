@@ -243,3 +243,10 @@ export const esEevee = (p) => EEVEE.has(p.id);
 // y entraba a hacer goles todos los partidos. Desde la banca entra con todo y el DT lo mete antes.
 export const REVULSIVO = { 1025: { bono: 8, gol: 3 } };
 export const revulsivo = (p) => REVULSIVO[p?.id] || null;
+
+// Superguarda (Shedinja). Ficha de 9, pero en un mano a mano solo le entra lo súper eficaz.
+// Si el ataque no es súper eficaz lo para siempre. Si lo es, queda KO y sale lesionado.
+// En el draft sale muy poco, salvo que ya tengas a Ninjask (su hermano de muda).
+export const SUPERGUARDA = 292, HERMANO_SUPERGUARDA = 291;
+export const superguarda = (p) => p?.id === SUPERGUARDA;
+export const PESO_SUPERGUARDA = 0.25, PESO_SUPERGUARDA_HERMANO = 12;

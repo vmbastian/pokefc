@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612192118";
+import { FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612192245";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -103,7 +103,10 @@ export function ofrecer(pool, eq, usados, rng, { rol = null, excluir = [], cante
   // los clubes con líder prefieren Pokémon de su tipo
   // Si ya tienes una eeveelución, las demás salen mucho más seguido (easter egg)
   const tieneEevee = [...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p), ...eq.banca.map((b) => b.p)].some(esEevee);
-  const peso = (x) => (x.leg ? PESO_LEGENDARIO : 1) * (eq.tipoPref && x.t.includes(eq.tipoPref) ? 5 : 1) * (tieneEevee && esEevee(x) ? 12 : 1);
+  // Shedinja sale muy poco (es un momento especial). Con Ninjask en el plantel llega mucho más seguido.
+  const tieneNinjask = pokesDe(eq).some((p) => p.id === HERMANO_SUPERGUARDA);
+  const peso = (x) => (x.leg ? PESO_LEGENDARIO : 1) * (eq.tipoPref && x.t.includes(eq.tipoPref) ? 5 : 1) * (tieneEevee && esEevee(x) ? 12 : 1)
+    * (superguarda(x) ? (tieneNinjask ? PESO_SUPERGUARDA_HERMANO : PESO_SUPERGUARDA) : 1);
   let p = { ...rng.choices(cand, cand.map(peso)) };
   if (rng.random() < SHINY_PROB) p = volverShiny(p);
   const x = rng.random();
