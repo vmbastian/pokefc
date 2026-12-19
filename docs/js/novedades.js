@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "La sinergia Eevee ahora parte con 2 eeveeluciones en cancha. Una sola ya no suma nada."],
     ],
   },
   {

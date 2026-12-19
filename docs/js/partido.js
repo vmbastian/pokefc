@@ -1,8 +1,8 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612191745";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612191745";
-import { R, formato } from "./relato.js?v=202612191745";
-import { megaDe } from "./megas.js?v=202612191745";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, revulsivo, segundoAtaque } from "./base.js?v=202612192118";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612192118";
+import { R, formato } from "./relato.js?v=202612192118";
+import { megaDe } from "./megas.js?v=202612192118";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -76,9 +76,10 @@ class Equipo {
       eq.capitan = mejor;
     }
     if (eq.capitan != null && this.cancha[eq.capitan]) { this.cancha[eq.capitan].bono += 3; this.cancha[eq.capitan].capitan = true; }
-    // Sinergia Eevee: cada eeveelución en cancha suma +2 a todas las eeveeluciones (tope +8)
+    // Sinergia Eevee: con 2 o más eeveeluciones en cancha, cada una suma +2 a todas (tope +8). Una sola no activa nada.
+    // La de la banca cuenta como si ya hubiera entrado (se suma a las de la cancha).
     const nEevee = this.cancha.filter((j) => esEevee(j.p)).length;
-    for (const j of [...this.cancha, ...this.banca]) if (esEevee(j.p)) j.bono += Math.min(8, 2 * Math.max(1, nEevee + (j.titular ? 0 : 1)));
+    for (const j of [...this.cancha, ...this.banca]) if (esEevee(j.p)) { const n = nEevee + (j.titular ? 0 : 1); if (n >= 2) j.bono += Math.min(8, 2 * n); }
   }
   portero() { return this.cancha.find((j) => j.rol === "POR"); }
   medio() {
