@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612192346";
+import { ajuste, bonoObj, FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612192354";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -37,8 +37,20 @@ export function conCapitan(p, casilla) {
   const attrs = Object.keys(p.a).filter((k) => k !== "POR" || casilla?.rol === "POR");
   return { ...mejorar(p, BONO_CAPITAN, attrs), entrenado: p.entrenado || 0 };
 }
-// El Pokémon de la casilla i tal como juega (con la jineta si es el capitán)
-export const pEnCasilla = (eq, i) => (eq.capitan === i ? conCapitan(eq.casillas[i].jug.p, eq.casillas[i]) : eq.casillas[i].jug.p);
+// El Pokémon con el bono de su objeto en ese puesto (igual que lo suma partido.js y el editor de objetos).
+export function conObjeto(p, oid, casilla) {
+  if (!oid || !p) return p;
+  const rol = casilla?.rol;
+  const a = Object.fromEntries(Object.entries(p.a).map(([k, v]) => [k, Math.min(99, v + bonoObj(oid, k, p, rol))]));
+  if (Object.keys(a).every((k) => a[k] === p.a[k])) return p;
+  const aj = Object.fromEntries(Object.entries(p.aj).map(([r, v]) => [r, Math.min(99, v + ajuste(a, r) - ajuste(p.a, r))]));
+  return { ...p, a, aj };
+}
+// El Pokémon de la casilla i tal como juega (con la jineta si es el capitán y con su objeto)
+export const pEnCasilla = (eq, i) => {
+  const c = eq.casillas[i], p = eq.capitan === i ? conCapitan(c.jug.p, c) : c.jug.p;
+  return conObjeto(p, c.jug.obj, c);
+};
 
 export function ratingEn(p, casilla, perfil) {
   let r = p.aj[casilla.rol];
