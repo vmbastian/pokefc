@@ -1,8 +1,8 @@
 // Fichas de Pokémon, ficha flotante, siglas de puestos, insignias y motes.
-import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, superguarda, TIPOS_ES } from "../base.js?v=202612192200";
-import * as COL from "../coleccion.js?v=202612192200";
-import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612192200";
-import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612192200";
+import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, superguarda, TIPOS_ES } from "../base.js?v=202612192245";
+import * as COL from "../coleccion.js?v=202612192245";
+import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612192245";
+import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612192245";
 
 export const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -91,7 +91,7 @@ export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq =
       ${mega ? megaHTML(p, mega) : ""}
       ${p.hab ? `<p class="nota">Habilidad <strong>${esc(p.hab[0])}</strong> (${Object.entries(p.hab[1]).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ")})</p>` : ""}
       <p class="nota">Emblema <strong>${esc(p.em[0])}</strong> · ${TIPOS_ES[p.em[1]] || p.em[1]} · potencia ${p.em[2]}</p>
-      ${sg ? `<p class="nota">${esc("En un mano a mano solo le entra lo súper eficaz. Si le pegan con Fuego, Volador, Roca, Fantasma o Siniestro queda KO.")}</p>` : ""}
+      ${sg ? `<p class="nota">${esc("Solo le entra lo súper eficaz. Nadie le quita la pelota ni le gana un mano a mano, salvo con Fuego, Volador, Roca, Fantasma o Siniestro, que lo dejan KO. Con Ninjask arma el Huracán Fantasma.")}</p>` : ""}
       ${rev ? `<p class="nota">${esc(`Sale desde la banca con +${rev.bono} a todo y va por el gol.`)}</p>` : ""}
       ${forma}${nota}
       ${botones ? `<div class="fila" style="margin-top:10px">${botones}</div>` : ""}
