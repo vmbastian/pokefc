@@ -3,6 +3,16 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  // Buzón de ideas
+  "¿Una idea para mejorar?": "Got an idea to improve?",
+  "¿Qué mejorarías de Poké FC?": "What would you improve in Poké FC?",
+  "Un modo, un Pokémon, algo que molesta…": "A mode, a Pokémon, something that bugs you…",
+  "Las leemos todas una vez al día. No pongas datos personales.": "We read them all once a day. Don't include personal data.",
+  "Enviar": "Send",
+  "¡Gracias! 💚": "Thanks! 💚",
+  "Tu idea entra en la revisión de mañana.": "Your idea goes into tomorrow's review.",
+  "No se pudo enviar. Prueba de nuevo en un rato.": "Couldn't send it. Try again in a bit.",
+  "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día.": "Idea box. After a match, a button at the bottom right lets you leave an idea to improve Poké FC. They're all read once a day.",
   "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués.": "LIVE Tournament rooms (list, create, join with code and waiting room) are now in English and Portuguese.",
   // Torneo LIVE (salas, entrar y sala de espera)
   "Torneo LIVE": "LIVE Tournament",
@@ -230,7 +240,7 @@ export const TEXTOS = {
   "Banca": "Bench", "Capitán": "Captain", "(+3 a todo)": "(+3 to everything)", "C": "C", "(entró)": "(sub)", "Tu club": "Your club",
   "Capitán · +3 a todo, ya incluido": "Captain · +3 to everything, already included", "Bono cantera incluido": "Academy bonus included", "Por ser canterano suma": "Academy players gain", "en todos sus atributos cada vez que evoluciona. Los números ya lo incluyen.": "on every stat each time they evolve. The numbers already include it.",
   "Rol natural": "Natural role", "Habilidad": "Ability", "Emblema": "Signature move", "Diestro": "Right-footed", "Zurdo": "Left-footed", "Ambidiestro": "Two-footed",
-  "Liviano": "Light", "Pesado": "Heavy", "Legendario": "Legendary", "⚡ Revulsivo": "⚡ Super sub", "Sale desde la banca con +8 a todo y va por el gol.": "Comes off the bench with +8 to everything and goes for goal.", "✦ Shiny": "✦ Shiny",
+  "Liviano": "Light", "Pesado": "Heavy", "Legendario": "Legendary", "👻 Superguarda": "👻 Wonder Guard", "Solo le entra lo súper eficaz. Nadie le quita la pelota ni le gana un mano a mano, salvo con Fuego, Volador, Roca, Fantasma o Siniestro, que lo dejan KO. Con Ninjask arma el Huracán Fantasma.": "Only super effective hits get through. Nobody takes the ball off it or beats it one-on-one, except Fire, Flying, Rock, Ghost or Dark, which knock it out. With Ninjask it pulls off the Phantom Hurricane.", "⚡ Revulsivo": "⚡ Super sub", "Sale desde la banca con +8 a todo y va por el gol.": "Comes off the bench with +8 to everything and goes for goal.", "✦ Shiny": "✦ Shiny",
   "Arquero": "Goalkeeper", "Defensa central": "Center back", "Lateral": "Fullback", "Volante de contención": "Defensive midfielder", "Volante mixto": "Central midfielder",
   "Enganche": "Attacking midfielder", "Volante por banda": "Wide midfielder", "Extremo": "Winger", "Delantero": "Striker",
   "/ Delantero": "/ Striker", "/ Volante de contención": "/ Defensive midfielder", "/ Volante mixto": "/ Central midfielder", "/ Volante por banda": "/ Wide midfielder",
@@ -912,6 +922,14 @@ export const R = {
   ATAJADA_IMPOSIBLE: ["NOOO! IMPOSSIBLE SAVE BY {g}! How did he keep that out?!", "EVASION BY {g}! Stretched like Elastic!"],
   CRITICO_DUELO: ["Critical hit in the challenge! {d} is down and hurting."],
   LESION: ["{d} can't continue. They signal to the bench."],
+  SUPERGUARDA: ["Wonder Guard! {a}'s attack does nothing to {d}. {d}'s ball.", "{a} runs into {d} and bounces off. Wonder Guard! Only super effective hits get through.", "Nothing doing for {a}. {d} and its Wonder Guard won't even let the wind through!"],
+  SUPERGUARDA_KO: ["Super effective! {a} hits with a {t} move and {d} goes down at the first blow. KO!", "There's the weak spot! One {t} hit from {a} and {d} falls apart. KO!"],
+  LESION_SUPERGUARDA: ["{d} is KO. It only had one life and it's gone. They carry it off on a stretcher."],
+  SUPERGUARDA_INICIO: ["Watch out for {a}. They say only super effective hits get through."],
+  SUPERGUARDA_HERMANOS: ["{b} and {a} on the pitch together! The molting brothers are back on the same team."],
+  SUPERGUARDA_ATAQUE: ["{d} goes to take the ball off {a}... and passes right through. Wonder Guard!", "{a} doesn't even flinch! {d} goes in hard and does nothing."],
+  SUPERGUARDA_PASE: ["{a} shakes off the marker and slips it to {b}.", "Free of the marker, {a} lays it off to {b}."],
+  HURACAN_FANTASMA: ["PHANTOM HURRICANE! {c} and {a} play the brothers' one-two. {a} is all alone!", "The molting brothers! {c} lifts it, {a} appears out of nowhere. PHANTOM HURRICANE!"],
   CAMBIO: ["Substitution for {eq}. {sale} off, {entra} on.", "{eq} make a change. {sale} goes off, {entra} comes on."],
   CAMBIO_VARIOS: ["Double change for {eq}. {sale} off, {entra} on.", "Triple change for {eq}. {sale} off, {entra} on."],
   CAMBIO_OTRO: ["{sale} also makes way for {entra}.", "And {entra} replaces {sale}."],

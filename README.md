@@ -75,6 +75,7 @@ docs/                       todo lo que se publica en pokefc.com
   CNAME                     dominio pokefc.com
 firebase/                   reglas de Firestore y guía del proyecto
 worker/auth.js              Worker de Cloudflare (login con Discord y X, bot)
+worker/login.js             Worker que sirve pokefc.com/__/auth (ventana de Google con pokefc.com)
 tools/version.py            prepara cada publicación (ver abajo)
 tools/novedades.py          cierra la versión de las novedades al publicar
 tools/retratos.py           arma data/retratos.json (caras de Mundo Misterioso y sus artistas)
