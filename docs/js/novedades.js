@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.15", fecha: "2026-12-20", hora: "14:45:39", titulo: "Torneo LIVE traducido",
+    cambios: [
+      ["live", "Las partidas del Torneo LIVE (espera, votación de velocidad, recompensas y final) ya están en inglés y portugués."],
+    ],
+  },
+  {
     version: "1.5.14", fecha: "2026-12-20", hora: "08:45:43", titulo: "Penales, medias y bonos",
     cambios: [
       ["general", "Textos de bonos más cortos en fichas, objetos y recompensas. Ahora dicen solo lo que suman, como \"Capitán · +3 a todo\"."],
