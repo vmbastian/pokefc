@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.14", fecha: "2026-12-20", hora: "08:45:43", titulo: "Penales, medias y bonos",
+    cambios: [
       ["general", "Textos de bonos más cortos en fichas, objetos y recompensas. Ahora dicen solo lo que suman, como \"Capitán · +3 a todo\"."],
       ["copas", "Las medias en la cancha, la previa y los paneles del partido ahora suman el objeto de cada Pokémon, igual que al repartirlos."],
       ["general", "Las tandas de penales se cortan apenas quedan decididas. Si el rival ya no puede alcanzarte, no patea los que le faltan."],
