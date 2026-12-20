@@ -18,7 +18,7 @@ export function canchaHTML(eq, { oferta = null, clic = false, colorBase = colorV
     if (c.jug) {
       const pc = pEnCasilla(eq, i), r = ratingEn(pc, c, c.jug.perfil);
       const obj = c.jug.obj ? ` · ${OBJETOS[c.jug.obj].n}` : "";
-      return `<div class="slot" style="${pos}" data-ficha="${regFicha(eq.capitan === i ? { ...c.jug, p: pc, capitan: true } : c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, "item-slot") : ""}<div class="base" style="background:${colorBase}"></div>
+      return `<div class="slot" style="${pos}" data-ficha="${regFicha(pc !== c.jug.p ? { ...c.jug, p: pc, capitan: eq.capitan === i } : c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, "item-slot") : ""}<div class="base" style="background:${colorBase}"></div>
         <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num" title="${SIGLAS[c.etq] || c.etq}">${c.etq} ${r}</span></div>`;
     }
     const puede = clic && oferta && c.rol !== "POR";

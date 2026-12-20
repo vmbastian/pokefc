@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Las medias en la cancha, la previa y los paneles del partido ahora suman el objeto de cada Pokémon, igual que al repartirlos."],
       ["general", "Las tandas de penales se cortan apenas quedan decididas. Si el rival ya no puede alcanzarte, no patea los que le faltan."],
     ],
   },
