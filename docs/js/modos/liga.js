@@ -1,20 +1,20 @@
 // Liga Bebé (/baby).
-import * as GUARDADO from "../guardado.js?v=202612202342";
-import { Azar, derivar } from "../azar.js?v=202612202342";
-import * as COL from "../coleccion.js?v=202612202342";
-import { nuevoEquipo, revisarEvoluciones } from "../draft.js?v=202612202342";
-import { simular } from "../partido.js?v=202612202342";
-import * as MUS from "../musica.js?v=202612202342";
-import { REGIONES, sortearClubes } from "../equipos.js?v=202612202342";
-import { inicio } from "../paginas/inicio.js?v=202612202342";
-import { ir, pantalla } from "../rutas.js?v=202612202342";
-import { sumarEst } from "../torneo.js?v=202612202342";
-import { bancaHTML, canchaHTML } from "../ui/cancha.js?v=202612202342";
-import { $, BUSQUEDA, equipoClub, esc, ESTADO, img, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612202342";
-import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612202342";
-import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612202342";
-import { estadisticasHTML } from "../ui/tablas.js?v=202612202342";
-import { medallasLibres, subirPlantel } from "./copa.js?v=202612202342";
+import * as GUARDADO from "../guardado.js?v=202612202345";
+import { Azar, derivar } from "../azar.js?v=202612202345";
+import * as COL from "../coleccion.js?v=202612202345";
+import { nuevoEquipo, revisarEvoluciones } from "../draft.js?v=202612202345";
+import { simular } from "../partido.js?v=202612202345";
+import * as MUS from "../musica.js?v=202612202345";
+import { REGIONES, sortearClubes } from "../equipos.js?v=202612202345";
+import { inicio } from "../paginas/inicio.js?v=202612202345";
+import { ir, pantalla } from "../rutas.js?v=202612202345";
+import { sumarEst } from "../torneo.js?v=202612202345";
+import { bancaHTML, canchaHTML } from "../ui/cancha.js?v=202612202345";
+import { $, BUSQUEDA, equipoClub, esc, ESTADO, img, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612202345";
+import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612202345";
+import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612202345";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612202345";
+import { medallasLibres, subirPlantel } from "./copa.js?v=202612202345";
 
 // ---------- Liga Bebé ----------
 // Todos contra todos, ida y vuelta. Con un número impar de equipos, uno descansa cada fecha.
