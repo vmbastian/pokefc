@@ -15,7 +15,27 @@ export const TEXTOS = {
   "No se pudo enviar. Prueba de nuevo en un rato.": "Não deu para enviar. Tente de novo daqui a pouco.",
   "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día.": "Caixa de ideias. Ao terminar uma partida aparece embaixo à direita um botão para deixar uma ideia para melhorar o Poké FC. Todas são lidas uma vez por dia.",
   "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués.": "As salas do Torneio LIVE (lista, criar, entrar com código e sala de espera) agora estão em inglês e português.",
+  "Las partidas del Torneo LIVE (espera, votación de velocidad, recompensas y final) ya están en inglés y portugués.": "As partidas do Torneio LIVE (espera, votação de velocidade, recompensas e final) agora estão em inglês e português.",
   // Torneo LIVE (salas, entrar y sala de espera)
+  "Eliminado": "Eliminado",
+  "🤖 Bot": "🤖 Bot",
+  "Automático": "Automático",
+  "Listo ✓": "Pronto ✓",
+  "Armando su equipo": "Montando o time",
+  "Draft · esperando": "Draft · esperando",
+  "Cada uno elige su recompensa. Si alguien se va, sigue en automático.": "Cada um escolhe sua recompensa. Se alguém sair, segue no automático.",
+  "Cada elección tiene 30 segundos. Si alguien se va, sigue en automático.": "Cada escolha tem 30 segundos. Se alguém sair, segue no automático.",
+  "Partido de ida. Todo se define en la vuelta.": "Jogo de ida. Tudo se decide na volta.",
+  "Quedas eliminado.": "Você foi eliminado.",
+  "¡Pasas de ronda!": "Você passou de fase!",
+  "Todos juegan a la vez. La velocidad cambia cuando todos eligen la misma.": "Todos jogam ao mesmo tempo. A velocidade muda quando todos escolhem a mesma.",
+  "Tu recompensa": "Sua recompensa",
+  "Se viene la vuelta. Elige una antes de la próxima ronda.": "Vem aí a volta. Escolha uma antes da próxima rodada.",
+  "Pasaste de ronda. Elige una antes de la próxima ronda.": "Você passou de fase. Escolha uma antes da próxima rodada.",
+  "¡Eres el campeón!": "Você é o campeão!",
+  "La llave": "A chave",
+  "Tabla final": "Tabela final",
+  "armó otro torneo.": "montou outro torneio.",
   "Torneo LIVE": "Torneio LIVE",
   "De 3 a 8 jugadores, cada uno desde su dispositivo. Con vidas o en llave.": "De 3 a 8 jogadores, cada um no seu dispositivo. Com vidas ou em chave.",
   "Salas abiertas": "Salas abertas",
@@ -597,6 +617,14 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^Ronda (\d+) · esperando$/, "Rodada $1 · esperando"],
+  [/^Pierdes (\d+) vidas?\.$/, (m, n) => `Você perde ${n} ${n === "1" ? "vida" : "vidas"}.`],
+  [/^Global (\d+)-(\d+)\. Quedas eliminado\.$/, "Placar agregado $1-$2. Você foi eliminado."],
+  [/^Global (\d+)-(\d+)\. ¡Pasas de ronda!$/, "Placar agregado $1-$2. Você passou de fase!"],
+  [/^Votaron igual que tú (\d+) de (\d+)\. Cambia cuando todos elijan lo mismo\.$/, "$1 de $2 votaram igual a você. Muda quando todos escolherem o mesmo."],
+  [/^Te quedan (\d+) vidas\. Elige una antes de la próxima ronda\.$/, "Restam $1 vidas. Escolha uma antes da próxima rodada."],
+  [/^¡(.+) es campeón!$/, "$1 é campeão!"],
+  [/^Si (.+) arma otro, aparece aquí para entrar\.$/, "Se $1 montar outro, aparece aqui para entrar."],
   [/^(🔒 )?Sala de (.+)$/, "$1Sala de $2"],
   [/^(Con vidas|Llave) · (\d+)\/8 jugadores$/, (m, f, n) => `${f === "Llave" ? "Chave" : "Com vidas"} · ${n}/8 jogadores`],
   [/^Torneo LIVE · sala ([A-Z0-9]+)$/, "Torneio LIVE · sala $1"],
@@ -696,6 +724,7 @@ export const PATRONES = [
 ];
 
 export const NOMBRES = {
+  "Torneo LIVE": "Torneio LIVE",
   "Copa del Pacífico": "Copa do Pacífico", "Copa del Río de la Plata": "Copa do Rio da Prata", "Copa Amazonia": "Copa Amazônia", "Copa de los Andes": "Copa dos Andes", "Copa Continental del Sur": "Copa Continental do Sul",
   "Copa Ibérica": "Copa Ibérica", "Copa del Canal": "Copa do Canal", "Plato Alpino": "Taça Alpina", "Copa del Mediterráneo": "Copa do Mediterrâneo", "Gran Copa de Campeones": "Grande Copa dos Campeões",
   "Sudamérica": "América do Sul",

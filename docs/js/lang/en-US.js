@@ -14,7 +14,27 @@ export const TEXTOS = {
   "No se pudo enviar. Prueba de nuevo en un rato.": "Couldn't send it. Try again in a bit.",
   "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día.": "Idea box. After a match, a button at the bottom right lets you leave an idea to improve Poké FC. They're all read once a day.",
   "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués.": "LIVE Tournament rooms (list, create, join with code and waiting room) are now in English and Portuguese.",
+  "Las partidas del Torneo LIVE (espera, votación de velocidad, recompensas y final) ya están en inglés y portugués.": "LIVE Tournament matches (waiting, speed voting, rewards and final) are now in English and Portuguese.",
   // Torneo LIVE (salas, entrar y sala de espera)
+  "Eliminado": "Eliminated",
+  "🤖 Bot": "🤖 Bot",
+  "Automático": "Auto",
+  "Listo ✓": "Ready ✓",
+  "Armando su equipo": "Building their team",
+  "Draft · esperando": "Draft · waiting",
+  "Cada uno elige su recompensa. Si alguien se va, sigue en automático.": "Everyone picks their reward. If someone leaves, they keep going on auto.",
+  "Cada elección tiene 30 segundos. Si alguien se va, sigue en automático.": "Each pick has 30 seconds. If someone leaves, they keep going on auto.",
+  "Partido de ida. Todo se define en la vuelta.": "First leg. It all gets decided in the second leg.",
+  "Quedas eliminado.": "You're eliminated.",
+  "¡Pasas de ronda!": "You go through!",
+  "Todos juegan a la vez. La velocidad cambia cuando todos eligen la misma.": "Everyone plays at once. The speed changes when everyone picks the same one.",
+  "Tu recompensa": "Your reward",
+  "Se viene la vuelta. Elige una antes de la próxima ronda.": "The second leg is next. Pick one before the next round.",
+  "Pasaste de ronda. Elige una antes de la próxima ronda.": "You went through. Pick one before the next round.",
+  "¡Eres el campeón!": "You're the champion!",
+  "La llave": "The bracket",
+  "Tabla final": "Final table",
+  "armó otro torneo.": "set up another tournament.",
   "Torneo LIVE": "LIVE Tournament",
   "De 3 a 8 jugadores, cada uno desde su dispositivo. Con vidas o en llave.": "3 to 8 players, each on their own device. With lives or as a bracket.",
   "Salas abiertas": "Open rooms",
@@ -410,6 +430,14 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Ronda (\d+) · esperando$/, "Round $1 · waiting"],
+  [/^Pierdes (\d+) vidas?\.$/, (m, n) => `You lose ${n} ${n === "1" ? "life" : "lives"}.`],
+  [/^Global (\d+)-(\d+)\. Quedas eliminado\.$/, "Aggregate $1-$2. You're eliminated."],
+  [/^Global (\d+)-(\d+)\. ¡Pasas de ronda!$/, "Aggregate $1-$2. You go through!"],
+  [/^Votaron igual que tú (\d+) de (\d+)\. Cambia cuando todos elijan lo mismo\.$/, "$1 of $2 voted like you. It changes when everyone picks the same."],
+  [/^Te quedan (\d+) vidas\. Elige una antes de la próxima ronda\.$/, "You have $1 lives left. Pick one before the next round."],
+  [/^¡(.+) es campeón!$/, "$1 are champions!"],
+  [/^Si (.+) arma otro, aparece aquí para entrar\.$/, "If $1 sets up another one, it shows up here to join."],
   [/^(🔒 )?Sala de (.+)$/, "$1$2's room"],
   [/^(Con vidas|Llave) · (\d+)\/8 jugadores$/, (m, f, n) => `${f === "Llave" ? "Bracket" : "With lives"} · ${n}/8 players`],
   [/^Torneo LIVE · sala ([A-Z0-9]+)$/, "LIVE Tournament · room $1"],
@@ -511,6 +539,7 @@ export const PATRONES = [
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Torneo LIVE": "LIVE Tournament",
   "Copa del Pacífico": "Pacific Cup", "Copa del Río de la Plata": "River Plate Cup", "Copa Amazonia": "Amazon Cup", "Copa de los Andes": "Andes Cup", "Copa Continental del Sur": "Southern Continental Cup",
   "Copa Ibérica": "Iberian Cup", "Copa del Canal": "Channel Cup", "Plato Alpino": "Alpine Plate", "Copa del Mediterráneo": "Mediterranean Cup", "Gran Copa de Campeones": "Grand Champions Cup",
   "Sudamérica": "South America", "Europa": "Europe",
