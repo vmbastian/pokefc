@@ -1,23 +1,23 @@
 // El partido. Previa, animación, relato, paneles con notas y pantalla final. Todos los modos lo usan.
-import { cargando } from "../balls.js?v=202612192346";
-import { esEevee, TIPOS_ES } from "../base.js?v=202612192346";
-import * as COL from "../coleccion.js?v=202612192346";
-import { conCapitan, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612192346";
-import { filtrar } from "../partido.js?v=202612192346";
-import * as MUS from "../musica.js?v=202612192346";
-import { procedencia } from "../equipos.js?v=202612192346";
-import { emocionNota, retrato } from "../retratos.js?v=202612192346";
-import { inicio } from "../paginas/inicio.js?v=202612192346";
-import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612192346";
-import { pokemonDelDia } from "../paginas/pokemon.js?v=202612192346";
-import { ir, pantalla } from "../rutas.js?v=202612192346";
-import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612192346";
-import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612192346";
-import { botonAyuda, regFicha } from "./fichas.js?v=202612192346";
-import { guia } from "./guia.js?v=202612192346";
-import { nomJ } from "./sesion.js?v=202612192346";
-import { soloEntrenador } from "./social.js?v=202612192346";
-import { mostrarBuzon } from "./ideas.js?v=202612192346";
+import { cargando } from "../balls.js?v=202612201145";
+import { esEevee, TIPOS_ES } from "../base.js?v=202612201145";
+import * as COL from "../coleccion.js?v=202612201145";
+import { conCapitan, conObjeto, nombreCorto, ratingEn, valoracion } from "../draft.js?v=202612201145";
+import { filtrar } from "../partido.js?v=202612201145";
+import * as MUS from "../musica.js?v=202612201145";
+import { procedencia } from "../equipos.js?v=202612201145";
+import { emocionNota, retrato } from "../retratos.js?v=202612201145";
+import { inicio } from "../paginas/inicio.js?v=202612201145";
+import { cambioNov, nombreVersion, versionesNov } from "../paginas/novedades.js?v=202612201145";
+import { pokemonDelDia } from "../paginas/pokemon.js?v=202612201145";
+import { ir, pantalla } from "../rutas.js?v=202612201145";
+import { bancaHTML, canchaHTML, editarEquipo } from "./cancha.js?v=202612201145";
+import { $, $$, app, coloresPartido, CONFIG, dormir, esc, ESTADO, fechaCopaDia, guardarConfig, img, POR_ID, urlSprite } from "./comun.js?v=202612201145";
+import { botonAyuda, regFicha } from "./fichas.js?v=202612201145";
+import { guia } from "./guia.js?v=202612201145";
+import { nomJ } from "./sesion.js?v=202612201145";
+import { soloEntrenador } from "./social.js?v=202612201145";
+import { mostrarBuzon } from "./ideas.js?v=202612201145";
 
 // ---------- Previa y partido ----------
 // Capitán por defecto: el que mejor rinde en su puesto (sin contar al arquero)
@@ -470,7 +470,8 @@ function megaCambio({ on, pi, ci, p }, lado, animar = true) {
 
 // Paneles laterales con las alineaciones y las notas cambiando en vivo (solo en pantallas anchas)
 // Media de cada Pokémon. Los titulares en su puesto y los de la banca en su puesto natural.
-const mediaPanel = (j) => (j.c ? ratingEn(j.capitan ? conCapitan(j.p, j.c) : j.p, j.c, j.perfil) : j.p.aj?.[j.p.r?.[0]] ?? "");
+const pPanel = (j) => (j.c ? conObjeto(j.capitan ? conCapitan(j.p, j.c) : j.p, j.obj, j.c) : j.p);
+const mediaPanel = (j) => (j.c ? ratingEn(pPanel(j), j.c, j.perfil) : j.p.aj?.[j.p.r?.[0]] ?? "");
 function panelesEnVivo(res, A, B) {
   const pl = res.plantel || [];
   if (!pl.length) return () => {};
@@ -478,7 +479,7 @@ function panelesEnVivo(res, A, B) {
   for (const [L, eq] of [["A", A], ["B", B]]) {
     const el = document.getElementById(`panel-${L}`);
     if (!el) continue;
-    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: j.capitan && j.c ? conCapitan(j.p, j.c) : j.p, perfil: j.perfil, capitan: j.capitan }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nomPartido(j.p))}</span><span class="pj-g"></span></span><span class="pj-media" title="Media${j.c ? ` en ${j.etq}` : " en su puesto natural"}">${mediaPanel(j)}</span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
+    const fila = ([j, i]) => `<div class="pj" data-i="${i}" data-ficha="${regFicha({ p: pPanel(j), perfil: j.perfil, capitan: j.capitan }, j.c)}">${img(j.p)}<span class="pj-n"><span class="pj-nom">${j.etq ? `<small>${j.etq}</small> ` : ""}${esc(nomPartido(j.p))}</span><span class="pj-g"></span></span><span class="pj-media" title="Media${j.c ? ` en ${j.etq}` : " en su puesto natural"}">${mediaPanel(j)}</span><i class="pj-f"></i><b class="pj-nota">6.0</b></div>`;
     el.innerHTML = `<h4 style="border-color:var(--${L.toLowerCase()})"><span class="pj-club">${esc(eq.nombre)}</span><span class="pj-prom" id="prom-${L}" title="Nota promedio del equipo">6.0</span></h4>
       <div class="pj-lista">${filas(L).filter(([j]) => j.titular).map(fila).join("")}</div>
       <div class="pj-sub">Banca</div><div class="pj-lista banca-v">${filas(L).filter(([j]) => !j.titular).map(fila).join("")}</div>`;

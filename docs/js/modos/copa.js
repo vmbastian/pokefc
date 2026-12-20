@@ -1,28 +1,28 @@
 // Copa roguelike (/cup), Copa del día (/daycup) y su ranking (/ranking).
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612192346";
-import * as GUARDADO from "../guardado.js?v=202612192346";
-import { cargandoHTML } from "../balls.js?v=202612192346";
-import { Azar, derivar } from "../azar.js?v=202612192346";
-import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612192346";
-import * as COL from "../coleccion.js?v=202612192346";
-import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612192346";
-import { duracionMega, simular } from "../partido.js?v=202612192346";
-import * as NUBE from "../nube.js?v=202612192346";
-import * as MUS from "../musica.js?v=202612192346";
-import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612192346";
-import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612192346";
-import { inicio } from "../paginas/inicio.js?v=202612192346";
-import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612192346";
-import { sumarEst } from "../torneo.js?v=202612192346";
-import { canchaHTML } from "../ui/cancha.js?v=202612192346";
-import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612192346";
-import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612192346";
-import { iconoObjeto, megaHTML } from "../ui/fichas.js?v=202612192346";
-import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612192346";
-import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612192346";
-import { nomJ } from "../ui/sesion.js?v=202612192346";
-import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612192346";
-import { estadisticasHTML } from "../ui/tablas.js?v=202612192346";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612201145";
+import * as GUARDADO from "../guardado.js?v=202612201145";
+import { cargandoHTML } from "../balls.js?v=202612201145";
+import { Azar, derivar } from "../azar.js?v=202612201145";
+import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612201145";
+import * as COL from "../coleccion.js?v=202612201145";
+import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612201145";
+import { duracionMega, simular } from "../partido.js?v=202612201145";
+import * as NUBE from "../nube.js?v=202612201145";
+import * as MUS from "../musica.js?v=202612201145";
+import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612201145";
+import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612201145";
+import { inicio } from "../paginas/inicio.js?v=202612201145";
+import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612201145";
+import { sumarEst } from "../torneo.js?v=202612201145";
+import { canchaHTML } from "../ui/cancha.js?v=202612201145";
+import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612201145";
+import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612201145";
+import { iconoObjeto, megaHTML } from "../ui/fichas.js?v=202612201145";
+import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612201145";
+import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612201145";
+import { nomJ } from "../ui/sesion.js?v=202612201145";
+import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612201145";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612201145";
 
 // Momento exacto en que termina la copa de esta fecha y sale la siguiente (mediodía de Chile de ese día)
 function finCopaDia(fecha) {
@@ -56,10 +56,10 @@ function llaveHTML(eq, rivales, resultados, actual, avanza = false) {
 // Las medallas guardadas son las ganadas en total. Las libres se calculan restando lo que cuestan las mejoras (así la nube junta sin perder nada).
 const MEJORAS_COPA = {
   cambios: { n: "Ojo de ojeador", ico: "🔄", costos: [3, 5, 8], d: (k) => `+${k} Cambiar en el draft.` },
-  pretemporada: { n: "Pretemporada", ico: "💪", costos: [6, 10], d: (k) => `+${k} a todos los atributos del plantel al terminar el draft.` },
+  pretemporada: { n: "Pretemporada", ico: "💪", costos: [6, 10], d: (k) => `+${k} a todo el plantel al terminar el draft.` },
   mochila: { n: "Mochila", ico: "🎒", costos: [4, 8], d: (k) => (k === 1 ? "Partes la copa con un objeto común." : "Partes la copa con un objeto raro.") },
   opciones: { n: "Más recompensas", ico: "🎁", costos: [6], d: () => "Después de cada victoria eliges entre 4 recompensas, no 3." },
-  eviolita: { n: "Mineral Evolutivo", obj: "mineral_evolutivo", costos: [5], d: () => "Partes cada copa con este objeto. Sube lo que más le sirve en su puesto a quien todavía puede evolucionar." },
+  eviolita: { n: "Mineral Evolutivo", obj: "mineral_evolutivo", costos: [5], d: () => "Partes cada copa con este objeto." },
 };
 // Copas con sede. Cada una es un nivel. Se abren en orden al salir campeón de la anterior.
 const SEDES = [

@@ -1,10 +1,10 @@
 // La cancha con el equipo, la banca y la pantalla de cambios.
-import { OBJETOS } from "../base.js?v=202612192346";
-import { nombreCorto, pEnCasilla, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612192346";
-import { artistaDe } from "../equipos.js?v=202612192346";
-import { pantalla } from "../rutas.js?v=202612192346";
-import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612192346";
-import { iconoObjeto, ITEM_SPRITE, regFicha, SIGLAS } from "./fichas.js?v=202612192346";
+import { OBJETOS } from "../base.js?v=202612201145";
+import { nombreCorto, pEnCasilla, pie, ratingEn, TAM_BANCA } from "../draft.js?v=202612201145";
+import { artistaDe } from "../equipos.js?v=202612201145";
+import { pantalla } from "../rutas.js?v=202612201145";
+import { $, colorValido, esc, img, imgEntrenador } from "./comun.js?v=202612201145";
+import { iconoObjeto, ITEM_SPRITE, regFicha, SIGLAS } from "./fichas.js?v=202612201145";
 
 export const LINEAS_CANCHA = `<div class="l" style="left:-2px;right:-2px;top:50%;height:0"></div>
     <div class="l" style="left:calc(50% - 15%);width:30%;aspect-ratio:1;top:50%;transform:translateY(-50%);border-radius:50%"></div>
@@ -18,7 +18,7 @@ export function canchaHTML(eq, { oferta = null, clic = false, colorBase = colorV
     if (c.jug) {
       const pc = pEnCasilla(eq, i), r = ratingEn(pc, c, c.jug.perfil);
       const obj = c.jug.obj ? ` · ${OBJETOS[c.jug.obj].n}` : "";
-      return `<div class="slot" style="${pos}" data-ficha="${regFicha(eq.capitan === i ? { ...c.jug, p: pc, capitan: true } : c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, "item-slot") : ""}<div class="base" style="background:${colorBase}"></div>
+      return `<div class="slot" style="${pos}" data-ficha="${regFicha(pc !== c.jug.p ? { ...c.jug, p: pc, capitan: eq.capitan === i } : c.jug, c)}">${img(c.jug.p)}${eq.capitan === i ? `<span class="cap" title="Capitán">C</span>` : ""}${c.jug.obj && ITEM_SPRITE[c.jug.obj] ? iconoObjeto(c.jug.obj, "item-slot") : ""}<div class="base" style="background:${colorBase}"></div>
         <span class="etq">${esc(nombreCorto(c.jug.p))}</span><span class="num" title="${SIGLAS[c.etq] || c.etq}">${c.etq} ${r}</span></div>`;
     }
     const puede = clic && oferta && c.rol !== "POR";

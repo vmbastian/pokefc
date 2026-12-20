@@ -1,16 +1,16 @@
 // Ranked con Elo (/ranked).
-import { ball, cargandoHTML, esperaHTML } from "../balls.js?v=202612192346";
-import { derivar } from "../azar.js?v=202612192346";
-import { OC, simular } from "../partido.js?v=202612192346";
-import * as NUBE from "../nube.js?v=202612192346";
-import { inicio } from "../paginas/inicio.js?v=202612192346";
-import { pantalla } from "../rutas.js?v=202612192346";
-import { $, esc, ESTADO, img } from "../ui/comun.js?v=202612192346";
-import { tipoHTML } from "../ui/fichas.js?v=202612192346";
-import { nomPartido } from "../ui/partido.js?v=202612192346";
-import { menuEntrar, nomJ } from "../ui/sesion.js?v=202612192346";
-import { soloEntrenador } from "../ui/social.js?v=202612192346";
-import { colaAleatoria } from "./duelo.js?v=202612192346";
+import { ball, cargandoHTML, esperaHTML } from "../balls.js?v=202612201145";
+import { derivar } from "../azar.js?v=202612201145";
+import { OC, simular } from "../partido.js?v=202612201145";
+import * as NUBE from "../nube.js?v=202612201145";
+import { inicio } from "../paginas/inicio.js?v=202612201145";
+import { pantalla } from "../rutas.js?v=202612201145";
+import { $, esc, ESTADO, img } from "../ui/comun.js?v=202612201145";
+import { tipoHTML } from "../ui/fichas.js?v=202612201145";
+import { nomPartido } from "../ui/partido.js?v=202612201145";
+import { menuEntrar, nomJ } from "../ui/sesion.js?v=202612201145";
+import { soloEntrenador } from "../ui/social.js?v=202612201145";
+import { colaAleatoria } from "./duelo.js?v=202612201145";
 
 // ---------- Ranked ----------
 // Divisiones por Elo, con la ball de cada una. Todos parten en Poké Ball con 1000.
