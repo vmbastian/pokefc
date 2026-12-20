@@ -1,28 +1,28 @@
 // Copa roguelike (/cup), Copa del día (/daycup) y su ranking (/ranking).
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612201745";
-import * as GUARDADO from "../guardado.js?v=202612201745";
-import { cargandoHTML } from "../balls.js?v=202612201745";
-import { Azar, derivar } from "../azar.js?v=202612201745";
-import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612201745";
-import * as COL from "../coleccion.js?v=202612201745";
-import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612201745";
-import { duracionMega, simular } from "../partido.js?v=202612201745";
-import * as NUBE from "../nube.js?v=202612201745";
-import * as MUS from "../musica.js?v=202612201745";
-import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612201745";
-import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612201745";
-import { inicio } from "../paginas/inicio.js?v=202612201745";
-import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612201745";
-import { sumarEst } from "../torneo.js?v=202612201745";
-import { canchaHTML } from "../ui/cancha.js?v=202612201745";
-import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612201745";
-import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612201745";
-import { iconoObjeto, megaHTML } from "../ui/fichas.js?v=202612201745";
-import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612201745";
-import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612201745";
-import { nomJ } from "../ui/sesion.js?v=202612201745";
-import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612201745";
-import { estadisticasHTML } from "../ui/tablas.js?v=202612201745";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612202342";
+import * as GUARDADO from "../guardado.js?v=202612202342";
+import { cargandoHTML } from "../balls.js?v=202612202342";
+import { Azar, derivar } from "../azar.js?v=202612202342";
+import { ATRIBUTOS, autoAsignar, mejorar, OBJETOS } from "../base.js?v=202612202342";
+import * as COL from "../coleccion.js?v=202612202342";
+import { casillaArquero, libres, nombreCorto, nuevoEquipo, ofertasArquero, ratingEn, revisarEvoluciones } from "../draft.js?v=202612202342";
+import { duracionMega, simular } from "../partido.js?v=202612202342";
+import * as NUBE from "../nube.js?v=202612202342";
+import * as MUS from "../musica.js?v=202612202342";
+import { infoClub, sortearClubes, urlEntrenador } from "../equipos.js?v=202612202342";
+import { megaDe, MEGAS, precioMega } from "../megas.js?v=202612202342";
+import { inicio } from "../paginas/inicio.js?v=202612202342";
+import { abrirRuta, ir, pantalla } from "../rutas.js?v=202612202342";
+import { sumarEst } from "../torneo.js?v=202612202342";
+import { canchaHTML } from "../ui/cancha.js?v=202612202342";
+import { $, $$, CONFIG, equipoClub, esc, ESTADO, fechaCopaDia, img, miEntrenador, POOL, POR_ID, RONDAS } from "../ui/comun.js?v=202612202342";
+import { armarEquipo, asignarObjetos, cabezaArmar, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612202342";
+import { iconoObjeto, megaHTML } from "../ui/fichas.js?v=202612202342";
+import { abrirRutaDesdeSug, insigniasHTML, prePartido, sugerenciasHTML, verPartido } from "../ui/partido.js?v=202612202342";
+import { aplicarRecompensa, opcionesRecompensa, RAREZA_OBJ, tarjetaRec } from "../ui/recompensas.js?v=202612202342";
+import { nomJ } from "../ui/sesion.js?v=202612202342";
+import { alineacionCorta, botonResultadoDia, botonReto, enlaceX, equipoDesdeCorta, ETAPA_COPA, soloEntrenador } from "../ui/social.js?v=202612202342";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612202342";
 
 // Momento exacto en que termina la copa de esta fecha y sale la siguiente (mediodía de Chile de ese día)
 function finCopaDia(fecha) {
@@ -56,10 +56,12 @@ function llaveHTML(eq, rivales, resultados, actual, avanza = false) {
 // Las medallas guardadas son las ganadas en total. Las libres se calculan restando lo que cuestan las mejoras (así la nube junta sin perder nada).
 const MEJORAS_COPA = {
   cambios: { n: "Ojo de ojeador", ico: "🔄", costos: [3, 5, 8], d: (k) => `+${k} Cambiar en el draft.` },
-  pretemporada: { n: "Pretemporada", ico: "💪", costos: [6, 10], d: (k) => `+${k} a todo el plantel al terminar el draft.` },
+  // Los niveles 3 en adelante se abren con las sedes (req = sede que tiene que estar abierta). Así tu plantel sube a la par de los rivales.
+  pretemporada: { n: "Pretemporada", ico: "💪", costos: [6, 10, 14, 18, 24, 30], req: [1, 1, 4, 5, 7, 9], d: (k) => `+${k} a todo el plantel al terminar el draft.` },
   mochila: { n: "Mochila", ico: "🎒", costos: [4, 8], d: (k) => (k === 1 ? "Partes la copa con un objeto común." : "Partes la copa con un objeto raro.") },
   opciones: { n: "Más recompensas", ico: "🎁", costos: [6], d: () => "Después de cada victoria eliges entre 4 recompensas, no 3." },
   eviolita: { n: "Mineral Evolutivo", obj: "mineral_evolutivo", costos: [5], d: () => "Partes cada copa con este objeto." },
+  revancha: { n: "Revancha", ico: "🔁", costos: [12, 24], req: [3, 6], d: (k) => (k === 1 ? "Una vez por copa puedes repetir un partido que perdiste." : "Dos veces por copa puedes repetir un partido que perdiste.") },
 };
 // Copas con sede. Cada una es un nivel. Se abren en orden al salir campeón de la anterior.
 const SEDES = [
@@ -171,22 +173,21 @@ function centroCopa(col) {
   return new Promise((res) => {
     let nivel = nivelesCopa(col);
     const render = () => {
-      const libres = medallasLibres(col), mej = col.mejorasCopa || {};
+      const libres = medallasLibres(col), mej = col.mejorasCopa || {}, tope = nivelesCopa(col);
       const tarjetas = Object.entries(MEJORAS_COPA).map(([k, m]) => {
         const nv = mej[k] || 0, max = m.costos.length, costo = m.costos[nv];
-        const lleno = nv >= max, alcanza = !lleno && libres >= costo;
+        const lleno = nv >= max, req = m.req?.[nv] || 1, cerrada = !lleno && req > tope, alcanza = !lleno && !cerrada && libres >= costo;
         const ico = m.obj ? iconoObjeto(m.obj) : `<span class="rec-ico">${m.ico}</span>`;
-        const estado = lleno ? "Completa" : `${costo} 🏅`;
-        return `<button class="recompensa mejora-c ${lleno ? "llena" : alcanza ? "alcanza" : ""}" data-m="${k}" ${alcanza ? "" : "disabled"}>
-          <span class="rz">${estado}</span>${ico}<b>${m.n}</b>${m.d(Math.max(1, lleno ? nv : nv + 1))}
+        const estado = lleno ? "Completa" : cerrada ? "🔒" : `${costo} 🏅`;
+        return `<button class="recompensa mejora-c ${lleno ? "llena" : alcanza ? "alcanza" : ""} ${cerrada ? "cerrada" : ""}" data-m="${k}" ${alcanza ? "" : "disabled"}>
+          <span class="rz">${estado}</span>${ico}<b>${m.n}</b>${m.d(Math.max(1, lleno ? nv : nv + 1))}${cerrada ? `<small class="req-c">Se abre con la ${nombreSede(req)}</small>` : ""}
           <span class="nv-c">${Array.from({ length: max }, (_, i) => `<i class="${i < nv ? "on" : ""}"></i>`).join("")}</span></button>`;
       }).join("");
-      const tope = nivelesCopa(col);
       pantalla(`<div class="centro-copa"><div class="centro-cab"><h2>Copas</h2><div class="medallas-c"><span>🏅 <b>${libres}</b> ${libres === 1 ? "medalla" : "medallas"}</span></div></div>
         <p class="sub">Elige a qué copa ir. Al ser campeón se abre la siguiente.</p>
         <div class="sedes">
           <div class="sede-elegida"><div class="sede-trofeo">${trofeoSVG(sedeDe(nivel)[0], { alto: 150 })}</div><b>${nombreSede(nivel)}</b><span>${sedeDe(nivel)[2]}</span>
-            <small>${nivel === 1 ? "Rivales normales" : `Rivales con +${nivel - 1} en todo y más objetos`}. Medallas ×${(1 + (nivel - 1) * 0.5).toString().replace(".", ",")}.</small></div>
+            <small>${nivel === 1 ? "Rivales normales" : `Rivales con +${nivel - 1} en todo y más objetos`}. ${mej.pretemporada ? `Tu plantel +${mej.pretemporada}. ` : ""}Medallas ×${(1 + (nivel - 1) * 0.5).toString().replace(".", ",")}.</small></div>
           <div class="rutas">${["Sudamérica", "Europa"].map((cont) => `<div class="ruta"><h4>${cont === "Europa" ? "🌍" : "🌎"} ${cont}</h4><div class="paradas">${SEDES.map((sd, i) => [sd, i + 1]).filter(([sd]) => sd[1] === cont).map(([sd, v]) => {
             const abierta = v <= tope;
             return `<button class="parada ${v === nivel ? "on" : ""} ${abierta ? "" : "cerrada"} ${(col.copasSede || {})[sd[0]] ? "ganada" : ""}" data-nv="${v}" ${abierta ? "" : "disabled"} title="${abierta ? TROFEOS[sd[0]].n : "Gana la copa anterior para abrirla"}">
@@ -195,11 +196,11 @@ function centroCopa(col) {
         </div>
         <h3>Centro de entrenamiento</h3><p class="sub">Cada copa te da Medallas de Copa. Gástalas en mejoras que duran para siempre.</p>
         <div class="recompensas">${tarjetas}</div>
-        <div class="fila"><button class="btn sec boton-mega" id="megas">${megaElegida(col) != null && POR_ID.get(megaElegida(col)) ? `${img(megaDe(POR_ID.get(megaElegida(col))))}<span>Mega de esta copa <b>${esc(megaDe(POR_ID.get(megaElegida(col))).n)}</b></span>` : "💎 Megapiedras"} <small>${Object.keys(col.megas || {}).length}/${MEGAS.length}</small></button></div>
-        <div class="fila"><button class="btn acento" id="ok">Ir a la ${nombreSede(nivel)}</button><button class="btn sec" id="volver">Volver</button></div></div>`);
+        <div class="fila"><button class="btn sec boton-mega" id="megas">${megaElegida(col) != null && POR_ID.get(megaElegida(col)) ? `${img(megaDe(POR_ID.get(megaElegida(col))))}<span>Mega de esta copa <b>${esc(megaDe(POR_ID.get(megaElegida(col))).n)}</b></span>` : "💎 Megapiedras"} <small>${Object.keys(col.megas || {}).length}/${MEGAS.length}</small></button>
+          <button class="btn acento" id="ok">Ir a la ${nombreSede(nivel)}</button><button class="btn sec" id="volver">Volver</button></div></div>`);
       $$("[data-m]").forEach((b) => (b.onclick = () => {
         const k = b.dataset.m, nv = (col.mejorasCopa || {})[k] || 0, costo = MEJORAS_COPA[k].costos[nv];
-        if (costo == null || medallasLibres(col) < costo) return;
+        if (costo == null || medallasLibres(col) < costo || (MEJORAS_COPA[k].req?.[nv] || 1) > nivelesCopa(col)) return;
         col.mejorasCopa = { ...(col.mejorasCopa || {}), [k]: nv + 1 };
         COL.guardar(col); render();
       }));
@@ -352,9 +353,11 @@ export async function copa(delDia = false, rean = null) {
     if (!yaJugado) await prePartido(eq, rival, { titulo: `${ronda} · Copa${delDia ? " del día" : ""}`, extra: () => megaAviso() + insigniasHTML(nuevas),
       vista: delDia ? null : (E) => conMega(E, col),
       onObjetos: inventario.length ? () => asignarObjetos(eq, inventario) : null, cambios: true });
-    const previo = { eq: GUARDADO.clonar(eq), huboPenales, rondaFinal, difTotal, resultadosLlave: GUARDADO.clonar(resultadosLlave) };
+    const previo = { eq: GUARDADO.clonar(eq), huboPenales, rondaFinal, difTotal, resultadosLlave: GUARDADO.clonar(resultadosLlave), est: GUARDADO.clonar(est) };
     marcarMega(eq, delDia ? null : col);   // por si cambió la alineación en la previa
-    const res = simular(eq, rival, derivar(semilla, "partido", n), { eliminatoria: true, inspiracion: insp });
+    // Con Revancha el partido repetido usa otra semilla (sin Revancha la semilla queda igual que siempre)
+    const veces = (eq.revanchas || []).filter((x) => x === n).length;
+    const res = simular(eq, rival, derivar(semilla, "partido", n, ...(veces ? ["revancha", veces] : [])), { eliminatoria: true, inspiracion: insp });
     if (res.penales) huboPenales = true;
     rondaFinal = n + (res.ganador === "A" && n === RONDAS.length ? 1 : 0);
     difTotal += res.goles[0] - res.goles[1];
@@ -379,10 +382,15 @@ export async function copa(delDia = false, rean = null) {
       extra += `<div class="aviso campeon">${trofeoSVG(eq.trofeo, { alto: 96 })}<div><small>${TROFEOS[eq.trofeo || "esfera"].n}</small>¡${esc(eq.nombre)} es campeón de la ${delDia ? "Copa" : nombreSede(eq.nivel)}!</div></div>` + insigniasHTML(nv)
         + enlaceX(`🏆 ¡${eq.nombre} es campeón de la ${delDia ? "Copa del día" : nombreSede(eq.nivel)} en Poké FC! ⚽`, eq,
           `🏆 Campeón de la ${delDia ? "Copa del día" : nombreSede(eq.nivel)}`, resumenCopa(resultadosLlave)) + estadisticasHTML(est);
-    } else if (!gane) extra += `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`
+    }
+    // Revancha (Centro de entrenamiento). Si perdiste y te queda, puedes repetir el partido. Las medallas se cuentan al aceptar la derrota.
+    const revQuedan = !delDia && !gane ? (eq.mejoras?.revancha || 0) - (eq.revanchas || []).length : 0;
+    const eliminado = (conStats = true) => `<div class="aviso">Eliminados en ${ronda.toLowerCase()}. Se acabó la copa.</div>`
       + enlaceX(`${eq.nombre} llegó hasta ${ronda.toLowerCase()} en la ${delDia ? "Copa del día" : nombreSede(eq.nivel)} de Poké FC ⚽`, eq,
-        `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave)) + (n > 1 ? estadisticasHTML(est) : "");
-    if (!delDia && (!gane || n === RONDAS.length)) extra += medallasAlTerminar(col, eq, resultadosLlave, gane, yaJugado);
+        `Llegó hasta ${ronda.toLowerCase()}`, resumenCopa(resultadosLlave)) + (conStats && n > 1 ? estadisticasHTML(est) : "");
+    if (revQuedan > 0) extra += `<div class="aviso revancha-aviso">🔁 ${revQuedan === 1 ? "Te queda una Revancha" : `Te quedan ${revQuedan} Revanchas`}. Puedes jugar este partido otra vez con el equipo que tenías antes.</div>`;
+    else if (!gane) extra += eliminado();
+    if (!delDia && revQuedan <= 0 && (!gane || n === RONDAS.length)) extra += medallasAlTerminar(col, eq, resultadosLlave, gane, yaJugado);
     COL.guardar(col);
     punto(n, "partido", previo);
     // La Copa del día queda registrada apenas se sabe el resultado, antes de ver el partido.
@@ -391,7 +399,25 @@ export async function copa(delDia = false, rean = null) {
     // Al terminar una copa (no la del día) se puede jugar otra al tiro o volver al menú
     const ultimo = !gane || n === RONDAS.length;
     const salida = await verPartido(res, eq, rival, { titulo: ronda, extraFinal: extra,
-      ...(!delDia && ultimo ? { textoSeguir: "🏆 Jugar otra copa", botonMenu: "Volver al menú" } : {}) });
+      ...(revQuedan > 0 ? { textoSeguir: "🔁 Usar la Revancha", botonMenu: "Aceptar la derrota" }
+        : !delDia && ultimo ? { textoSeguir: "🏆 Jugar otra copa", botonMenu: "Volver al menú" } : {}) });
+    if (revQuedan > 0) {
+      if (salida !== "menu") {
+        // Vuelve todo a como estaba antes del partido y se juega de nuevo
+        ({ eq, huboPenales, rondaFinal, difTotal, resultadosLlave, est } = previo);
+        eq.revanchas = [...(eq.revanchas || []), n];
+        punto(n, "previa");
+        n--; continue;
+      }
+      const aviso = medallasAlTerminar(col, eq, resultadosLlave, false, false);
+      COL.guardar(col);
+      alMenu = await new Promise((ok) => {
+        pantalla(`<div class="centrado fin-revancha"><h2>${esc(eq.nombre)}</h2>${eliminado(false)}${aviso}
+          <div class="fila" style="margin-top:14px"><button class="btn sec" id="menu-fin">Volver al menú</button><button class="btn acento" id="otra">🏆 Jugar otra copa</button></div></div>`);
+        $("#menu-fin").onclick = () => ok(true); $("#otra").onclick = () => ok(false);
+      });
+      break;
+    }
     await elegirEvoluciones(evos, eq);
     if (ultimo) { alMenu = salida === "menu"; break; }
     const r2 = derivar(semilla, "recompensa", n);

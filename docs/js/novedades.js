@@ -13,6 +13,9 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Pretemporada ahora llega hasta +6. Los niveles nuevos se abren al llegar a la Copa de los Andes, la Copa Continental del Sur y las copas de Europa, así tu plantel sube a la par de los rivales."],
+      ["copas", "Nueva mejora Revancha en el Centro de entrenamiento. Si pierdes un partido de la copa puedes jugarlo de nuevo, una vez por copa (dos con el nivel 2)."],
+      ["copas", "La sede elegida ahora muestra cuánto suma tu Pretemporada al lado de lo que suben los rivales."],
     ],
   },
   {

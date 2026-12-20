@@ -1,10 +1,10 @@
 // Pokémon del día y más juegos (/pokemon, /games).
-import { NOMBRE_ROL } from "../base.js?v=202612201745";
-import { autorRetrato, emocionesDe, retrato } from "../retratos.js?v=202612201745";
-import { ir, pantalla } from "../rutas.js?v=202612201745";
-import { $, CONFIG, esc, fechaCopaDia, GENERACIONES, img, POOL, POR_ID } from "../ui/comun.js?v=202612201745";
-import { COLOR_TIPO, fichaHTML } from "../ui/fichas.js?v=202612201745";
-import { inicio } from "./inicio.js?v=202612201745";
+import { NOMBRE_ROL } from "../base.js?v=202612202342";
+import { autorRetrato, emocionesDe, retrato } from "../retratos.js?v=202612202342";
+import { ir, pantalla } from "../rutas.js?v=202612202342";
+import { $, CONFIG, esc, fechaCopaDia, GENERACIONES, img, POOL, POR_ID } from "../ui/comun.js?v=202612202342";
+import { COLOR_TIPO, fichaHTML } from "../ui/fichas.js?v=202612202342";
+import { inicio } from "./inicio.js?v=202612202342";
 
 // ---------- Pokémon del día y otros juegos ----------
 const hashDia = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };

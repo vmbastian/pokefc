@@ -1400,7 +1400,7 @@ html.oscuro .guia-burbuja{box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 1px rgba(2
 .nick-caja .btn{width:100%}
 .nick-caja .nick-aviso{margin:0;min-height:1.2em;color:#d9534f}
 /* Centro de entrenamiento de la Copa roguelike */
-.centro-copa{width:100%;max-width:1000px;margin:0 auto;text-align:center}
+.centro-copa{width:100%;max-width:1120px;margin:0 auto;text-align:center}
 .centro-copa h3{margin:18px 0 10px}
 .centro-copa .recompensas{text-align:left}
 .centro-copa .fila{justify-content:center;margin-top:16px}
@@ -1417,7 +1417,10 @@ main:has(> .centro-copa){display:flex;flex-direction:column;justify-content:cent
 .nv-c i{width:22px;height:6px;border-radius:3px;background:var(--linea)}
 .nv-c i.on{background:var(--rz)}
 .aviso.medallas-fin{border-color:#d9a400}
-.centro-copa .recompensas{grid-template-columns:repeat(5,minmax(0,1fr))}
+.centro-copa .recompensas{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mejora-c .req-c{font-size:12px;opacity:.85;margin-top:6px}
+@media (min-width:901px) and (max-height:860px){.centro-copa h3{margin:10px 0 4px}.centro-copa .sub{margin:2px 0 8px}.centro-copa .fila{margin-top:10px}.centro-copa .mejora-c{padding-top:10px;padding-bottom:10px}.centro-copa .sede-trofeo svg{height:120px;width:auto}}
+.aviso.revancha-aviso{border-color:#d9a400}
 .centro-copa .recompensa b{font-size:19px;margin-right:52px}
 @media (max-width:900px){.centro-copa .recompensas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.centro-copa .recompensas{grid-template-columns:1fr}}
