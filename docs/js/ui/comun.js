@@ -1,8 +1,8 @@
 // Lo que usa todo el juego. Configuración, datos de Pokémon, estado de la partida, sprites y utilidades.
-import { VARIANTES } from "../base.js?v=202612211508";
-import * as COL from "../coleccion.js?v=202612211508";
-import { autoDraft } from "../draft.js?v=202612211508";
-import { artistaDe, ENTRENADORES, infoClub, urlEntrenador } from "../equipos.js?v=202612211508";
+import { VARIANTES } from "../base.js?v=202612211745";
+import * as COL from "../coleccion.js?v=202612211745";
+import { autoDraft } from "../draft.js?v=202612211745";
+import { artistaDe, ENTRENADORES, infoClub, urlEntrenador } from "../equipos.js?v=202612211745";
 
 export const app = document.getElementById("app");
 

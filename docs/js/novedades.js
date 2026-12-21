@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.18", fecha: "2026-12-21", hora: "14:45:37", titulo: "Torneo LIVE local traducido",
+    cambios: [
       ["live", "El Torneo LIVE en un dispositivo (reglas, draft por turnos, resultados y recompensas) ya está en inglés y portugués."],
     ],
   },
