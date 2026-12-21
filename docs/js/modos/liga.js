@@ -1,21 +1,21 @@
 // Liga Bebé (/baby).
-import * as GUARDADO from "../guardado.js?v=202612210008";
-import { Azar, derivar } from "../azar.js?v=202612210008";
-import * as COL from "../coleccion.js?v=202612210008";
-import { nuevoEquipo, revisarEvoluciones } from "../draft.js?v=202612210008";
-import { simular } from "../partido.js?v=202612210008";
-import * as MUS from "../musica.js?v=202612210008";
-import { REGIONES, sortearClubes } from "../equipos.js?v=202612210008";
-import { inicio } from "../paginas/inicio.js?v=202612210008";
-import { ir, pantalla } from "../rutas.js?v=202612210008";
-import { sumarEst } from "../torneo.js?v=202612210008";
-import { bancaHTML, canchaHTML } from "../ui/cancha.js?v=202612210008";
-import { $, BUSQUEDA, equipoClub, esc, ESTADO, img, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612210008";
-import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612210008";
-import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612210008";
-import { estadisticasHTML } from "../ui/tablas.js?v=202612210008";
-import { frescuraDe, semanaPokeNav } from "../ui/pokenav.js?v=202612210008";
-import { medallasLibres, subirPlantel } from "./copa.js?v=202612210008";
+import * as GUARDADO from "../guardado.js?v=202612210016";
+import { Azar, derivar } from "../azar.js?v=202612210016";
+import * as COL from "../coleccion.js?v=202612210016";
+import { nuevoEquipo, revisarEvoluciones } from "../draft.js?v=202612210016";
+import { simular } from "../partido.js?v=202612210016";
+import * as MUS from "../musica.js?v=202612210016";
+import { REGIONES, sortearClubes } from "../equipos.js?v=202612210016";
+import { inicio } from "../paginas/inicio.js?v=202612210016";
+import { ir, pantalla } from "../rutas.js?v=202612210016";
+import { sumarEst } from "../torneo.js?v=202612210016";
+import { bancaHTML, canchaHTML } from "../ui/cancha.js?v=202612210016";
+import { $, BUSQUEDA, equipoClub, esc, ESTADO, img, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612210016";
+import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612210016";
+import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612210016";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612210016";
+import { frescuraDe, semanaPokeNav } from "../ui/pokenav.js?v=202612210016";
+import { medallasLibres, subirPlantel } from "./copa.js?v=202612210016";
 
 // ---------- Liga Bebé ----------
 // Todos contra todos, ida y vuelta. Con un número impar de equipos, uno descansa cada fecha.
@@ -136,7 +136,8 @@ export async function ligaBebe(rean = null) {
   for (let f = f0; f < fechas.length; f++) {
     const partidos = fechas[f];
     // PokéNav. Antes de cada fecha (menos la primera) hay una semana con viernes y sábado libres
-    if (f > 0 && !(rean && f === f0 && rean.contado === f)) await semanaPokeNav(eq, { clave: `liga-${f}`, titulo: `${nomDiv} · semana de la fecha ${f + 1}`, liga: true,
+    if (f > 0 && !(rean && f === f0 && rean.contado === f)) await semanaPokeNav(eq, { clave: `liga-${f}`, titulo: `${nomDiv} · semana de la fecha ${f + 1}`, liga: true, num: f,
+      rival: (() => { const m = partidos.find(([a, b]) => a === 0 || b === 0); return m ? equipos[m[0] === 0 ? m[1] : m[0]] : null; })(),
       partido: (() => { const m = partidos.find(([a, b]) => a === 0 || b === 0); return m ? `Fecha ${f + 1} vs ${equipos[m[0] === 0 ? m[1] : m[0]].nombre}` : `Fecha ${f + 1}`; })(),
       guardar: () => GUARDADO.guardar("liga", { semilla, div, region, f, equipos: GUARDADO.clonar(equipos), tabla: GUARDADO.clonar(tabla), est: GUARDADO.clonar(est), contado: null }),
       semillaBusca: (i, x = "partido") => derivar(semilla, "busca", f, i, x),
