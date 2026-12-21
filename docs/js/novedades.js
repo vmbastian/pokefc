@@ -14,6 +14,7 @@ export const NOVEDADES = [
     version: "", fecha: "", titulo: "",
     cambios: [
       ["copas", "Llega el PokéNav. Entre partido y partido de Copas y Liga Bebé tienes una semana con el viernes y el sábado libres. Cada día eliges entrenar a un jugador, un amistoso con el Buscacombates o descansar."],
+      ["copas", "Si la copa se acaba (pierdes o juegas la final) o es la última fecha de la Liga Bebé, ya no aparece la pantalla de evolución."],
       ["copas", "El PokéNav tiene calendario de temporada animado. Las casillas entran en cascada, se dan vuelta al elegir y el día avanza solo hasta el partido del miércoles."],
       ["copas", "En Copas, ganar en el Buscacombates te da un objeto. En la Liga Bebé les da experiencia a tus bebés y evolucionan con nota 6,5 en el próximo partido."],
       ["copas", "Descansar hace que tu plantel se canse menos en el partido del miércoles."],
