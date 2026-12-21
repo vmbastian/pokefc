@@ -15,7 +15,26 @@ export const TEXTOS = {
   "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día.": "Idea box. After a match, a button at the bottom right lets you leave an idea to improve Poké FC. They're all read once a day.",
   "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués.": "LIVE Tournament rooms (list, create, join with code and waiting room) are now in English and Portuguese.",
   "Las partidas del Torneo LIVE (espera, votación de velocidad, recompensas y final) ya están en inglés y portugués.": "LIVE Tournament matches (waiting, speed voting, rewards and final) are now in English and Portuguese.",
+  "El Torneo LIVE en un dispositivo (reglas, draft por turnos, resultados y recompensas) ya está en inglés y portugués.": "The single-device LIVE Tournament (rules, turn-based draft, results and rewards) is now in English and Portuguese.",
   // Torneo LIVE (salas, entrar y sala de espera)
+  "Torneo LIVE · en este dispositivo": "LIVE Tournament · on this device",
+  "De 3 a 8 jugadores en este dispositivo. Cada uno arma su equipo y después se juega ronda a ronda. Puedes ver los partidos o pedir solo los resultados.": "3 to 8 players on this device. Each one builds a team and then it's played round by round. You can watch the matches or just get the results.",
+  "Con vidas.": "With lives.",
+  "Llave.": "Bracket.",
+  "Eliminación directa, como un torneo. Los cruces se sortean al inicio y quien gana avanza. Cuartos y semis son a ida y vuelta. Si el global queda igual, penales en la vuelta. La final es a un partido.": "Knockout, like a real tournament. The matchups are drawn at the start and the winner advances. Quarters and semis are two-legged. If the aggregate is tied, penalties in the second leg. The final is a single match.",
+  "De una vez (rápido)": "All at once (fast)",
+  "Alternado": "Alternating",
+  "Cada uno arma su equipo completo y pasa el dispositivo una sola vez": "Each player builds their whole team and passes the device only once",
+  "Una elección por turno, alternando el orden": "One pick per turn, alternating the order",
+  "Equipos": "Teams",
+  "Arma tu equipo completo. Después pásale el dispositivo al siguiente, y que nadie más mire.": "Build your whole team. Then pass the device to the next player, and no peeking.",
+  "Draft de": "Draft for",
+  "Ver los partidos": "Watch the matches",
+  "Solo resultados": "Results only",
+  "Se juegan todos al tiro y ves solo los marcadores": "All matches are played right away and you only see the scores",
+  "Partidos de ida. Todo se define en la vuelta.": "First legs. It all gets decided in the second leg.",
+  "Se viene la vuelta. Elige tu recompensa.": "The second leg is next. Pick your reward.",
+  "Pasaste de ronda. Elige tu recompensa.": "You went through. Pick your reward.",
   "Eliminado": "Eliminated",
   "🤖 Bot": "🤖 Bot",
   "Automático": "Auto",
@@ -452,6 +471,16 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Todos parten con (\d+) vidas y juegan todas las rondas, con cruces sorteados\. El que pierde un partido baja 1 vida más 1 por cada gol de diferencia \(máximo 4\)\. Si se define a penales, baja solo 1\. Desde la ronda 5 cada derrota quita 1 vida extra, y desde la ronda 9 otra más\. Si quedan impares, uno juega contra un club de la CPU\. Gana el último que queda con vidas\.$/, "Everyone starts with $1 lives and plays every round, with drawn matchups. Losing a match costs 1 life plus 1 per goal of difference (4 at most). If it goes to penalties, only 1. From round 5 every loss costs 1 extra life, and from round 9 one more. With an odd number, one plays a CPU club. The last one with lives left wins."],
+  [/^Turno de (.+)$/, "$1's turn"],
+  [/^Draft · vuelta (\d+) de (\d+)\. Pásale el dispositivo y que nadie más mire\.$/, "Draft · lap $1 of $2. Pass the device and no peeking."],
+  [/^(.+) pierde (\d+) vidas?\.$/, (m, x, n) => `${x} loses ${n} ${n === "1" ? "life" : "lives"}.`],
+  [/^(.+) · resultados$/, (m, x) => `${rondaTxt(x)} · results`],
+  [/^(.+) · cambios$/, "$1 · changes"],
+  [/^Recompensa de (.+)$/, "$1's reward"],
+  [/^Tienes (\d+) vidas\. Elige primero el que va peor\.$/, "You have $1 lives. Whoever is doing worst picks first."],
+  [/^Nombre del equipo (\d+)$/, "Team $1 name"],
+  [/^Formación del equipo (\d+)$/, "Team $1 formation"],
   [/^Ronda (\d+) · esperando$/, "Round $1 · waiting"],
   [/^Pierdes (\d+) vidas?\.$/, (m, n) => `You lose ${n} ${n === "1" ? "life" : "lives"}.`],
   [/^Global (\d+)-(\d+)\. Quedas eliminado\.$/, "Aggregate $1-$2. You're eliminated."],
@@ -1031,3 +1060,6 @@ export const R = {
 
 // Narration lines also appear with the team score
 export const MARCADOR = (a, ga, gb, b) => `${a} ${ga} - ${gb} ${b}`;
+
+// Nombre de una ronda del torneo (Ronda 3, Cuartos de final, Semifinal, Final)
+function rondaTxt(x) { return x.replace(/^Ronda (\d+)/, "Round $1").replace(/^Cuartos de final/, "Quarterfinals"); }

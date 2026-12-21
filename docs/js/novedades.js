@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["live", "El Torneo LIVE en un dispositivo (reglas, draft por turnos, resultados y recompensas) ya está en inglés y portugués."],
     ],
   },
   {
