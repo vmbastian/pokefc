@@ -1,6 +1,6 @@
 // Conexión con Firebase. Inicio de sesión con Google, colección en la nube y ranking de la Copa del día.
 // Si no hay configuración, todo esto queda apagado y el juego sigue funcionando sin cuentas.
-import { firebaseConfig } from "./firebase-config.js?v=202612101145";
+import { firebaseConfig } from "./firebase-config.js?v=202612210025";
 
 const V = "13.4.0";
 let fb = null;
@@ -287,6 +287,24 @@ export function buscarRival(alEsperar = () => {}, { ranked = false, elo = ELO_IN
   const cancelar = () => { cancelado = true; limpiar(); fb.F.deleteDoc(refYo).catch(() => {}); };
   return { promesa, cancelar };
 }
+// Quién está buscando partido ahora, para destacarlo en el inicio y que otro se meta. Lee las dos colas (las reglas
+// dejan leerlas sin sesión) y se queda con las entradas con latido reciente que no sean tuyas. Caché de 15 s.
+let buscando = { r: null, ts: 0 };
+export async function buscandoAhora() {
+  if (!fb) return null;
+  if (buscando.r && Date.now() - buscando.ts < 15e3) return buscando.r;
+  const mio = sesion()?.uid;
+  const leer = async (coleccion) => {
+    const q = fb.F.query(fb.F.collection(fb.db, coleccion), fb.F.where("sala", "==", null), fb.F.limit(10));
+    return (await fb.F.getDocs(q)).docs.map((d) => d.data())
+      .filter((d) => d.u?.uid && d.u.uid !== mio && Date.now() - d.ts < VIGENCIA_COLA)
+      .sort((a, b) => a.ts - b.ts)
+      .map((d) => ({ nombre: String(d.u.nombre || "Entrenador").slice(0, 40), foto: d.u.foto || "", uid: d.u.uid }));
+  };
+  const [azar, ranked] = await Promise.all([leer("cola").catch(() => []), leer("colaRanked").catch(() => [])]);
+  buscando = { r: { azar, ranked }, ts: Date.now() };
+  return buscando.r;
+}
 // Crea la sala para los dos, solo si ninguno de los dos fue emparejado ya por otro
 async function emparejar(me, otro, coleccion = "cola", modo = "aleatorio") {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -452,6 +470,14 @@ export async function bajarEstadisticas(desde, hasta) {
   const F = fb.F;
   const q = F.query(F.collection(fb.db, "estadisticas"), F.where(F.documentId(), ">=", `${desde}_0`), F.where(F.documentId(), "<=", `${hasta}_9`));
   return (await F.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// ----- Buzón de ideas (js/ui/ideas.js) -----
+// Sin nombre ni cuenta. Si no hay sesión se entra como invitado anónimo (las reglas piden una sesión para limitar a 3 por día).
+export async function enviarIdea(texto, { n, modo, idioma, version }) {
+  const u = sesion() || (await fb.A.signInAnonymously(fb.auth)).user;
+  const dia = Math.floor(Date.now() / 86400000);
+  await fb.F.setDoc(fb.F.doc(fb.db, "ideas", `${dia}_${u.uid}_${n}`), { texto, modo, idioma, version, dia, ts: fb.F.serverTimestamp() });
 }
 
 // ----- Conectados ahora (contador del inicio) -----

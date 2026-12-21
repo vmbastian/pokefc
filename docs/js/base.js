@@ -181,20 +181,20 @@ export const DESC_VARIANTE = {
 // Objetos
 export const OBJETOS = {
   restos: { n: "Restos", bono: {}, efecto: "Se cansa un 25% más lento.", ideal: ["MC", "MB", "LAT", "MCD"] },
-  cinta_eleccion: { n: "Cinta Elección", bono: { TIR: 5 }, efecto: "+5 tiro, pero siempre remata con su ataque emblema.", ideal: ["DC"] },
+  cinta_eleccion: { n: "Cinta Elección", bono: { TIR: 5 }, efecto: "+5 tiro. Remata siempre con su emblema.", ideal: ["DC"] },
   gafas_eleccion: { n: "Gafas Elección", bono: { PAS: 8 }, efecto: "+8 pase.", ideal: ["MCO", "MC"] },
   panuelo_eleccion: { n: "Pañuelo Elección", bono: { RIT: 8, REG: 3 }, efecto: "+8 ritmo y +3 regate.", ideal: ["EXT", "LAT"] },
-  vidasfera: { n: "Vidasfera", bono: { TIR: 4, REG: 3 }, efecto: "+4 tiro y +3 regate, pero se cansa un 30% más rápido.", ideal: ["DC", "EXT", "MCO"] },
-  chaleco_asalto: { n: "Chaleco Asalto", bono: { DEF: 8, PAS: -3 }, efecto: "+8 defensa, -3 pase.", ideal: ["DFC", "MCD"] },
-  banda_focus: { n: "Banda Focus", bono: {}, efecto: "La primera vez que recibe un crítico no queda tocado.", ideal: ["DFC", "POR"] },
-  lupa: { n: "Lupa", bono: {}, efecto: "Aumenta un 50% la probabilidad de crítico con su emblema.", ideal: ["DC", "EXT", "MCO"] },
-  polvo_brillo: { n: "Polvo Brillo", bono: {}, efecto: "Más evasión. Al defender a veces gana el duelo solo, y de arquero duplica las atajadas imposibles.", ideal: ["POR", "DFC"] },
-  casco_dentado: { n: "Casco Dentado", bono: {}, efecto: "Quien lo encare pierde aguante, gane o pierda el duelo.", ideal: ["DFC", "LAT", "MCD"] },
-  garra_rapida: { n: "Garra Rápida", bono: {}, efecto: "A veces gana el duelo antes de que el rival reaccione.", ideal: ["EXT", "DC", "MB"] },
-  cinturon_experto: { n: "Cinturón Experto", bono: {}, efecto: "Duplica su ventaja cuando su tipo es súper eficaz.", ideal: ["DC", "EXT", "MCO", "MC"] },
-  baya_zidra: { n: "Baya Zidra", bono: {}, efecto: "Una vez por partido, cuando el aguante baja del 35%, recupera un 30%.", ideal: ["MC", "MB", "LAT", "EXT"] },
+  vidasfera: { n: "Vidasfera", bono: { TIR: 4, REG: 3 }, efecto: "+4 tiro y +3 regate. Se cansa 30% más rápido.", ideal: ["DC", "EXT", "MCO"] },
+  chaleco_asalto: { n: "Chaleco Asalto", bono: { DEF: 8, PAS: -3 }, efecto: "+8 defensa y -3 pase.", ideal: ["DFC", "MCD"] },
+  banda_focus: { n: "Banda Focus", bono: {}, efecto: "Aguanta su primer crítico.", ideal: ["DFC", "POR"] },
+  lupa: { n: "Lupa", bono: {}, efecto: "+50% de crítico con su emblema.", ideal: ["DC", "EXT", "MCO"] },
+  polvo_brillo: { n: "Polvo Brillo", bono: {}, efecto: "Más evasión. De arquero, el doble de atajadas imposibles.", ideal: ["POR", "DFC"] },
+  casco_dentado: { n: "Casco Dentado", bono: {}, efecto: "Quien lo encara pierde aguante.", ideal: ["DFC", "LAT", "MCD"] },
+  garra_rapida: { n: "Garra Rápida", bono: {}, efecto: "A veces gana el duelo al tiro.", ideal: ["EXT", "DC", "MB"] },
+  cinturon_experto: { n: "Cinturón Experto", bono: {}, efecto: "Ventaja doble si es súper eficaz.", ideal: ["DC", "EXT", "MCO", "MC"] },
+  baya_zidra: { n: "Baya Zidra", bono: {}, efecto: "Bajo 35% de aguante recupera 30%. Una vez.", ideal: ["MC", "MB", "LAT", "EXT"] },
   cinta_fuerte: { n: "Cinta Fuerte", bono: { TIR: 3, FIS: 3, AER: 3 }, efecto: "+3 tiro, físico y juego aéreo.", ideal: ["DC", "DFC"] },
-  mineral_evolutivo: { n: "Mineral Evolutivo", bono: {}, efecto: "+8, +6 y +4 a los tres atributos que más pesan en su puesto, solo si el Pokémon todavía puede evolucionar.", ideal: ["POR", "DFC", "LAT", "MCD", "MC", "MCO", "MB", "EXT", "DC"], soloEvo: true },
+  mineral_evolutivo: { n: "Mineral Evolutivo", bono: {}, efecto: "+8, +6 y +4 en lo clave de su puesto. Solo si puede evolucionar.", ideal: ["POR", "DFC", "LAT", "MCD", "MC", "MCO", "MB", "EXT", "DC"], soloEvo: true },
 };
 export const GARRA_PROB = 0.10, POLVO_PROB = 0.06, CASCO_DANO = 0.035;
 // Mineral Evolutivo solo cuenta si el Pokémon todavía puede evolucionar.
@@ -214,16 +214,23 @@ export function bonoObj(oid, k, p, rol) {
   return o.bono[k] || 0;
 }
 
-export function autoAsignar(eq, disponibles) {
+// Con banca (solo el jugador), lo que no le sirve a ningún titular va a un suplente al que sí le sirva.
+// Los rivales de la CPU no la usan, así sus equipos no cambian.
+export function autoAsignar(eq, disponibles, { banca = false } = {}) {
   const disp = [...(disponibles || Object.keys(OBJETOS))];
   const jugadores = eq.casillas.filter((c) => c.jug);
   jugadores.forEach((c) => { c.jug.obj = null; });
+  for (const b of eq.banca || []) b.obj = null;
   disp.sort((a, b) => OBJETOS[a].ideal.length - OBJETOS[b].ideal.length);
+  const sirve = (oid, p) => !OBJETOS[oid].soloEvo || puedeEvolucionar(p);
   for (const oid of disp) {
-    const libres = jugadores.filter((c) => !c.jug.obj && OBJETOS[oid].ideal.includes(c.rol) && (!OBJETOS[oid].soloEvo || puedeEvolucionar(c.jug.p)));
+    const libres = jugadores.filter((c) => !c.jug.obj && OBJETOS[oid].ideal.includes(c.rol) && sirve(oid, c.jug.p));
     if (libres.length) {
       libres.sort((a, b) => b.jug.p.aj[b.rol] - a.jug.p.aj[a.rol]);
       libres[0].jug.obj = oid;
+    } else if (banca) {
+      const sup = (eq.banca || []).filter((b) => !b.obj && sirve(oid, b.p)).sort((a, b) => Math.max(...Object.values(b.p.aj)) - Math.max(...Object.values(a.p.aj)))[0];
+      if (sup) sup.obj = oid;
     }
   }
 }
@@ -231,3 +238,15 @@ export function autoAsignar(eq, disponibles) {
 // Familia Eevee (easter egg): se potencian entre ellas y se atraen en el draft
 export const EEVEE = new Set([133, 134, 135, 136, 196, 197, 470, 471, 700]);
 export const esEevee = (p) => EEVEE.has(p.id);
+
+// Revulsivo (guiño a la historia del juego). Pecharunt era suplente en las primeras partidas por chat
+// y entraba a hacer goles todos los partidos. Desde la banca entra con todo y el DT lo mete antes.
+export const REVULSIVO = { 1025: { bono: 8, gol: 3 } };
+export const revulsivo = (p) => REVULSIVO[p?.id] || null;
+
+// Superguarda (Shedinja). Ficha de 9, pero en un mano a mano solo le entra lo súper eficaz.
+// Si el ataque no es súper eficaz lo para siempre. Si lo es, queda KO y sale lesionado.
+// En el draft sale muy poco, salvo que ya tengas a Ninjask (su hermano de muda).
+export const SUPERGUARDA = 292, HERMANO_SUPERGUARDA = 291;
+export const superguarda = (p) => p?.id === SUPERGUARDA;
+export const PESO_SUPERGUARDA = 0.25, PESO_SUPERGUARDA_HERMANO = 12;

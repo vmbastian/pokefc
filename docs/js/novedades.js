@@ -13,6 +13,117 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Llega el PokéNav. Entre partido y partido de Copas y Liga Bebé tienes una semana con el viernes y el sábado libres. Cada día eliges entrenar a un jugador, un amistoso con el Buscacombates o descansar."],
+      ["copas", "El PokéNav tiene calendario de temporada animado. Las casillas entran en cascada, se dan vuelta al elegir y el día avanza solo hasta el partido del miércoles."],
+      ["copas", "En Copas, ganar en el Buscacombates te da un objeto. En la Liga Bebé les da experiencia a tus bebés y evolucionan con nota 6,5 en el próximo partido."],
+      ["copas", "Descansar hace que tu plantel se canse menos en el partido del miércoles."],
+    ],
+  },
+  {
+    version: "1.5.16", fecha: "2026-12-20", hora: "20:45:34", titulo: "Revancha y Pretemporada en Copas",
+    cambios: [
+      ["copas", "Pretemporada ahora llega hasta +6. Los niveles nuevos se abren al llegar a la Copa de los Andes, la Copa Continental del Sur y las copas de Europa, así tu plantel sube a la par de los rivales."],
+      ["copas", "Nueva mejora Revancha en el Centro de entrenamiento. Si pierdes un partido de la copa puedes jugarlo de nuevo, una vez por copa (dos con el nivel 2)."],
+      ["copas", "La sede elegida ahora muestra cuánto suma tu Pretemporada al lado de lo que suben los rivales."],
+    ],
+  },
+  {
+    version: "1.5.15", fecha: "2026-12-20", hora: "14:45:39", titulo: "Torneo LIVE traducido",
+    cambios: [
+      ["live", "Las partidas del Torneo LIVE (espera, votación de velocidad, recompensas y final) ya están en inglés y portugués."],
+    ],
+  },
+  {
+    version: "1.5.14", fecha: "2026-12-20", hora: "08:45:43", titulo: "Penales, medias y bonos",
+    cambios: [
+      ["general", "Textos de bonos más cortos en fichas, objetos y recompensas. Ahora dicen solo lo que suman, como \"Capitán · +3 a todo\"."],
+      ["copas", "Las medias en la cancha, la previa y los paneles del partido ahora suman el objeto de cada Pokémon, igual que al repartirlos."],
+      ["general", "Las tandas de penales se cortan apenas quedan decididas. Si el rival ya no puede alcanzarte, no patea los que le faltan."],
+    ],
+  },
+  {
+    version: "1.5.13", fecha: "2026-12-19", hora: "20:46:00", titulo: "Buzón de ideas y Shedinja",
+    cambios: [
+      ["pokemon", "Shedinja tiene Superguarda. Su ficha es de 9 y juega de DC o MC, pero solo le entra lo súper eficaz. Nadie le quita la pelota ni le gana un mano a mano, salvo con Fuego, Volador, Roca, Fantasma o Siniestro, que lo dejan KO y sale lesionado. Sale muy poco en el draft, salvo que ya tengas a Ninjask, su hermano. Juntos arman el Huracán Fantasma."],
+      ["general", "Al entrar con Google la ventana ahora dice pokefc.com en vez de una dirección con números."],
+      ["general", "Buzón de ideas. Al terminar un partido sale abajo a la derecha un botón para dejar una idea para mejorar Poké FC. Se leen todas una vez al día."],
+      ["copas", "La sinergia Eevee ahora parte con 2 eeveeluciones en cancha. Una sola ya no suma nada."],
+    ],
+  },
+  {
+    version: "1.5.12", fecha: "2026-12-19", hora: "14:45:42", titulo: "Torneo LIVE en inglés y portugués",
+    cambios: [
+      ["live", "Las salas del Torneo LIVE (lista, crear, entrar con código y sala de espera) ya están en inglés y portugués."],
+    ],
+  },
+  {
+    version: "1.5.11", fecha: "2026-12-18", hora: "14:45:36", titulo: "Copas en inglés y portugués",
+    cambios: [
+      ["copas", "La pantalla de Copas, el Centro de entrenamiento y la tienda de Megapiedras ya están en inglés y portugués."],
+    ],
+  },
+  {
+    version: "1.5.10", fecha: "2026-12-18", hora: "08:45:34", titulo: "Megas más parejas",
+    cambios: [
+      ["copas", "La Mega elegida para la copa ya no se puede cambiar con el botón Cambiar del draft. Sale primero y queda en tu equipo."],
+      ["pokemon", "Megas más parejas. Todas rinden al menos 92 en su mejor puesto. Las de base floja suben más en su estilo, por ejemplo Mega Mawile pasa de 74 a 92 (TIR 99) y Mega Medicham de 80 a 92."],
+    ],
+  },
+  {
+    version: "1.5.9", fecha: "2026-12-17", hora: "14:46:15", titulo: "Salón de la fama y Megas por ratos",
+    cambios: [
+      ["amistoso", "Cuando alguien está buscando partido online, el inicio lo muestra en la cancha con su nombre y un botón Jugar que te lleva directo a jugar contra esa persona. Los botones de Rival al azar y Ranked también dicen cuántos esperan."],
+      ["general", "Estadísticas. La Mega que eliges antes de una copa ya no cuenta como pick en el draft. Inflaba el % elegido (Mewtwo salía con 2430%). Los días anteriores se muestran sin los Pokémon con Mega en esa tabla."],
+      ["coleccion", "Salón de la fama en tu colección. Guarda tus equipos campeones (Copas, Copa del día, Liga Bebé y Torneo LIVE) con su once, banca y capitán."],
+      ["coleccion", "Cada Pokémon tiene su galardón. Suma un título cada vez que sale campeón contigo, aunque no evolucione. Bronce, Plata (3), Oro (5) y Leyenda (10). Se ve en la Pokédex y al tocarlo."],
+      ["copas", "La Mega ya no dura todo el partido. Megaevoluciona al 10' y al 55', con destello en la cancha, Dura según la ronda, 20 minutos en la primera y 40 en la final. En los partidos grandes se cansa más mientras está Mega."],
+      ["copas", "Arreglado. Con una Mega en tu equipo nadie evolucionaba en la copa. Ahora tus canteranos vuelven a evolucionar al jugar bien o al sumar tres partidos."],
+      ["copas", "Las estadísticas de tu Mega ya se ven antes del partido. En la tienda de Megapiedras (toca una para ver cómo queda antes de comprarla), en el draft y en la previa, donde sale megaevolucionada en la cancha."],
+    ],
+  },
+  {
+    version: "1.5.8.2", fecha: "2026-12-17", hora: "13:56:41", titulo: "Sin reproductor en el celular",
+    cambios: [
+      ["general", "Al salir del navegador ya no queda el reproductor de Poké FC en las notificaciones del celular."],
+    ],
+  },
+  {
+    version: "1.5.8.1", fecha: "2026-12-17", hora: "13:20:47", titulo: "Música en segundo plano",
+    cambios: [
+      ["general", "En el celular la música se detiene al salir del navegador o cambiar de app, y vuelve sola al regresar."],
+    ],
+  },
+  {
+    version: "1.5.8", fecha: "2026-12-12", hora: "20:45:39", titulo: "Arreglo de Megas en Copas",
+    cambios: [
+      ["copas", "Arreglado. Con una Mega en tu equipo, el botón Jugar el partido no hacía nada en el último partido de la copa (al perder o en la final)."],
+      ["copas", "La sinergia Eevee ahora dice qué eeveelución la activa cuando hay una sola (por ejemplo Vaporeon +2), y ya no se corta en la previa."],
+    ],
+  },
+  {
+    version: "1.5.7", fecha: "2026-12-12", hora: "14:45:47", titulo: "Objetos en la banca y estadísticas de copa",
+    cambios: [
+      ["copas", "Las estadísticas al final de una copa ahora son de todos los equipos que jugaron, no solo del tuyo. Cada jugador muestra su club. Se quitó la tarjeta de mejores arqueros para que las cuatro queden en una fila."],
+      ["copas", "Los objetos ahora también se le pueden dar a alguien de la banca. Sirve sobre todo para el Mineral Evolutivo. El objeto cuenta cuando el suplente entra al partido, y en la banca se ve el ícono del objeto que lleva."],
+    ],
+  },
+  {
+    version: "1.5.6", fecha: "2026-12-10", hora: "20:46:42", titulo: "Ventanas de cambio y Pecharunt",
+    cambios: [
+      ["general", "Ventanas de cambio como en el fútbol real. Cada equipo para el juego hasta 3 veces (el entretiempo no cuenta) y en una misma parada pueden entrar dos o tres. Si un equipo cambia, el otro suele aprovechar ese mismo minuto. Un solo cartel muestra todos los cambios de esa parada."],
+      ["general", "En la animación del partido nadie chuta de lejos. El que remata lleva la pelota hasta el último cuarto de la cancha rival y recién ahí patea."],
+      ["pokemon", "Pecharunt es el revulsivo del juego. Era el suplente que entraba y hacía goles en las primeras partidas de Poké FC. Ahora desde la banca entra con +8 a todo, va por el gol y el DT lo mete apenas puede."],
+      ["copas", "Antes del partido los clubes de la CPU muestran su ciudad junto a la región."],
+      ["copas", "Al terminar una copa ya no vuelves al inicio. Con \"Jugar otra copa\" sigues en Copas y con \"Volver al menú\" sales."],
+      ["general", "El capitán ya muestra su +3 en la cancha, en su ficha y en la media del equipo."],
+      ["copas", "Las fichas de los canteranos muestran su bono de cantera (+4 en todo al evolucionar). En \"Ver evoluciones\" los números ya lo incluyen."],
+      ["pokemon", "El rol natural de cada Pokémon ahora son sus dos mejores puestos. Ya no pasa que Exeggutor diga volante y rinda más de central. Si dos puestos empatan, gana el que aprovecha su habilidad (Feraligatr ahora es delantero primero). Feraligatr queda solo de delantero y Rhyperior siempre en defensa. Cambió en 560 Pokémon, y también cambia qué Pokémon te ofrecen para cada puesto en el draft."],
+    ],
+  },
+  {
+    version: "1.5.5", fecha: "2026-12-10", hora: "14:45:35", titulo: "Sitio más rápido",
+    cambios: [
+      ["general", "El sitio abre más rápido. Cada modo se carga recién cuando entras a él."],
     ],
   },
   {

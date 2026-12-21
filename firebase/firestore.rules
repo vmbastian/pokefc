@@ -77,8 +77,9 @@ service cloud.firestore {
 
     // Cola para jugar contra alguien al azar (también invitados sin cuenta). Cada uno maneja su entrada.
     // Otro jugador solo puede marcar la sala en una entrada que sigue esperando.
+    // Se lee sin sesión para mostrar en el inicio quién está buscando partido
     match /cola/{uid} {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow create, delete: if request.auth != null && request.auth.uid == uid;
       allow update: if request.auth != null && (request.auth.uid == uid
         || (resource.data.sala == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sala'])));
@@ -86,7 +87,7 @@ service cloud.firestore {
 
     // Cola de Ranked. Igual que la de rival al azar, pero solo con cuenta.
     match /colaRanked/{uid} {
-      allow read: if cuenta();
+      allow read: if true;
       allow create, delete: if cuenta() && request.auth.uid == uid;
       allow update: if cuenta() && (request.auth.uid == uid
         || (resource.data.sala == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sala'])));
@@ -145,6 +146,25 @@ service cloud.firestore {
         && (!('gf' in request.resource.data) || (request.resource.data.gf is int && request.resource.data.gf >= 0 && request.resource.data.gf <= 60))
         && (!('alineacion' in request.resource.data) || (request.resource.data.alineacion is string && request.resource.data.alineacion.size() <= 400))
         && request.resource.data.ts == request.time;
+      allow update, delete: if false;
+    }
+
+    // Buzón de ideas (js/ui/ideas.js). Sale abajo a la derecha al terminar un partido.
+    // Todos las leen (no guardan nombre ni cuenta) para que la revisión diaria las junte.
+    // Cada sesión, incluso invitada, deja hasta 3 por día UTC. El id es {día desde 1970}_{uid}_{0..2}. Nadie las cambia ni borra.
+    match /ideas/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['texto', 'modo', 'idioma', 'version', 'dia', 'ts'])
+        && request.resource.data.texto is string && request.resource.data.texto.size() >= 4 && request.resource.data.texto.size() <= 400
+        && request.resource.data.modo is string && request.resource.data.modo.size() <= 20
+        && request.resource.data.idioma is string && request.resource.data.idioma.size() <= 6
+        && request.resource.data.version is string && request.resource.data.version.size() <= 16
+        && request.resource.data.dia is int && request.resource.data.dia == request.time.toMillis() / 86400000
+        && request.resource.data.ts == request.time
+        && id in [string(request.resource.data.dia) + '_' + request.auth.uid + '_0',
+                  string(request.resource.data.dia) + '_' + request.auth.uid + '_1',
+                  string(request.resource.data.dia) + '_' + request.auth.uid + '_2'];
       allow update, delete: if false;
     }
 

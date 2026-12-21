@@ -3,9 +3,9 @@ Uso: python tools/version.py antes de cada publicación."""
 import re, time, pathlib
 v = time.strftime("%Y%m%d%H%M")
 raiz = pathlib.Path(__file__).resolve().parent.parent / "docs"   # el sitio publicado vive en docs/
-for f in [raiz / "index.html", *sorted((raiz / "js").glob("*.js"))]:
+for f in [raiz / "index.html", *sorted((raiz / "js").rglob("*.js"))]:   # también js/ui, js/modos y js/paginas
     s = f.read_text(encoding="utf-8")
-    s = re.sub(r'((?:from|import)\s*\(?\s*["\']\./[\w-]+\.js)(\?v=\d+)?(["\'])', rf"\1?v={v}\3", s)
+    s = re.sub(r'((?:from|import)\s*\(?\s*["\']\.\.?/[\w/-]+\.js)(\?v=\d+)?(["\'])', rf"\1?v={v}\3", s)
     s = re.sub(r'(src="js/app\.js|href="estilo\.css)(\?v=\d+)?"', rf'\1?v={v}"', s)
     s = re.sub(r'(fetch\("data/[\w-]+\.json)(\?v=\d+)?"', rf'\1?v={v}"', s)
     f.write_text(s, encoding="utf-8")

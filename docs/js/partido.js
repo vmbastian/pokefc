@@ -1,7 +1,8 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, segundoAtaque } from "./base.js?v=202612101145";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612101145";
-import { R, formato } from "./relato.js?v=202612101145";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, HERMANO_SUPERGUARDA, revulsivo, segundoAtaque, superguarda } from "./base.js?v=202612210025";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612210025";
+import { R, formato } from "./relato.js?v=202612210025";
+import { megaDe } from "./megas.js?v=202612210025";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -11,9 +12,12 @@ const PROB_CRITICO = 1 / 16, PROB_EVASION = 0.04, DESGASTE = 0.0072, CAMBIOS_MAX
 // El potente pega más y puede ser crítico. El colocado arriesga menos si el arquero adivina.
 export const OC = { UMBRAL: 3, MAX: 6, COLOCADO: 2, P_ACIERTA: -9, P_FALLA: 5, C_ACIERTA: -6, C_FALLA: 4 };
 const UMBRAL_FORMA_CANSANCIO = 0.6, UMBRAL_BANCO = 0.4;
-// Ventana de cambios. Del 55' al 85'. Después del 85' solo por lesión.
-// En el entretiempo solo sale alguien que esté jugando muy mal (máximo uno por equipo).
+// Cambios del 55' al 85'. Después del 85' solo por lesión. En el entretiempo solo sale quien juega muy mal.
+// Como en el fútbol real los cambios van en ventanas. Cada equipo tiene 3 paradas (el entretiempo no cuenta)
+// y en una misma parada pueden salir varios. Si un equipo para el juego, el otro aprovecha más seguido.
+const BONO_HERMANOS = 8;   // remate del Huracán Fantasma (Shedinja y Ninjask juntos)
 const CAMBIOS_DESDE = 55, CAMBIOS_HASTA = 85, AGUANTE_CAMBIO = 0.55, NOTA_CAMBIO = 5.8, NOTA_ENTRETIEMPO = 5.4;
+const VENTANAS_MAX = 3, AGUANTE_JUNTO = 0.62, NOTA_JUNTO = 5.95;   // en una parada también salen los que vienen justos
 
 const PESO_FINALIZA = { DC: 5, EXT: 3, MCO: 3, MB: 1.5, MC: 1.5, MCD: .5, LAT: .7, DFC: .4, POR: 0 };
 const PESO_CREA = { MC: 3, MCO: 3, MB: 2.5, LAT: 2, EXT: 2, MCD: 1.5, DC: 1, DFC: .6, POR: .1 };
@@ -30,19 +34,22 @@ class Jug {
     this.goles = 0; this.asist = 0; this.golesCriticos = 0; this.minEntrada = 0;
     this.atajadas = 0; this.recibidos = 0;   // solo para las estadísticas de balance (no tocan el azar)
     this.bono = 0;  // capitán y sinergia Eevee
+    this.mp = null; this.megaOn = false;   // forma Mega (si trae la marca mega) y si está megaevolucionado ahora
   }
   get n() { return nombreCorto(this.p); }
   get rol() { return this.c.rol; }
-  get tipos() { return this.forma && this.p.alt ? this.p.alt.t : this.p.t; }
+  get tipos() { return this.megaOn ? this.mp.t : this.forma && this.p.alt ? this.p.alt.t : this.p.t; }
   get nombreForma() { return this.p.alt ? this.p.alt.n : ""; }
   at(k) {
-    const base = this.forma && this.p.alt ? this.p.alt.a : this.p.a;
+    const base = this.megaOn ? this.mp.a : this.forma && this.p.alt ? this.p.alt.a : this.p.a;
     const v = (base[k] + bonoObj(this.obj, k, this.p, this.c?.rol) + (k === "POR" && this.c?.rol !== "POR" ? 0 : this.bono)) * (0.8 + 0.2 * this.aguante);
     return this.tocado ? v * 0.88 : v;
   }
   gastar() {
     let tasa = DESGASTE * GASTO_ROL[this.rol] * (1.2 - this.p.a.FIS / 200);
     if (this.p.shiny) tasa *= 0.9;
+    if (this.megaOn) tasa *= this.cansa;
+    if (this.ritmo) tasa *= this.ritmo;   // descanso de la semana (PokéNav)
     if (this.obj === "restos") tasa *= 0.75; else if (this.obj === "vidasfera") tasa *= 1.3;
     this.aguante = Math.max(0, this.aguante - tasa);
   }
@@ -55,10 +62,14 @@ class Jug {
 
 class Equipo {
   constructor(eq, lado) {
-    this.nombre = eq.nombre; this.lado = lado;
+    this.nombre = eq.nombre; this.lado = lado; this.casillas0 = eq.casillas;
     this.cancha = eq.casillas.map((c) => new Jug(c.jug.p, c, c.jug.perfil, true, c.jug.obj || null));
+    // Mega. El jugador trae la marca (c.jug.mega) y se transforma solo un rato en cada tiempo (revisarMega). Una por equipo.
+    const iMega = eq.casillas.findIndex((c) => c.jug.mega && megaDe(c.jug.p));
+    if (iMega >= 0) this.cancha[iMega].mp = megaDe(eq.casillas[iMega].jug.p);
+    this.iMega = iMega;
     this.banca = eq.banca.map((b) => new Jug(b.p, null, b.perfil, false, b.obj || null));
-    this.salieron = []; this.cambios = 0; this.goles = 0; this.peorDiferencia = 0; this.penales = null;
+    this.salieron = []; this.cambios = 0; this.ventanas = 0; this.goles = 0; this.peorDiferencia = 0; this.penales = null;
     this.pref = eq.prefCambios || null;   // "cantera" o "experiencia": a quién prefiere el DT al hacer cambios
     // Capitán: +3 a todo. Si no eligieron, lo es el que mejor rinde en su puesto.
     if (eq.capitan == null || !this.cancha[eq.capitan]) {
@@ -67,9 +78,10 @@ class Equipo {
       eq.capitan = mejor;
     }
     if (eq.capitan != null && this.cancha[eq.capitan]) { this.cancha[eq.capitan].bono += 3; this.cancha[eq.capitan].capitan = true; }
-    // Sinergia Eevee: cada eeveelución en cancha suma +2 a todas las eeveeluciones (tope +8)
+    // Sinergia Eevee: con 2 o más eeveeluciones en cancha, cada una suma +2 a todas (tope +8). Una sola no activa nada.
+    // La de la banca cuenta como si ya hubiera entrado (se suma a las de la cancha).
     const nEevee = this.cancha.filter((j) => esEevee(j.p)).length;
-    for (const j of [...this.cancha, ...this.banca]) if (esEevee(j.p)) j.bono += Math.min(8, 2 * Math.max(1, nEevee + (j.titular ? 0 : 1)));
+    for (const j of [...this.cancha, ...this.banca]) if (esEevee(j.p)) { const n = nEevee + (j.titular ? 0 : 1); if (n >= 2) j.bono += Math.min(8, 2 * n); }
   }
   portero() { return this.cancha.find((j) => j.rol === "POR"); }
   medio() {
@@ -80,12 +92,22 @@ class Equipo {
   }
 }
 
+// La Mega. Minutos en que megaevoluciona y cuánto dura según la inspiración del partido (0 a 1).
+// Primera ronda 20 minutos, final 40. Mientras está Mega se cansa más, y más en los partidos grandes.
+export const MEGA_INICIOS = [10, 55];
+export const duracionMega = (insp = 0.5) => Math.round(20 + 20 * insp);
+export const cansancioMega = (insp = 0.5) => 1.15 + 0.35 * insp;
+
 export class Partido {
   // ida = goles del partido de ida [A, B] cuando este es la vuelta. Se define por el global.
   // ocasiones = Ranked con elecciones. elecciones[n] = [ataque "P"|"C"|null, arquero "A"|"E"|null], null = la elige el motor.
-  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null, ocasiones = false, elecciones = [] } = {}) {
+  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null, ocasiones = false, elecciones = [], inspiracion = 0.5, frescura = null } = {}) {
+    this.inspiracion = inspiracion;   // 0 a 1, cuánto pesa el partido (en las Copas, la ronda). Alarga la Mega y la cansa más.
     this.ocasiones = ocasiones; this.elecciones = elecciones || []; this.nOc = 0;
     this.A = new Equipo(eqA, "A"); this.B = new Equipo(eqB, "B");
+    for (const e of [this.A, this.B]) if (e.iMega >= 0) e.cancha[e.iMega].cansa = cansancioMega(inspiracion);
+    // frescura = [A, B]. Multiplica el cansancio de cada equipo (menos de 1 = llega descansado). Sin frescura todo queda igual.
+    if (frescura) [this.A, this.B].forEach((e, i) => { if (frescura[i] && frescura[i] !== 1) for (const j of [...e.cancha, ...e.banca]) j.ritmo = frescura[i]; });
     // Plantel completo en orden fijo, para mostrar las notas en vivo durante el relato
     this.plantel = [this.A, this.B].flatMap((eq) => [...eq.cancha, ...eq.banca].map((j) => [eq, j]));
     this.rng = rng; this.eliminatoria = eliminatoria; this.ida = ida;
@@ -107,7 +129,9 @@ export class Partido {
   subir(n) { this._nivel = Math.max(this._nivel, n); }
   elegir(js, pesos, excluir = null) {
     const c = js.filter((j) => j !== excluir && (pesos[j.rol] || 0) > 0);
-    return this.rng.choices(c, c.map((j) => pesos[j.rol]));
+    // el revulsivo que entró desde la banca busca el gol (solo al rematar)
+    const peso = (j) => (pesos === PESO_FINALIZA && j.revulsivo ? Math.max(pesos[j.rol], PESO_FINALIZA.DC) * j.revulsivo.gol : pesos[j.rol]);
+    return this.rng.choices(c, c.map(peso));
   }
   // Compañero para descargar cuando el rival es inmune al tipo del que tiene la pelota. Null si nadie le hace nada.
   companeroUtil(at, a, rival) {
@@ -175,6 +199,32 @@ export class Partido {
         vAt = a.at("REG"); vDe = d.at("DEF");
       }
     }
+    // Superguarda con la pelota. Si el ataque del que lo marca no es súper eficaz, no se la pueden quitar.
+    // Se saca la marca y descarga (con Ninjask en cancha, siempre a su hermano). Si es súper eficaz, queda KO.
+    let sgAt = false;
+    if (superguarda(a.p) && !a.ko) {
+      const tD = d.p.em[1];
+      if (efectividad(tD, a.tipos) >= 2) {
+        Object.assign(this._ev, { tipo, finaliza: a.p, finalizaXY: xy(a, true) });
+        this._fase = "recupera"; this.subir(1);
+        a.ko = true; a.tocado = true; a.nota -= .5; d.nota += .2;
+        this.decir(m, R.SUPERGUARDA_KO, { a: d.n, d: a.n, t: TIPOS_ES[tD] || tD }, { ...L, extra: { r: [a.p, "Pain"] } });
+        return;
+      }
+      sgAt = true; this.stats.superguarda = (this.stats.superguarda || 0) + 1;
+      this.decir(m, R.SUPERGUARDA_ATAQUE, { a: a.n, d: d.n }, L);
+      const h = at.cancha.find((j) => j.p.id === HERMANO_SUPERGUARDA);
+      const b = h || this.companeroUtil(at, a, g);
+      if (b) {
+        if (!h) this.decir(m, R.SUPERGUARDA_PASE, { a: a.n, b: b.n }, L);
+        c = a; a = b; tipo = "jugada"; bonusTiro = h ? 0 : -4;   // con 14 de PAS el pase le llega incómodo (a su hermano no)
+      }
+    }
+    // Los hermanos de muda. Si Shedinja y Ninjask arman la jugada juntos, sale el Huracán Fantasma.
+    if (c !== a && [c, a].some((j) => superguarda(j.p)) && [c, a].some((j) => j.p.id === HERMANO_SUPERGUARDA)) {
+      bonusTiro += BONO_HERMANOS; this.subir(1);
+      this.decir(m, R.HURACAN_FANTASMA, { a: a.n, c: c.n }, L);
+    }
     Object.assign(this._ev, { tipo, finaliza: a.p, finalizaXY: xy(a, true) });
     this._fase = "duelo";
 
@@ -194,7 +244,18 @@ export class Partido {
       this._fase = "recupera";
       this.objeto(m, R.OBJ_POLVO, { a: a.n, d: d.n }, L); d.nota += .15; return;
     }
-    if (a.tiene("garra_rapida") && rng.random() < GARRA_PROB) {
+    // Superguarda. Lo que no es súper eficaz no le hace nada. Lo súper eficaz lo deja KO (sale lesionado).
+    const sg = !sgAt && superguarda(d.p) && !d.ko;
+    if (sg && ef < 2) {
+      this._fase = "recupera"; this.stats.superguarda = (this.stats.superguarda || 0) + 1;
+      this.decir(m, R.SUPERGUARDA, { a: a.n, d: d.n, t: tEs }, L);
+      d.nota += .3; a.nota -= .05; return;
+    }
+    if (sgAt) gana = true;
+    else if (sg) {
+      d.ko = true; d.tocado = true; d.nota -= .5; gana = true; this.subir(1);
+      this.decir(m, R.SUPERGUARDA_KO, { a: a.n, d: d.n, t: tEs }, { ...L, extra: { r: [d.p, "Pain"] } });
+    } else if (a.tiene("garra_rapida") && rng.random() < GARRA_PROB) {
       this.objeto(m, R.OBJ_GARRA, { a: a.n, d: d.n }, L); gana = true;
     } else if (rng.random() < PROB_EVASION) {
       this.stats.evasiones++; this.decir(m, R.EVASION, { a: a.n, d: d.n }, L); gana = true;
@@ -288,7 +349,7 @@ export class Partido {
         this.decir(m, R.GOL_CRITICO, { a: a.n, m: emN }, { ...L, tipo: "gol", extra: { r: [a.p, "Joyous"] } });
       } else this.decir(m, R.GOL, { a: a.n, g: g.n }, { ...L, tipo: "gol", extra: { r: [a.p, "Joyous"] } });
       if (a.p.shiny) { this.stats.golesShiny++; this.decir(m, R.GOL_SHINY, { a: a.p.n }, L); }
-      if (!a.titular) { this.stats.golesSuplentes++; this.decir(m, R.ENTRA_HEROE, { a: a.n }, L); }
+      if (!a.titular) { this.stats.golesSuplentes++; this.decir(m, a.revulsivo ? R.GOL_REVULSIVO : R.ENTRA_HEROE, { a: a.n }, L); }
       this.decir(m, `${this.A.nombre} ${this.A.goles} - ${this.B.goles} ${this.B.nombre}`, {}, { tipo: "marcador" });
       de.peorDiferencia = Math.min(de.peorDiferencia, de.goles - at.goles);
     } else {
@@ -296,38 +357,80 @@ export class Partido {
     }
   }
 
-  revisarCambios(min, eq, et, entretiempo = false) {
-    if (eq.cambios >= CAMBIOS_MAX || !eq.banca.length) return false;
+  // Devuelve cuántos cambios hizo el equipo en esta parada. parada=true si el rival ya detuvo el juego en este minuto.
+  revisarCambios(min, eq, et, entretiempo = false, parada = false) {
+    if (eq.cambios >= CAMBIOS_MAX || !eq.banca.length) return 0;
     const enVentana = entretiempo || (min >= CAMBIOS_DESDE && min <= CAMBIOS_HASTA);
+    const quedan = entretiempo || eq.ventanas < VENTANAS_MAX;   // sin ventanas libres solo se cambia por lesión
     const cands = [];
     for (const j of eq.cancha) {
       if (j.tocado) cands.push([100, "lesion", j]);
+      else if (!quedan) continue;
       else if (entretiempo && j.rol !== "POR" && !(j.minEntrada > 0)) {
-        if (j.nota < NOTA_ENTRETIEMPO) cands.push([100, "rendimiento", j]);
+        if (j.nota < NOTA_ENTRETIEMPO) cands.push([100 - j.nota, "rendimiento", j]);
       } else if (enVentana && j.rol !== "POR" && !(j.minEntrada > 0)) {   // al que entró desde la banca no se le saca, salvo lesión
         let urg = 0;
         if (j.aguante < AGUANTE_CAMBIO) urg += (AGUANTE_CAMBIO - j.aguante) * 150;
         if (j.nota < NOTA_CAMBIO) urg += (NOTA_CAMBIO - j.nota) * 25;
         if (urg > 0) cands.push([urg, j.aguante < AGUANTE_CAMBIO ? "cansancio" : "rendimiento", j]);
+        else if (j.aguante < AGUANTE_JUNTO || j.nota < NOTA_JUNTO) cands.push([0, j.aguante < AGUANTE_JUNTO ? "cansancio" : "rendimiento", j]);
       }
     }
-    if (!cands.length) return false;
-    const [urg, motivo, sale] = cands.reduce((b, x) => (x[0] > b[0] ? x : b));
-    if (motivo !== "lesion" && !entretiempo && this.rng.random() > Math.min(.6, urg / 40)) return false;
-    // El DT elige al que mejor rinde en ese puesto. Con preferencia, los canteranos (o los ya evolucionados) suman 8.
-    const valor = (x) => ratingEn(x.p, sale.c, x.perfil) + (eq.pref === "cantera" ? (x.p.evo ? 8 : 0) : eq.pref === "experiencia" ? (x.p.evo ? 0 : 8) : 0);
-    const entra = eq.banca.reduce((b, x) => (valor(x) > valor(b) ? x : b));
-    eq.banca.splice(eq.banca.indexOf(entra), 1);
-    entra.c = sale.c; entra.minEntrada = min;
-    if (entra.regla === "desde_banca" || entra.regla === "banco_sano") entra.forma = true;
-    eq.cancha[eq.cancha.indexOf(sale)] = entra;
-    eq.salieron.push(sale); eq.cambios++; this.stats.cambios++;
+    // Con el revulsivo en la banca el DT no espera. Desde el 58' saca al que peor juega para meterlo.
+    if (!cands.length && quedan && min >= 58 && min <= CAMBIOS_HASTA && eq.banca.some((x) => revulsivo(x.p))) {
+      const libres = eq.cancha.filter((j) => j.rol !== "POR" && !(j.minEntrada > 0));
+      if (libres.length) cands.push([12, "revulsivo", libres.reduce((b, x) => (x.nota < b.nota ? x : b))]);
+    }
+    if (!cands.length || (!parada && cands.every((c) => c[0] <= 0))) return 0;
+    cands.sort((x, y) => y[0] - x[0]);   // orden estable, así todos los dispositivos sacan al mismo
+    const [urg, motivo] = cands[0];
+    if (motivo !== "lesion" && !entretiempo && this.rng.random() > (parada ? Math.max(.3, Math.min(.85, urg / 25)) : Math.min(.6, urg / 40))) return 0;
+    // Ya se detuvo el juego. Salen juntos los que tienen apuro (las lesiones siempre).
+    // Los que vienen justos (sin apuro) completan una parada de a dos como mucho.
+    const salen = [];
+    for (const c of cands) {
+      if (salen.length >= Math.min(CAMBIOS_MAX - eq.cambios, eq.banca.length)) break;
+      if (!salen.length || c[1] === "lesion" || (quedan && (c[0] > 0 || salen.length < 2))) salen.push(c);
+    }
+    const n = salen.length;
+    if (!entretiempo && salen.some((c) => c[1] !== "lesion")) eq.ventanas++;
     const o = { nivel: 1, tipo: "cambio", lado: eq.lado };
-    if (motivo === "lesion") this.decir(et, R.LESION, { d: sale.n }, o);
-    this.decir(et, R.CAMBIO, { eq: eq.nombre, sale: sale.n, entra: entra.n }, { ...o, extra: { sale: sale.p, entra: entra.p } });
-    this.decir(et, R.MOTIVO[motivo], { sale: sale.n }, o);
-    if (entra.forma) this.decir(et, R.FORMA_ENTRA[entra.regla], { a: entra.n, f: entra.nombreForma }, o);
-    return true;
+    salen.forEach(([, mot, sale], i) => {
+      // El DT elige al que mejor rinde en ese puesto. Con preferencia, los canteranos (o los ya evolucionados) suman 8.
+      const valor = (x) => ratingEn(x.p, sale.c, x.perfil) + (eq.pref === "cantera" ? (x.p.evo ? 8 : 0) : eq.pref === "experiencia" ? (x.p.evo ? 0 : 8) : 0) + (revulsivo(x.p) ? 20 : 0);
+      const entra = eq.banca.reduce((b, x) => (valor(x) > valor(b) ? x : b));
+      eq.banca.splice(eq.banca.indexOf(entra), 1);
+      entra.c = sale.c; entra.minEntrada = min;
+      if (entra.regla === "desde_banca" || entra.regla === "banco_sano") entra.forma = true;
+      const rev = revulsivo(entra.p);
+      if (rev) { entra.revulsivo = rev; entra.bono += rev.bono; }
+      eq.cancha[eq.cancha.indexOf(sale)] = entra;
+      eq.salieron.push(sale); eq.cambios++; this.stats.cambios++;
+      if (mot === "lesion") this.decir(et, sale.ko ? R.LESION_SUPERGUARDA : R.LESION, { d: sale.n }, o);
+      const plantilla = n === 1 ? R.CAMBIO : i === 0 ? R.CAMBIO_VARIOS[n === 2 ? 0 : 1] : R.CAMBIO_OTRO;
+      // Si sale megaevolucionado, vuelve a su forma (en el panel también)
+      const megaFin = sale.megaOn ? { pi: this.plantel.findIndex(([, x]) => x === sale), p: sale.p } : null;
+      if (megaFin) sale.megaOn = false;
+      this.decir(et, plantilla, { eq: eq.nombre, sale: sale.n, entra: entra.n }, { ...o, extra: { sale: sale.p, entra: entra.p, ...(megaFin ? { megaFin } : {}) } });
+      if ((n === 1 || mot === "lesion") && !sale.ko) this.decir(et, R.MOTIVO[mot], { sale: sale.n }, o);   // en una ventana el motivo se cuenta solo si es lesión
+      if (rev) this.decir(et, R.REVULSIVO, { a: entra.n }, o);
+      if (entra.forma) this.decir(et, R.FORMA_ENTRA[entra.regla], { a: entra.n, f: entra.nombreForma }, o);
+    });
+    return n;
+  }
+
+  // Megaevoluciona al 10' y al 55'. Dura más en los partidos grandes (inspiración), pero se cansa más mientras está Mega.
+  revisarMega(m, et, eq, j) {
+    const pi = this.plantel.findIndex(([, x]) => x === j), ci = eq.casillas0.indexOf(j.c);
+    if (!j.megaOn && MEGA_INICIOS.includes(m)) {
+      const dur = duracionMega(this.inspiracion);
+      j.megaOn = true; j.megaHasta = m + dur;
+      const plant = this.inspiracion >= 0.75 ? R.MEGA_ON_INSPIRADO : this.inspiracion <= 0.25 ? R.MEGA_ON_APAGADO : R.MEGA_ON;
+      this.decir(et, plant, { a: j.n, f: nombreCorto(j.mp), d: dur }, { lado: eq.lado, tipo: "mega", extra: { mega: { on: true, pi, ci, p: j.mp } } });
+    } else if (j.megaOn && m === j.megaHasta) {
+      j.megaOn = false;
+      this.decir(et, R.MEGA_OFF, { a: j.n, f: nombreCorto(j.mp) }, { lado: eq.lado, tipo: "mega", extra: { mega: { on: false, pi, ci, p: j.p } } });
+    }
   }
 
   objeto(m, plantilla, kw, opts = {}) { this.stats.objetos++; this.decir(m, plantilla, kw, opts); }
@@ -335,6 +438,13 @@ export class Partido {
   jugar() {
     const rng = this.rng;
     this.decir("0", R.INICIO, { eq: this.A.nombre, rival: this.B.nombre }, { tipo: "inicio" });
+    // Shedinja en cancha se anuncia. Si juega con Ninjask, los hermanos de muda.
+    for (const eq of [this.A, this.B]) {
+      const s = eq.cancha.find((j) => superguarda(j.p));
+      if (!s) continue;
+      const h = eq.cancha.find((j) => j.p.id === HERMANO_SUPERGUARDA);
+      this.decir("0", h ? R.SUPERGUARDA_HERMANOS : R.SUPERGUARDA_INICIO, { a: s.n, b: h ? h.n : "" }, { nivel: 1, lado: eq.lado });
+    }
     for (const j of [...this.A.cancha, ...this.B.cancha]) {
       if (j.regla === "banco_sano") {
         j.forma = true;
@@ -353,9 +463,11 @@ export class Partido {
         // en el entretiempo solo se cambia a quien está jugando muy mal
         for (const eq of [this.A, this.B]) this.revisarCambios(45, eq, "ET", true);
       }
+      const hizo = new Map();
       for (const eq of [this.A, this.B]) {
         for (const j of eq.cancha) {
           j.gastar();
+          if (j.mp) this.revisarMega(m, et, eq, j);
           if (j.regla === "bajo_50" && !j.forma && j.aguante < UMBRAL_FORMA_CANSANCIO) {
             j.forma = true; this.decir(et, R.FORMA_ON.bajo_50, { a: j.n, f: j.nombreForma }, { nivel: 1, lado: eq.lado });
           } else if (j.regla === "banco_sano" && j.forma && j.aguante < UMBRAL_BANCO) {
@@ -366,7 +478,11 @@ export class Partido {
             this.objeto(et, R.OBJ_BAYA, { a: j.n }, { nivel: 0, lado: eq.lado });
           }
         }
-        this.revisarCambios(m, eq, et);
+        hizo.set(eq, this.revisarCambios(m, eq, et));
+      }
+      // Si un equipo paró el juego para cambiar, el otro tiene otra opción en el mismo minuto
+      if (hizo.get(this.A) || hizo.get(this.B)) {
+        for (const eq of [this.A, this.B]) if (!hizo.get(eq)) this.revisarCambios(m, eq, et, false, true);
       }
       if (rng.random() < PROB_ATAQUE) {
         const mA = this.A.medio() ** EXP_POSESION, mB = this.B.medio() ** EXP_POSESION;
@@ -389,19 +505,21 @@ export class Partido {
     this.decir(null, R.PENALES_INICIO, {}, { tipo: "penal" });
     const pat = { A: [...this.A.cancha].filter((j) => j.rol !== "POR").sort((x, y) => y.at("TIR") - x.at("TIR")),
       B: [...this.B.cancha].filter((j) => j.rol !== "POR").sort((x, y) => y.at("TIR") - x.at("TIR")) };
-    const marc = { A: 0, B: 0 };
+    const marc = { A: 0, B: 0 }, tiros = { A: 0, B: 0 };
+    // En los 5 primeros se corta apenas uno ya no puede alcanzar al otro con lo que le queda.
+    const decidida = () => marc.A > marc.B + Math.max(0, 5 - tiros.B) || marc.B > marc.A + Math.max(0, 5 - tiros.A);
     let ronda = 0;
-    for (;;) {
+    tanda: for (;;) {
       for (const [eq, riv] of [[this.A, this.B], [this.B, this.A]]) {
+        if (ronda < 5 && decidida()) break tanda;
+        tiros[eq.lado]++;
         const j = pat[eq.lado][ronda % pat[eq.lado].length], g = riv.portero();
         const p = Math.max(.55, Math.min(.92, .76 + (j.at("TIR") - g.at("POR")) / 150));
         if (rng.random() < p) { marc[eq.lado]++; this.decir(null, R.PENAL_GOL, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 1, pj: j.p, r: [j.p, "Joyous"] } }); }
         else this.decir(null, R.PENAL_FALLA, { a: j.n, g: g.n }, { tipo: "penal", lado: eq.lado, extra: { ok: 0, pj: j.p, r: [j.p, "Crying"] } });
       }
       ronda++;
-      const rest = Math.max(0, 5 - ronda);
-      if (ronda >= 5 && marc.A !== marc.B) break;
-      if (ronda < 5 && (marc.A > marc.B + rest || marc.B > marc.A + rest)) break;
+      if (ronda < 5 ? decidida() : marc.A !== marc.B) break;
     }
     this.A.penales = marc.A; this.B.penales = marc.B;
     const gan = marc.A > marc.B ? this.A.nombre : this.B.nombre;
@@ -426,7 +544,7 @@ export class Partido {
       remontada: { A: this.A.peorDiferencia <= -1, B: this.B.peorDiferencia <= -1 },
       figura: fig, jugadores: todos, stats: this.stats,
       lineas: this.lineas, eventos: this.eventos,
-      plantel: this.plantel.map(([eq, j]) => ({ lado: eq.lado, p: j.p, etq: j.titular ? j.c.etq : "", titular: j.titular, c: j.titular ? j.c : null, perfil: j.perfil })),
+      plantel: this.plantel.map(([eq, j]) => ({ lado: eq.lado, p: j.p, etq: j.titular ? j.c.etq : "", titular: j.titular, c: j.titular ? j.c : null, perfil: j.perfil, capitan: Boolean(j.capitan), obj: j.obj || null })),
     };
   }
 }
@@ -443,9 +561,14 @@ export function filtrar(lineas, detalle) {
     if (l.n >= 2) { out.push(l); ultimo = null; }
     else if (l.n === 1 && !l.prev) {
       const juntar = ultimo && ultimo.m === l.m && l.m !== null &&
-        ((l.tipo === "normal" && ultimo.tipo === "normal") || (l.tipo === "cambio" && ultimo.tipo === "cambio" && ultimo.sale && !l.sale));   // el motivo va en la misma línea del cambio
+        ((l.tipo === "normal" && ultimo.tipo === "normal") || (l.tipo === "cambio" && ultimo.tipo === "cambio" && ultimo.lado === l.lado));   // una ventana de cambios va en una sola línea
       if (juntar) {
         ultimo.t += " " + l.t; if (l.r) ultimo.r = l.r;   // la cara es la del que cierra la jugada
+        if (l.tipo === "cambio") {
+          if (l.s) ultimo.s = l.s;
+          if (l.sale && ultimo.sale) ultimo.mas = [...(ultimo.mas || []), { sale: l.sale, entra: l.entra }];
+          else if (l.sale) Object.assign(ultimo, { sale: l.sale, entra: l.entra });
+        }
       } else { const c = { ...l }; out.push(c); ultimo = c; }
     }
   }

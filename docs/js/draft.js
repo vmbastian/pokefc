@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { FORMACIONES, SHINY_PROB, esEevee, formacionValida, mejorar, volverShiny } from "./base.js?v=202612101145";
+import { ajuste, bonoObj, FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612210025";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -29,6 +29,28 @@ export function nuevoEquipo(nombre, formacion) {
 export const libres = (eq) => eq.casillas.map((c, i) => (c.jug ? -1 : i)).filter((i) => i >= 0);
 export const casillaArquero = (eq) => eq.casillas.findIndex((c) => c.rol === "POR");
 export const draftCompleto = (eq) => libres(eq).length === 0 && eq.banca.length >= TAM_BANCA;
+
+// El capitán suma +3 a todo en el partido (el atributo de arquero solo si juega al arco, igual que en partido.js).
+// conCapitan da el Pokémon con ese bono, para mostrarlo en la cancha, la ficha y la media.
+export const BONO_CAPITAN = 3;
+export function conCapitan(p, casilla) {
+  const attrs = Object.keys(p.a).filter((k) => k !== "POR" || casilla?.rol === "POR");
+  return { ...mejorar(p, BONO_CAPITAN, attrs), entrenado: p.entrenado || 0 };
+}
+// El Pokémon con el bono de su objeto en ese puesto (igual que lo suma partido.js y el editor de objetos).
+export function conObjeto(p, oid, casilla) {
+  if (!oid || !p) return p;
+  const rol = casilla?.rol;
+  const a = Object.fromEntries(Object.entries(p.a).map(([k, v]) => [k, Math.min(99, v + bonoObj(oid, k, p, rol))]));
+  if (Object.keys(a).every((k) => a[k] === p.a[k])) return p;
+  const aj = Object.fromEntries(Object.entries(p.aj).map(([r, v]) => [r, Math.min(99, v + ajuste(a, r) - ajuste(p.a, r))]));
+  return { ...p, a, aj };
+}
+// El Pokémon de la casilla i tal como juega (con la jineta si es el capitán y con su objeto)
+export const pEnCasilla = (eq, i) => {
+  const c = eq.casillas[i], p = eq.capitan === i ? conCapitan(c.jug.p, c) : c.jug.p;
+  return conObjeto(p, c.jug.obj, c);
+};
 
 export function ratingEn(p, casilla, perfil) {
   let r = p.aj[casilla.rol];
@@ -93,7 +115,10 @@ export function ofrecer(pool, eq, usados, rng, { rol = null, excluir = [], cante
   // los clubes con líder prefieren Pokémon de su tipo
   // Si ya tienes una eeveelución, las demás salen mucho más seguido (easter egg)
   const tieneEevee = [...eq.casillas.filter((c) => c.jug).map((c) => c.jug.p), ...eq.banca.map((b) => b.p)].some(esEevee);
-  const peso = (x) => (x.leg ? PESO_LEGENDARIO : 1) * (eq.tipoPref && x.t.includes(eq.tipoPref) ? 5 : 1) * (tieneEevee && esEevee(x) ? 12 : 1);
+  // Shedinja sale muy poco (es un momento especial). Con Ninjask en el plantel llega mucho más seguido.
+  const tieneNinjask = pokesDe(eq).some((p) => p.id === HERMANO_SUPERGUARDA);
+  const peso = (x) => (x.leg ? PESO_LEGENDARIO : 1) * (eq.tipoPref && x.t.includes(eq.tipoPref) ? 5 : 1) * (tieneEevee && esEevee(x) ? 12 : 1)
+    * (superguarda(x) ? (tieneNinjask ? PESO_SUPERGUARDA_HERMANO : PESO_SUPERGUARDA) : 1);
   let p = { ...rng.choices(cand, cand.map(peso)) };
   if (rng.random() < SHINY_PROB) p = volverShiny(p);
   const x = rng.random();
@@ -168,7 +193,7 @@ export function autoDraft(pool, nombre, formacion, rng, usados, calidad = 1, { s
 
 export function valoracion(eq) {
   const lineas = { POR: [], DEF: [], MED: [], ATA: [] };
-  for (const c of eq.casillas) if (c.jug) lineas[c.linea].push(ratingEn(c.jug.p, c, c.jug.perfil));
+  eq.casillas.forEach((c, i) => { if (c.jug) lineas[c.linea].push(ratingEn(pEnCasilla(eq, i), c, c.jug.perfil)); });
   const prom = (v) => (v.length ? Math.round((v.reduce((s, x) => s + x, 0) / v.length) * 10) / 10 : 0);
   const out = Object.fromEntries(Object.entries(lineas).map(([k, v]) => [k, prom(v)]));
   out.TOTAL = prom(Object.values(lineas).flat());
@@ -204,12 +229,13 @@ export function revisarEvoluciones(porId, eq, res, rng, diferir = false, { soloE
     jug.pj = (jug.pj || 0) + (jugaron.has(p) ? 1 : 0.5);
     const nota = jugaron.has(p) ? jugaron.get(p).nota : 0;
     const figura = jugaron.has(p) && res.figura?.[1] === jugaron.get(p);
-    if (nota >= NOTA_EVOLUCION || figura || (!soloExcelente && jug.pj >= PARTIDOS_EVOLUCION)) {
+    // Entrenado en la semana (PokéNav, Liga Bebé). Le basta nota 6,5.
+    if (nota >= NOTA_EVOLUCION - (jug.empujon ? 0.5 : 0) || figura || (!soloExcelente && jug.pj >= PARTIDOS_EVOLUCION)) {
       const bono = eq.canteranos ? BONO_CANTERA : 0;
       const nuevo = evolucionar(porId, p, rng, bono);
       if (nuevo !== p) {
         if (!diferir) jug.p = nuevo;
-        jug.pj = 0;
+        jug.pj = 0; delete jug.empujon;
         // Con varias formas posibles (Eevee, Scyther...) el jugador elige después. La CPU se queda con la sorteada.
         const ramas = opcionesEvo(porId, p);
         msgs.push({ jug, antes: p, despues: nuevo, bono, ramas: ramas.length > 1 ? ramas : null,
