@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { ajuste, bonoObj, FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612202345";
+import { ajuste, bonoObj, FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612210008";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -229,12 +229,13 @@ export function revisarEvoluciones(porId, eq, res, rng, diferir = false, { soloE
     jug.pj = (jug.pj || 0) + (jugaron.has(p) ? 1 : 0.5);
     const nota = jugaron.has(p) ? jugaron.get(p).nota : 0;
     const figura = jugaron.has(p) && res.figura?.[1] === jugaron.get(p);
-    if (nota >= NOTA_EVOLUCION || figura || (!soloExcelente && jug.pj >= PARTIDOS_EVOLUCION)) {
+    // Entrenado en la semana (PokéNav, Liga Bebé). Le basta nota 6,5.
+    if (nota >= NOTA_EVOLUCION - (jug.empujon ? 0.5 : 0) || figura || (!soloExcelente && jug.pj >= PARTIDOS_EVOLUCION)) {
       const bono = eq.canteranos ? BONO_CANTERA : 0;
       const nuevo = evolucionar(porId, p, rng, bono);
       if (nuevo !== p) {
         if (!diferir) jug.p = nuevo;
-        jug.pj = 0;
+        jug.pj = 0; delete jug.empujon;
         // Con varias formas posibles (Eevee, Scyther...) el jugador elige después. La CPU se queda con la sorteada.
         const ramas = opcionesEvo(porId, p);
         msgs.push({ jug, antes: p, despues: nuevo, bono, ramas: ramas.length > 1 ? ramas : null,
