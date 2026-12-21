@@ -16,6 +16,16 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.17", fecha: "2026-12-21", hora: "08:45:44", titulo: "Llega el PokéNav",
+    cambios: [
+      ["copas", "Llega el PokéNav. Entre partido y partido de Copas y Liga Bebé tienes una semana con el viernes y el sábado libres. Cada día eliges entrenar a un jugador, un amistoso con el Buscacombates o descansar."],
+      ["copas", "Si la copa se acaba (pierdes o juegas la final) o es la última fecha de la Liga Bebé, ya no aparece la pantalla de evolución."],
+      ["copas", "El PokéNav tiene calendario de temporada animado. Las casillas entran en cascada, se dan vuelta al elegir y el día avanza solo hasta el partido del miércoles."],
+      ["copas", "En Copas, ganar en el Buscacombates te da un objeto. En la Liga Bebé les da experiencia a tus bebés y evolucionan con nota 6,5 en el próximo partido."],
+      ["copas", "Descansar hace que tu plantel se canse menos en el partido del miércoles."],
+    ],
+  },
+  {
     version: "1.5.16", fecha: "2026-12-20", hora: "20:45:34", titulo: "Revancha y Pretemporada en Copas",
     cambios: [
       ["copas", "Pretemporada ahora llega hasta +6. Los niveles nuevos se abren al llegar a la Copa de los Andes, la Copa Continental del Sur y las copas de Europa, así tu plantel sube a la par de los rivales."],

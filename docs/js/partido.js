@@ -1,8 +1,8 @@
 // Motor del partido. Minuto a minuto, con duelos, tipos, críticos, evasión, cansancio, objetos, formas y cambios.
-import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, HERMANO_SUPERGUARDA, revulsivo, segundoAtaque, superguarda } from "./base.js?v=202612202345";
-import { nombreCorto, ratingEn } from "./draft.js?v=202612202345";
-import { R, formato } from "./relato.js?v=202612202345";
-import { megaDe } from "./megas.js?v=202612202345";
+import { CASCO_DANO, GARRA_PROB, POLVO_PROB, TIPOS_ES, bonoObj, efectividad, esEevee, factorDuelo, HERMANO_SUPERGUARDA, revulsivo, segundoAtaque, superguarda } from "./base.js?v=202612211145";
+import { nombreCorto, ratingEn } from "./draft.js?v=202612211145";
+import { R, formato } from "./relato.js?v=202612211145";
+import { megaDe } from "./megas.js?v=202612211145";
 
 export const PROB_ATAQUE = 0.28;
 const EXP_POSESION = 4, ESCALA_DUELO = 9, ESCALA_REMATE = 9, BASE_GOL = 0.49;
@@ -49,6 +49,7 @@ class Jug {
     let tasa = DESGASTE * GASTO_ROL[this.rol] * (1.2 - this.p.a.FIS / 200);
     if (this.p.shiny) tasa *= 0.9;
     if (this.megaOn) tasa *= this.cansa;
+    if (this.ritmo) tasa *= this.ritmo;   // descanso de la semana (PokéNav)
     if (this.obj === "restos") tasa *= 0.75; else if (this.obj === "vidasfera") tasa *= 1.3;
     this.aguante = Math.max(0, this.aguante - tasa);
   }
@@ -100,11 +101,13 @@ export const cansancioMega = (insp = 0.5) => 1.15 + 0.35 * insp;
 export class Partido {
   // ida = goles del partido de ida [A, B] cuando este es la vuelta. Se define por el global.
   // ocasiones = Ranked con elecciones. elecciones[n] = [ataque "P"|"C"|null, arquero "A"|"E"|null], null = la elige el motor.
-  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null, ocasiones = false, elecciones = [], inspiracion = 0.5 } = {}) {
+  constructor(eqA, eqB, rng, { eliminatoria = false, ida = null, ocasiones = false, elecciones = [], inspiracion = 0.5, frescura = null } = {}) {
     this.inspiracion = inspiracion;   // 0 a 1, cuánto pesa el partido (en las Copas, la ronda). Alarga la Mega y la cansa más.
     this.ocasiones = ocasiones; this.elecciones = elecciones || []; this.nOc = 0;
     this.A = new Equipo(eqA, "A"); this.B = new Equipo(eqB, "B");
     for (const e of [this.A, this.B]) if (e.iMega >= 0) e.cancha[e.iMega].cansa = cansancioMega(inspiracion);
+    // frescura = [A, B]. Multiplica el cansancio de cada equipo (menos de 1 = llega descansado). Sin frescura todo queda igual.
+    if (frescura) [this.A, this.B].forEach((e, i) => { if (frescura[i] && frescura[i] !== 1) for (const j of [...e.cancha, ...e.banca]) j.ritmo = frescura[i]; });
     // Plantel completo en orden fijo, para mostrar las notas en vivo durante el relato
     this.plantel = [this.A, this.B].flatMap((eq) => [...eq.cancha, ...eq.banca].map((j) => [eq, j]));
     this.rng = rng; this.eliminatoria = eliminatoria; this.ida = ida;

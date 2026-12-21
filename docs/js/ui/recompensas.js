@@ -1,10 +1,10 @@
 // Recompensas entre rondas (entrenamiento, objetos, fichajes). Copa roguelike y Torneo LIVE.
-import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612202345";
-import { BONO_CANTERA, nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612202345";
-import { pantalla } from "../rutas.js?v=202612202345";
-import { $, $$, esc, img, POOL } from "./comun.js?v=202612202345";
-import { asignarObjetos } from "./draft.js?v=202612202345";
-import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612202345";
+import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612211145";
+import { BONO_CANTERA, nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612211145";
+import { pantalla } from "../rutas.js?v=202612211145";
+import { $, $$, esc, img, POOL } from "./comun.js?v=202612211145";
+import { asignarObjetos } from "./draft.js?v=202612211145";
+import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612211145";
 
 const ENTRENO = 3;
 
@@ -53,7 +53,7 @@ export const tarjetaRec = (rec, i) => {
 // Mejor puesto de un Pokémon y su media ahí. Si empata, gana su rol natural.
 const mejorPuesto = (p) => Object.entries(p.aj).reduce((m, x) => (x[1] > m[1] ? x : m), [p.r?.[0] ?? "MC", p.aj[p.r?.[0]] ?? 0]);
 // nuevo: Pokémon que llegaría. A la izquierda de cada jugador se ve cuánto rendiría el nuevo en ese puesto (verde si mejora, rojo si empeora).
-function elegirJugador(eq, titulo, { banca = false, extra = "", cancelar = "", nuevo = null } = {}) {
+export function elegirJugador(eq, titulo, { banca = false, extra = "", cancelar = "", nuevo = null } = {}) {
   return new Promise((res) => {
     const lista = [...eq.casillas.map((c) => [c, c.jug]), ...(banca ? eq.banca.map((b) => [null, b]) : [])];
     // En la banca se compara la media general (en su mejor puesto) del nuevo con la del suplente
