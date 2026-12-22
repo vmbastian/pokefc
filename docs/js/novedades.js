@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.19", fecha: "2026-12-22", hora: "14:45:44", titulo: "Más traducciones",
+    cambios: [
+      ["general", "Ajustes, créditos, Pokémon del día, estadísticas y novedades traducen los textos que faltaban al inglés y portugués."],
+    ],
+  },
+  {
     version: "1.5.18", fecha: "2026-12-21", hora: "14:45:37", titulo: "Torneo LIVE local traducido",
     cambios: [
       ["live", "El Torneo LIVE en un dispositivo (reglas, draft por turnos, resultados y recompensas) ya está en inglés y portugués."],
