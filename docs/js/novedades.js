@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.19", fecha: "2026-12-22", hora: "14:45:44", titulo: "Más traducciones",
+    cambios: [
       ["general", "Ajustes, créditos, Pokémon del día, estadísticas y novedades traducen los textos que faltaban al inglés y portugués."],
     ],
   },
