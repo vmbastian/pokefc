@@ -1,7 +1,7 @@
 // Guía de la primera partida (burbujas con flecha).
-import { iconoModo } from "../paginas/inicio.js?v=202612211745";
-import { ir, pantalla } from "../rutas.js?v=202612211745";
-import { $, CONFIG, ESTADO, guardarConfig } from "./comun.js?v=202612211745";
+import { iconoModo } from "../paginas/inicio.js?v=202612221508";
+import { ir, pantalla } from "../rutas.js?v=202612221508";
+import { $, CONFIG, ESTADO, guardarConfig } from "./comun.js?v=202612221508";
 
 // ---------- Guía de la primera partida ----------
 // guia() pone una burbuja con flecha junto a un elemento y lo marca con un brillo. Se quita sola al cambiar de pantalla.

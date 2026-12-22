@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Ajustes, créditos, Pokémon del día, estadísticas y novedades traducen los textos que faltaban al inglés y portugués."],
     ],
   },
   {

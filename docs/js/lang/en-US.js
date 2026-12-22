@@ -3,6 +3,29 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Ajustes, créditos, Pokémon del día, estadísticas y novedades traducen los textos que faltaban al inglés y portugués.": "Settings, credits, Pokémon of the day, stats and news now translate their missing texts to English and Portuguese.",
+  // Páginas (ajustes, créditos, Pokémon del día, estadísticas)
+  "Anónimo": "Anonymous",
+  "Los estilos con ⚠ no tienen a todos los Pokémon. Los que falten se ven con un estilo de respaldo.": "Styles marked ⚠ don't have every Pokémon. The missing ones show in a fallback style.",
+  "Tiene a todos los Pokémon": "Has every Pokémon",
+  "✓ Todos": "✓ All",
+  "📕 Ver Pokédex": "📕 See Pokédex",
+  "Las caras de los Pokémon en el partido son de": "The Pokémon faces in matches come from",
+  ", bajo licencia": ", under the",
+  ". Las originales son de Spike Chunsoft y el resto de artistas de la comunidad. Pasa el mouse sobre una cara para ver quién la dibujó.": " license. The originals are by Spike Chunsoft and the rest by community artists. Hover over a face to see who drew it.",
+  ". Aparecen como DT de los clubes de gimnasio de Kalos, Alola, Galar y Paldea, y algunos como avatar.": ". They appear as managers of the gym clubs of Kalos, Alola, Galar and Paldea, and some as avatars.",
+  "Además": "Also",
+  "Sudamérica y Europa": "South America and Europe",
+  "Días seguidos jugando la Copa del día": "Days in a row playing the Daily Cup",
+  "Juega hoy para no perder tu racha": "Play today to keep your streak",
+  "Lo que va cambiando en Poké FC, versión por versión. Si encuentras un error o tienes una idea, cuéntanos en Discord.": "What changes in Poké FC, version by version. If you find a bug or have an idea, tell us on Discord.",
+  "Retratos de": "Portraits from",
+  "Veces elegido sobre veces ofrecido en el draft": "Times picked over times offered in the draft",
+  "Goles por partido jugado": "Goals per match played",
+  "Atajadas sobre remates al arco (atajadas más goles recibidos)": "Saves over shots on target (saves plus goals conceded)",
+  "Goles recibidos por partido en el arco": "Goals conceded per match in goal",
+  "Todavía no hay datos.": "No data yet.",
+  "Todavía no hay datos con ese nombre.": "No data with that name yet.",
   // Buzón de ideas
   "¿Una idea para mejorar?": "Got an idea to improve?",
   "¿Qué mejorarías de Poké FC?": "What would you improve in Poké FC?",
@@ -471,6 +494,12 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Versión ([\d.]+)$/, "Version $1"],
+  [/^A (\d+) Pokémon les falta este sprite y se ven con un estilo de respaldo$/, "$1 Pokémon are missing this sprite and show in a fallback style"],
+  [/^⚠ Faltan (\d+)$/, "⚠ $1 missing"],
+  [/^(.+) · Capitán$/, "$1 · Captain"],
+  [/^Hoy le toca a (.+)\. En la cancha rinde (\d+) como (.+)\.$/, "Today it's $1. On the pitch it rates $2 as $3."],
+  [/^por ([^\s.]+)\.$/, "by $1."],
   [/^Todos parten con (\d+) vidas y juegan todas las rondas, con cruces sorteados\. El que pierde un partido baja 1 vida más 1 por cada gol de diferencia \(máximo 4\)\. Si se define a penales, baja solo 1\. Desde la ronda 5 cada derrota quita 1 vida extra, y desde la ronda 9 otra más\. Si quedan impares, uno juega contra un club de la CPU\. Gana el último que queda con vidas\.$/, "Everyone starts with $1 lives and plays every round, with drawn matchups. Losing a match costs 1 life plus 1 per goal of difference (4 at most). If it goes to penalties, only 1. From round 5 every loss costs 1 extra life, and from round 9 one more. With an odd number, one plays a CPU club. The last one with lives left wins."],
   [/^Turno de (.+)$/, "$1's turn"],
   [/^Draft · vuelta (\d+) de (\d+)\. Pásale el dispositivo y que nadie más mire\.$/, "Draft · lap $1 of $2. Pass the device and no peeking."],
