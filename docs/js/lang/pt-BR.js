@@ -4,6 +4,20 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Duelos, rival al azar, retos, la Copa del día y la semana del PokéNav traducen los textos que faltaban al inglés y portugués.": "Duelos, rival aleatório, desafios, a Copa do dia e a semana do PokéNav traduzem os textos que faltavam para inglês e português.",
+  // Duelos, cola, retos, Copa del día y semana del PokéNav
+  "Guardas tu colección, sales en el ranking y tu rival ve tu avatar.": "Sua coleção fica salva, você aparece no ranking e seu rival vê seu avatar.",
+  "En cuanto aparezca alguien, empieza el draft. Cada elección tiene 25 segundos.": "Assim que alguém aparecer, o draft começa. Cada escolha tem 25 segundos.",
+  "No se pudo entrar a la cola. Prueba de nuevo en un rato.": "Não deu para entrar na fila. Tente de novo daqui a pouco.",
+  "quiere la revancha.": "quer a revanche.",
+  "Este link de reto no funciona. Pide que te lo manden de nuevo.": "Este link de desafio não funciona. Peça para mandarem de novo.",
+  "Arma tu once y juega contra": "Monte seu time e jogue contra",
+  ". Es al tiro, no hace falta que esté conectado.": ". É na hora, não precisa estar conectado.",
+  "Tus objetos de partida": "Seus itens iniciais",
+  "La próxima copa sale en": "A próxima copa sai em",
+  "Una por día, la misma para todos": "Uma por dia, a mesma para todos",
+  "🏆 Top de hoy": "🏆 Top de hoje",
+  "Toca a un jugador para ver su alineación.": "Toque num jogador para ver a escalação.",
   "Ajustes, créditos, Pokémon del día, estadísticas y novedades traducen los textos que faltaban al inglés y portugués.": "Ajustes, créditos, Pokémon do dia, estatísticas e novidades traduzem os textos que faltavam para inglês e português.",
   // Páginas (ajustes, créditos, Pokémon del día, estadísticas)
   "Anónimo": "Anônimo",
@@ -681,6 +695,13 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^(.+) se fue de la sala\.$/, "$1 saiu da sala."],
+  [/^Reto de (.+)$/, "Desafio de $1"],
+  [/^(\d+) goles a favor$/, "$1 gols marcados"],
+  [/^(\d+) en contra$/, "$1 sofridos"],
+  [/^(\d+) victorias?$/, (m, n) => `${n} ${n === "1" ? "vitória" : "vitórias"}`],
+  [/^(.+) · semana de la fecha (\d+)$/, "$1 · semana da rodada $2"],
+  [/^(.+) · semana de (primera ronda|octavos de final|cuartos de final|semifinal|final)$/, (m, c, r) => `${c} · semana ${{ "primera ronda": "da primeira rodada", "octavos de final": "das oitavas de final", "cuartos de final": "das quartas de final", "semifinal": "da semifinal", "final": "da final" }[r]}`],
   [/^Versión ([\d.]+)$/, "Versão $1"],
   [/^A (\d+) Pokémon les falta este sprite y se ven con un estilo de respaldo$/, "Faltam $1 Pokémon com este sprite e eles aparecem num estilo reserva"],
   [/^⚠ Faltan (\d+)$/, "⚠ Faltam $1"],
