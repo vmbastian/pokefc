@@ -3,6 +3,34 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Cambios desde la banca, capitán, sorteo de la llave, tablas, nombres de puestos y avisos al salir de una partida ya están en inglés y portugués.": "Bench subs, captain, bracket draw, tables, position names and the leave-game warnings are now in English and Portuguese.",
+  // Partido, cancha, llave, tablas y fichas
+  "Tu club · de visita": "Your club · away",
+  "La velocidad cambia cuando los dos eligen la misma.": "The speed changes when both pick the same one.",
+  "y su ficha de futbolista.": "and their footballer card.",
+  "Toca a un jugador para ver sus stats.": "Tap a player to see their stats.",
+  "Toca al jugador que llevará la jineta. Suma +3 a todo.": "Tap the player who'll wear the armband. +3 to everything.",
+  "Toca a alguien de la banca y después su puesto en la cancha.": "Tap someone on the bench and then their spot on the pitch.",
+  "En el partido, el DT hace entrar primero a": "In the match, the manager subs in first",
+  "El que mejor rinde": "The best performer",
+  "Canteranos": "Academy players",
+  "Experimentados": "Veterans",
+  "Tu equipo para la próxima ronda": "Your team for the next round",
+  "Sorteo de la llave": "Bracket draw",
+  "Cuartos y semis a ida y vuelta. La final, a un partido.": "Two-legged quarters and semis. The final is a single match.",
+  "Ver la llave": "See the bracket",
+  "Nadie todavía.": "Nobody yet.",
+  "🏅 MVP de los partidos": "🏅 Match MVPs",
+  "Partidos jugados": "Matches played",
+  "Partidos ganados": "Matches won",
+  "Empates (se definen a penales)": "Draws (decided on penalties)",
+  "Partidos perdidos": "Matches lost",
+  "Penales ganados": "Penalty shootouts won",
+  "Penales perdidos": "Penalty shootouts lost",
+  "Goles a favor": "Goals for",
+  "Goles en contra": "Goals against",
+  "Lo que rinde en ese puesto": "How they rate in that position",
+  "¿Salir? Se pierde la partida en curso.": "Leave? The current game will be lost.",
   "Duelos, rival al azar, retos, la Copa del día y la semana del PokéNav traducen los textos que faltaban al inglés y portugués.": "Duels, random opponent, challenges, the Daily Cup and the PokéNav week now translate their missing texts to English and Portuguese.",
   // Duelos, cola, retos, Copa del día y semana del PokéNav
   "Guardas tu colección, sales en el ranking y tu rival ve tu avatar.": "Your collection is saved, you show up in the ranking and your opponent sees your avatar.",
@@ -508,6 +536,13 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Ahora toca el puesto donde entra (.+)\.$/, "Now tap the spot where $1 goes in."],
+  [/^Elige quién de la banca entra por (.+)\.$/, "Choose who comes off the bench for $1."],
+  [/^(.+) · si quieres, sube a alguien de la banca al equipo titular\.$/, "$1 · if you want, bring someone from the bench into the starting eleven."],
+  [/^Lo que rinde en ese puesto: (.+)$/, "How they rate in that position: $1"],
+  [/^Listo\. Tus próximos equipos se llamarán (.+)\.$/, "Done. Your next teams will be called $1."],
+  [/^Tu rival quiere saltar al final\.$/, "Your opponent wants to skip to the end."],
+  [/^Tu rival quiere x(\S+)\.$/, "Your opponent wants x$1."],
   [/^(.+) se fue de la sala\.$/, "$1 left the room."],
   [/^Reto de (.+)$/, "$1's challenge"],
   [/^(\d+) goles a favor$/, "$1 goals for"],
@@ -644,6 +679,21 @@ export const PATRONES = [
 
 // Names replaced inside any text (positions, types, moves, abilities, items, places)
 export const NOMBRES = {
+  "Portero (arquero)": "Goalkeeper",
+  "Lateral derecho": "Right back",
+  "Lateral izquierdo": "Left back",
+  "Carrilero derecho": "Right wing-back",
+  "Carrilero izquierdo": "Left wing-back",
+  "Mediocampista defensivo (volante de contención)": "Defensive midfielder",
+  "Mediocampista central (volante mixto)": "Central midfielder",
+  "Mediocampista ofensivo (enganche)": "Attacking midfielder",
+  "Medio derecho": "Right midfielder",
+  "Medio izquierdo": "Left midfielder",
+  "Mediocampista por banda": "Wide midfielder",
+  "Extremo derecho": "Right winger",
+  "Extremo izquierdo": "Left winger",
+  "Segundo delantero": "Second striker",
+  "Delantero centro": "Striker",
   "Torneo LIVE": "LIVE Tournament",
   "Copa del Pacífico": "Pacific Cup", "Copa del Río de la Plata": "River Plate Cup", "Copa Amazonia": "Amazon Cup", "Copa de los Andes": "Andes Cup", "Copa Continental del Sur": "Southern Continental Cup",
   "Copa Ibérica": "Iberian Cup", "Copa del Canal": "Channel Cup", "Plato Alpino": "Alpine Plate", "Copa del Mediterráneo": "Mediterranean Cup", "Gran Copa de Campeones": "Grand Champions Cup",

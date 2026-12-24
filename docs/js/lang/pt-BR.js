@@ -4,6 +4,34 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Cambios desde la banca, capitán, sorteo de la llave, tablas, nombres de puestos y avisos al salir de una partida ya están en inglés y portugués.": "Trocas do banco, capitão, sorteio da chave, tabelas, nomes das posições e avisos ao sair de uma partida agora estão em inglês e português.",
+  // Partido, cancha, llave, tablas y fichas
+  "Tu club · de visita": "Seu clube · visitante",
+  "La velocidad cambia cuando los dos eligen la misma.": "A velocidade muda quando os dois escolhem a mesma.",
+  "y su ficha de futbolista.": "e sua ficha de jogador.",
+  "Toca a un jugador para ver sus stats.": "Toque num jogador para ver os atributos.",
+  "Toca al jugador que llevará la jineta. Suma +3 a todo.": "Toque no jogador que vai usar a braçadeira. +3 em tudo.",
+  "Toca a alguien de la banca y después su puesto en la cancha.": "Toque em alguém do banco e depois na posição em campo.",
+  "En el partido, el DT hace entrar primero a": "Na partida, o técnico coloca primeiro",
+  "El que mejor rinde": "Quem rende mais",
+  "Canteranos": "Da base",
+  "Experimentados": "Experientes",
+  "Tu equipo para la próxima ronda": "Seu time para a próxima rodada",
+  "Sorteo de la llave": "Sorteio da chave",
+  "Cuartos y semis a ida y vuelta. La final, a un partido.": "Quartas e semis em ida e volta. A final, em jogo único.",
+  "Ver la llave": "Ver a chave",
+  "Nadie todavía.": "Ninguém ainda.",
+  "🏅 MVP de los partidos": "🏅 MVP das partidas",
+  "Partidos jugados": "Partidas jogadas",
+  "Partidos ganados": "Partidas vencidas",
+  "Empates (se definen a penales)": "Empates (decididos nos pênaltis)",
+  "Partidos perdidos": "Partidas perdidas",
+  "Penales ganados": "Pênaltis vencidos",
+  "Penales perdidos": "Pênaltis perdidos",
+  "Goles a favor": "Gols marcados",
+  "Goles en contra": "Gols sofridos",
+  "Lo que rinde en ese puesto": "Quanto rende nessa posição",
+  "¿Salir? Se pierde la partida en curso.": "Sair? A partida em andamento será perdida.",
   "Duelos, rival al azar, retos, la Copa del día y la semana del PokéNav traducen los textos que faltaban al inglés y portugués.": "Duelos, rival aleatório, desafios, a Copa do dia e a semana do PokéNav traduzem os textos que faltavam para inglês e português.",
   // Duelos, cola, retos, Copa del día y semana del PokéNav
   "Guardas tu colección, sales en el ranking y tu rival ve tu avatar.": "Sua coleção fica salva, você aparece no ranking e seu rival vê seu avatar.",
@@ -695,6 +723,13 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^Ahora toca el puesto donde entra (.+)\.$/, "Agora toque na posição onde $1 entra."],
+  [/^Elige quién de la banca entra por (.+)\.$/, "Escolha quem do banco entra no lugar de $1."],
+  [/^(.+) · si quieres, sube a alguien de la banca al equipo titular\.$/, "$1 · se quiser, suba alguém do banco para o time titular."],
+  [/^Lo que rinde en ese puesto: (.+)$/, "Quanto rende nessa posição: $1"],
+  [/^Listo\. Tus próximos equipos se llamarán (.+)\.$/, "Pronto. Seus próximos times vão se chamar $1."],
+  [/^Tu rival quiere saltar al final\.$/, "Seu rival quer pular para o final."],
+  [/^Tu rival quiere x(\S+)\.$/, "Seu rival quer x$1."],
   [/^(.+) se fue de la sala\.$/, "$1 saiu da sala."],
   [/^Reto de (.+)$/, "Desafio de $1"],
   [/^(\d+) goles a favor$/, "$1 gols marcados"],
@@ -829,6 +864,21 @@ export const PATRONES = [
 ];
 
 export const NOMBRES = {
+  "Portero (arquero)": "Goleiro",
+  "Lateral derecho": "Lateral direito",
+  "Lateral izquierdo": "Lateral esquerdo",
+  "Carrilero derecho": "Ala direito",
+  "Carrilero izquierdo": "Ala esquerdo",
+  "Mediocampista defensivo (volante de contención)": "Volante defensivo",
+  "Mediocampista central (volante mixto)": "Meio-campista central",
+  "Mediocampista ofensivo (enganche)": "Meia ofensivo",
+  "Medio derecho": "Meia direita",
+  "Medio izquierdo": "Meia esquerda",
+  "Mediocampista por banda": "Meia pelo lado",
+  "Extremo derecho": "Ponta direita",
+  "Extremo izquierdo": "Ponta esquerda",
+  "Segundo delantero": "Segundo atacante",
+  "Delantero centro": "Centroavante",
   "Torneo LIVE": "Torneio LIVE",
   "Copa del Pacífico": "Copa do Pacífico", "Copa del Río de la Plata": "Copa do Rio da Prata", "Copa Amazonia": "Copa Amazônia", "Copa de los Andes": "Copa dos Andes", "Copa Continental del Sur": "Copa Continental do Sul",
   "Copa Ibérica": "Copa Ibérica", "Copa del Canal": "Copa do Canal", "Plato Alpino": "Taça Alpina", "Copa del Mediterráneo": "Copa do Mediterrâneo", "Gran Copa de Campeones": "Grande Copa dos Campeões",
