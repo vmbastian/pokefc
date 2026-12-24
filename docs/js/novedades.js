@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.21", fecha: "2026-12-24", hora: "14:45:40", titulo: "Más traducciones",
+    cambios: [
+      ["general", "Cambios desde la banca, capitán, sorteo de la llave, tablas, nombres de puestos y avisos al salir de una partida ya están en inglés y portugués."],
+    ],
+  },
+  {
     version: "1.5.20", fecha: "2026-12-23", hora: "14:45:34", titulo: "Duelos y Copa del día traducidos",
     cambios: [
       ["amistoso", "Duelos, rival al azar, retos, la Copa del día y la semana del PokéNav traducen los textos que faltaban al inglés y portugués."],
