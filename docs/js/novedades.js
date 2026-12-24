@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.21", fecha: "2026-12-24", hora: "14:45:40", titulo: "Más traducciones",
+    cambios: [
       ["general", "Cambios desde la banca, capitán, sorteo de la llave, tablas, nombres de puestos y avisos al salir de una partida ya están en inglés y portugués."],
     ],
   },
