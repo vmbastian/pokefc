@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.23", fecha: "2026-12-25", hora: "20:45:40", titulo: "Liga Bebé y entrenamientos",
+    cambios: [
       ["copas", "Liga Bebé. Los equipos que pierden también crecen. Un bebé evoluciona con nota 7 o si es la figura, y por cada partido sin evolucionar se le pide 0,1 menos."],
       ["copas", "Lo que un Pokémon gana entrenando ya no se pierde al evolucionar. Vale en la Liga Bebé, las Copas y el Torneo LIVE."],
       ["copas", "Los entrenamientos se ven con un número. Sinistea+++++ ahora es Sinistea+5. También se lee bien el ♂ y el ♀ de los Nidoran en la cancha."],
