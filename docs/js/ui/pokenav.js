@@ -4,14 +4,14 @@
 // - Buscacombates. Amistoso rápido contra un entrenador. Si ganas te llevas un premio.
 // - Descanso. El plantel llega más fresco y se cansa menos en el próximo partido.
 // Lo elegido queda en eq.semana (por si se recarga) y los días de descanso en eq.descanso.
-import { mejorar, OBJETOS, PESOS } from "../base.js?v=202612251745";
-import { nombreCorto } from "../draft.js?v=202612251745";
-import { simular } from "../partido.js?v=202612251745";
-import { pantalla } from "../rutas.js?v=202612251745";
-import { $, $$, esc, img, imgEntrenador } from "./comun.js?v=202612251745";
-import { asignarObjetos } from "./draft.js?v=202612251745";
-import { iconoObjeto } from "./fichas.js?v=202612251745";
-import { elegirJugador, RAREZA_OBJ } from "./recompensas.js?v=202612251745";
+import { entrenar, OBJETOS, PESOS } from "../base.js?v=202612252345";
+import { nombreCorto } from "../draft.js?v=202612252345";
+import { simular } from "../partido.js?v=202612252345";
+import { pantalla } from "../rutas.js?v=202612252345";
+import { $, $$, esc, img, imgEntrenador } from "./comun.js?v=202612252345";
+import { asignarObjetos } from "./draft.js?v=202612252345";
+import { iconoObjeto } from "./fichas.js?v=202612252345";
+import { elegirJugador, RAREZA_OBJ } from "./recompensas.js?v=202612252345";
 
 // Cara de un equipo. Su entrenador o, si no tiene, su mejor jugador.
 const cara = (e) => (e.entrenador ? imgEntrenador(e.entrenador) : e.casillas.find((c) => c.jug) ? img(e.casillas.find((c) => c.jug).jug.p) : "");
@@ -33,8 +33,8 @@ export const RITMO_DESCANSO = 0.85;   // cada día de descanso, 15% menos de can
 export const frescuraDe = (eq) => (eq.descanso ? Math.pow(RITMO_DESCANSO, eq.descanso) : 1);
 
 const ACTIVIDADES = {
-  entreno: { ico: "🏋️", n: "Entrenar", d: (liga) => `Un jugador sube +${ENTRENO_SEMANA} en sus 2 atributos clave.${liga ? " Si es bebé, en su próximo partido le basta nota 6,5 para evolucionar." : ""}` },
-  busca: { ico: "📡", n: "Buscacombates", d: (liga) => `Amistoso rápido contra un entrenador. Si ganas te llevas ${liga ? "experiencia. En el próximo partido a todos les basta nota 6,5 para evolucionar" : "un objeto"}.` },
+  entreno: { ico: "🏋️", n: "Entrenar", d: (liga) => `Un jugador sube +${ENTRENO_SEMANA} en sus 2 atributos clave.${liga ? " Si es bebé, en su próximo partido se le pide 0,5 menos de nota para evolucionar." : ""}` },
+  busca: { ico: "📡", n: "Buscacombates", d: (liga) => `Amistoso rápido contra un entrenador. Si ganas te llevas ${liga ? "experiencia. En el próximo partido a todos se les pide 0,5 menos de nota para evolucionar" : "un objeto"}.` },
   descanso: { ico: "🛌", n: "Descanso", d: () => "El plantel llega más fresco y se cansa menos en el próximo partido." },
 };
 
@@ -90,9 +90,9 @@ export async function semanaPokeNav(eq, { clave, titulo, partido, num = 1, rival
         extra: `<p class="sub">+${ENTRENO_SEMANA} en sus 2 atributos clave para su puesto.</p>` });
       if (!sel) continue;
       const [c, j] = sel, claves = Object.entries(PESOS[c.rol]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k]) => k);
-      j.p = mejorar(j.p, ENTRENO_SEMANA, claves);
+      j.p = entrenar(j.p, ENTRENO_SEMANA, claves);
       if (liga) j.empujon = true;
-      txt = `${nombreCorto(j.p).replace(/\+/g, "")} +${ENTRENO_SEMANA}`;
+      txt = `${nombreCorto({ ...j.p, entrenado: 0 })} +${ENTRENO_SEMANA}`;
     } else if (accion === "descanso") {
       eq.descanso = (eq.descanso || 0) + 1;
       txt = "Descanso";
@@ -103,7 +103,7 @@ export async function semanaPokeNav(eq, { clave, titulo, partido, num = 1, rival
       let premio = "";
       if (gano && liga) {
         for (const j of [...eq.casillas.map((c) => c.jug).filter(Boolean), ...eq.banca]) j.empujon = true;
-        premio = `<div class="aviso">✨ Tus bebés ganaron experiencia. En el próximo partido les basta nota 6,5 para evolucionar.</div>`;
+        premio = `<div class="aviso">✨ Tus bebés ganaron experiencia. En el próximo partido se les pide 0,5 menos de nota para evolucionar.</div>`;
       } else if (gano && inventario) {
         const r = semillaBusca(hoy, "premio");
         const libres = Object.keys(OBJETOS).filter((o) => !inventario.includes(o) && RAREZA_OBJ[o] && RAREZA_OBJ[o] !== "epico");

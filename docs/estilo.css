@@ -1,9 +1,11 @@
 /* Poké FC · diseño del sitio */
+/* ♀ y ♂ (Nidoran). Inter y Barlow no los traen y el del sistema casi no se ve. Recorte de Noto Sans Symbols (licencia OFL). */
+@font-face{font-family:"Signos";src:url(fuentes/signos.ttf) format("truetype");font-weight:400 800;font-display:swap;size-adjust:145%;ascent-override:60%;descent-override:12%;line-gap-override:0%;unicode-range:U+2640,U+2642}
 :root{color-scheme:light;
   --fondo:#eef1ec; --tinta:#16201a; --suave:#5b665f; --linea:#d6ddd6; --carta:#fff;
   --verde:#2f7d3a; --verde2:#3a8f45; --oscuro:#0f2418; --acento:#f2b705; --rojo:#d64545; --azul:#2c6fd6;
   --a:#6d5bd0; --b:#e0623a; --radio:14px;
-  --titulo:"Barlow Condensed",system-ui,sans-serif; --texto:"Inter",system-ui,sans-serif;
+  --titulo:"Barlow Condensed","Signos",system-ui,sans-serif; --texto:"Inter","Signos",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}

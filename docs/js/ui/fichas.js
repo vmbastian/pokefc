@@ -1,8 +1,8 @@
 // Fichas de Pokémon, ficha flotante, siglas de puestos, insignias y motes.
-import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, superguarda, TIPOS_ES } from "../base.js?v=202612251745";
-import * as COL from "../coleccion.js?v=202612251745";
-import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612251745";
-import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612251745";
+import { ATRIB_ES, ATRIBUTOS, FORMAS_ES, mejorar, NOMBRE_ROL, OBJETOS, REGLAS_FORMA, revulsivo, superguarda, TIPOS_ES } from "../base.js?v=202612252345";
+import * as COL from "../coleccion.js?v=202612252345";
+import { esFinal, pie, PIES, ratingEn } from "../draft.js?v=202612252345";
+import { $, CONFIG, esc, guardarConfig, img, POR_ID } from "./comun.js?v=202612252345";
 
 export const COLOR_TIPO = { normal: "#9a9a7c", fire: "#e8742c", water: "#4a86e0", electric: "#e3b20c", grass: "#4aa43c",
   ice: "#5cbfc0", fighting: "#b83a2e", poison: "#9a44a0", ground: "#c49a4a", flying: "#8a8ee8", psychic: "#e8507a",
@@ -70,7 +70,7 @@ export function fichaHTML(p, { botones = "", nota = "", rinde = null, rindeEtq =
   if (rev) chips.push(`<span class="chip rev">⚡ Revulsivo</span>`);
   const sg = superguarda(p);
   if (sg) chips.push(`<span class="chip sg">👻 Superguarda</span>`);
-  if (p.entrenado) chips.push(`<span class="chip">Entrenado ${"+".repeat(p.entrenado)}</span>`);
+  if (p.entrenado) chips.push(`<span class="chip">Entrenado ×${p.entrenado}</span>`);
   const attrs = ATRIBUTOS.map((k) => `<div class="at" title="${ATRIB_ES[k]}"><b>${k}</b><div class="barra"><i style="width:${p.a[k]}%;background:${colorAt(p.a[k])}"></i></div><span>${p.a[k]}</span></div>`).join("");
   let forma = "";
   if (p.alt) {

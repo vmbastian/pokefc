@@ -1,10 +1,10 @@
 // Recompensas entre rondas (entrenamiento, objetos, fichajes). Copa roguelike y Torneo LIVE.
-import { ATRIBUTOS, mejorar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612251745";
-import { BONO_CANTERA, nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612251745";
-import { pantalla } from "../rutas.js?v=202612251745";
-import { $, $$, esc, img, POOL } from "./comun.js?v=202612251745";
-import { asignarObjetos } from "./draft.js?v=202612251745";
-import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612251745";
+import { ATRIBUTOS, entrenar, NOMBRE_ROL, OBJETOS, PESOS } from "../base.js?v=202612252345";
+import { BONO_CANTERA, nombreCorto, ofrecer, parientes, pie, pokesDe, ratingEn } from "../draft.js?v=202612252345";
+import { pantalla } from "../rutas.js?v=202612252345";
+import { $, $$, esc, img, POOL } from "./comun.js?v=202612252345";
+import { asignarObjetos } from "./draft.js?v=202612252345";
+import { fichaHTML, iconoObjeto } from "./fichas.js?v=202612252345";
 
 const ENTRENO = 3;
 
@@ -84,9 +84,9 @@ export async function aplicarRecompensa(rec, eq, inventario, usados, rng) {
   else if (t === "entreno") {
     const [c, j] = await elegirJugador(eq, "Entrenamiento", { extra: `<p class="sub">+${ENTRENO_RZ[rz]} en sus 2 atributos clave.</p>` });
     const claves = Object.entries(PESOS[c.rol]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k]) => k);
-    j.p = mejorar(j.p, ENTRENO_RZ[rz], claves);
+    j.p = entrenar(j.p, ENTRENO_RZ[rz], claves);
   } else if (t === "global") {
-    const sube = (p) => ({ ...mejorar(p, GLOBAL_RZ[rz], ATRIBUTOS), entrenado: p.entrenado || 0 });
+    const sube = (p) => entrenar(p, GLOBAL_RZ[rz], ATRIBUTOS, false);
     for (const c of eq.casillas) c.jug.p = sube(c.jug.p);
     for (const b of eq.banca) b.p = sube(b.p);
   } else {

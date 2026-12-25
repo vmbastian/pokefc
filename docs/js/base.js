@@ -119,6 +119,21 @@ export function mejorar(p, cuanto, attrs) {
   return s;
 }
 
+// Entrenamiento del jugador (PokéNav y recompensas). Lo ganado queda anotado en p.ent para que no se pierda al evolucionar.
+// uno = entrenó él solo (suma en el +N de su nombre). Los entrenamientos de todo el plantel no suman ahí.
+export function entrenar(p, cuanto, attrs, uno = true) {
+  const s = mejorar(p, cuanto, attrs), ent = { ...p.ent };
+  for (const k of attrs) ent[k] = (ent[k] || 0) + cuanto;
+  return { ...s, ent, entrenado: (p.entrenado || 0) + (uno ? 1 : 0) };
+}
+// La forma nueva recibe lo que entrenó la anterior
+export function heredarEntreno(nuevo, p) {
+  if (!p.ent) return nuevo;
+  let s = nuevo;
+  for (const [k, v] of Object.entries(p.ent)) s = mejorar(s, v, [k]);
+  return { ...s, ent: { ...p.ent }, entrenado: p.entrenado || 0 };
+}
+
 // Formaciones. x e y en porcentaje de la cancha (y = 0 arco propio, 100 arco rival)
 const s = (etq, rol, lado, linea, x, y) => ({ etq, rol, lado, linea, x, y });
 // Formaciones. Cada base tiene variantes, como en el FIFA. La clave es "base variante".
