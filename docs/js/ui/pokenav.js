@@ -4,14 +4,14 @@
 // - Buscacombates. Amistoso rápido contra un entrenador. Si ganas te llevas un premio.
 // - Descanso. El plantel llega más fresco y se cansa menos en el próximo partido.
 // Lo elegido queda en eq.semana (por si se recarga) y los días de descanso en eq.descanso.
-import { mejorar, OBJETOS, PESOS } from "../base.js?v=202612251745";
-import { nombreCorto } from "../draft.js?v=202612251745";
-import { simular } from "../partido.js?v=202612251745";
-import { pantalla } from "../rutas.js?v=202612251745";
-import { $, $$, esc, img, imgEntrenador } from "./comun.js?v=202612251745";
-import { asignarObjetos } from "./draft.js?v=202612251745";
-import { iconoObjeto } from "./fichas.js?v=202612251745";
-import { elegirJugador, RAREZA_OBJ } from "./recompensas.js?v=202612251745";
+import { mejorar, OBJETOS, PESOS } from "../base.js?v=202612251811";
+import { nombreCorto } from "../draft.js?v=202612251811";
+import { simular } from "../partido.js?v=202612251811";
+import { pantalla } from "../rutas.js?v=202612251811";
+import { $, $$, esc, img, imgEntrenador } from "./comun.js?v=202612251811";
+import { asignarObjetos } from "./draft.js?v=202612251811";
+import { iconoObjeto } from "./fichas.js?v=202612251811";
+import { elegirJugador, RAREZA_OBJ } from "./recompensas.js?v=202612251811";
 
 // Cara de un equipo. Su entrenador o, si no tiene, su mejor jugador.
 const cara = (e) => (e.entrenador ? imgEntrenador(e.entrenador) : e.casillas.find((c) => c.jug) ? img(e.casillas.find((c) => c.jug).jug.p) : "");
@@ -92,7 +92,7 @@ export async function semanaPokeNav(eq, { clave, titulo, partido, num = 1, rival
       const [c, j] = sel, claves = Object.entries(PESOS[c.rol]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k]) => k);
       j.p = mejorar(j.p, ENTRENO_SEMANA, claves);
       if (liga) j.empujon = true;
-      txt = `${nombreCorto(j.p).replace(/\+/g, "")} +${ENTRENO_SEMANA}`;
+      txt = `${nombreCorto({ ...j.p, entrenado: 0 })} +${ENTRENO_SEMANA}`;
     } else if (accion === "descanso") {
       eq.descanso = (eq.descanso || 0) + 1;
       txt = "Descanso";

@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { ajuste, bonoObj, FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612251745";
+import { ajuste, bonoObj, FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612251811";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -16,8 +16,9 @@ export const PIES = { Z: "zurdo", D: "diestro", A: "ambidiestro" };
 export const esFinal = (p) => !p.evo;
 export const pie = (p) => p.pie || "D";
 
+// Nombre con sus entrenamientos. Sinistea+5 entrenó cinco veces.
 export function nombreCorto(p) {
-  return (p.shiny ? "✦" : "") + p.n + "+".repeat(p.entrenado || 0);
+  return (p.shiny ? "✦" : "") + p.n + (p.entrenado ? `+${p.entrenado}` : "");
 }
 
 export function nuevoEquipo(nombre, formacion) {

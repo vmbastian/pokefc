@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "Los entrenamientos se ven con un número. Sinistea+++++ ahora es Sinistea+5. También se lee bien el ♂ y el ♀ de los Nidoran en la cancha."],
     ],
   },
   {
