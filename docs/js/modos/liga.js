@@ -1,21 +1,21 @@
 // Liga Bebé (/baby).
-import * as GUARDADO from "../guardado.js?v=202612251811";
-import { Azar, derivar } from "../azar.js?v=202612251811";
-import * as COL from "../coleccion.js?v=202612251811";
-import { nuevoEquipo, revisarEvoluciones } from "../draft.js?v=202612251811";
-import { simular } from "../partido.js?v=202612251811";
-import * as MUS from "../musica.js?v=202612251811";
-import { REGIONES, sortearClubes } from "../equipos.js?v=202612251811";
-import { inicio } from "../paginas/inicio.js?v=202612251811";
-import { ir, pantalla } from "../rutas.js?v=202612251811";
-import { sumarEst } from "../torneo.js?v=202612251811";
-import { bancaHTML, canchaHTML } from "../ui/cancha.js?v=202612251811";
-import { $, BUSQUEDA, equipoClub, esc, ESTADO, img, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612251811";
-import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612251811";
-import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612251811";
-import { estadisticasHTML } from "../ui/tablas.js?v=202612251811";
-import { frescuraDe, semanaPokeNav } from "../ui/pokenav.js?v=202612251811";
-import { medallasLibres, subirPlantel } from "./copa.js?v=202612251811";
+import * as GUARDADO from "../guardado.js?v=202612251847";
+import { Azar, derivar } from "../azar.js?v=202612251847";
+import * as COL from "../coleccion.js?v=202612251847";
+import { nuevoEquipo, revisarEvoluciones } from "../draft.js?v=202612251847";
+import { simular } from "../partido.js?v=202612251847";
+import * as MUS from "../musica.js?v=202612251847";
+import { REGIONES, sortearClubes } from "../equipos.js?v=202612251847";
+import { inicio } from "../paginas/inicio.js?v=202612251847";
+import { ir, pantalla } from "../rutas.js?v=202612251847";
+import { sumarEst } from "../torneo.js?v=202612251847";
+import { bancaHTML, canchaHTML } from "../ui/cancha.js?v=202612251847";
+import { $, BUSQUEDA, equipoClub, esc, ESTADO, img, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612251847";
+import { armarEquipo, draftCompletoUI, elegirEvoluciones, registrarPartido } from "../ui/draft.js?v=202612251847";
+import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612251847";
+import { estadisticasHTML } from "../ui/tablas.js?v=202612251847";
+import { frescuraDe, semanaPokeNav } from "../ui/pokenav.js?v=202612251847";
+import { medallasLibres, subirPlantel } from "./copa.js?v=202612251847";
 
 // ---------- Liga Bebé ----------
 // Todos contra todos, ida y vuelta. Con un número impar de equipos, uno descansa cada fecha.
@@ -65,7 +65,7 @@ function previaLiga(col) {
           <small>Medallas ×${String(mult).replace(".", ",")}</small>${tit[d] ? `<span class="titulos">🏆 ×${tit[d]}</span>` : ""}</div>`; }).join("")}</div>
       <div class="reglas-liga">
         <div><span>⬆️</span>Los ${DIV_SUBEN} primeros suben de división y los ${DIV_BAJAN} últimos bajan.</div>
-        <div><span>🐣</span>Tus bebés evolucionan en plena temporada solo si sacan nota 7 o son la figura del partido.</div>
+        <div><span>🐣</span>Tus bebés evolucionan en plena temporada con nota 7 o si son la figura. Por cada partido sin evolucionar se les pide 0,1 menos.</div>
         <div><span>🏅</span>Cada temporada da Medallas de Copa para el Centro de entrenamiento. Más en las divisiones altas.</div></div>
       <div class="fila"><button class="btn acento" id="ok">Jugar la temporada</button><button class="btn sec" id="volver">Volver</button></div></div>`);
     $("#ok").onclick = ok; $("#volver").onclick = inicio;
@@ -115,7 +115,7 @@ export async function ligaBebe(rean = null) {
       usados = new Set();
     }
     await draftCompletoUI(eq0, usados, () => rng,
-      `<div class="aviso">${eq0.lluviaEevee ? "🌧️ Lluvia de Eevees. " : ""}Liga Bebé, ${nomDiv}. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga si sacan nota 7 o son la figura del partido. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.</div>`,
+      `<div class="aviso">${eq0.lluviaEevee ? "🌧️ Lluvia de Eevees. " : ""}Liga Bebé, ${nomDiv}. Solo salen Pokémon en su primera etapa. Evolucionan durante la liga con nota 7 o si son la figura, y cada partido sin evolucionar se les pide 0,1 menos. Tienes 1 Piedra Eterna para frenar una evolución que no te convenga.</div>`,
       () => GUARDADO.guardar("liga", { semilla, div, eq: eq0, usados: [...usados], etapa: "draft", f: 0 }));
     region = rng.choice(REGIONES);
     eq0.ligaRegion = region;
@@ -171,7 +171,7 @@ export async function ligaBebe(rean = null) {
       // En la última fecha ya no hay evoluciones (la liga se acabó)
       const evos = f === fechas.length - 1 ? [] : [a, b].flatMap((i) => revisarEvoluciones(POR_ID, equipos[i], res, derivar(semilla, "evo", f, i), i === 0, { soloExcelente: true }).map((e) => ({ ...e, eq: equipos[i] })));
       resultados.push({ a, b, res, evos });
-      // El empujón del PokéNav (nota 6,5 para evolucionar) dura un partido
+      // El empujón del PokéNav (0,5 menos de nota para evolucionar) dura un partido
       if (esMio) for (const j of [...eq.casillas.map((c) => c.jug).filter(Boolean), ...eq.banca]) delete j.empujon;
       if (esMio) {
         const lado = a === 0 ? "A" : "B";

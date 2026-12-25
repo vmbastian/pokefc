@@ -1,5 +1,5 @@
 // Draft por casillas. Arquero aparte entre 3, ofertas según casillas libres, pie hábil, canteranos.
-import { ajuste, bonoObj, FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, mejorar, superguarda, volverShiny } from "./base.js?v=202612251811";
+import { ajuste, bonoObj, FORMACIONES, HERMANO_SUPERGUARDA, PESO_SUPERGUARDA, PESO_SUPERGUARDA_HERMANO, SHINY_PROB, esEevee, formacionValida, heredarEntreno, mejorar, superguarda, volverShiny } from "./base.js?v=202612251847";
 
 export const TAM_BANCA = 3;
 export const REROLLS = 2;
@@ -11,6 +11,7 @@ export const PCT_ARQUERO = 0.65;
 export const PESO_LEGENDARIO = 0.3;
 export const NOTA_EVOLUCION = 7.0;
 export const PARTIDOS_EVOLUCION = 3;
+export const ALIVIO_EVOLUCION = 0.1;   // Liga Bebé. Lo que baja la nota pedida por cada partido sin evolucionar
 export const PIES = { Z: "zurdo", D: "diestro", A: "ambidiestro" };
 
 export const esFinal = (p) => !p.evo;
@@ -208,7 +209,7 @@ export function evolucionarA(p, destino, bono = 0) {
   let nuevo = { ...destino, pie: pie(p) };
   if (p.shiny) { nuevo = volverShiny(nuevo); nuevo.uid = p.uid || nuevo.uid; }
   if (bono) { nuevo = mejorar(nuevo, bono, Object.keys(nuevo.a)); nuevo.entrenado = p.entrenado || 0; nuevo.cantera = true; }
-  return nuevo;
+  return heredarEntreno(nuevo, p);
 }
 export const opcionesEvo = (porId, p) => (p.evo || []).map((i) => porId.get(i)).filter(Boolean);
 export function evolucionar(porId, p, rng, bono = 0) {
@@ -219,19 +220,22 @@ export function evolucionar(porId, p, rng, bono = 0) {
 
 // Después de un partido, los canteranos que jugaron bien (o que ya suman partidos) evolucionan
 // diferir: el equipo del jugador no cambia todavía. Se aplica después del partido, cuando elige (elegirEvoluciones).
-// soloExcelente (Liga Bebé): no cuentan los partidos jugados. Solo evoluciona el que saca nota 7 o es la figura.
+// soloExcelente (Liga Bebé): no cuentan los partidos jugados. Evoluciona el que saca nota 7 o es la figura,
+// y la nota pedida baja 0,1 por cada partido sin evolucionar, para que un equipo que pierde también crezca.
 export function revisarEvoluciones(porId, eq, res, rng, diferir = false, { soloExcelente = false } = {}) {
   const jugaron = new Map(res.jugadores.map(([, j]) => [j.p, j]));
   const msgs = [];
   for (const jug of [...eq.casillas.filter((c) => c.jug).map((c) => c.jug), ...eq.banca]) {
     const p = jug.p;
     if (esFinal(p) || jug.eterna) continue;
+    const alivio = soloExcelente ? ALIVIO_EVOLUCION * (jug.pj || 0) : 0;
     // Los de la banca que no entraron también crecen, pero a la mitad (entrenan aunque no jueguen)
     jug.pj = (jug.pj || 0) + (jugaron.has(p) ? 1 : 0.5);
     const nota = jugaron.has(p) ? jugaron.get(p).nota : 0;
     const figura = jugaron.has(p) && res.figura?.[1] === jugaron.get(p);
-    // Entrenado en la semana (PokéNav, Liga Bebé). Le basta nota 6,5.
-    if (nota >= NOTA_EVOLUCION - (jug.empujon ? 0.5 : 0) || figura || (!soloExcelente && jug.pj >= PARTIDOS_EVOLUCION)) {
+    // Entrenado en la semana (PokéNav, Liga Bebé). Se le pide 0,5 menos.
+    const pide = Math.round((NOTA_EVOLUCION - alivio - (jug.empujon ? 0.5 : 0)) * 100) / 100;
+    if (nota >= pide || figura || (!soloExcelente && jug.pj >= PARTIDOS_EVOLUCION)) {
       const bono = eq.canteranos ? BONO_CANTERA : 0;
       const nuevo = evolucionar(porId, p, rng, bono);
       if (nuevo !== p) {
