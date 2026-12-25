@@ -4,6 +4,9 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Torneo LIVE en un dispositivo. En inglés y portugués los equipos parten con nombre en ese idioma (Team 1, Time 1). También se traducen las evoluciones de otros equipos en la Liga Bebé y el aviso de la Mega en Copas.": "Torneio LIVE num dispositivo. Em inglês e português os times começam com nome nesse idioma (Team 1, Time 1). Também são traduzidas as evoluções de outros times na Liga Bebê e o aviso da Mega nas Copas.",
+  // Liga Bebé, Megas y Ranked
+  "Ocasión de gol": "Chance de gol",
   "Cambios desde la banca, capitán, sorteo de la llave, tablas, nombres de puestos y avisos al salir de una partida ya están en inglés y portugués.": "Trocas do banco, capitão, sorteio da chave, tabelas, nomes das posições e avisos ao sair de uma partida agora estão em inglês e português.",
   // Partido, cancha, llave, tablas y fichas
   "Tu club · de visita": "Seu clube · visitante",
@@ -723,6 +726,9 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^Equipo (\d+)$/, "Time $1"],
+  [/^(.+)\. (.+) evolucionó a (.+)\.$/, "$1. $2 evoluiu para $3."],
+  [/^💎 (.+) megaevoluciona al 10' y al 55' por (\d+) minutos cada vez\.( Partido grande, dura más pero se cansa más\.)?$/, (m, n, d, g) => `💎 ${n} megaevolui aos 10' e aos 55' por ${d} minutos cada vez.${g ? " Jogo grande, dura mais mas cansa mais." : ""}`],
   [/^Ahora toca el puesto donde entra (.+)\.$/, "Agora toque na posição onde $1 entra."],
   [/^Elige quién de la banca entra por (.+)\.$/, "Escolha quem do banco entra no lugar de $1."],
   [/^(.+) · si quieres, sube a alguien de la banca al equipo titular\.$/, "$1 · se quiser, suba alguém do banco para o time titular."],
