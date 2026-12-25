@@ -1,20 +1,24 @@
 // Torneo LIVE en un dispositivo.
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612241745";
-import { Azar } from "../azar.js?v=202612241745";
-import { FORMACIONES } from "../base.js?v=202612241745";
-import * as COL from "../coleccion.js?v=202612241745";
-import { draftCompleto, nuevoEquipo, revisarEvoluciones, TAM_BANCA } from "../draft.js?v=202612241745";
-import { ENTRENADORES } from "../equipos.js?v=202612241745";
-import { inicio } from "../paginas/inicio.js?v=202612241745";
-import { pantalla } from "../rutas.js?v=202612241745";
-import { crucesRonda, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202612241745";
-import { canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202612241745";
-import { $, $$, colorValido, CONFIG, esc, ESTADO, guardarConfig, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612241745";
-import { draftCompletoUI, elegirEvoluciones, registrarPartido, turnoDraft } from "../ui/draft.js?v=202612241745";
-import { avisoLlave, llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202612241745";
-import { verPartido } from "../ui/partido.js?v=202612241745";
-import { aplicarRecompensa, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202612241745";
-import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202612241745";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202612251508";
+import { Azar } from "../azar.js?v=202612251508";
+import { FORMACIONES } from "../base.js?v=202612251508";
+import * as COL from "../coleccion.js?v=202612251508";
+import { draftCompleto, nuevoEquipo, revisarEvoluciones, TAM_BANCA } from "../draft.js?v=202612251508";
+import { ENTRENADORES } from "../equipos.js?v=202612251508";
+import { inicio } from "../paginas/inicio.js?v=202612251508";
+import { t } from "../i18n.js?v=202612251508";
+import { pantalla } from "../rutas.js?v=202612251508";
+import { crucesRonda, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202612251508";
+import { canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202612251508";
+import { $, $$, colorValido, CONFIG, esc, ESTADO, guardarConfig, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202612251508";
+import { draftCompletoUI, elegirEvoluciones, registrarPartido, turnoDraft } from "../ui/draft.js?v=202612251508";
+import { avisoLlave, llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202612251508";
+import { verPartido } from "../ui/partido.js?v=202612251508";
+import { aplicarRecompensa, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202612251508";
+import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202612251508";
+
+// Nombre por defecto de cada equipo, en el idioma del juego
+const nomDef = (i) => t(`Equipo ${i + 1}`);
 
 export async function copaVivo() {
   const rng = new Azar();
@@ -42,12 +46,12 @@ export async function copaVivo() {
             <button class="var-btn ${rapido ? "" : "on"}" data-rap="0" title="Una elección por turno, alternando el orden">Alternado</button></div></div></div>
         <label>Equipos</label>
         <div class="vivo-equipos ${n > 4 ? "dos" : ""}">${Array.from({ length: n }, (_, i) => `<div class="vivo-eq ${i === act ? "on" : ""}" data-i="${i}"><span class="num">${i + 1}</span>
-          <input type="text" id="n${i}" maxlength="22" value="${esc(noms[i] ?? `Equipo ${i + 1}`)}" aria-label="Nombre del equipo ${i + 1}">
+          <input type="text" id="n${i}" maxlength="22" value="${esc(noms[i] ?? nomDef(i))}" aria-label="Nombre del equipo ${i + 1}">
           <select id="f${i}" aria-label="Formación del equipo ${i + 1}">${Object.keys(FORMACIONES).map((f) => `<option ${f === (forms[i] || "4-3-3 Contención") ? "selected" : ""}>${f}</option>`).join("")}</select></div>`).join("")}</div>
         <div class="fila" style="margin-top:12px"><button class="btn acento" id="ok">Empezar el draft</button></div>
         </div><div class="armar-der"><p class="vivo-ver" id="vivo-ver"></p><div id="vivo-cancha"></div></div></div>`);
       const verCancha = () => {
-        const nom = $(`#n${act}`).value.trim() || `Equipo ${act + 1}`, f = $(`#f${act}`).value;
+        const nom = $(`#n${act}`).value.trim() || nomDef(act), f = $(`#f${act}`).value;
         $("#vivo-ver").innerHTML = `<b>${esc(nom)}</b> · ${esc(f)}`;
         $("#vivo-cancha").innerHTML = canchaHTML(nuevoEquipo(nom, f));
         $$(".vivo-eq").forEach((x) => x.classList.toggle("on", +x.dataset.i === act));
@@ -56,13 +60,13 @@ export async function copaVivo() {
         const i = +x.dataset.i, elegir = () => { if (act !== i) { act = i; verCancha(); } };
         x.addEventListener("focusin", elegir); x.addEventListener("click", elegir);
         $(`#f${i}`).onchange = () => { act = i; verCancha(); };
-        $(`#n${i}`).oninput = () => { if (act === i) $("#vivo-ver b").textContent = $(`#n${i}`).value.trim() || `Equipo ${i + 1}`; };
+        $(`#n${i}`).oninput = () => { if (act === i) $("#vivo-ver b").textContent = $(`#n${i}`).value.trim() || nomDef(i); };
       });
       verCancha();
       $$("[data-n]").forEach((b) => (b.onclick = () => { leer(); n = +b.dataset.n; render(); }));
       $$("[data-modo]").forEach((b) => (b.onclick = () => { leer(); modo = b.dataset.modo; render(); }));
       $$("[data-rap]").forEach((b) => (b.onclick = () => { leer(); rapido = b.dataset.rap === "1"; CONFIG.vivoRapido = rapido; guardarConfig(); render(); }));
-      $("#ok").onclick = () => ok({ modo, rapido, equipos: Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || `Equipo ${i + 1}`).slice(0, 22), formacion: $(`#f${i}`).value })) });
+      $("#ok").onclick = () => ok({ modo, rapido, equipos: Array.from({ length: n }, (_, i) => ({ nombre: ($(`#n${i}`).value.trim() || nomDef(i)).slice(0, 22), formacion: $(`#f${i}`).value })) });
     };
     render();
   });

@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["live", "Torneo LIVE en un dispositivo. En inglés y portugués los equipos parten con nombre en ese idioma (Team 1, Time 1). También se traducen las evoluciones de otros equipos en la Liga Bebé y el aviso de la Mega en Copas."],
     ],
   },
   {
