@@ -1,13 +1,13 @@
 // Iniciar sesión, nick, avatar y nombres de jugadores.
-import { esGrosero } from "../filtro.js?v=202612252345";
-import * as NUBE from "../nube.js?v=202612252345";
-import { AVATARES } from "../avatares.js?v=202612252345";
-import { artistaDe, encuadre, ENTRENADORES } from "../equipos.js?v=202612252345";
-import { inicio } from "../paginas/inicio.js?v=202612252345";
-import { ir } from "../rutas.js?v=202612252345";
-import { cerrarMenus, DISCORD } from "./cabecera.js?v=202612252345";
-import { $, $$, CONFIG, confirmar, esc, guardarConfig, imgEntrenador, nombreAvatar, sePierde } from "./comun.js?v=202612252345";
-import { soloEntrenador } from "./social.js?v=202612252345";
+import { esGrosero } from "../filtro.js?v=202612261745";
+import * as NUBE from "../nube.js?v=202612261745";
+import { AVATARES } from "../avatares.js?v=202612261745";
+import { artistaDe, encuadre, ENTRENADORES } from "../equipos.js?v=202612261745";
+import { inicio } from "../paginas/inicio.js?v=202612261745";
+import { ir } from "../rutas.js?v=202612261745";
+import { cerrarMenus, DISCORD } from "./cabecera.js?v=202612261745";
+import { $, $$, CONFIG, confirmar, esc, guardarConfig, imgEntrenador, nombreAvatar, sePierde } from "./comun.js?v=202612261745";
+import { soloEntrenador } from "./social.js?v=202612261745";
 
 // Foto de un jugador en la sala. Su entrenador, o la foto de su cuenta si la eligió en Mi cuenta
 // Nombre de una persona. El del creador del juego sale de otro color.
@@ -82,10 +82,12 @@ export function selectorAvatarHTML(av) {
   // Al pasar el mouse sale quién lo dibujó (o que es un sprite oficial de los juegos)
   const caja = (k) => { const ar = artistaDe(k);
     return `<button class="estilo ${av === k ? "on" : ""}" data-t="${k}" title="${ar ? `by ${esc(ar)}` : "Sprite de los juegos de Pokémon"}"><div class="muestras">${imgEntrenador(k, 'loading="lazy"')}</div><span>${esc(nombreAvatar(k))}</span>${ar ? `<small class="by-av">by ${esc(ar)}</small>` : ""}</button>`; };
+  // La lista completa va plegada para que lo de abajo (tema, relato) no quede a miles de píxeles. Se abre sola si tu avatar está ahí.
+  const abierta = !ENTRENADORES.some(([k]) => k === av);
   return `<div class="estilos">${ENTRENADORES.map(([k]) => caja(k)).join("")}</div>
-    <h3 style="margin-top:18px">Todos los entrenadores <small class="sub">(${AVATARES.length})</small></h3>
+    <details class="todos-det" ${abierta ? "open" : ""}><summary><h3>Todos los entrenadores <small class="sub">(${AVATARES.length})</small></h3></summary>
     <input type="search" id="buscar-av" placeholder="Buscar, por ejemplo cynthia, misty o scientist" style="margin-bottom:10px">
-    <div class="estilos todos-av">${AVATARES.map((k) => caja(k)).join("")}</div>`;
+    <div class="estilos todos-av">${AVATARES.map((k) => caja(k)).join("")}</div></details>`;
 }
 export function activarSelectorAvatar(alElegir) {
   $$("[data-t]").forEach((b) => (b.onclick = () => {
