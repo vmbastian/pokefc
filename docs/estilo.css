@@ -1613,3 +1613,11 @@ main:has(> .pokenav){display:flex;flex-direction:column;justify-content:center}
 .pokenav .aviso .obj-ico,.pokenav .aviso img{vertical-align:middle}
 @media (max-width:600px){.pn-acts{grid-template-columns:1fr}.pn-act{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;padding:12px}.pn-act b{font-size:17px}}
 @media (max-width:600px){.pn-dia.partido b,.pn-dia.hecho b{display:none}.pn-dia.partido .pn-ico{font-size:22px}}
+/* Lista completa de entrenadores plegada (ajustes y Mi cuenta) */
+.todos-det{margin-top:18px}
+.todos-det>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.todos-det>summary::-webkit-details-marker{display:none}
+.todos-det>summary::before{content:"▸";color:var(--suave);transition:transform .15s}
+.todos-det[open]>summary::before{transform:rotate(90deg)}
+.todos-det>summary h3{margin:0}
+.todos-det[open]>summary{margin-bottom:10px}
