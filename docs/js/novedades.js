@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["copas", "La pantalla de Copas entra completa en PC sin hacer scroll. Las tarjetas del Centro de entrenamiento son más compactas."],
       ["general", "En Ajustes y Mi cuenta la lista de los 300 entrenadores va plegada. Tema, relato y velocidad ya no quedan escondidos al fondo de la página."],
       ["general", "Los botones secundarios (Volver, Entrar, Salir…) tienen un borde más marcado y ya no se pierden sobre fondo blanco en modo claro. En modo oscuro también resaltan un poco más."],
     ],
