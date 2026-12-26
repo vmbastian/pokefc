@@ -1,9 +1,9 @@
 // Ajustes (/settings).
-import { activarRetratos, retrato } from "../retratos.js?v=202612261507";
-import { pantalla } from "../rutas.js?v=202612261507";
-import { $$, CONFIG, esc, ESTILOS, guardarConfig, img, POOL, POR_ID, RUTAS } from "../ui/comun.js?v=202612261507";
-import { activarSelectorAvatar, selectorAvatarHTML } from "../ui/sesion.js?v=202612261507";
-import { aplicarTema } from "../ui/tema.js?v=202612261507";
+import { activarRetratos, retrato } from "../retratos.js?v=202612261708";
+import { pantalla } from "../rutas.js?v=202612261708";
+import { $$, CONFIG, esc, ESTILOS, guardarConfig, img, POOL, POR_ID, RUTAS } from "../ui/comun.js?v=202612261708";
+import { activarSelectorAvatar, selectorAvatarHTML } from "../ui/sesion.js?v=202612261708";
+import { aplicarTema } from "../ui/tema.js?v=202612261708";
 
 // ---------- Ajustes ----------
 export function ajustes() {

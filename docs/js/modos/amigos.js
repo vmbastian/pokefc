@@ -1,18 +1,18 @@
 // Retos por link (/challenge) y Jugar con amigos (/friends).
-import { Azar, derivar } from "../azar.js?v=202612261507";
-import * as COL from "../coleccion.js?v=202612261507";
-import { nuevoEquipo } from "../draft.js?v=202612261507";
-import { simular } from "../partido.js?v=202612261507";
-import * as NUBE from "../nube.js?v=202612261507";
-import { urlEntrenador } from "../equipos.js?v=202612261507";
-import { inicio } from "../paginas/inicio.js?v=202612261507";
-import { pantalla } from "../rutas.js?v=202612261507";
-import { canchaHTML } from "../ui/cancha.js?v=202612261507";
-import { $, CONFIG, esc, miEntrenador } from "../ui/comun.js?v=202612261507";
-import { armarEquipo, draftCompletoUI } from "../ui/draft.js?v=202612261507";
-import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612261507";
-import { alineacionCorta, botonReto, enlaceX, leerReto } from "../ui/social.js?v=202612261507";
-import { sesionParaSala, torneoLive, torneoOnline } from "./live.js?v=202612261507";
+import { Azar, derivar } from "../azar.js?v=202612261708";
+import * as COL from "../coleccion.js?v=202612261708";
+import { nuevoEquipo } from "../draft.js?v=202612261708";
+import { simular } from "../partido.js?v=202612261708";
+import * as NUBE from "../nube.js?v=202612261708";
+import { urlEntrenador } from "../equipos.js?v=202612261708";
+import { inicio } from "../paginas/inicio.js?v=202612261708";
+import { pantalla } from "../rutas.js?v=202612261708";
+import { canchaHTML } from "../ui/cancha.js?v=202612261708";
+import { $, CONFIG, esc, miEntrenador } from "../ui/comun.js?v=202612261708";
+import { armarEquipo, draftCompletoUI } from "../ui/draft.js?v=202612261708";
+import { insigniasHTML, prePartido, verPartido } from "../ui/partido.js?v=202612261708";
+import { alineacionCorta, botonReto, enlaceX, leerReto } from "../ui/social.js?v=202612261708";
+import { sesionParaSala, torneoLive, torneoOnline } from "./live.js?v=202612261708";
 
 export async function reto() {
   const r = leerReto();
