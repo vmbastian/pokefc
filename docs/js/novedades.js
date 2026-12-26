@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Los botones secundarios (Volver, Entrar, Salir…) tienen un borde más marcado y ya no se pierden sobre fondo blanco en modo claro. En modo oscuro también resaltan un poco más."],
     ],
   },
   {

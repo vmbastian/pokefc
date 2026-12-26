@@ -4,6 +4,7 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "Los botones secundarios (Volver, Entrar, Salir…) tienen un borde más marcado y ya no se pierden sobre fondo blanco en modo claro. En modo oscuro también resaltan un poco más.": "Os botões secundários (Voltar, Entrar, Sair…) têm uma borda mais marcada e não somem mais sobre o fundo branco no modo claro. No modo escuro também se destacam um pouco mais.",
   "Torneo LIVE en un dispositivo. En inglés y portugués los equipos parten con nombre en ese idioma (Team 1, Time 1). También se traducen las evoluciones de otros equipos en la Liga Bebé y el aviso de la Mega en Copas.": "Torneio LIVE num dispositivo. Em inglês e português os times começam com nome nesse idioma (Team 1, Time 1). Também são traduzidas as evoluções de outros times na Liga Bebê e o aviso da Mega nas Copas.",
   // Liga Bebé, Megas y Ranked
   "Ocasión de gol": "Chance de gol",

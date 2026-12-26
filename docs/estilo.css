@@ -2,7 +2,7 @@
 /* ♀ y ♂ (Nidoran). Inter y Barlow no los traen y el del sistema casi no se ve. Recorte de Noto Sans Symbols (licencia OFL). */
 @font-face{font-family:"Signos";src:url(fuentes/signos.ttf) format("truetype");font-weight:400 800;font-display:swap;size-adjust:145%;ascent-override:60%;descent-override:12%;line-gap-override:0%;unicode-range:U+2640,U+2642}
 :root{color-scheme:light;
-  --fondo:#eef1ec; --tinta:#16201a; --suave:#5b665f; --linea:#d6ddd6; --carta:#fff;
+  --fondo:#eef1ec; --tinta:#16201a; --suave:#5b665f; --linea:#d6ddd6; --carta:#fff; --borde-btn:#b3bfb5;
   --verde:#2f7d3a; --verde2:#3a8f45; --oscuro:#0f2418; --acento:#f2b705; --rojo:#d64545; --azul:#2c6fd6;
   --a:#6d5bd0; --b:#e0623a; --radio:14px;
   --titulo:"Barlow Condensed","Signos",system-ui,sans-serif; --texto:"Inter","Signos",system-ui,sans-serif;
@@ -37,7 +37,7 @@ h3{font-size:20px}
 .sub{color:var(--suave);margin:0 0 16px}
 .btn{border:0;border-radius:10px;padding:11px 18px;background:var(--oscuro);color:#fff;font-weight:600}
 .btn:hover{filter:brightness(1.15)}
-.btn.sec{background:var(--carta);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--linea)}
+.btn.sec{background:var(--carta);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--borde-btn)}
 .btn.acento{background:var(--acento);color:#231a00}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -733,8 +733,8 @@ a.sug{text-decoration:none;color:inherit}
 .ayuda-puestos table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.ayuda-puestos td{padding:4px 6px;border-bottom:1px solid var(--linea)}.ayuda-puestos td:first-child{width:54px}
 
 /* Modo oscuro: sigue al sistema, o lo que elijas con el botón sol/luna */
-html[data-tema="oscuro"]{color-scheme:dark;--fondo:#0f1417; --tinta:#e7ede8; --suave:#9ba8a1; --linea:#2b363b; --carta:#192125;}
-@media (prefers-color-scheme:dark){html:not([data-tema="claro"]){color-scheme:dark;--fondo:#0f1417; --tinta:#e7ede8; --suave:#9ba8a1; --linea:#2b363b; --carta:#192125;}}
+html[data-tema="oscuro"]{color-scheme:dark;--fondo:#0f1417; --tinta:#e7ede8; --suave:#9ba8a1; --linea:#2b363b; --carta:#192125; --borde-btn:#3d4a50;}
+@media (prefers-color-scheme:dark){html:not([data-tema="claro"]){color-scheme:dark;--fondo:#0f1417; --tinta:#e7ede8; --suave:#9ba8a1; --linea:#2b363b; --carta:#192125; --borde-btn:#3d4a50;}}
 html[data-tema="oscuro"] .ya-res>div,html[data-tema="oscuro"] .dex-p.falta{background:#141b1e}
 @media (prefers-color-scheme:dark){html:not([data-tema="claro"]) .ya-res>div,html:not([data-tema="claro"]) .dex-p.falta{background:#141b1e}}
 :is(html[data-tema="oscuro"]) .aviso{background:#3a3214;color:#f3e3a6}
@@ -749,7 +749,7 @@ html[data-tema="oscuro"] .ya-res>div,html[data-tema="oscuro"] .dex-p.falta{backg
 .btn-tema img{width:40px;height:40px;image-rendering:pixelated;transition:transform .4s}.btn-tema:hover img{transform:rotate(180deg) scale(1.1)}
 .btn-tema{width:42px;height:42px;padding:0;overflow:hidden}
 /* El estadio del inicio es siempre de día: sus tarjetas de vidrio usan los colores claros aunque el sitio esté en oscuro */
-.estadio{--tinta:#16201a;--suave:#5b665f;--carta:#fff;--linea:#d6ddd6;color:var(--tinta);color-scheme:light}
+.estadio{--tinta:#16201a;--suave:#5b665f;--carta:#fff;--linea:#d6ddd6;--borde-btn:#b3bfb5;color:var(--tinta);color-scheme:light}
 .ya-jugada .cabeza-copa{justify-content:center;text-align:left}.ya-jugada .carta>h3{text-align:center}.ya-jugada .carta{display:flex;flex-direction:column;justify-content:center}
 /* Pantallas cortas: todo el bloque queda centrado en la pantalla, también en vertical */
 main:has(> .ya-jugada),main:has(> .centrado),main:has(> .vivo-conf),main:has(> .pant-rec){display:flex;flex-direction:column;justify-content:center}
@@ -1275,7 +1275,7 @@ img.ret-figura{width:80px;height:80px;margin:5px;box-shadow:0 0 0 3px var(--cart
 .chip-ret small{color:var(--suave)}
 html.oscuro .lin.gol .ret-lin{box-shadow:0 0 0 2px #3a3214,0 0 0 4px #e6b800}
 /* Ranked con cara propia. Siempre oscuro, con dorado. */
-body.rk-tema{--fondo:#0e0d16;--carta:#1a1826;--linea:#332d47;--acento:#e6b422;--oscuro:#221c10;
+body.rk-tema{--fondo:#0e0d16;--carta:#1a1826;--linea:#332d47;--borde-btn:#463e60;--acento:#e6b422;--oscuro:#221c10;
   background:radial-gradient(ellipse at 50% -10%,#2b2340 0%,#0e0d16 60%) fixed}
 body.rk-tema main h2,body.rk-tema .partido-centro>h3{font-family:var(--titulo);letter-spacing:1px;text-transform:uppercase;
   background:linear-gradient(180deg,#ffe9a3,#e6b422 55%,#a8780c);-webkit-background-clip:text;background-clip:text;color:transparent}
