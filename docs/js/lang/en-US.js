@@ -3,6 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "Los botones secundarios (Volver, Entrar, Salir…) tienen un borde más marcado y ya no se pierden sobre fondo blanco en modo claro. En modo oscuro también resaltan un poco más.": "Secondary buttons (Back, Join, Leave…) have a stronger border and no longer blend into white backgrounds in light mode. In dark mode they stand out a bit more too.",
   "Torneo LIVE en un dispositivo. En inglés y portugués los equipos parten con nombre en ese idioma (Team 1, Time 1). También se traducen las evoluciones de otros equipos en la Liga Bebé y el aviso de la Mega en Copas.": "LIVE Tournament on one device. In English and Portuguese teams start with a name in that language (Team 1, Time 1). Evolutions on other Baby League teams and the Mega notice in Cups are translated too.",
   // Liga Bebé, Megas y Ranked
   "Ocasión de gol": "Goal chance",
