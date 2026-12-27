@@ -16,6 +16,12 @@ export const NOVEDADES = [
     ],
   },
   {
+    version: "1.5.25", fecha: "2026-12-27", hora: "14:45:39", titulo: "Novedades traducidas",
+    cambios: [
+      ["general", "Las novedades de diciembre (versiones 1.5.10 a 1.5.24) ya se leen en inglés y portugués."],
+    ],
+  },
+  {
     version: "1.5.24", fecha: "2026-12-26", hora: "14:45:37", titulo: "Botones, entrenadores y Copas sin scroll",
     cambios: [
       ["copas", "La pantalla de Copas entra completa en PC sin hacer scroll. Las tarjetas del Centro de entrenamiento son más compactas."],
