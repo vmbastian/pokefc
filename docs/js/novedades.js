@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.25.1", fecha: "2026-12-28", hora: "12:15:15", titulo: "Más novedades traducidas",
+    cambios: [
       ["general", "Las novedades de las versiones 1.5.5 a 1.5.9 también se leen en inglés y portugués."],
     ],
   },
