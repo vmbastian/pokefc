@@ -1,13 +1,13 @@
 // Iniciar sesión, nick, avatar y nombres de jugadores.
-import { esGrosero } from "../filtro.js?v=202612291347";
-import * as NUBE from "../nube.js?v=202612291347";
-import { AVATARES } from "../avatares.js?v=202612291347";
-import { artistaDe, encuadre, ENTRENADORES } from "../equipos.js?v=202612291347";
-import { inicio } from "../paginas/inicio.js?v=202612291347";
-import { ir } from "../rutas.js?v=202612291347";
-import { cerrarMenus, DISCORD } from "./cabecera.js?v=202612291347";
-import { $, $$, CONFIG, confirmar, esc, guardarConfig, imgEntrenador, nombreAvatar, sePierde } from "./comun.js?v=202612291347";
-import { soloEntrenador } from "./social.js?v=202612291347";
+import { esGrosero } from "../filtro.js?v=202612291451";
+import * as NUBE from "../nube.js?v=202612291451";
+import { AVATARES } from "../avatares.js?v=202612291451";
+import { artistaDe, encuadre, ENTRENADORES } from "../equipos.js?v=202612291451";
+import { inicio } from "../paginas/inicio.js?v=202612291451";
+import { ir } from "../rutas.js?v=202612291451";
+import { cerrarMenus, DISCORD } from "./cabecera.js?v=202612291451";
+import { $, $$, CONFIG, confirmar, esc, guardarConfig, imgEntrenador, nombreAvatar, sePierde } from "./comun.js?v=202612291451";
+import { soloEntrenador } from "./social.js?v=202612291451";
 
 // Foto de un jugador en la sala. Su entrenador, o la foto de su cuenta si la eligió en Mi cuenta
 // Nombre de una persona. El del creador del juego sale de otro color.
