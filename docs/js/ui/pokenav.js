@@ -4,14 +4,14 @@
 // - Buscacombates. Amistoso rápido contra un entrenador. Si ganas te llevas un premio.
 // - Descanso. El plantel llega más fresco y se cansa menos en el próximo partido.
 // Lo elegido queda en eq.semana (por si se recarga) y los días de descanso en eq.descanso.
-import { entrenar, OBJETOS, PESOS } from "../base.js?v=202612281515";
-import { nombreCorto } from "../draft.js?v=202612281515";
-import { simular } from "../partido.js?v=202612281515";
-import { pantalla } from "../rutas.js?v=202612281515";
-import { $, $$, esc, img, imgEntrenador } from "./comun.js?v=202612281515";
-import { asignarObjetos } from "./draft.js?v=202612281515";
-import { iconoObjeto } from "./fichas.js?v=202612281515";
-import { elegirJugador, RAREZA_OBJ } from "./recompensas.js?v=202612281515";
+import { entrenar, OBJETOS, PESOS } from "../base.js?v=202612291347";
+import { nombreCorto } from "../draft.js?v=202612291347";
+import { simular } from "../partido.js?v=202612291347";
+import { pantalla } from "../rutas.js?v=202612291347";
+import { $, $$, esc, img, imgEntrenador } from "./comun.js?v=202612291347";
+import { asignarObjetos } from "./draft.js?v=202612291347";
+import { iconoObjeto } from "./fichas.js?v=202612291347";
+import { elegirJugador, RAREZA_OBJ } from "./recompensas.js?v=202612291347";
 
 // Cara de un equipo. Su entrenador o, si no tiene, su mejor jugador.
 const cara = (e) => (e.entrenador ? imgEntrenador(e.entrenador) : e.casillas.find((c) => c.jug) ? img(e.casillas.find((c) => c.jug).jug.p) : "");
