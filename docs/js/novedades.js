@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "Todas las novedades, desde la versión 1.0, ya se leen en inglés y portugués."],
     ],
   },
   {
