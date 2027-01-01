@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.29", fecha: "2027-01-01", hora: "11:51:06", titulo: "Insignias traducidas",
+    cambios: [
       ["coleccion", "En tu colección, las 13 insignias difíciles y los objetos de cada insignia ya se leen en inglés y portugués."],
     ],
   },

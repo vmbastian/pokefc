@@ -1,5 +1,5 @@
 // Tema claro y oscuro.
-import { BASE, CONFIG, ESTADO, guardarConfig } from "./comun.js?v=202701011349";
+import { BASE, CONFIG, ESTADO, guardarConfig } from "./comun.js?v=202701011451";
 
 // ---------- Tema claro / oscuro ----------
 // Por defecto sigue al sistema. El botón sol/luna fija uno; en Ajustes se puede volver a "Sistema".
