@@ -1,11 +1,11 @@
 // Estadísticas de balance (/stats).
-import { cargandoHTML } from "../balls.js?v=202612311451";
-import * as EST from "../estadisticas.js?v=202612311451";
-import * as NUBE from "../nube.js?v=202612311451";
-import { pantalla } from "../rutas.js?v=202612311451";
-import { $, $$, esc, img, POR_ID } from "../ui/comun.js?v=202612311451";
-import { inicio } from "./inicio.js?v=202612311451";
-import { MEGA_DE } from "../megas.js?v=202612311451";
+import { cargandoHTML } from "../balls.js?v=202701011349";
+import * as EST from "../estadisticas.js?v=202701011349";
+import * as NUBE from "../nube.js?v=202701011349";
+import { pantalla } from "../rutas.js?v=202701011349";
+import { $, $$, esc, img, POR_ID } from "../ui/comun.js?v=202701011349";
+import { inicio } from "./inicio.js?v=202701011349";
+import { MEGA_DE } from "../megas.js?v=202701011349";
 
 // ---------- Estadísticas de balance (/stats) ----------
 // Lo que suben los navegadores (js/estadisticas.js). Picks, goles y arqueros por Pokémon, en el rango de días que elijas.

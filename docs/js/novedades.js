@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["coleccion", "En tu colección, las 13 insignias difíciles y los objetos de cada insignia ya se leen en inglés y portugués."],
     ],
   },
   {
