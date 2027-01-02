@@ -13,6 +13,11 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+    ],
+  },
+  {
+    version: "1.5.30", fecha: "2027-01-02", hora: "11:51:06", titulo: "Novedades más livianas",
+    cambios: [
       ["general", "La página de novedades muestra las 6 versiones más recientes y carga menos. Las anteriores se abren con un botón al final."],
     ],
   },
