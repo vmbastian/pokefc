@@ -4,6 +4,7 @@
 export const HTML_LANG = "pt-BR";
 
 export const TEXTOS = {
+  "La página de novedades muestra las 6 versiones más recientes y carga menos. Las anteriores se abren con un botón al final.": "A página de novidades mostra as 6 versões mais recentes e carrega menos. As anteriores abrem com um botão no final.",
   "Todavía no la tienes.": "Você ainda não tem.",
   "Duelista": "Duelista",
   "Gana tu primer duelo online contra otra persona.": "Vença seu primeiro duelo online contra outra pessoa.",
@@ -981,6 +982,7 @@ export const TEXTOS = {
 };
 
 export const PATRONES = [
+  [/^Ver versiones anteriores \((\d+)\)$/, "Ver versões anteriores ($1)"],
   [/^Objeto: (.+)$/, "Item: $1"],
   [/^Conseguida el (.+)$/, "Conquistada em $1"],
   [/^Equipo (\d+)$/, "Time $1"],
