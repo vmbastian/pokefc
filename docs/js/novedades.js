@@ -13,6 +13,7 @@ export const NOVEDADES = [
   {
     version: "", fecha: "", titulo: "",
     cambios: [
+      ["general", "La página de novedades muestra las 6 versiones más recientes y carga menos. Las anteriores se abren con un botón al final."],
     ],
   },
   {

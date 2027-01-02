@@ -3,6 +3,7 @@ export const HTML_LANG = "en-US";
 
 // Exact UI texts (Spanish → English)
 export const TEXTOS = {
+  "La página de novedades muestra las 6 versiones más recientes y carga menos. Las anteriores se abren con un botón al final.": "The news page shows the 6 most recent versions and loads less. Earlier ones open with a button at the end.",
   "Todavía no la tienes.": "You don't have it yet.",
   "Duelista": "Duelist",
   "Gana tu primer duelo online contra otra persona.": "Win your first online duel against another person.",
@@ -794,6 +795,7 @@ export const TEXTOS = {
 
 // Texts with values inside (regex over the full text)
 export const PATRONES = [
+  [/^Ver versiones anteriores \((\d+)\)$/, "See earlier versions ($1)"],
   [/^Objeto: (.+)$/, "Item: $1"],
   [/^Conseguida el (.+)$/, "Earned on $1"],
   [/^Equipo (\d+)$/, "Team $1"],

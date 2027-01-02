@@ -1,21 +1,21 @@
 // Torneo LIVE en un dispositivo.
-import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202701011451";
-import { Azar } from "../azar.js?v=202701011451";
-import { FORMACIONES } from "../base.js?v=202701011451";
-import * as COL from "../coleccion.js?v=202701011451";
-import { draftCompleto, nuevoEquipo, revisarEvoluciones, TAM_BANCA } from "../draft.js?v=202701011451";
-import { ENTRENADORES } from "../equipos.js?v=202701011451";
-import { inicio } from "../paginas/inicio.js?v=202701011451";
-import { t } from "../i18n.js?v=202701011451";
-import { pantalla } from "../rutas.js?v=202701011451";
-import { crucesRonda, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202701011451";
-import { canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202701011451";
-import { $, $$, colorValido, CONFIG, esc, ESTADO, guardarConfig, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202701011451";
-import { draftCompletoUI, elegirEvoluciones, registrarPartido, turnoDraft } from "../ui/draft.js?v=202701011451";
-import { avisoLlave, llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202701011451";
-import { verPartido } from "../ui/partido.js?v=202701011451";
-import { aplicarRecompensa, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202701011451";
-import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202701011451";
+import { trofeoDe, TROFEOS, trofeoSVG } from "../trofeos.js?v=202701021348";
+import { Azar } from "../azar.js?v=202701021348";
+import { FORMACIONES } from "../base.js?v=202701021348";
+import * as COL from "../coleccion.js?v=202701021348";
+import { draftCompleto, nuevoEquipo, revisarEvoluciones, TAM_BANCA } from "../draft.js?v=202701021348";
+import { ENTRENADORES } from "../equipos.js?v=202701021348";
+import { inicio } from "../paginas/inicio.js?v=202701021348";
+import { t } from "../i18n.js?v=202701021348";
+import { pantalla } from "../rutas.js?v=202701021348";
+import { crucesRonda, jugarCruce, nuevaLlave, ordenTorneo, VIDAS } from "../torneo.js?v=202701021348";
+import { canchaHTML, pantallaCambios } from "../ui/cancha.js?v=202701021348";
+import { $, $$, colorValido, CONFIG, esc, ESTADO, guardarConfig, miEntrenador, overlay, POR_ID } from "../ui/comun.js?v=202701021348";
+import { draftCompletoUI, elegirEvoluciones, registrarPartido, turnoDraft } from "../ui/draft.js?v=202701021348";
+import { avisoLlave, llaveVivoHTML, marcadorRes, sorteoLlave } from "../ui/llave.js?v=202701021348";
+import { verPartido } from "../ui/partido.js?v=202701021348";
+import { aplicarRecompensa, opcionesRecompensa, tarjetaRec } from "../ui/recompensas.js?v=202701021348";
+import { estadisticasHTML, tablaStats } from "../ui/tablas.js?v=202701021348";
 
 // Nombre por defecto de cada equipo, en el idioma del juego
 const nomDef = (i) => t(`Equipo ${i + 1}`);
